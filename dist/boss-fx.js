@@ -17,7 +17,8 @@
   function update(dt, s) {
     dt = clamp(Number(dt) || 0, 0, .05);
     const e = s.boss; if (!e || e.hp <= 0) return;
-    const m = state(e), full = !lite();
+    const m = state(e), full = !lite(), GC = window.GolpesChefes, proprio = !!GC?.temCorpo?.(e);
+    if (proprio) GC.atualiza(dt, e, s.player && s.player.x < e.x ? -1 : 1); // carga, disparo e rastro de cada chefe (golpes-chefes.js)
     if (m.last !== e.state && e.type === 'igor') {
       if (e.state === 'bellyAir') { m.takeoff = 0; window.SceneLife?.burst?.(e.x, FLOOR - 3, '#d9c39a', full ? 14 : 5); m.rings.push({ x: e.x, y: FLOOR - 2, age: 0, life: .3, size: 1.2, col: '#d8c7a4', dust: true }); }
       if (m.last === 'bellyAir') { m.landed = 0; m.crackX = e.x; m.rings.push({ x: e.x, y: FLOOR - 2, age: 0, life: .5, size: 2.4, col: '#d8c7a4', dust: true }); window.SceneLife?.impact?.(e.x, FLOOR - 8, '#c9a87a', 40, 1); window.SceneLife?.impact?.(e.x, FLOOR - 8, '#c9a87a', 40, -1); window.SceneLife?.burst?.(e.x, FLOOR - 3, '#d9c39a', full ? 22 : 8); }
@@ -25,10 +26,10 @@
     }
     if (e.type === 'igor') { if (m.landed != null) m.landed += dt; if (m.clap != null) m.clap += dt; if (m.takeoff != null) m.takeoff += dt;
       if (e.state === 'bellyRolling' && full && Math.random() < .6) window.SceneLife?.burst?.(e.x - (e.dashDir || 1) * 30, FLOOR - 3, '#d9c39a', 2); }
-    if (m.last !== e.state) { m.last = e.state; m.age = 0; if (e.state === 'firing' && full) m.rings.push({ x: e.x + (s.player && s.player.x < e.x ? -30 : 30), y: e.y - 42, age: 0, life: .25, size: .6, col: color(e) }); }
+    if (m.last !== e.state) { m.last = e.state; m.age = 0; if (e.state === 'firing' && full && !proprio) m.rings.push({ x: e.x + (s.player && s.player.x < e.x ? -30 : 30), y: e.y - 42, age: 0, life: .25, size: .6, col: color(e) }); }
     else m.age += dt;
     // Windup: motes converge on the boss.
-    if (e.state === 'windup' && full && m.motes.length < 26) { const a = Math.random() * Math.PI * 2, r = 70 + Math.random() * 40; m.motes.push({ x: e.x + Math.cos(a) * r, y: e.y - 50 + Math.sin(a) * r * .7, life: .45 }); }
+    if (e.state === 'windup' && full && !proprio && m.motes.length < 26) { const a = Math.random() * Math.PI * 2, r = 70 + Math.random() * 40; m.motes.push({ x: e.x + Math.cos(a) * r, y: e.y - 50 + Math.sin(a) * r * .7, life: .45 }); }
     for (const p of m.motes) { p.life -= dt; p.x += (e.x - p.x) * dt * 5; p.y += (e.y - 50 - p.y) * dt * 5; }
     m.motes = m.motes.filter(p => p.life > 0);
     // Dash ghosts.
@@ -74,6 +75,7 @@
     if (e.state === 'windup') { const k = clamp(1 - (e.stateTimer || 0) / (e.windupDuration || 1), 0, 1), pulse = .5 + .5 * Math.sin(t * 20); c.save(); c.globalAlpha = .25 + .35 * k * pulse; c.fillStyle = col; const w = 26 + k * 22; for (let i = -w; i <= w; i += 3) { const h = Math.round(Math.sqrt(Math.max(0, 1 - (i / w) ** 2)) * 4); c.fillRect(Math.round(e.x + i), FLOOR - h, 3, h * 2); } c.restore(); }
     if (e.type === 'igor' && m.landed != null && m.landed < 1.1 && m.crackX != null) { const a = 1 - m.landed / 1.1; c.save(); c.globalAlpha = a; c.fillStyle = '#3a2a1e'; for (let i = 0; i < 9; i++) { const ang = Math.PI + (i / 8) * Math.PI, len = 26 + (i * 37 % 40); let x = m.crackX, y = FLOOR - 1; for (let k = 0; k < len; k += 4) { x += Math.cos(ang) * 4 + ((i * 13 + k) % 3 - 1); y = FLOOR - 1 + Math.sin(ang) * k * .08; c.fillRect(Math.round(x), Math.round(y), 3, 2); } } c.restore(); }
     if (e.type === 'igor' && e.state === 'bellyRolling' && full) { c.save(); c.globalAlpha = .5; c.fillStyle = '#fff4d4'; for (let i = 0; i < 6; i++) { const yy = e.y - 20 - i * 14, len = 30 + (i * 23 % 40); c.fillRect(Math.round(e.x - (e.dashDir || 1) * (60 + len)), yy, len, 2); } c.restore(); }
+    window.GolpesChefes?.corpo?.(c, e, t, 'atras');
     for (const r of m.rings) if (r.dust) { const k = r.age / r.life, w = (20 + k * 60) * r.size; c.save(); c.globalAlpha = (1 - k) * .7; c.fillStyle = r.col; for (let i = -8; i <= 8; i++) c.fillRect(Math.round(r.x + i / 8 * w), Math.round(r.y - Math.cos(i / 8 * Math.PI / 2) * 6 * (1 - k)), 3, 2); c.restore(); }
   }
 
@@ -84,6 +86,7 @@
     for (const p of m.motes) { c.globalAlpha = clamp(p.life * 3, 0, 1); R(c, p.x, p.y, 3, 3, col); R(c, p.x + 1, p.y + 1, 1, 1, '#ffffff'); }
     c.globalAlpha = 1;
     for (const r of m.rings) if (!r.dust) { const k = r.age / r.life, rad = 8 + k * 26; c.save(); c.globalAlpha = 1 - k; c.fillStyle = '#fff6d8'; for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; R(c, r.x + Math.cos(a) * rad - 2, r.y + Math.sin(a) * rad - 2, 4, 4, i % 2 ? col : '#fff6d8'); } R(c, r.x - 5, r.y - 5, 10, 10, col); c.restore(); }
+    window.GolpesChefes?.corpo?.(c, e, t, 'frente');
     // Dizzy stars while the boss is open to attacks.
     if (e.state === 'recover') { const y = headY(e) - 6; for (let i = 0; i < 3; i++) { const a = t * 5 + i * 2.09, x = e.x + Math.cos(a) * 18, yy = y + Math.sin(a) * 5, s = Math.sin(a) > 0 ? 2 : 1; c.fillStyle = '#ffe36b'; c.fillRect(Math.round(x) - s, Math.round(yy), s * 2 + 1, 1); c.fillRect(Math.round(x), Math.round(yy) - s, 1, s * 2 + 1); } }
   }
@@ -92,6 +95,7 @@
   function drawShotTrails(c, shots) {
     if (lite()) return;
     for (const s of shots) {
+      if (window.GolpesChefes?.cuida?.(s)) continue; // o golpes-chefes.js desenha o rastro do próprio chefe
       const mine = s.owner !== 'enemy';
       let tr = shotTrails.get(s); if (!tr) { tr = []; shotTrails.set(s, tr); }
       tr.push([s.x, s.y]); if (tr.length > 6) tr.shift();

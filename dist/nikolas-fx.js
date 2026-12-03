@@ -328,5 +328,6 @@
     if (vida < .3) ctx.globalAlpha = 1;
   }
 
-  window.NikolasFx = Object.freeze({ aura, frente, catarro, onda, PAL: PAL_CATARRO });
+  const geo = (e, dir) => { const cp = corpo(e); return { cp, boca: boca(e, cp, dir || -1) }; }; // usado pelo golpes-chefes.js (bolha no nariz)
+  window.NikolasFx = Object.freeze({ aura, frente, catarro, onda, geo, PAL: PAL_CATARRO });
 })();

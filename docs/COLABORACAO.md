@@ -49,6 +49,7 @@ Antes de começar, rode `git fetch` e veja o que mudou nas duas branches. Se for
 | Efeitos com pixelfx (`fx-pixel.js`, `vendor/pixelfx.js`), Dedé Fumacinha, skins por missão (Da Jegue, caipira, farda), baile fechado e Ollyan abrindo o teto, mapas da C1 e C2, novos cenários da C1 (garagem, lanchonete, lago), Colégio Adventista, fliperama com personagens do jogo, cutscene do Jorge | Claude | em andamento (pedido de 26/11) |
 | Nikolas (`nikolas-fx.js`): aura por fase, catarro, onda verde de catarro na fase 4, pão podre com fumaça e transição de fase longa (3,6 s); casas da favela com interior e moradores (`favela-casas.js`); fundos novos da oficina, lanchonete e açude (`lugares-fundos.js`) | Claude | feito (pedido de 27/11) |
 | Roblox (`roblox/`): conversor do jogo para Luau, navegador simulado, canvas em Lua, hospedeiro do Roblox | Claude | em andamento |
+| Golpes dos chefes da C1 (`golpes-chefes.js`): arte própria nos tiros e colunas, punho com braço mais fino, efeitos animados no corpo de cada chefe | Claude | feito (03/12); depois vem o fliperama futurista (`fliperama.js`) |
 | Batalhas criativas da Conquista (`combate-chefes.js`, `fases.js`): Tonhão virou perseguição de motos | ChatGPT | feito; se for fazer outra, avise aqui qual vilão |
 | — livre — | ChatGPT | escreva aqui o que vai pegar |
 
@@ -579,4 +580,26 @@ Escreva sempre no fim, com data, quem é e o que fez ou vai fazer.
   corrigir pelo Studio.
   - O servidor MCP do Studio só aceita IA no mesmo computador; a sessão na nuvem não alcança.
   - Regra: Studio para testar e investigar; correções no repositório (o lugar é gerado a partir dele).
+- **03/12 · Claude:** **Golpes dos chefes da campanha 1 com a cara de cada um** (arquivo novo `dist/golpes-chefes.js`).
+  - **Tiros e colunas:** cada chefe tem o seu desenho, sempre do tamanho exato da área que machuca:
+    - Freddy: tijolo baiano e punho de concreto;
+    - Reeis: bala de plasma dourado e torre de ouro com coroa;
+    - Kaique: bolinha de papel confiscada;
+    - Igor: lanches;
+    - Arthur: tapa voador;
+    - Menezes: gêiser de esgoto;
+    - Marco: lápis gigante;
+    - Dedé: coluna de fumaça;
+    - Nikolas: punho de batata, cascata de catarro e mão do titã.
+  - **Punhos** (`heavyUppercut`, `potatoUppercut`): a área virou duas caixas (`Golpes.PUNHO`).
+    - O punho em cima é 22% mais largo; o braço embaixo tem a largura de antes, então no chão a dificuldade é a mesma.
+    - O desenho tem nós dos dedos, cantos arredondados e o pulso afinando até o braço.
+  - **Efeitos no corpo** (`GolpesChefes.atualiza/corpo`, chamados pelo `boss-fx.js`): carga, disparo e rastro do avanço
+    de cada chefe.
+    - Exemplos: poeira e chão rachando no Freddy; moedas e chamas douradas no Reeis; laser de mira no Kaique; barriga
+      ondulando no Igor; redemoinho e meia-lua do tapa no Arthur; rabisco de tinta no Marco; ondas do grito no Menezes;
+      brasa do cigarro e fumaça puxada no Dedé; estrelas e auréola no Nicolas; bolha de catarro no nariz do Nikolas.
+    - O laser do Kaique substitui a linha de mira genérica dele (`GolpesChefes.mira`); os outros mantêm a linha.
+  - **Dano, tempos e velocidades não mudaram.** Os chefes da Conquista (`e.conquista`, ChatGPT) não são tocados.
+  - O `game.js` marca `dono` e `golpe` nos tiros e perigos novos; o `nikolas-fx.js` expõe `geo` (corpo e boca).
 

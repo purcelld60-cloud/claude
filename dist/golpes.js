@@ -34,7 +34,11 @@
     return { r: TIRO[s.type] || 10 };
   }
   function tiroAcerta(s, b) { const f = formaTiro(s); return f.caixa ? cruza(f.caixa, b) : circuloCaixa(s.x, s.y, f.r, b); }
+  // golpes de punho (coluna que sobe do chão): o punho é um pouco mais largo e o braço fica com a largura de antes,
+  // então no chão a área é a mesma e a forma acompanha o desenho (punho em cima, braço mais fino embaixo)
+  const PUNHO = { golpes: { heavyUppercut: 1, potatoUppercut: 1 }, escala: 1.22, alt: 66 };
   function perigoCaixas(h, chao) {
+    if (h.height && PUNHO.golpes[h.golpe]) { const top = chao - h.height, pa = Math.min(PUNHO.alt, h.height * .4), rf = h.r * PUNHO.escala; return [caixa(h.x - rf, top, h.x + rf, top + pa), caixa(h.x - h.r, top + pa, h.x + h.r, chao + 2)]; }
     if (h.type === 'ring') { const y0 = chao - ONDA.alt; return [caixa(h.x - h.r - ONDA.meia, y0, h.x - h.r + ONDA.meia, chao + 2), caixa(h.x + h.r - ONDA.meia, y0, h.x + h.r + ONDA.meia, chao + 2)]; }
     const alt = h.type === 'astral' ? chao + 600 : h.height || (h.brasa ? ALT.brasa : ALT.chao);
     return [caixa(h.x - h.r, chao - alt, h.x + h.r, chao + 2)];
@@ -68,6 +72,7 @@
     const chao = chaoDo(h), pisca = .45 + .35 * Math.abs(Math.sin(t * 12));
     ctx.save();
     for (const b of perigoCaixas(h, chao)) {
+      if (b.y1 < chao - 1) continue; // só o que encosta no chão racha o chão
       const w = b.x1 - b.x0;
       ctx.globalAlpha = pisca;
       for (let x = b.x0; x < b.x1; x += 4) { const y = chao - 3 + Math.round(Math.sin(x * .37) * 1.2); px(x, y, 4, 2, pal[2]); if (hsh(x) > .78) px(x + 1, y - 2, 2, 2, pal[3]); }
@@ -302,12 +307,20 @@
 
   function desenharPerigo(c, h, t, lite, pal, dono) {
     if (!c || !h) return false;
-    if (h.height && h.type !== 'astral' && h.delay <= 0) return false; // pilares de palavras: o desenho do jogo já é a área exata
     ctx = c; const p = paleta(h, pal), chao = chaoDo(h);
     if (dono && !h.dono) h.dono = dono;
+    const estilo = estiloDe(h, dono), GC = window.GolpesChefes;
+    if (h.height && h.type !== 'astral') { // colunas: arte de cada chefe (golpes-chefes.js) na caixa exata da coluna
+      if (h.delay > 0) { aviso(h, t, p, lite); GC?.aviso?.(c, h, t, lite, estilo, chao); ctx = c; return true; }
+      if (h.__t0 == null) h.__t0 = t;
+      const idade = t - h.__t0;
+      if (!GC?.pilar?.(c, h, t, lite, estilo, idade, chao)) return false;
+      ctx = c; for (const b of perigoCaixas(h, chao)) clarao(b, idade * 1.6, '#ffffff');
+      return true;
+    }
     if (h.delay > 0) { aviso(h, t, p, lite); return true; }
     if (h.__t0 == null) h.__t0 = t;
-    const idade = t - h.__t0, estilo = estiloDe(h, dono);
+    const idade = t - h.__t0;
     if (h.type === 'ring') {
       for (const dir of [-1, 1]) {
         rastro(h, dir, chao, p);
@@ -368,7 +381,7 @@
   }
 
   window.Golpes = Object.freeze({
-    CORPO, CAPANGA, TIRO, ONDA, ALT,
+    CORPO, CAPANGA, TIRO, ONDA, ALT, PUNHO,
     caixa, cruza, circuloCaixa, elipseCaixa, heroi, chefe, capanga, formaTiro, tiroAcerta, perigoCaixas, perigoAcerta, areaGas, gasAcerta, gasPega,
     desenharPerigo, gas, atualizar, desenharGas, desenharCaixas, chao: (v) => { CHAO = Number.isFinite(v) ? v : null; },
     mostrarCaixas: (v) => { mostrar = v === undefined ? !mostrar : !!v; return mostrar; }
