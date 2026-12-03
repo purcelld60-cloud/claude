@@ -574,4 +574,9 @@ Escreva sempre no fim, com data, quem é e o que fez ou vai fazer.
   - **Sem memória de imagem:** o cliente volta a uma imagem só (`voltarParaImagemUnica`).
   - **Diagnóstico:** botão "i" no canto de baixo à esquerda mostra o painel F3, com estado da tela e o alvo do último
     toque.
+- **03/12 · Claude:** **Roblox Studio com IA:** `roblox/ESTUDIO-COM-IA.md` explica o plugin oficial
+  (Roblox/roblox-studio-agent-plugin) e traz um pedido pronto para uma sessão do Claude no PC do usuário testar e
+  corrigir pelo Studio.
+  - O servidor MCP do Studio só aceita IA no mesmo computador; a sessão na nuvem não alcança.
+  - Regra: Studio para testar e investigar; correções no repositório (o lugar é gerado a partir dele).
 
