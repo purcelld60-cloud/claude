@@ -49,7 +49,8 @@ Antes de começar, rode `git fetch` e veja o que mudou nas duas branches. Se for
 | Efeitos com pixelfx (`fx-pixel.js`, `vendor/pixelfx.js`), Dedé Fumacinha, skins por missão (Da Jegue, caipira, farda), baile fechado e Ollyan abrindo o teto, mapas da C1 e C2, novos cenários da C1 (garagem, lanchonete, lago), Colégio Adventista, fliperama com personagens do jogo, cutscene do Jorge | Claude | em andamento (pedido de 26/11) |
 | Nikolas (`nikolas-fx.js`): aura por fase, catarro, onda verde de catarro na fase 4, pão podre com fumaça e transição de fase longa (3,6 s); casas da favela com interior e moradores (`favela-casas.js`); fundos novos da oficina, lanchonete e açude (`lugares-fundos.js`) | Claude | feito (pedido de 27/11) |
 | Roblox (`roblox/`): conversor do jogo para Luau, navegador simulado, canvas em Lua, hospedeiro do Roblox | Claude | em andamento |
-| Golpes dos chefes da C1 (`golpes-chefes.js`): arte própria nos tiros e colunas, punho com braço mais fino, efeitos animados no corpo de cada chefe | Claude | feito (03/12); depois vem o fliperama futurista (`fliperama.js`) |
+| Golpes dos chefes da C1 (`golpes-chefes.js`): arte própria nos tiros e colunas, punho com braço mais fino, efeitos animados no corpo de cada chefe | Claude | feito (03/12) |
+| Fliperama neon futurista (`fliperama.js`, `fliperama.css`): telas, botões e os 11 minijogos redesenhados em pixel neon | Claude | feito (03/12) |
 | Batalhas criativas da Conquista (`combate-chefes.js`, `fases.js`): Tonhão virou perseguição de motos | ChatGPT | feito; se for fazer outra, avise aqui qual vilão |
 | — livre — | ChatGPT | escreva aqui o que vai pegar |
 
@@ -602,4 +603,17 @@ Escreva sempre no fim, com data, quem é e o que fez ou vai fazer.
     - O laser do Kaique substitui a linha de mira genérica dele (`GolpesChefes.mira`); os outros mantêm a linha.
   - **Dano, tempos e velocidades não mudaram.** Os chefes da Conquista (`e.conquista`, ChatGPT) não são tocados.
   - O `game.js` marca `dono` e `golpe` nos tiros e perigos novos; o `nikolas-fx.js` expõe `geo` (corpo e boca).
-
+- **2026-12-03 · Claude:** **Fliperama com visual neon futurista em pixel** (`fliperama.js`, `fliperama.css`).
+  - Só mudou o desenho: regras, pontos, controles, save (`daroca-fliperama-v1`), online e modo TV continuam iguais.
+  - **Kit neon** no começo do arquivo: paleta `NE`, `neon(cor)` (acende uma cor), `alfa`, `chanfro` (cantos em degrau),
+    `luz` (miolo com halo), `lampadas` (letreiro), `cenaSynth` (céu, sol listrado, morros, cidade e grade em perspectiva,
+    com cache por opção), `lua` e `crt` (linhas de varredura e cantos escuros por cima de tudo).
+    - `txt`, `frame` e `button` foram trocados: as cores quentes antigas viram cores frias (`COR_TXT`), molduras e
+      botões ficaram chanfrados, com brilho. O quadro branco do QR code do modo TV continua branco.
+  - **Menu em 6 colunas** (`COLS`): os 11 jogos cabem sem o Igor ficar atrás do botão SAIR; cima e baixo pulam 6.
+  - **Cada jogo** ganhou um tema neon com a mesma geometria: minhoca na grade, pongue com rede ciano, caderno
+    holográfico, cabo de guerra no pôr do sol synthwave, chuva de chinelo na cidade de noite, galo que vira nascer do
+    sol no COCORICÓ!, memória com chip DR no verso, tiro ao alvo no açude de noite, pista neon, morro neon com gosma
+    roxa e a feira neon do Igor.
+  - Modo TV: os quadros dos jogadores saíram de cima do QR code. Ícone novo do Igor no menu.
+  - Testado: 60 quadros por segundo no celular deitado, sem erros no console. Cache do `sw.js`: `v4.5.4-neon1`.

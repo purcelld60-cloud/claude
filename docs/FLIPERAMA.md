@@ -78,3 +78,16 @@ Acrescente um objeto na lista `GAMES` em `dist/fliperama.js`, ou chame `Fliperam
 ```
 
 Para desenhar o ícone no menu, acrescente um caso em `gameIcon`. Os sons (`sfx('pick')`, `'hit'`, `'win'` e outros) são sintetizados e não precisam de arquivo.
+
+### Visual neon
+
+O fliperama tem visual neon futurista em pixel. Para um jogo novo combinar com os outros, use o kit que fica no começo de `dist/fliperama.js`:
+
+- `NE`: paleta (`noite`, `painel`, `ciano`, `magenta`, `amarelo`, `laranja`, `lima`, `vermelho`, `roxo`, `tinta`, `branco`);
+- `luz(g, x, y, w, h, cor)`: retângulo aceso com halo;
+- `neon(cor)`: deixa qualquer cor saturada como tubo de neon;
+- `alfa(cor, a)`: a mesma cor com transparência;
+- `cenaSynth(g, st.t, { h, cidade, manha, sol, grade, montes })`: fundo pronto com céu, sol listrado, morros, cidade e chão de grade;
+- `lua(g, x, y, r)`: lua cheia em pixel.
+
+Textos, molduras e botões (`txt`, `frame`, `button`) já saem no estilo neon, e a tela de tubo (`crt`) é desenhada por cima de tudo.
