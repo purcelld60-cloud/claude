@@ -53,7 +53,7 @@ Antes de começar, rode `git fetch` e veja o que mudou nas duas branches. Se for
 | Fliperama neon futurista (`fliperama.js`, `fliperama.css`): telas, botões e os 11 minijogos redesenhados em pixel neon | Claude | feito (03/12) |
 | Impacto nos golpes dos inimigos (`impactos.js`) e golpes sem formato de caixa (`golpes.js`, `golpes-chefes.js`); na C2 só a aura da zona e do aviso em `campanha2/efeitos-chefes.js` | Claude | feito (04/12) |
 | Sala do TI da escola com o Heyber e o traje DA ROÇA GAMER (`sala-ti.js` novo, `art.js`, `visual.js`, `activities.js`, `game.js`, `campanha2/personagens.js`); lápis do Marco roxos | Claude | feito (04/12) |
-| Fliperama: menu virou um salão andável (`fliperama.js`); depois, reformular os 11 jogos | Claude | salão feito (04/12); jogos em andamento |
+| Fliperama: salão andável, os 11 jogos reformulados, abertura em pixels com música, controles de celular e Igor redesenhado pixel por pixel (`fliperama.js`, `fliperama.css`) | Claude | feito (04/12) |
 | Batalhas criativas da Conquista (`combate-chefes.js`, `fases.js`): Tonhão virou perseguição de motos | ChatGPT | feito; se for fazer outra, avise aqui qual vilão |
 | — livre — | ChatGPT | escreva aqui o que vai pegar |
 
@@ -678,3 +678,18 @@ Escreva sempre no fim, com data, quem é e o que fez ou vai fazer.
   - Correção: o primeiro quadro podia ter tempo negativo (carimbo do quadro antes de `performance.now()`).
   - `Fliperama.debug().salao` mostra posição, câmera e estações (usado nos testes). Versão `fliperama.js?v=salao1`,
     cache `v4.5.6-salao1`.
+- **2026-12-04 · Claude:** **Os 11 jogos do fliperama reformulados, abertura, celular e Igor em pixel** (`fliperama.js`, `fliperama.css`,
+  `docs/FLIPERAMA.md`).
+  - Jogos: mecânicas novas em todos (combo, ondas, chefes, eventos, itens, setas, superpuxão etc.), com o kit `FX` de
+    impacto (faíscas, anéis, estrelas, tremor e clarão). Ids, saves (`daroca-fliperama-v1`), controles, online e TV iguais;
+    as medalhas foram ajustadas aos pontos novos. Detalhes na tabela de `docs/FLIPERAMA.md`.
+  - Correções de entrada: apertos de seta eram apagados antes do `update` do jogo (a minhoca não virava e o cursor da
+    memória não andava) e a tela de modo contava a mesma seta duas vezes.
+  - Abertura: ao entrar no fliperama, pixels neon cobrem a tela de cima para baixo com música e revelam o salão
+    (`abreVeu`, `fechaVeu`, `desenhaVeu`; sons novos `abertura`, `boom` e `zap`).
+  - Celular: rótulo do que cada botão faz (`TOQUE`), botão A+B no cabo de guerra, arrastar o dedo no pingue-pongue,
+    Quebra-Caderno e corrida, botões meio transparentes com o celular deitado. Testado no iPhone 13 emulado, deitado e em pé.
+  - Igor Comilão: a feira virou a cantina da escola da luta com o Igor (placas, balcões de inox, geladeira, relógio), cada
+    comida tem o seu desenho (`comidaPx`) e o Igor foi redesenhado pixel por pixel no visual da campanha, em camadas RLE
+    (`IGOR_PX`, paleta `IGOR_PAL`/`IGOR_BRAVO`), com cabeça encostada nos ombros, colete, crachá, barriga e braço que estica.
+  - Versão `fliperama.js?v=jogos1` e `fliperama.css?v=jogos1`, cache `v4.5.6-jogos1`.

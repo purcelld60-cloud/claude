@@ -27,21 +27,40 @@ Enquanto o fliperama está aberto, a campanha fica parada e o cronômetro não c
 
 | Jogo | Inspirado em | Sozinho | Dupla |
 | --- | --- | --- | --- |
-| Minhoca do Cafezal | cobrinha | come café, cresce e foge do milho dourado | contra: quem bater primeiro perde |
-| Pingue-Pongue do Pátio | pong | contra o Nikolas até 7 | contra, até 7 |
-| Quebra-Caderno | quebra-blocos | 4 cadernos que se repetem cada vez mais rápido; itens lápis, borracha, cola e coração | juntos: duas réguas e vidas em comum |
-| Cabo de Guerra | apertar rápido | melhor de 3 contra o Nikolas | contra, melhor de 3 |
-| Chuva de Chinelo | desviar | sobreviva e pegue açaí | juntos: pontos somados, coração revive o parceiro |
-| Reflexo do Galo | reflexo | 5 rodadas, com sons falsos para enganar | contra: vence quem fizer 3 |
-| Memória da Feira | jogo da memória | 10 pares; menos jogadas e tempo dão mais pontos, com bônus de sequência | contra, em turnos: acertou, joga de novo |
-| Tiro ao Alvo no Açude | tiro ao alvo | 60 s; lata, balão, pato e galinha dourada; a vaca tira pontos | contra: cada um com sua mira |
-| Corrida da Estradinha | corrida | estrada de terra vista de cima; turbo gasta gás, galões reabastecem | contra: estradas iguais lado a lado, chegada em 2500 m |
-| Subida do Morro | plataforma | pule de laje em laje antes da lama subir; telhas quebram e varais andam | juntos: vidas em comum, quem cai volta ao lado do parceiro |
-| Igor Comilão | achar e entregar (referência ao Igor da campanha) | 75 s para catar comida nas bancas da feira e enfiar na boca do Igor; combo por entregas seguidas; meia, pedra e pimenta deixam ele bravo; a barriga esvazia | juntos: todo mundo alimenta o mesmo Igor |
+| Minhoca do Cafezal | cobrinha | café com COMBO até x5; a cada 6 grãos vem uma colheita nova com pedras e tocas de tatu; pimenta (rápida, pontos x2), expresso (tudo devagar) e milho dourado | contra: quem bater primeiro perde |
+| Pingue-Pongue do Pátio | pong | contra o Nikolas até 7; CORTADA em chamas com A na hora certa; itens no meio da mesa; bônus de rally | contra, até 7 |
+| Quebra-Caderno | quebra-blocos | páginas com COMBO até x5; tinteiro explode as vizinhas; a cada 4 cadernos vem a PROVA (chefe que joga tinta e trava a régua); lápis laser, borracha, cola, régua grande e coração | juntos: duas réguas, vidas em comum |
+| Cabo de Guerra | apertar rápido | A e B alternados; círculo verde dobra o puxão; SETA na tela dá PUXÃO para quem acertar primeiro; FORÇA cheia + A e B juntos = SUPERPUXÃO; melhor de 3 | contra, melhor de 3 |
+| Chuva de Chinelo | desviar | ondas (chuva fina, fila, teleguiado, tempestade) e o CHINELÃO da mãe; B arranca atravessando chinelo; passar raspando dá +15; chinelo voador se pula com A | juntos: pontos somados, coração revive o parceiro |
+| Reflexo do Galo | reflexo | 5 rodadas; algumas pedem uma SETA em vez do A; abaixo de 250 ms é RAIO (+100); galinha, pato e o galo que estufa o peito e não canta enganam | contra: vence quem fizer 3 |
+| Memória da Feira | jogo da memória | 90 s; pares seguidos dão SEQUÊNCIA; par da LUPA mostra tudo, par do RELÓGIO dá +10 s; 3 erros seguidos e a galinha troca duas cartas | contra, em turnos; RELÓGIO dá VEZ DUPLA |
+| Tiro ao Alvo no Açude | tiro ao alvo | 60 s; SÉRIE até x5; patos voando, balões de ouro; eventos aos 45, 30 e 15 s; a vaca tira 30 e zera a série | contra: cada um com sua mira e sua série |
+| Corrida da Estradinha | corrida | lama escorrega, rampa faz voar, fichas valem pontos, turbo gasta gás e galões reabastecem | contra: estradas iguais lado a lado, chegada em 2500 m |
+| Subida do Morro | plataforma | mola, tênis de pulo duplo, pombos (pise em cima: +30); a cada 50 m a lama baixa um pouco | juntos: vidas em comum, quem cai volta ao lado do parceiro |
+| Igor Comilão | achar e entregar (referência ao Igor da campanha) | 75 s na cantina da escola: pegue o lanche nos balcões e leve à boca do Igor; o balão mostra o pedido (vale o dobro); CHUVA DE PASTEL do teto; meia, pedra e pimenta deixam ele bravo; a barriga esvazia | juntos: todo mundo alimenta o mesmo Igor |
+
+Os jogos têm efeitos de impacto (faíscas, anéis, estrelas, tela tremendo e clarão) feitos pelo kit `FX` em `dist/fliperama.js`. Os efeitos guardam só números no estado da partida, então funcionam também no online e no MODO TV.
+
+### Igor em pixel art
+
+O Igor do minigame é desenhado pixel por pixel, no visual dele na campanha: careca com brilho, sobrancelha grossa, barba castanha, colete cinza aberto, crachá de fiscal do lanche e a barriga de fora. Ele fica na tabela `IGOR_PX`, em camadas (`corpo`, `barriga`, `cracha`, `cabeca`, `bracoE`, `bracoD`, `estica`) e partes trocáveis (olhos, pupila, piscada, sobrancelhas, testa e quatro bocas). Cada camada é uma grade de letras em RLE: cada letra é uma cor de `IGOR_PAL`, o número depois dela diz quantas vezes ela se repete, `.` é transparente e `/` muda de linha. Quando o Igor fica bravo, as cores de pele trocam pelas de `IGOR_BRAVO`. Cada camada é pintada uma vez numa tela pequena e depois só copiada.
+
+Ele olha para a comida, levanta a sobrancelha, abre a boca, baba e estica o braço quando alguém chega perto; mastiga e balança a barriga quando come; fica vermelho, solta fumaça e range os dentes quando come coisa ruim; e a barriga ronca quando a fome está baixa.
 
 No celular, as cartas da memória e os alvos do tiro também podem ser tocados direto na tela.
 
 Cada jogo mostra regras e controles antes de começar e de novo na contagem regressiva. Depois vêm o placar, as medalhas (bronze, prata e ouro no modo sozinho) e as fichas. O ranking guarda os 5 melhores com iniciais de 3 letras, no estilo fliperama; nos jogos de dupla "contra", ele conta as vitórias de cada um.
+
+## Abertura
+
+Ao entrar no fliperama vindo da campanha ou do menu, uma tela de pixels neon cobre tudo de cima para baixo com uma musiquinha de fliperama e depois revela o salão também de cima para baixo. Ela não aparece ao voltar da TV nem quando o jogo pede `semTransicao`. O código fica em `abreVeu()`, `fechaVeu()` e `desenhaVeu()`.
+
+## No celular
+
+- Direcional à esquerda e A e B à direita. Em cima de cada botão aparece o que ele faz naquele jogo (PULA, ATIRA, PUXA...). A lista fica em `TOQUE`.
+- No Cabo de Guerra aparece também o botão A+B, para o SUPERPUXÃO.
+- Pingue-pongue, Quebra-Caderno e Corrida aceitam arrastar o dedo na tela: a raquete, a régua ou o carro seguem o dedo. Em dupla, a metade esquerda é do P1 e a direita do P2. No pingue-pongue e no Quebra-Caderno, encostar o dedo também aperta A.
+- Com o celular deitado, os botões ficam meio transparentes para não esconder o jogo. Em pé, aparece a dica para deitar o celular.
 
 ## Online (Fase 7)
 
