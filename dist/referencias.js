@@ -187,6 +187,7 @@
   /* ---------- a cutscene da referência ---------- */
   function tocar(id) {
     const ref = porId[id]; if (!ref || aberta) return false;
+    montar(); // o estilo da tela vem junto com o botão; o link ?referencia= abre antes de qualquer botão aparecer
     if (!registrar(ref)) { console.warn('Referência sem cutscene:', id, window.Roteiro?.errors?.()); return false; }
     const R = window.Roteiro;
     esconder();

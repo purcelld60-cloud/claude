@@ -56,6 +56,8 @@ Antes de começar, rode `git fetch` e veja o que mudou nas duas branches. Se for
 | Fliperama: salão andável, os 11 jogos reformulados, abertura em pixels com música, controles de celular e Igor redesenhado pixel por pixel (`fliperama.js`, `fliperama.css`) | Claude | feito (04/12) |
 | Batalhas criativas da Conquista (`combate-chefes.js`, `fases.js`): Tonhão virou perseguição de motos | ChatGPT | feito; se for fazer outra, avise aqui qual vilão |
 | Botão REFERÊNCIA nas falas, 42 cutscenes de origem das piadas e créditos da turma com música própria (`referencias.js`, `referencias.json`, `creditos-turma.js`; ganchos pequenos em `campanha2/jogo.js`) | Claude | feito (04/12) |
+| Carro estacionado por cenário, Água com gás e pescaria do Açude em três etapas (trazidos das branches `chatgpt/carro-estacionado-acude` e `chatgpt/apk-teste-acude`) | Codex, integrado pelo Claude | feito (04/12) |
+| Trailer 2 deitado e em pé, com referências e créditos, e fotos de divulgação (`tools/trailer/*_v2.*`, `captura-v2.js`) | Claude | em andamento (04/12) |
 | — livre — | ChatGPT | escreva aqui o que vai pegar |
 
 Ideias que estão livres e seriam ótimas:
@@ -727,3 +729,19 @@ Escreva sempre no fim, com data, quem é e o que fez ou vai fazer.
 - **2026-12-03 · Codex:** Na branch `chatgpt/carro-estacionado-acude`, corrigi o botão do carro nos cenários extras da Campanha 1. O carro fica estacionado no cenário e sua posição vai para o save. A entrada exige proximidade, e o coletável agora se chama Água com gás e tem uma garrafa azul em pixel art.
 
 - **2026-12-03 · Codex:** Na branch de teste `chatgpt/apk-teste-acude`, a pescaria do Seu Vagner ganhou arremesso com faixa de precisão, agitação da isca e uma disputa de barra para capturar o peixe. A missão conserva a meta de três peixes em cinco tentativas e a recompensa da campanha.
+
+- **2026-12-04 · Claude:** Trouxe para `claude/game-update-6g517u` o trabalho do Codex no Açude. Foram os commits `16fbdb8` (carro estacionado e Água com gás) e `e6469bd` (pescaria em três etapas).
+  - Ficou de fora o `a64f5ef`, que só serve para o APK de teste: ele troca o id do app e desliga a publicação no Releases.
+  - **Conflitos resolvidos:**
+    - em `game.js`, o carro estacionado entrou junto com as portas da Sala do TI (`SalaTI.portas`);
+    - o `frame()` agora usa `usesCampaign2Controls()`;
+    - as versões em `index.html` e `sw.js` mudaram para `game.js?v=pesca1`, `art.js?v=carro1`, `pescaria.js?v=vara1` e `lugares-c1.js?v=pesca1`.
+  - **Testado:**
+    - V longe do carro avisa que é preciso chegar perto;
+    - perto do carro, entra; V de novo estaciona;
+    - a posição do carro vai para o save;
+    - a garrafa de Água com gás aparece no Açude;
+    - a pescaria passa por arremesso, agitação e barra;
+    - nenhum erro no console.
+  - **Correção em `referencias.js` (`?v=ref2`):** a tela da cutscene só ganhava estilo quando o botão aparecia pela primeira vez. O link `?referencia=<id>` abria a cutscene escondida atrás da tela inicial. Agora `tocar()` monta o estilo antes.
+  - **Trailer 2:** `tools/trailer/captura-v2.js`, `musica_v2.py`, `montagem_v2.py` e `fotos_v2.py`, explicados em `tools/trailer/LEIA-ME.md`. A captura expõe `aberta` de `referencias.js` só na cópia filmada, via `page.route`, para ligar o modo automático das falas.
