@@ -1,0 +1,7566 @@
+{
+ "versao": 1,
+ "sobre": "Referências: as piadas da turma e a cutscene de como cada uma nasceu. Formato em docs/REFERENCIAS.md.",
+ "referencias": [
+  {
+   "id": "reeis",
+   "titulo": "OOO REEEIS",
+   "resumo": "O grito do Menezes no vídeo da Copa do Mundo da escola, quando o Reis deu um drible.",
+   "quem": [
+    "^(gabriel )?re+i+s\\b",
+    "^reis\\b"
+   ],
+   "palavras": [
+    "re{3,}i+s",
+    "\\bo+h*\\s+re+i+s\\b",
+    "opes\\w*\\s+re+i+s"
+   ],
+   "roteiro": {
+    "cenas": [
+     {
+      "cenario": "quadra",
+      "hora": 15,
+      "duracao": 3.6,
+      "camera": {
+       "de": {
+        "x": 1500,
+        "y": 420,
+        "zoom": 1.0
+       },
+       "para": {
+        "x": 1700,
+        "y": 420,
+        "zoom": 1.15
+       },
+       "tempo": 3.4
+      },
+      "atores": [
+       {
+        "quem": "reeis",
+        "x": 1660,
+        "olhando": 1
+       },
+       {
+        "quem": "mota",
+        "x": 1800,
+        "olhando": -1
+       },
+       {
+        "quem": "menezes",
+        "x": 1450,
+        "olhando": 1,
+        "anim": "celular"
+       }
+      ],
+      "efeitos": [
+       "memoria",
+       {
+        "tipo": "entrada",
+        "dur": 0.8
+       },
+       {
+        "tipo": "cartao",
+        "texto": "COMO NASCEU",
+        "sub": "OOO REEEIS",
+        "t": 0.3,
+        "dur": 2.7
+       }
+      ],
+      "sons": [
+       {
+        "som": "plim",
+        "t": 0.3
+       }
+      ]
+     },
+     {
+      "cenario": "quadra",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 1640,
+        "y": 420,
+        "zoom": 1.35
+       },
+       "para": {
+        "x": 1720,
+        "y": 420,
+        "zoom": 1.45
+       },
+       "tempo": 7
+      },
+      "atores": [
+       {
+        "quem": "menezes",
+        "x": 1470,
+        "olhando": 1,
+        "anim": "celular"
+       },
+       {
+        "quem": "caleb",
+        "x": 1730,
+        "olhando": -1,
+        "anim": "pulando"
+       },
+       {
+        "quem": "reeis",
+        "x": 1540,
+        "anim": "correndo",
+        "ate": 1880,
+        "tempo": [
+         0.6,
+         2.6
+        ],
+        "pulo": 26
+       }
+      ],
+      "falas": [
+       {
+        "quem": "narrador",
+        "texto": "Copa do Mundo da escola. O Menezes (o dono deste jogo) gravava o jogo da sala dele: a sala do Reis, do Da Roça e dos caras."
+       },
+       {
+        "quem": "narrador",
+        "texto": "Aí o Reis deu um drible muito massa..."
+       },
+       {
+        "quem": "menezes",
+        "texto": "OPESTEEE REEEIS!!!"
+       }
+      ],
+      "efeitos": [
+       {
+        "tipo": "ref_rec",
+        "t": 0,
+        "inicio": 41
+       },
+       {
+        "tipo": "texto",
+        "texto": "DRIBLE!",
+        "t": 2.2,
+        "x": 560,
+        "y": 160,
+        "cor": "#ffd23a",
+        "dur": 1.6
+       }
+      ],
+      "sons": [
+       {
+        "som": "whoosh",
+        "t": 1.2
+       },
+       {
+        "som": "impacto",
+        "t": 2.3
+       }
+      ]
+     },
+     {
+      "cenario": "escola",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 3060,
+        "y": 420,
+        "zoom": 1.4
+       },
+       "para": {
+        "x": 3080,
+        "y": 420,
+        "zoom": 1.5
+       },
+       "tempo": 8
+      },
+      "atores": [
+       {
+        "quem": "menezes",
+        "x": 2980,
+        "olhando": 1,
+        "anim": "celular"
+       }
+      ],
+      "falas": [
+       {
+        "quem": "narrador",
+        "texto": "Ele mandou os vídeos pra turma. Todo mundo ouviu o grito... e ninguém parou mais de rir."
+       }
+      ],
+      "efeitos": [
+       {
+        "tipo": "chat",
+        "titulo": "TURMA",
+        "x": 700,
+        "t": 0.2,
+        "mensagens": [
+         {
+          "de": "Menezes",
+          "texto": "os vídeos do jogo de hoje",
+          "eu": true,
+          "t": 0
+         },
+         {
+          "de": "Da Roça",
+          "texto": "KKKKKKK o grito no final",
+          "t": 1.2
+         },
+         {
+          "de": "Reis",
+          "texto": "OPESTEEE REEEIS kkkk",
+          "t": 2.2
+         },
+         {
+          "de": "Mota",
+          "texto": "manda de novo",
+          "t": 3.2
+         }
+        ]
+       }
+      ],
+      "sons": [
+       {
+        "som": "plim",
+        "t": 0.3
+       },
+       {
+        "som": "plim",
+        "t": 1.5
+       },
+       {
+        "som": "plim",
+        "t": 2.5
+       }
+      ]
+     },
+     {
+      "cenario": "patio",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 1900,
+        "y": 420,
+        "zoom": 1.15
+       },
+       "para": {
+        "x": 1900,
+        "y": 420,
+        "zoom": 1.3
+       },
+       "tempo": 8
+      },
+      "atores": [
+       {
+        "quem": "daroca",
+        "x": 1760,
+        "olhando": 1,
+        "anim": "pulando"
+       },
+       {
+        "quem": "reeis",
+        "x": 1860,
+        "olhando": 1,
+        "anim": "pulando"
+       },
+       {
+        "quem": "menezes",
+        "x": 1960,
+        "olhando": -1,
+        "anim": "pulando"
+       },
+       {
+        "quem": "mota",
+        "x": 2060,
+        "olhando": -1,
+        "anim": "pulando"
+       },
+       {
+        "quem": "aica",
+        "x": 1660,
+        "olhando": 1,
+        "anim": "pulando"
+       },
+       {
+        "quem": "kaua",
+        "x": 2150,
+        "olhando": -1,
+        "anim": "pulando"
+       }
+      ],
+      "falas": [
+       {
+        "quem": "menezes",
+        "texto": "OOO REEEIS! OPESTYY DA ROÇA! E O RATOOOO!"
+       },
+       {
+        "quem": "reeis",
+        "texto": "OHHHH REEEEIS!"
+       },
+       {
+        "quem": "narrador",
+        "texto": "Virou o grito da turma. Hoje a escola toda conhece o OPESTII REEEIS."
+       }
+      ],
+      "efeitos": [
+       "confete"
+      ],
+      "sons": [
+       {
+        "som": "fanfarra",
+        "t": 0.3
+       }
+      ]
+     }
+    ]
+   },
+   "rosto": [
+    "reeis",
+    "menezes"
+   ]
+  },
+  {
+   "id": "opesty",
+   "titulo": "OPESTY",
+   "resumo": "O grito da Aica numa comemoração, no primeiro ano dela na escola.",
+   "quem": [
+    "^aica\\b"
+   ],
+   "palavras": [
+    "\\bop+e+s+t"
+   ],
+   "roteiro": {
+    "cenas": [
+     {
+      "cenario": "patio",
+      "hora": 15,
+      "duracao": 3.6,
+      "camera": {
+       "de": {
+        "x": 1700,
+        "y": 420,
+        "zoom": 1.0
+       },
+       "para": {
+        "x": 1900,
+        "y": 420,
+        "zoom": 1.15
+       },
+       "tempo": 3.4
+      },
+      "atores": [
+       {
+        "quem": "aica",
+        "x": 1880,
+        "olhando": 1
+       }
+      ],
+      "efeitos": [
+       "memoria",
+       {
+        "tipo": "entrada",
+        "dur": 0.8
+       },
+       {
+        "tipo": "cartao",
+        "texto": "COMO NASCEU",
+        "sub": "OPESTY",
+        "t": 0.3,
+        "dur": 2.7
+       }
+      ],
+      "sons": [
+       {
+        "som": "plim",
+        "t": 0.3
+       }
+      ]
+     },
+     {
+      "cenario": "patio",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 1880,
+        "y": 420,
+        "zoom": 1.4
+       },
+       "para": {
+        "x": 1900,
+        "y": 420,
+        "zoom": 1.5
+       },
+       "tempo": 6
+      },
+      "atores": [
+       {
+        "quem": "aica",
+        "x": 1640,
+        "anim": "andando",
+        "ate": 1860,
+        "tempo": [
+         0.2,
+         2
+        ]
+       },
+       {
+        "quem": "giselle",
+        "x": 1960,
+        "olhando": -1
+       },
+       {
+        "quem": "eloisa",
+        "x": 2040,
+        "olhando": -1
+       },
+       {
+        "quem": "rayssa",
+        "x": 2120,
+        "olhando": -1
+       }
+      ],
+      "falas": [
+       {
+        "quem": "narrador",
+        "texto": "Este ano a Aica chegou na escola pela primeira vez... e logo fez um monte de amigos."
+       },
+       {
+        "quem": "aica",
+        "texto": "Oi, gente!",
+        "emocao": "friend"
+       },
+       {
+        "quem": "giselle",
+        "texto": "Aff, veyr, ela é muito legal!"
+       }
+      ],
+      "efeitos": [
+       "memoria",
+       "vinheta"
+      ]
+     },
+     {
+      "cenario": "patio",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 1900,
+        "y": 420,
+        "zoom": 1.25
+       },
+       "para": {
+        "x": 1900,
+        "y": 420,
+        "zoom": 1.4
+       },
+       "tempo": 6
+      },
+      "atores": [
+       {
+        "quem": "aica",
+        "x": 1860,
+        "olhando": 1,
+        "anim": "pulando"
+       },
+       {
+        "quem": "giselle",
+        "x": 1960,
+        "olhando": -1,
+        "anim": "pulando"
+       },
+       {
+        "quem": "menezes",
+        "x": 1760,
+        "olhando": 1
+       },
+       {
+        "quem": "daroca",
+        "x": 2060,
+        "olhando": -1
+       },
+       {
+        "quem": "reeis",
+        "x": 2140,
+        "olhando": -1
+       }
+      ],
+      "falas": [
+       {
+        "quem": "narrador",
+        "texto": "Numa comemoração, ela soltou um grito..."
+       },
+       {
+        "quem": "aica",
+        "texto": "OPEEEESTIIIIIIIII!"
+       },
+       {
+        "quem": "narrador",
+        "texto": "Todo mundo riu. E começou a repetir a partir daí."
+       }
+      ],
+      "efeitos": [
+       "memoria",
+       "vinheta",
+       "confete"
+      ],
+      "sons": [
+       {
+        "som": "fanfarra",
+        "t": 0.2
+       }
+      ]
+     },
+     {
+      "cenario": "quadra",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 1700,
+        "y": 420,
+        "zoom": 1.3
+       },
+       "para": {
+        "x": 1720,
+        "y": 420,
+        "zoom": 1.4
+       },
+       "tempo": 6
+      },
+      "atores": [
+       {
+        "quem": "menezes",
+        "x": 1620,
+        "olhando": 1,
+        "anim": "pulando"
+       },
+       {
+        "quem": "daroca",
+        "x": 1740,
+        "olhando": -1
+       },
+       {
+        "quem": "reeis",
+        "x": 1830,
+        "olhando": -1
+       }
+      ],
+      "falas": [
+       {
+        "quem": "daroca",
+        "texto": "OPESTIII!"
+       },
+       {
+        "quem": "menezes",
+        "texto": "OPEESTY DA ROÇA!"
+       },
+       {
+        "quem": "narrador",
+        "texto": "Depois o Menezes juntou o OPESTY com o grito da Copa. Nasceu o OPESTY REEEIS."
+       }
+      ],
+      "sons": [
+       {
+        "som": "risada",
+        "t": 0.4
+       }
+      ]
+     }
+    ]
+   },
+   "rosto": [
+    "aica"
+   ]
+  },
+  {
+   "id": "poudiam",
+   "titulo": "POUDIAAAM",
+   "resumo": "O jeito do Da Roça de falar 'podre'.",
+   "quem": [],
+   "palavras": [
+    "pou+d+i",
+    "\\bpody\\b"
+   ],
+   "roteiro": {
+    "cenas": [
+     {
+      "cenario": "escola",
+      "hora": 15,
+      "duracao": 3.6,
+      "camera": {
+       "de": {
+        "x": 600,
+        "y": 420,
+        "zoom": 1.0
+       },
+       "para": {
+        "x": 700,
+        "y": 420,
+        "zoom": 1.15
+       },
+       "tempo": 3.4
+      },
+      "atores": [
+       {
+        "quem": "daroca",
+        "x": 650,
+        "olhando": 1
+       },
+       {
+        "quem": "menezes",
+        "x": 770,
+        "olhando": -1
+       }
+      ],
+      "efeitos": [
+       "memoria",
+       {
+        "tipo": "entrada",
+        "dur": 0.8
+       },
+       {
+        "tipo": "cartao",
+        "texto": "COMO NASCEU",
+        "sub": "POUDIAAAM",
+        "t": 0.3,
+        "dur": 2.7
+       }
+      ],
+      "sons": [
+       {
+        "som": "plim",
+        "t": 0.3
+       }
+      ]
+     },
+     {
+      "cenario": "escola",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 700,
+        "y": 420,
+        "zoom": 1.5
+       },
+       "para": {
+        "x": 710,
+        "y": 420,
+        "zoom": 1.6
+       },
+       "tempo": 6
+      },
+      "atores": [
+       {
+        "quem": "daroca",
+        "x": 650,
+        "olhando": 1
+       },
+       {
+        "quem": "menezes",
+        "x": 770,
+        "olhando": -1
+       }
+      ],
+      "falas": [
+       {
+        "quem": "daroca",
+        "texto": "Menezes, tu é podre."
+       },
+       {
+        "quem": "daroca",
+        "texto": "Não... pior. Tu é POUDIAMMM!"
+       },
+       {
+        "quem": "menezes",
+        "texto": "POUDIAMMM?! Isso nem existe, Da Roça!",
+        "emocao": "taunted"
+       },
+       {
+        "quem": "narrador",
+        "texto": "Vem de 'podre', só que falado do jeito engraçado do Da Roça. É assim que ele chama o Menezes."
+       }
+      ]
+     },
+     {
+      "cenario": "escola",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 700,
+        "y": 420,
+        "zoom": 1.5
+       },
+       "para": {
+        "x": 700,
+        "y": 420,
+        "zoom": 1.7
+       },
+       "tempo": 6
+      },
+      "atores": [
+       {
+        "quem": "daroca",
+        "x": 650,
+        "olhando": 1,
+        "anim": "raiva"
+       },
+       {
+        "quem": "menezes",
+        "x": 770,
+        "olhando": -1,
+        "anim": "raiva"
+       }
+      ],
+      "falas": [
+       {
+        "quem": "menezes",
+        "texto": "Tu que é POUDIAMMM!"
+       },
+       {
+        "quem": "narrador",
+        "texto": "E a turma ri e fica com raiva ao mesmo tempo. Virou o POUDIAAAM do jogo."
+       }
+      ],
+      "efeitos": [
+       {
+        "tipo": "texto",
+        "texto": "POUDIAMMM!",
+        "t": 0.4,
+        "x": 480,
+        "y": 150,
+        "cor": "#9bc53d",
+        "dur": 1.6
+       }
+      ],
+      "sons": [
+       {
+        "som": "risada",
+        "t": 0.3
+       }
+      ]
+     }
+    ]
+   },
+   "rosto": [
+    "daroca",
+    "menezes"
+   ]
+  },
+  {
+   "id": "pegou_ar",
+   "titulo": "PEGOU AR",
+   "resumo": "Ficar com raiva por causa de alguma coisa. Começou com o Da Roça.",
+   "quem": [],
+   "palavras": [
+    "\\bpeg(ou|a|ar|ando|aram|uei)\\s+ar\\b"
+   ],
+   "roteiro": {
+    "cenas": [
+     {
+      "cenario": "patio",
+      "hora": 15,
+      "duracao": 3.6,
+      "camera": {
+       "de": {
+        "x": 1700,
+        "y": 420,
+        "zoom": 1.0
+       },
+       "para": {
+        "x": 1900,
+        "y": 420,
+        "zoom": 1.15
+       },
+       "tempo": 3.4
+      },
+      "atores": [
+       {
+        "quem": "daroca",
+        "x": 1900,
+        "olhando": 1
+       }
+      ],
+      "efeitos": [
+       {
+        "tipo": "entrada",
+        "dur": 0.8
+       },
+       {
+        "tipo": "cartao",
+        "texto": "COMO NASCEU",
+        "sub": "PEGOU AR",
+        "t": 0.3,
+        "dur": 2.7
+       }
+      ],
+      "sons": [
+       {
+        "som": "plim",
+        "t": 0.3
+       }
+      ]
+     },
+     {
+      "cenario": "patio",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 1900,
+        "y": 420,
+        "zoom": 1.4
+       },
+       "para": {
+        "x": 1910,
+        "y": 420,
+        "zoom": 1.5
+       },
+       "tempo": 6
+      },
+      "atores": [
+       {
+        "quem": "reeis",
+        "x": 1780,
+        "olhando": 1
+       },
+       {
+        "quem": "daroca",
+        "x": 1900,
+        "olhando": -1
+       },
+       {
+        "quem": "kaua",
+        "x": 2010,
+        "olhando": -1
+       },
+       {
+        "quem": "menezes",
+        "x": 2100,
+        "olhando": -1
+       }
+      ],
+      "falas": [
+       {
+        "quem": "reeis",
+        "texto": "Ô Da Roça, esse chapéu é de palha ou de capim?"
+       },
+       {
+        "quem": "kaua",
+        "texto": "Ummhumhumm..."
+       },
+       {
+        "quem": "daroca",
+        "texto": "PARA COM ISSO!",
+        "emocao": "taunted"
+       }
+      ]
+     },
+     {
+      "cenario": "patio",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 1900,
+        "y": 420,
+        "zoom": 1.6
+       },
+       "para": {
+        "x": 1900,
+        "y": 420,
+        "zoom": 1.8
+       },
+       "tempo": 4
+      },
+      "atores": [
+       {
+        "quem": "daroca",
+        "x": 1900,
+        "olhando": -1,
+        "anim": "raiva+tremendo"
+       },
+       {
+        "quem": "menezes",
+        "x": 2040,
+        "olhando": -1,
+        "anim": "exclama"
+       }
+      ],
+      "falas": [
+       {
+        "quem": "menezes",
+        "texto": "Ihhh... DA ROÇA PEGOU AR!"
+       },
+       {
+        "quem": "narrador",
+        "texto": "'Pegar ar' é ficar com raiva por causa de alguma coisa. Quando a turma zoa o Da Roça e ele fica bravo, ele pegou ar."
+       }
+      ],
+      "efeitos": [
+       {
+        "tipo": "tremer",
+        "t": 0.2,
+        "forca": 4,
+        "dur": 0.6
+       }
+      ],
+      "sons": [
+       {
+        "som": "impacto",
+        "t": 0.2
+       }
+      ]
+     },
+     {
+      "cenario": "escola",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 3100,
+        "y": 420,
+        "zoom": 1.4
+       },
+       "para": {
+        "x": 3110,
+        "y": 420,
+        "zoom": 1.5
+       },
+       "tempo": 6
+      },
+      "atores": [
+       {
+        "quem": "kaique",
+        "x": 3060,
+        "olhando": 1,
+        "anim": "raiva"
+       },
+       {
+        "quem": "menezes",
+        "x": 3180,
+        "olhando": -1
+       }
+      ],
+      "falas": [
+       {
+        "quem": "menezes",
+        "texto": "Pegou ar também!"
+       },
+       {
+        "quem": "narrador",
+        "texto": "Depois a turma passou a falar isso de qualquer pessoa que fica com ódio."
+       }
+      ]
+     }
+    ]
+   },
+   "rosto": [
+    "daroca"
+   ]
+  },
+  {
+   "id": "teketeke",
+   "titulo": "TEKETEKETEKE",
+   "resumo": "O dia em que o sofá fez barulho na casa do Menezes e o Da Roça gaguejou.",
+   "quem": [],
+   "palavras": [
+    "teke"
+   ],
+   "roteiro": {
+    "cenas": [
+     {
+      "fundo": "ref_sala_casa",
+      "hora": 15,
+      "duracao": 3.6,
+      "camera": {
+       "de": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.0
+       },
+       "para": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.1
+       },
+       "tempo": 3.4
+      },
+      "atores": [
+       {
+        "quem": "menezes",
+        "x": 430,
+        "olhando": 1
+       },
+       {
+        "quem": "daroca",
+        "x": 560,
+        "olhando": -1
+       }
+      ],
+      "efeitos": [
+       "memoria",
+       {
+        "tipo": "entrada",
+        "dur": 0.8
+       },
+       {
+        "tipo": "cartao",
+        "texto": "COMO NASCEU",
+        "sub": "TEKETEKETEKE",
+        "t": 0.3,
+        "dur": 2.7
+       }
+      ],
+      "sons": [
+       {
+        "som": "plim",
+        "t": 0.3
+       }
+      ]
+     },
+     {
+      "fundo": "ref_sala_casa",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.25
+       },
+       "para": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.3
+       },
+       "tempo": 6
+      },
+      "atores": [
+       {
+        "quem": "menezes",
+        "x": 430,
+        "olhando": 1
+       },
+       {
+        "quem": "daroca",
+        "x": 560,
+        "olhando": -1
+       }
+      ],
+      "falas": [
+       {
+        "quem": "narrador",
+        "texto": "Um dia o Da Roça foi na casa do Menezes. O Menezes sentou no sofá... e o sofá fez barulho de peido."
+       },
+       {
+        "quem": "menezes",
+        "texto": "Da Roça... tu PEIDOU?"
+       },
+       {
+        "quem": "daroca",
+        "texto": "N-n-não! F-foi o s-so... te... teke... teketeketeke!",
+        "emocao": "embarrassed"
+       }
+      ],
+      "efeitos": [
+       "memoria",
+       "vinheta",
+       {
+        "tipo": "texto",
+        "texto": "PRRRT!",
+        "t": 1.2,
+        "x": 380,
+        "y": 250,
+        "cor": "#7ac943",
+        "dur": 1.8
+       }
+      ]
+     },
+     {
+      "fundo": "ref_sala_casa",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.4
+       },
+       "para": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.5
+       },
+       "tempo": 4
+      },
+      "atores": [
+       {
+        "quem": "menezes",
+        "x": 430,
+        "olhando": 1,
+        "anim": "pulando"
+       },
+       {
+        "quem": "daroca",
+        "x": 560,
+        "olhando": -1,
+        "anim": "raiva"
+       }
+      ],
+      "falas": [
+       {
+        "quem": "narrador",
+        "texto": "Era pra sair 'foi o sofá'. Saiu teketeketeke."
+       },
+       {
+        "quem": "menezes",
+        "texto": "TEKETEKETEKE! Kkkkkk!"
+       },
+       {
+        "quem": "narrador",
+        "texto": "Desde então, toda vez que o Da Roça gagueja, o Menezes solta um TEKETEKETEKE. E ele fica com raiva."
+       }
+      ],
+      "efeitos": [
+       {
+        "tipo": "texto",
+        "texto": "TEKETEKETEKE!",
+        "t": 0.3,
+        "x": 480,
+        "y": 160,
+        "cor": "#ffd23a",
+        "dur": 2.2
+       }
+      ],
+      "sons": [
+       {
+        "som": "risada",
+        "t": 0.3
+       }
+      ]
+     }
+    ]
+   },
+   "rosto": [
+    "daroca",
+    "menezes"
+   ]
+  },
+  {
+   "id": "ravid",
+   "titulo": "Ó PRA RAVID FALANDO SOZINHO",
+   "resumo": "O dia da atividade em que o Menezes olhou pra trás e viu o Ravid conversando sozinho.",
+   "quem": [
+    "^ravid\\b"
+   ],
+   "palavras": [
+    "falando sozinho",
+    "com a parede",
+    "parede (escuta|tem historia)",
+    "monologo"
+   ],
+   "roteiro": {
+    "cenas": [
+     {
+      "fundo": "sala_aula",
+      "hora": 15,
+      "duracao": 3.6,
+      "camera": {
+       "de": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.22
+       },
+       "para": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.28
+       },
+       "tempo": 8
+      },
+      "atores": [
+       {
+        "quem": "menezes",
+        "x": 330,
+        "olhando": 1
+       },
+       {
+        "quem": "ravid",
+        "x": 600,
+        "olhando": 1
+       },
+       {
+        "quem": "giselle",
+        "x": 740,
+        "olhando": 1
+       }
+      ],
+      "efeitos": [
+       "memoria",
+       {
+        "tipo": "entrada",
+        "dur": 0.8
+       },
+       {
+        "tipo": "cartao",
+        "texto": "COMO NASCEU",
+        "sub": "Ó PRA RAVID FALANDO SOZINHO",
+        "t": 0.3,
+        "dur": 2.7
+       }
+      ],
+      "sons": [
+       {
+        "som": "plim",
+        "t": 0.3
+       }
+      ]
+     },
+     {
+      "fundo": "sala_aula",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.22
+       },
+       "para": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.28
+       },
+       "tempo": 8
+      },
+      "atores": [
+       {
+        "quem": "menezes",
+        "x": 330,
+        "olhando": 1
+       },
+       {
+        "quem": "ravid",
+        "x": 600,
+        "olhando": 1
+       },
+       {
+        "quem": "giselle",
+        "x": 740,
+        "olhando": 1
+       }
+      ],
+      "falas": [
+       {
+        "quem": "narrador",
+        "texto": "Dia de atividade. A sala toda quietinha, fazendo a prova."
+       },
+       {
+        "quem": "ravid",
+        "texto": "...e aí eu falei pra ele: não, mas escuta, escuta..."
+       },
+       {
+        "quem": "ravid",
+        "texto": "...é, é isso mesmo. Concordo com você."
+       },
+       {
+        "quem": "narrador",
+        "texto": "A pessoa mais perto dele nem estava olhando pra ele."
+       }
+      ],
+      "efeitos": [
+       "memoria",
+       "vinheta"
+      ]
+     },
+     {
+      "fundo": "sala_aula",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.35
+       },
+       "para": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.45
+       },
+       "tempo": 4
+      },
+      "atores": [
+       {
+        "quem": "menezes",
+        "x": 360,
+        "olhando": 1,
+        "anim": "exclama"
+       },
+       {
+        "quem": "ravid",
+        "x": 600,
+        "olhando": 1,
+        "anim": "pergunta"
+       },
+       {
+        "quem": "giselle",
+        "x": 740,
+        "olhando": -1
+       }
+      ],
+      "falas": [
+       {
+        "quem": "menezes",
+        "texto": "Ó PRA RAVID FALANDO SOZINHO!"
+       },
+       {
+        "quem": "narrador",
+        "texto": "A sala inteira riu. E a piada ficou: no jogo, o Ravid conversa com a parede."
+       }
+      ],
+      "efeitos": [
+       {
+        "tipo": "texto",
+        "texto": "KKKKKKK",
+        "t": 0.5,
+        "x": 640,
+        "y": 140,
+        "cor": "#ffd23a",
+        "dur": 2
+       }
+      ],
+      "sons": [
+       {
+        "som": "risada",
+        "t": 0.4
+       }
+      ]
+     }
+    ]
+   },
+   "rosto": [
+    "ravid"
+   ]
+  },
+  {
+   "id": "gilo",
+   "titulo": "SEU GILÓ HOMI",
+   "resumo": "O bordão do Dedé quando alguém mente: 'que mentira, véi'.",
+   "quem": [
+    "^dede\\b"
+   ],
+   "palavras": [
+    "\\bgilo\\b"
+   ],
+   "roteiro": {
+    "cenas": [
+     {
+      "cenario": "patio",
+      "hora": 15,
+      "duracao": 3.6,
+      "camera": {
+       "de": {
+        "x": 1700,
+        "y": 420,
+        "zoom": 1.0
+       },
+       "para": {
+        "x": 1900,
+        "y": 420,
+        "zoom": 1.15
+       },
+       "tempo": 3.4
+      },
+      "atores": [
+       {
+        "quem": "dede",
+        "x": 1790,
+        "olhando": 1
+       },
+       {
+        "quem": "menezes",
+        "x": 2010,
+        "olhando": -1
+       }
+      ],
+      "efeitos": [
+       {
+        "tipo": "entrada",
+        "dur": 0.8
+       },
+       {
+        "tipo": "cartao",
+        "texto": "COMO NASCEU",
+        "sub": "SEU GILÓ HOMI",
+        "t": 0.3,
+        "dur": 2.7
+       }
+      ],
+      "sons": [
+       {
+        "som": "plim",
+        "t": 0.3
+       }
+      ]
+     },
+     {
+      "cenario": "patio",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 1900,
+        "y": 420,
+        "zoom": 1.3
+       },
+       "para": {
+        "x": 1900,
+        "y": 420,
+        "zoom": 1.3
+       },
+       "tempo": 1
+      },
+      "atores": [
+       {
+        "quem": "dede",
+        "x": 1790,
+        "olhando": 1
+       },
+       {
+        "quem": "menezes",
+        "x": 2010,
+        "olhando": -1
+       }
+      ],
+      "falas": [
+       {
+        "quem": "narrador",
+        "texto": "Intervalo. Pingue-pongue valendo a honra."
+       },
+       {
+        "quem": "menezes",
+        "texto": "Tá 11 a 0 pra mim, Dedé. Perdeu."
+       },
+       {
+        "quem": "dede",
+        "texto": "SEU GILÓ HOMI!",
+        "emocao": "taunted"
+       },
+       {
+        "quem": "narrador",
+        "texto": "'Seu Giló Homi' é o que o Dedé fala quando alguém inventa uma coisa que tá na cara que é mentira. Quer dizer: 'que mentira, véi'."
+       }
+      ],
+      "efeitos": [
+       {
+        "tipo": "ref_pingpong",
+        "x": 480,
+        "y": 446,
+        "largura": 230
+       }
+      ],
+      "sons": [
+       {
+        "som": "plim",
+        "t": 0.4
+       },
+       {
+        "som": "plim",
+        "t": 1.2
+       }
+      ]
+     },
+     {
+      "cenario": "patio",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 1900,
+        "y": 420,
+        "zoom": 1.3
+       },
+       "para": {
+        "x": 1900,
+        "y": 420,
+        "zoom": 1.3
+       },
+       "tempo": 1
+      },
+      "atores": [
+       {
+        "quem": "dede",
+        "x": 1790,
+        "olhando": 1,
+        "anim": "raiva"
+       },
+       {
+        "quem": "menezes",
+        "x": 2010,
+        "olhando": -1,
+        "anim": "pulando"
+       }
+      ],
+      "falas": [
+       {
+        "quem": "menezes",
+        "texto": "Agora tá 15 a 0."
+       },
+       {
+        "quem": "dede",
+        "texto": "SEU GILÓ HOMIIIII!"
+       },
+       {
+        "quem": "narrador",
+        "texto": "No pingue-pongue do intervalo, a turma inventa o placar errado só pra ouvir ele falar de novo."
+       }
+      ],
+      "efeitos": [
+       {
+        "tipo": "ref_pingpong",
+        "x": 480,
+        "y": 446,
+        "largura": 230
+       },
+       {
+        "tipo": "texto",
+        "texto": "PLACAR: 15 x 0 ?!",
+        "t": 0.3,
+        "x": 480,
+        "y": 120,
+        "cor": "#f6f6f0",
+        "dur": 2
+       }
+      ],
+      "sons": [
+       {
+        "som": "risada",
+        "t": 1
+       }
+      ]
+     }
+    ]
+   },
+   "rosto": [
+    "dede"
+   ]
+  },
+  {
+   "id": "aff",
+   "titulo": "AFF VEYR JURO",
+   "resumo": "O ditado de menina e as fofoqueiras da Casa de Rayssa.",
+   "quem": [
+    "^(eloisa|giselle|rayssa|ana laura)\\b"
+   ],
+   "palavras": [
+    "\\baf+s?\\b",
+    "\\bveyr\\b"
+   ],
+   "roteiro": {
+    "cenas": [
+     {
+      "cenario": "rayssa",
+      "hora": 15,
+      "duracao": 3.6,
+      "camera": {
+       "de": {
+        "x": 800,
+        "y": 420,
+        "zoom": 1.0
+       },
+       "para": {
+        "x": 900,
+        "y": 420,
+        "zoom": 1.15
+       },
+       "tempo": 3.4
+      },
+      "atores": [
+       {
+        "quem": "eloisa",
+        "x": 800,
+        "olhando": 1
+       },
+       {
+        "quem": "giselle",
+        "x": 880,
+        "olhando": -1
+       },
+       {
+        "quem": "rayssa",
+        "x": 960,
+        "olhando": -1
+       }
+      ],
+      "efeitos": [
+       {
+        "tipo": "entrada",
+        "dur": 0.8
+       },
+       {
+        "tipo": "cartao",
+        "texto": "COMO NASCEU",
+        "sub": "AFF VEYR JURO",
+        "t": 0.3,
+        "dur": 2.7
+       }
+      ],
+      "sons": [
+       {
+        "som": "plim",
+        "t": 0.3
+       }
+      ]
+     },
+     {
+      "cenario": "rayssa",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 900,
+        "y": 420,
+        "zoom": 1.4
+       },
+       "para": {
+        "x": 910,
+        "y": 420,
+        "zoom": 1.5
+       },
+       "tempo": 6
+      },
+      "atores": [
+       {
+        "quem": "eloisa",
+        "x": 780,
+        "olhando": 1
+       },
+       {
+        "quem": "giselle",
+        "x": 860,
+        "olhando": 1
+       },
+       {
+        "quem": "rayssa",
+        "x": 960,
+        "olhando": -1
+       },
+       {
+        "quem": "analaura",
+        "x": 1040,
+        "olhando": -1
+       }
+      ],
+      "falas": [
+       {
+        "quem": "eloisa",
+        "texto": "Aff, veyr... juro que vi o Arthur no pátio de novo."
+       },
+       {
+        "quem": "giselle",
+        "texto": "Juro?!"
+       },
+       {
+        "quem": "rayssa",
+        "texto": "Aff, veyr. Juro."
+       },
+       {
+        "quem": "narrador",
+        "texto": "'Aff veyr juro' é ditado de menina: vem no começo de quase toda frase."
+       }
+      ]
+     },
+     {
+      "cenario": "rayssa",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 900,
+        "y": 420,
+        "zoom": 1.5
+       },
+       "para": {
+        "x": 920,
+        "y": 420,
+        "zoom": 1.6
+       },
+       "tempo": 6
+      },
+      "atores": [
+       {
+        "quem": "eloisa",
+        "x": 780,
+        "olhando": 1,
+        "anim": "exclama"
+       },
+       {
+        "quem": "giselle",
+        "x": 860,
+        "olhando": 1,
+        "anim": "exclama"
+       },
+       {
+        "quem": "rayssa",
+        "x": 960,
+        "olhando": -1,
+        "anim": "exclama"
+       },
+       {
+        "quem": "analaura",
+        "x": 1040,
+        "olhando": -1,
+        "anim": "pergunta"
+       }
+      ],
+      "falas": [
+       {
+        "quem": "analaura",
+        "texto": "Gente... vocês souberam?"
+       },
+       {
+        "quem": "narrador",
+        "texto": "E as meninas da Casa de Rayssa são as fofoqueiras da turma: toda notícia passa por elas primeiro."
+       }
+      ],
+      "efeitos": [
+       "vinheta"
+      ]
+     }
+    ]
+   },
+   "rosto": [
+    "eloisa",
+    "giselle"
+   ]
+  },
+  {
+   "id": "bestaiado",
+   "titulo": "SE PASSOU / BESTAIADO",
+   "resumo": "As gírias do próprio Arthur.",
+   "quem": [
+    "^arthur\\b"
+   ],
+   "palavras": [
+    "se passou",
+    "bestaiad",
+    "se toca\\b"
+   ],
+   "roteiro": {
+    "cenas": [
+     {
+      "cenario": "patio",
+      "hora": 15,
+      "duracao": 3.6,
+      "camera": {
+       "de": {
+        "x": 1300,
+        "y": 420,
+        "zoom": 1.0
+       },
+       "para": {
+        "x": 1500,
+        "y": 420,
+        "zoom": 1.15
+       },
+       "tempo": 3.4
+      },
+      "atores": [
+       {
+        "quem": "arthur",
+        "x": 1450,
+        "olhando": 1
+       }
+      ],
+      "efeitos": [
+       {
+        "tipo": "entrada",
+        "dur": 0.8
+       },
+       {
+        "tipo": "cartao",
+        "texto": "COMO NASCEU",
+        "sub": "SE PASSOU / BESTAIADO",
+        "t": 0.3,
+        "dur": 2.7
+       }
+      ],
+      "sons": [
+       {
+        "som": "plim",
+        "t": 0.3
+       }
+      ]
+     },
+     {
+      "cenario": "patio",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 1500,
+        "y": 420,
+        "zoom": 1.45
+       },
+       "para": {
+        "x": 1510,
+        "y": 420,
+        "zoom": 1.55
+       },
+       "tempo": 6
+      },
+      "atores": [
+       {
+        "quem": "arthur",
+        "x": 1440,
+        "olhando": 1
+       },
+       {
+        "quem": "menezes",
+        "x": 1580,
+        "olhando": -1
+       }
+      ],
+      "falas": [
+       {
+        "quem": "menezes",
+        "texto": "Arthur, pega o lanche pra mim?"
+       },
+       {
+        "quem": "arthur",
+        "texto": "Tu se passou, bestaiado? Se toca!"
+       },
+       {
+        "quem": "narrador",
+        "texto": "'Se passou' e 'bestaiado' são gírias do próprio Arthur: é o jeito dele de falar."
+       }
+      ]
+     },
+     {
+      "cenario": "patio",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 1500,
+        "y": 420,
+        "zoom": 1.3
+       },
+       "para": {
+        "x": 1500,
+        "y": 420,
+        "zoom": 1.4
+       },
+       "tempo": 6
+      },
+      "atores": [
+       {
+        "quem": "arthur",
+        "x": 1440,
+        "olhando": 1,
+        "anim": "pergunta"
+       },
+       {
+        "quem": "aica",
+        "x": 1580,
+        "olhando": -1
+       },
+       {
+        "quem": "giselle",
+        "x": 1660,
+        "olhando": -1
+       }
+      ],
+      "falas": [
+       {
+        "quem": "aica",
+        "texto": "Arthur se passou, bestaiado!"
+       },
+       {
+        "quem": "arthur",
+        "texto": "Ei! Essa gíria é MINHA!",
+        "emocao": "taunted"
+       },
+       {
+        "quem": "narrador",
+        "texto": "A turma pegou as gírias dele. No jogo, as meninas usam todas contra ele."
+       }
+      ]
+     }
+    ]
+   },
+   "rosto": [
+    "arthur"
+   ]
+  },
+  {
+   "id": "iraci",
+   "titulo": "IRACI",
+   "resumo": "Um nome que o Kaique não suporta ouvir. Foi o Da Roça que descobriu.",
+   "quem": [],
+   "palavras": [
+    "\\biraci\\b"
+   ],
+   "roteiro": {
+    "cenas": [
+     {
+      "cenario": "escola",
+      "hora": 15,
+      "duracao": 3.6,
+      "camera": {
+       "de": {
+        "x": 2900,
+        "y": 420,
+        "zoom": 1.0
+       },
+       "para": {
+        "x": 3100,
+        "y": 420,
+        "zoom": 1.15
+       },
+       "tempo": 3.4
+      },
+      "atores": [
+       {
+        "quem": "daroca",
+        "x": 3020,
+        "olhando": 1
+       },
+       {
+        "quem": "menezes",
+        "x": 3140,
+        "olhando": -1
+       }
+      ],
+      "efeitos": [
+       {
+        "tipo": "entrada",
+        "dur": 0.8
+       },
+       {
+        "tipo": "cartao",
+        "texto": "COMO NASCEU",
+        "sub": "IRACI",
+        "t": 0.3,
+        "dur": 2.7
+       }
+      ],
+      "sons": [
+       {
+        "som": "plim",
+        "t": 0.3
+       }
+      ]
+     },
+     {
+      "cenario": "escola",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 3080,
+        "y": 420,
+        "zoom": 1.6
+       },
+       "para": {
+        "x": 3080,
+        "y": 420,
+        "zoom": 1.7
+       },
+       "tempo": 6
+      },
+      "atores": [
+       {
+        "quem": "daroca",
+        "x": 3020,
+        "olhando": 1
+       },
+       {
+        "quem": "menezes",
+        "x": 3140,
+        "olhando": -1
+       }
+      ],
+      "falas": [
+       {
+        "quem": "narrador",
+        "texto": "Um dia o Da Roça descobriu um nome que o Kaique não suporta ouvir."
+       },
+       {
+        "quem": "daroca",
+        "texto": "Psiu... descobri o nome que deixa o Kaique doido..."
+       },
+       {
+        "quem": "menezes",
+        "texto": "Qual?!"
+       },
+       {
+        "quem": "daroca",
+        "texto": "...IRACI."
+       }
+      ],
+      "efeitos": [
+       "vinheta"
+      ]
+     },
+     {
+      "cenario": "escola",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 3140,
+        "y": 420,
+        "zoom": 1.35
+       },
+       "para": {
+        "x": 3150,
+        "y": 420,
+        "zoom": 1.45
+       },
+       "tempo": 4
+      },
+      "atores": [
+       {
+        "quem": "daroca",
+        "x": 3020,
+        "olhando": 1
+       },
+       {
+        "quem": "menezes",
+        "x": 3120,
+        "olhando": 1,
+        "anim": "pulando"
+       },
+       {
+        "quem": "kaique",
+        "x": 3340,
+        "anim": "andando+raiva",
+        "ate": 3240,
+        "tempo": [
+         0.2,
+         1
+        ]
+       }
+      ],
+      "falas": [
+       {
+        "quem": "menezes",
+        "texto": "IRACI!"
+       },
+       {
+        "quem": "kaique",
+        "texto": "NÃO. FALA. ESSE. NOME.",
+        "emocao": "taunted"
+       },
+       {
+        "quem": "narrador",
+        "texto": "O Da Roça contou pros amigos. Agora basta falar IRACI perto do Kaique pra ele pegar ar."
+       }
+      ],
+      "efeitos": [
+       {
+        "tipo": "tremer",
+        "t": 1.2,
+        "forca": 5,
+        "dur": 0.7
+       }
+      ],
+      "sons": [
+       {
+        "som": "impacto",
+        "t": 1.2
+       }
+      ]
+     }
+    ]
+   },
+   "rosto": [
+    "kaique",
+    "daroca"
+   ]
+  },
+  {
+   "id": "kaique",
+   "titulo": "KAIQUE E A BOLA DO INTERVALO",
+   "resumo": "O Kaique recolhe a bola antes de o intervalo acabar.",
+   "quem": [
+    "^kaique\\b"
+   ],
+   "palavras": [],
+   "roteiro": {
+    "cenas": [
+     {
+      "cenario": "quadra",
+      "hora": 15,
+      "duracao": 3.6,
+      "camera": {
+       "de": {
+        "x": 1500,
+        "y": 420,
+        "zoom": 1.0
+       },
+       "para": {
+        "x": 1700,
+        "y": 420,
+        "zoom": 1.15
+       },
+       "tempo": 3.4
+      },
+      "atores": [
+       {
+        "quem": "mota",
+        "x": 1640,
+        "olhando": 1,
+        "anim": "correndo"
+       },
+       {
+        "quem": "daroca",
+        "x": 1760,
+        "olhando": -1
+       }
+      ],
+      "efeitos": [
+       {
+        "tipo": "entrada",
+        "dur": 0.8
+       },
+       {
+        "tipo": "cartao",
+        "texto": "COMO NASCEU",
+        "sub": "KAIQUE E A BOLA DO INTERVALO",
+        "t": 0.3,
+        "dur": 2.7
+       }
+      ],
+      "sons": [
+       {
+        "som": "plim",
+        "t": 0.3
+       }
+      ]
+     },
+     {
+      "cenario": "quadra",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 1720,
+        "y": 420,
+        "zoom": 1.35
+       },
+       "para": {
+        "x": 1730,
+        "y": 420,
+        "zoom": 1.45
+       },
+       "tempo": 6
+      },
+      "atores": [
+       {
+        "quem": "mota",
+        "x": 1640,
+        "olhando": 1
+       },
+       {
+        "quem": "daroca",
+        "x": 1760,
+        "olhando": -1
+       },
+       {
+        "quem": "kaique",
+        "x": 1960,
+        "anim": "andando",
+        "ate": 1840,
+        "tempo": [
+         0.3,
+         1.4
+        ]
+       }
+      ],
+      "falas": [
+       {
+        "quem": "kaique",
+        "texto": "Acabou! Me dá essa bola, pivete!"
+       },
+       {
+        "quem": "mota",
+        "texto": "O INTERVALO NEM ACABOU, KAIQUE!"
+       },
+       {
+        "quem": "narrador",
+        "texto": "Depois do intervalo, o Kaique recolhe a bola de futebol e as outras coisas... só que ele toma antes do intervalo acabar."
+       }
+      ],
+      "efeitos": [
+       {
+        "tipo": "texto",
+        "texto": "O INTERVALO AINDA NÃO ACABOU",
+        "t": 0.2,
+        "x": 480,
+        "y": 110,
+        "cor": "#f6f6f0",
+        "dur": 3,
+        "tamanho": 18
+       }
+      ]
+     },
+     {
+      "cenario": "quadra",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 1720,
+        "y": 420,
+        "zoom": 1.5
+       },
+       "para": {
+        "x": 1730,
+        "y": 420,
+        "zoom": 1.6
+       },
+       "tempo": 4
+      },
+      "atores": [
+       {
+        "quem": "mota",
+        "x": 1640,
+        "olhando": 1,
+        "anim": "raiva"
+       },
+       {
+        "quem": "daroca",
+        "x": 1760,
+        "olhando": 1,
+        "anim": "raiva"
+       },
+       {
+        "quem": "kaique",
+        "x": 1840,
+        "olhando": 1,
+        "anim": "andando",
+        "ate": 2100,
+        "tempo": [
+         0.4,
+         2.4
+        ]
+       }
+      ],
+      "falas": [
+       {
+        "quem": "narrador",
+        "texto": "E a turma fica cheia de ódio. No jogo, ele virou o fiscal que manda todo mundo voltar pra sala."
+       }
+      ]
+     }
+    ]
+   },
+   "rosto": [
+    "kaique"
+   ]
+  },
+  {
+   "id": "fortalece",
+   "titulo": "FORTALECE O PAI",
+   "resumo": "O Igor come demais: qualquer lanche, ele pede.",
+   "quem": [
+    "^igor\\b"
+   ],
+   "palavras": [
+    "fortalece"
+   ],
+   "roteiro": {
+    "cenas": [
+     {
+      "cenario": "escola",
+      "hora": 15,
+      "duracao": 3.6,
+      "camera": {
+       "de": {
+        "x": 2900,
+        "y": 420,
+        "zoom": 1.0
+       },
+       "para": {
+        "x": 3100,
+        "y": 420,
+        "zoom": 1.15
+       },
+       "tempo": 3.4
+      },
+      "atores": [
+       {
+        "quem": "igor",
+        "x": 3170,
+        "olhando": -1
+       }
+      ],
+      "efeitos": [
+       {
+        "tipo": "entrada",
+        "dur": 0.8
+       },
+       {
+        "tipo": "cartao",
+        "texto": "COMO NASCEU",
+        "sub": "FORTALECE O PAI",
+        "t": 0.3,
+        "dur": 2.7
+       }
+      ],
+      "sons": [
+       {
+        "som": "plim",
+        "t": 0.3
+       }
+      ]
+     },
+     {
+      "cenario": "escola",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 3100,
+        "y": 420,
+        "zoom": 1.5
+       },
+       "para": {
+        "x": 3110,
+        "y": 420,
+        "zoom": 1.6
+       },
+       "tempo": 6
+      },
+      "atores": [
+       {
+        "quem": "daroca",
+        "x": 3040,
+        "olhando": 1
+       },
+       {
+        "quem": "igor",
+        "x": 3240,
+        "anim": "andando",
+        "ate": 3160,
+        "tempo": [
+         0.2,
+         1
+        ],
+        "emocao": "greed"
+       }
+      ],
+      "falas": [
+       {
+        "quem": "igor",
+        "texto": "Opa! Isso aí é lanche? Fortalece o pai!",
+        "emocao": "greed"
+       },
+       {
+        "quem": "daroca",
+        "texto": "Igor, tu acabou de comer!"
+       },
+       {
+        "quem": "igor",
+        "texto": "Aquilo foi o aperitivo. FORTALECE O PAI!",
+        "emocao": "greed"
+       }
+      ]
+     },
+     {
+      "cenario": "escola",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 3100,
+        "y": 420,
+        "zoom": 1.3
+       },
+       "para": {
+        "x": 3100,
+        "y": 420,
+        "zoom": 1.4
+       },
+       "tempo": 4
+      },
+      "atores": [
+       {
+        "quem": "daroca",
+        "x": 3040,
+        "olhando": 1,
+        "anim": "suor"
+       },
+       {
+        "quem": "igor",
+        "x": 3160,
+        "olhando": -1,
+        "anim": "coracao",
+        "emocao": "greed"
+       }
+      ],
+      "falas": [
+       {
+        "quem": "narrador",
+        "texto": "O Igor come demais. Qualquer lanche que aparece, ele chega pedindo: fortalece o pai!"
+       },
+       {
+        "quem": "narrador",
+        "texto": "No jogo, ele é o fiscal do lanche. E no fliperama tem até o Igor Comilão."
+       }
+      ]
+     }
+    ]
+   },
+   "rosto": [
+    "igor"
+   ]
+  },
+  {
+   "id": "sarue",
+   "titulo": "SARUÊ",
+   "resumo": "Umas garotas disseram que o Marco parecia um filhote de saruê.",
+   "quem": [
+    "^marco\\b"
+   ],
+   "palavras": [
+    "\\bsarue\\b"
+   ],
+   "roteiro": {
+    "cenas": [
+     {
+      "cenario": "patio",
+      "hora": 15,
+      "duracao": 3.6,
+      "camera": {
+       "de": {
+        "x": 2100,
+        "y": 420,
+        "zoom": 1.0
+       },
+       "para": {
+        "x": 2300,
+        "y": 420,
+        "zoom": 1.15
+       },
+       "tempo": 3.4
+      },
+      "atores": [
+       {
+        "quem": "marco",
+        "x": 2240,
+        "olhando": 1
+       }
+      ],
+      "efeitos": [
+       "memoria",
+       {
+        "tipo": "entrada",
+        "dur": 0.8
+       },
+       {
+        "tipo": "cartao",
+        "texto": "COMO NASCEU",
+        "sub": "SARUÊ",
+        "t": 0.3,
+        "dur": 2.7
+       }
+      ],
+      "sons": [
+       {
+        "som": "plim",
+        "t": 0.3
+       }
+      ]
+     },
+     {
+      "cenario": "patio",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 2320,
+        "y": 420,
+        "zoom": 1.45
+       },
+       "para": {
+        "x": 2330,
+        "y": 420,
+        "zoom": 1.55
+       },
+       "tempo": 6
+      },
+      "atores": [
+       {
+        "quem": "marco",
+        "x": 2240,
+        "olhando": 1
+       },
+       {
+        "quem": "giselle",
+        "x": 2380,
+        "olhando": -1
+       },
+       {
+        "quem": "eloisa",
+        "x": 2450,
+        "olhando": -1
+       }
+      ],
+      "falas": [
+       {
+        "quem": "narrador",
+        "texto": "Ano passado, umas garotas olharam pro Marco e falaram uma coisa..."
+       },
+       {
+        "quem": "giselle",
+        "texto": "Gente... o Marco parece um filhote de saruê!"
+       },
+       {
+        "quem": "eloisa",
+        "texto": "Aff, veyr! Parece MESMO!"
+       }
+      ],
+      "efeitos": [
+       "memoria",
+       "vinheta"
+      ]
+     },
+     {
+      "cenario": "patio",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 2300,
+        "y": 420,
+        "zoom": 1.3
+       },
+       "para": {
+        "x": 2300,
+        "y": 420,
+        "zoom": 1.45
+       },
+       "tempo": 4
+      },
+      "atores": [
+       {
+        "quem": "marco",
+        "x": 2240,
+        "olhando": 1,
+        "anim": "raiva"
+       },
+       {
+        "quem": "reeis",
+        "x": 2100,
+        "olhando": 1,
+        "anim": "pulando"
+       },
+       {
+        "quem": "menezes",
+        "x": 2380,
+        "olhando": -1,
+        "anim": "pulando"
+       }
+      ],
+      "falas": [
+       {
+        "quem": "reeis",
+        "texto": "SARUÊÊÊ!"
+       },
+       {
+        "quem": "marco",
+        "texto": "NÃO. ME. CHAMA. DE. SARUÊ!",
+        "emocao": "taunted"
+       },
+       {
+        "quem": "narrador",
+        "texto": "A turma ouviu e nunca mais esqueceu. Virou apelido. No jogo, pisar no SARUÊ deixa o Marco furioso."
+       }
+      ],
+      "efeitos": [
+       "memoria",
+       "vinheta",
+       {
+        "tipo": "tremer",
+        "t": 0.3,
+        "forca": 4,
+        "dur": 0.6
+       }
+      ],
+      "sons": [
+       {
+        "som": "risada",
+        "t": 0.2
+       }
+      ]
+     }
+    ]
+   },
+   "rosto": [
+    "marco"
+   ]
+  },
+  {
+   "id": "sixseven",
+   "titulo": "SIX SEVEN",
+   "resumo": "Meme do mundo todo que a turma repetia e o Marco desenhava.",
+   "quem": [
+    "^marco\\b"
+   ],
+   "palavras": [
+    "six\\W*seven",
+    "\\b67\\b",
+    "seis sete"
+   ],
+   "roteiro": {
+    "cenas": [
+     {
+      "fundo": "sala_aula",
+      "hora": 15,
+      "duracao": 3.6,
+      "camera": {
+       "de": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.22
+       },
+       "para": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.28
+       },
+       "tempo": 8
+      },
+      "atores": [
+       {
+        "quem": "marco",
+        "x": 640,
+        "olhando": -1
+       }
+      ],
+      "efeitos": [
+       {
+        "tipo": "entrada",
+        "dur": 0.8
+       },
+       {
+        "tipo": "cartao",
+        "texto": "COMO NASCEU",
+        "sub": "SIX SEVEN",
+        "t": 0.3,
+        "dur": 2.7
+       }
+      ],
+      "sons": [
+       {
+        "som": "plim",
+        "t": 0.3
+       }
+      ]
+     },
+     {
+      "fundo": "sala_aula",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.22
+       },
+       "para": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.28
+       },
+       "tempo": 8
+      },
+      "atores": [
+       {
+        "quem": "menezes",
+        "x": 300,
+        "olhando": 1,
+        "anim": "mao"
+       },
+       {
+        "quem": "reeis",
+        "x": 420,
+        "olhando": 1,
+        "anim": "mao"
+       },
+       {
+        "quem": "marco",
+        "x": 640,
+        "olhando": -1
+       }
+      ],
+      "falas": [
+       {
+        "quem": "menezes",
+        "texto": "SIX..."
+       },
+       {
+        "quem": "reeis",
+        "texto": "...SEVEN!"
+       },
+       {
+        "quem": "narrador",
+        "texto": "'Six Seven' é um meme do mundo inteiro. A turma repetia o dia todo."
+       }
+      ]
+     },
+     {
+      "fundo": "sala_aula",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.5
+       },
+       "para": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.6
+       },
+       "tempo": 5
+      },
+      "atores": [
+       {
+        "quem": "marco",
+        "x": 520,
+        "olhando": 1,
+        "anim": "brilho"
+       }
+      ],
+      "falas": [
+       {
+        "quem": "marco",
+        "texto": "(Six... seven...)"
+       },
+       {
+        "quem": "narrador",
+        "texto": "E o Marco ficava desenhando o Six Seven no caderno."
+       }
+      ],
+      "efeitos": [
+       {
+        "tipo": "texto",
+        "texto": "6",
+        "t": 0.6,
+        "x": 400,
+        "y": 200,
+        "cor": "#b56cf0",
+        "dur": 3,
+        "tamanho": 60
+       },
+       {
+        "tipo": "texto",
+        "texto": "7",
+        "t": 1.2,
+        "x": 560,
+        "y": 200,
+        "cor": "#b56cf0",
+        "dur": 3,
+        "tamanho": 60
+       }
+      ],
+      "sons": [
+       {
+        "som": "plim",
+        "t": 0.6
+       },
+       {
+        "som": "plim",
+        "t": 1.2
+       }
+      ]
+     },
+     {
+      "cenario": "caderno",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 900,
+        "y": 420,
+        "zoom": 1.0
+       },
+       "para": {
+        "x": 900,
+        "y": 420,
+        "zoom": 1.1
+       },
+       "tempo": 5
+      },
+      "atores": [
+       {
+        "quem": "giant",
+        "x": 1000,
+        "olhando": -1,
+        "escala": 0.9
+       },
+       {
+        "quem": "daroca",
+        "x": 720,
+        "olhando": 1,
+        "anim": "exclama"
+       }
+      ],
+      "falas": [
+       {
+        "quem": "narrador",
+        "texto": "Foi assim que nasceu o Colosso Six Seven, o monstro gigante do Caderno do Caos."
+       }
+      ],
+      "efeitos": [
+       {
+        "tipo": "tremer",
+        "t": 0.5,
+        "forca": 6,
+        "dur": 1
+       }
+      ],
+      "sons": [
+       {
+        "som": "trovao",
+        "t": 0.4
+       }
+      ]
+     }
+    ]
+   },
+   "rosto": [
+    "marco"
+   ]
+  },
+  {
+   "id": "batata",
+   "titulo": "NARIZ DE BATATA",
+   "resumo": "O nariz gordinho do Nikolas.",
+   "quem": [
+    "^nikolas\\b"
+   ],
+   "palavras": [
+    "batat",
+    "potato"
+   ],
+   "roteiro": {
+    "cenas": [
+     {
+      "cenario": "quadra",
+      "hora": 15,
+      "duracao": 3.6,
+      "camera": {
+       "de": {
+        "x": 1500,
+        "y": 420,
+        "zoom": 1.0
+       },
+       "para": {
+        "x": 1700,
+        "y": 420,
+        "zoom": 1.15
+       },
+       "tempo": 3.4
+      },
+      "atores": [
+       {
+        "quem": "nikolas",
+        "x": 1700,
+        "olhando": -1
+       }
+      ],
+      "efeitos": [
+       {
+        "tipo": "entrada",
+        "dur": 0.8
+       },
+       {
+        "tipo": "cartao",
+        "texto": "COMO NASCEU",
+        "sub": "NARIZ DE BATATA",
+        "t": 0.3,
+        "dur": 2.7
+       }
+      ],
+      "sons": [
+       {
+        "som": "plim",
+        "t": 0.3
+       }
+      ]
+     },
+     {
+      "cenario": "quadra",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 1700,
+        "y": 420,
+        "zoom": 1.4
+       },
+       "para": {
+        "x": 1710,
+        "y": 420,
+        "zoom": 1.5
+       },
+       "tempo": 6
+      },
+      "atores": [
+       {
+        "quem": "menezes",
+        "x": 1580,
+        "olhando": 1
+       },
+       {
+        "quem": "nikolas",
+        "x": 1700,
+        "olhando": -1
+       },
+       {
+        "quem": "reeis",
+        "x": 1820,
+        "olhando": -1
+       }
+      ],
+      "falas": [
+       {
+        "quem": "menezes",
+        "texto": "Ô BATATA!"
+       },
+       {
+        "quem": "reeis",
+        "texto": "BATATÃO!"
+       },
+       {
+        "quem": "menezes",
+        "texto": "PIPI POTATO!"
+       }
+      ]
+     },
+     {
+      "cenario": "quadra",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 1700,
+        "y": 420,
+        "zoom": 1.7
+       },
+       "para": {
+        "x": 1700,
+        "y": 420,
+        "zoom": 1.9
+       },
+       "tempo": 4
+      },
+      "atores": [
+       {
+        "quem": "menezes",
+        "x": 1580,
+        "olhando": 1
+       },
+       {
+        "quem": "nikolas",
+        "x": 1700,
+        "olhando": -1,
+        "anim": "raiva"
+       },
+       {
+        "quem": "reeis",
+        "x": 1820,
+        "olhando": -1
+       }
+      ],
+      "falas": [
+       {
+        "quem": "nikolas",
+        "texto": "É AERODINÂMICO!",
+        "emocao": "taunted"
+       },
+       {
+        "quem": "narrador",
+        "texto": "O Nikolas tem o nariz gordinho, que parece uma batata. A turma chama de Batata, Batatão e até Pipi Potato... e ele fica com muita raiva."
+       }
+      ],
+      "efeitos": [
+       {
+        "tipo": "tremer",
+        "t": 0.2,
+        "forca": 4,
+        "dur": 0.6
+       }
+      ],
+      "sons": [
+       {
+        "som": "impacto",
+        "t": 0.2
+       }
+      ]
+     }
+    ]
+   },
+   "rosto": [
+    "nikolas"
+   ]
+  },
+  {
+   "id": "ummhum",
+   "titulo": "UMMHUMHUMM",
+   "resumo": "A risada discreta da turma quando o professor está com raiva.",
+   "quem": [
+    "^kaua\\b(?!.*influ)"
+   ],
+   "palavras": [
+    "\\bu+m+h+u+m"
+   ],
+   "roteiro": {
+    "cenas": [
+     {
+      "fundo": "sala_aula",
+      "hora": 15,
+      "duracao": 3.6,
+      "camera": {
+       "de": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.22
+       },
+       "para": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.28
+       },
+       "tempo": 8
+      },
+      "atores": [
+       {
+        "quem": "kaua",
+        "x": 420,
+        "olhando": 1
+       }
+      ],
+      "efeitos": [
+       {
+        "tipo": "entrada",
+        "dur": 0.8
+       },
+       {
+        "tipo": "cartao",
+        "texto": "COMO NASCEU",
+        "sub": "UMMHUMHUMM",
+        "t": 0.3,
+        "dur": 2.7
+       }
+      ],
+      "sons": [
+       {
+        "som": "plim",
+        "t": 0.3
+       }
+      ]
+     },
+     {
+      "fundo": "sala_aula",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.22
+       },
+       "para": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.28
+       },
+       "tempo": 8
+      },
+      "atores": [
+       {
+        "quem": "daroca",
+        "x": 300,
+        "olhando": 1
+       },
+       {
+        "quem": "kaua",
+        "x": 420,
+        "olhando": 1
+       },
+       {
+        "quem": "menezes",
+        "x": 540,
+        "olhando": 1
+       },
+       {
+        "quem": "almiro",
+        "x": 730,
+        "olhando": -1,
+        "anim": "raiva"
+       }
+      ],
+      "falas": [
+       {
+        "quem": "almiro",
+        "texto": "SILÊNCIO! Quem foi que riu?!",
+        "emocao": "taunted"
+       },
+       {
+        "quem": "daroca",
+        "texto": "Ummhumhumm..."
+       },
+       {
+        "quem": "kaua",
+        "texto": "Ummhumhumm... ummhumhumm..."
+       }
+      ]
+     },
+     {
+      "fundo": "sala_aula",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.5
+       },
+       "para": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.6
+       },
+       "tempo": 6
+      },
+      "atores": [
+       {
+        "quem": "daroca",
+        "x": 360,
+        "olhando": 1,
+        "anim": "suor"
+       },
+       {
+        "quem": "kaua",
+        "x": 480,
+        "olhando": 1,
+        "anim": "suor"
+       },
+       {
+        "quem": "menezes",
+        "x": 600,
+        "olhando": 1,
+        "anim": "suor"
+       }
+      ],
+      "falas": [
+       {
+        "quem": "narrador",
+        "texto": "Quando o professor tá com raiva, ninguém ri alto. A turma ri de boca fechada: UMMHUMHUMM."
+       },
+       {
+        "quem": "narrador",
+        "texto": "Quem começou foi o Da Roça. E o Kaua faz isso direto."
+       }
+      ]
+     }
+    ]
+   },
+   "rosto": [
+    "kaua",
+    "daroca"
+   ]
+  },
+  {
+   "id": "oprai",
+   "titulo": "OPRAI",
+   "resumo": "Quer dizer 'olha pra isso'.",
+   "quem": [],
+   "palavras": [
+    "\\boprai\\b"
+   ],
+   "roteiro": {
+    "cenas": [
+     {
+      "cenario": "escola",
+      "hora": 15,
+      "duracao": 3.6,
+      "camera": {
+       "de": {
+        "x": 600,
+        "y": 420,
+        "zoom": 1.0
+       },
+       "para": {
+        "x": 700,
+        "y": 420,
+        "zoom": 1.15
+       },
+       "tempo": 3.4
+      },
+      "atores": [
+       {
+        "quem": "daroca",
+        "x": 650,
+        "olhando": 1
+       }
+      ],
+      "efeitos": [
+       {
+        "tipo": "entrada",
+        "dur": 0.8
+       },
+       {
+        "tipo": "cartao",
+        "texto": "COMO NASCEU",
+        "sub": "OPRAI",
+        "t": 0.3,
+        "dur": 2.7
+       }
+      ],
+      "sons": [
+       {
+        "som": "plim",
+        "t": 0.3
+       }
+      ]
+     },
+     {
+      "cenario": "escola",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 700,
+        "y": 420,
+        "zoom": 1.45
+       },
+       "para": {
+        "x": 710,
+        "y": 420,
+        "zoom": 1.55
+       },
+       "tempo": 6
+      },
+      "atores": [
+       {
+        "quem": "daroca",
+        "x": 640,
+        "olhando": 1,
+        "anim": "brilho"
+       },
+       {
+        "quem": "menezes",
+        "x": 770,
+        "olhando": -1
+       },
+       {
+        "quem": "reeis",
+        "x": 850,
+        "olhando": -1
+       }
+      ],
+      "falas": [
+       {
+        "quem": "daroca",
+        "texto": "Eu pulei o muro da escola de UMA vez só!"
+       },
+       {
+        "quem": "menezes",
+        "texto": "OPRAI DA ROÇA! Inventando de novo!"
+       },
+       {
+        "quem": "reeis",
+        "texto": "Oprai os cara!"
+       }
+      ]
+     },
+     {
+      "cenario": "escola",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 700,
+        "y": 420,
+        "zoom": 1.3
+       },
+       "para": {
+        "x": 700,
+        "y": 420,
+        "zoom": 1.4
+       },
+       "tempo": 6
+      },
+      "atores": [
+       {
+        "quem": "daroca",
+        "x": 640,
+        "olhando": 1,
+        "anim": "raiva"
+       },
+       {
+        "quem": "menezes",
+        "x": 770,
+        "olhando": -1,
+        "anim": "pulando"
+       },
+       {
+        "quem": "reeis",
+        "x": 850,
+        "olhando": -1,
+        "anim": "pulando"
+       }
+      ],
+      "falas": [
+       {
+        "quem": "narrador",
+        "texto": "'Oprai' quer dizer 'olha pra isso'. Quando a turma apronta, manda os outros olharem: 'oprai os cara'."
+       },
+       {
+        "quem": "narrador",
+        "texto": "E quando alguém fala ou inventa alguma coisa do Da Roça... OPRAI DA ROÇA!"
+       }
+      ],
+      "sons": [
+       {
+        "som": "risada",
+        "t": 0.3
+       }
+      ]
+     }
+    ]
+   },
+   "rosto": [
+    "menezes",
+    "daroca"
+   ]
+  },
+  {
+   "id": "almiro",
+   "titulo": "SACANA É COM CERVEJA",
+   "resumo": "As falas do Almirão: 'moral', 'sacana' e 'com cerveja' no lugar de 'com certeza'.",
+   "quem": [
+    "almir"
+   ],
+   "palavras": [
+    "com cerveja",
+    "\\bsacana\\b",
+    "\\bmoral\\b"
+   ],
+   "roteiro": {
+    "cenas": [
+     {
+      "fundo": "sala_aula",
+      "hora": 15,
+      "duracao": 3.6,
+      "camera": {
+       "de": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.22
+       },
+       "para": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.28
+       },
+       "tempo": 8
+      },
+      "atores": [
+       {
+        "quem": "almiro",
+        "x": 760,
+        "olhando": -1
+       }
+      ],
+      "efeitos": [
+       {
+        "tipo": "entrada",
+        "dur": 0.8
+       },
+       {
+        "tipo": "cartao",
+        "texto": "COMO NASCEU",
+        "sub": "SACANA É COM CERVEJA",
+        "t": 0.3,
+        "dur": 2.7
+       }
+      ],
+      "sons": [
+       {
+        "som": "plim",
+        "t": 0.3
+       }
+      ]
+     },
+     {
+      "fundo": "sala_aula",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.22
+       },
+       "para": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.28
+       },
+       "tempo": 8
+      },
+      "atores": [
+       {
+        "quem": "menezes",
+        "x": 360,
+        "olhando": 1
+       },
+       {
+        "quem": "daroca",
+        "x": 480,
+        "olhando": 1
+       },
+       {
+        "quem": "almiro",
+        "x": 760,
+        "olhando": -1
+       }
+      ],
+      "falas": [
+       {
+        "quem": "menezes",
+        "texto": "Professor, pode usar calculadora na prova de química?"
+       },
+       {
+        "quem": "almiro",
+        "texto": "Com cerveja, moral!"
+       },
+       {
+        "quem": "daroca",
+        "texto": "Com... cerveja?",
+        "emocao": "confused"
+       }
+      ]
+     },
+     {
+      "fundo": "sala_aula",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.45
+       },
+       "para": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.55
+       },
+       "tempo": 6
+      },
+      "atores": [
+       {
+        "quem": "menezes",
+        "x": 360,
+        "olhando": 1,
+        "anim": "pergunta"
+       },
+       {
+        "quem": "daroca",
+        "x": 480,
+        "olhando": 1,
+        "anim": "pergunta"
+       },
+       {
+        "quem": "almiro",
+        "x": 640,
+        "olhando": -1,
+        "anim": "brilho"
+       }
+      ],
+      "falas": [
+       {
+        "quem": "narrador",
+        "texto": "No lugar de 'com certeza', o Almirão responde 'com cerveja'. Quer dizer que NÃO: é mentira."
+       },
+       {
+        "quem": "almiro",
+        "texto": "Ahahaha! Sacana!"
+       },
+       {
+        "quem": "narrador",
+        "texto": "E ele vive chamando todo mundo de 'moral' e de 'sacana'."
+       }
+      ],
+      "sons": [
+       {
+        "som": "risada",
+        "t": 0.4
+       }
+      ]
+     }
+    ]
+   },
+   "rosto": [
+    "almiro"
+   ]
+  },
+  {
+   "id": "bolinhas",
+   "titulo": "GUERRA DE BOLINHA DE PAPEL",
+   "resumo": "A guerra de bolinhas no começo das aulas, quando o Almiro virava pro quadro.",
+   "quem": [],
+   "palavras": [
+    "bolinha"
+   ],
+   "roteiro": {
+    "cenas": [
+     {
+      "fundo": "sala_aula",
+      "hora": 15,
+      "duracao": 3.6,
+      "camera": {
+       "de": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.22
+       },
+       "para": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.28
+       },
+       "tempo": 8
+      },
+      "atores": [
+       {
+        "quem": "almiro",
+        "x": 640,
+        "olhando": 1
+       }
+      ],
+      "efeitos": [
+       "memoria",
+       {
+        "tipo": "entrada",
+        "dur": 0.8
+       },
+       {
+        "tipo": "cartao",
+        "texto": "COMO NASCEU",
+        "sub": "GUERRA DE BOLINHA DE PAPEL",
+        "t": 0.3,
+        "dur": 2.7
+       }
+      ],
+      "sons": [
+       {
+        "som": "plim",
+        "t": 0.3
+       }
+      ]
+     },
+     {
+      "fundo": "sala_aula",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.22
+       },
+       "para": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.28
+       },
+       "tempo": 8
+      },
+      "atores": [
+       {
+        "quem": "daroca",
+        "x": 240,
+        "olhando": 1,
+        "anim": "ataque"
+       },
+       {
+        "quem": "menezes",
+        "x": 340,
+        "olhando": 1,
+        "anim": "ataque"
+       },
+       {
+        "quem": "reeis",
+        "x": 440,
+        "olhando": 1,
+        "anim": "ataque"
+       },
+       {
+        "quem": "almiro",
+        "x": 700,
+        "olhando": 1
+       }
+      ],
+      "falas": [
+       {
+        "quem": "narrador",
+        "texto": "Começo das aulas: a grande guerra de bolinha de papel."
+       },
+       {
+        "quem": "narrador",
+        "texto": "O Almiro tem problema de visão. Quando ele virava pro quadro... as bolinhas voavam."
+       }
+      ],
+      "efeitos": [
+       "memoria",
+       "vinheta",
+       {
+        "tipo": "ref_bolinhas",
+        "de": 200,
+        "ate": 820,
+        "quantas": 9
+       }
+      ],
+      "sons": [
+       {
+        "som": "whoosh",
+        "t": 0.4
+       },
+       {
+        "som": "whoosh",
+        "t": 1.1
+       },
+       {
+        "som": "whoosh",
+        "t": 1.9
+       }
+      ]
+     },
+     {
+      "fundo": "sala_aula",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.3
+       },
+       "para": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.4
+       },
+       "tempo": 6
+      },
+      "atores": [
+       {
+        "quem": "daroca",
+        "x": 240,
+        "olhando": 1
+       },
+       {
+        "quem": "menezes",
+        "x": 340,
+        "olhando": 1
+       },
+       {
+        "quem": "reeis",
+        "x": 440,
+        "olhando": 1
+       },
+       {
+        "quem": "almiro",
+        "x": 700,
+        "olhando": -1,
+        "anim": "pergunta"
+       }
+      ],
+      "falas": [
+       {
+        "quem": "almiro",
+        "texto": "Tudo certo aí, moral?"
+       },
+       {
+        "quem": "daroca",
+        "texto": "Tudo certinho, professor!",
+        "emocao": "friend"
+       },
+       {
+        "quem": "narrador",
+        "texto": "Quando ele voltava, todo mundo santinho. No jogo, a bolinha de papel virou a arma do Da Roça."
+       }
+      ],
+      "efeitos": [
+       "memoria",
+       "vinheta"
+      ],
+      "sons": [
+       {
+        "som": "risada",
+        "t": 1.5
+       }
+      ]
+     }
+    ]
+   },
+   "rosto": [
+    "daroca",
+    "almiro"
+   ]
+  },
+  {
+   "id": "miqueias",
+   "titulo": "O INGLÊS DO MIQUEIAS",
+   "resumo": "Os bordões do professor: 'allright', 'é ou não é?', 'Beleza Creuza' e 'concorda ou sem corda'.",
+   "quem": [
+    "miqueias"
+   ],
+   "palavras": [
+    "all ?right",
+    "e ou nao e",
+    "beleza,? creuza",
+    "sem corda",
+    "sim ou nao"
+   ],
+   "roteiro": {
+    "cenas": [
+     {
+      "fundo": "sala_aula",
+      "hora": 15,
+      "duracao": 3.6,
+      "camera": {
+       "de": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.22
+       },
+       "para": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.28
+       },
+       "tempo": 8
+      },
+      "atores": [
+       {
+        "quem": "miqueias",
+        "x": 700,
+        "olhando": -1
+       }
+      ],
+      "efeitos": [
+       {
+        "tipo": "entrada",
+        "dur": 0.8
+       },
+       {
+        "tipo": "cartao",
+        "texto": "COMO NASCEU",
+        "sub": "O INGLÊS DO MIQUEIAS",
+        "t": 0.3,
+        "dur": 2.7
+       }
+      ],
+      "sons": [
+       {
+        "som": "plim",
+        "t": 0.3
+       }
+      ]
+     },
+     {
+      "fundo": "sala_aula",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.22
+       },
+       "para": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.28
+       },
+       "tempo": 8
+      },
+      "atores": [
+       {
+        "quem": "menezes",
+        "x": 300,
+        "olhando": 1
+       },
+       {
+        "quem": "daroca",
+        "x": 420,
+        "olhando": 1
+       },
+       {
+        "quem": "miqueias",
+        "x": 700,
+        "olhando": -1
+       }
+      ],
+      "falas": [
+       {
+        "quem": "miqueias",
+        "texto": "Allright, turma! Seis mais sete é treze... é ou não é?"
+       },
+       {
+        "quem": "menezes",
+        "texto": "(Um...)"
+       },
+       {
+        "quem": "miqueias",
+        "texto": "Sim ou não? Né?"
+       },
+       {
+        "quem": "daroca",
+        "texto": "(Dois... três!)"
+       },
+       {
+        "quem": "narrador",
+        "texto": "Na vida real o Miqueias é professor de matemática, mas adora soltar um 'allright'."
+       }
+      ]
+     },
+     {
+      "fundo": "sala_aula",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.4
+       },
+       "para": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.5
+       },
+       "tempo": 6
+      },
+      "atores": [
+       {
+        "quem": "menezes",
+        "x": 360,
+        "olhando": 1,
+        "anim": "mao"
+       },
+       {
+        "quem": "daroca",
+        "x": 480,
+        "olhando": 1,
+        "anim": "mao"
+       },
+       {
+        "quem": "miqueias",
+        "x": 680,
+        "olhando": -1
+       }
+      ],
+      "falas": [
+       {
+        "quem": "narrador",
+        "texto": "Pra descontrair, ele termina as frases com 'é ou não é?', 'sim ou não?' ou 'né?'. A turma conta e aposta quantas vezes ele vai falar."
+       },
+       {
+        "quem": "miqueias",
+        "texto": "Beleza, Creuza? Concorda ou sem corda?"
+       },
+       {
+        "quem": "narrador",
+        "texto": "'Beleza Creuza' e 'concorda ou sem corda' são tão antigas e sem graça que a turma ri de tão bestas."
+       }
+      ],
+      "efeitos": [
+       {
+        "tipo": "texto",
+        "texto": "4 x",
+        "t": 0.4,
+        "x": 300,
+        "y": 130,
+        "cor": "#f6f6f0",
+        "dur": 3,
+        "tamanho": 30
+       }
+      ]
+     },
+     {
+      "fundo": "sala_aula",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.25
+       },
+       "para": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.3
+       },
+       "tempo": 6
+      },
+      "atores": [
+       {
+        "quem": "menezes",
+        "x": 360,
+        "olhando": 1,
+        "anim": "pulando"
+       },
+       {
+        "quem": "daroca",
+        "x": 480,
+        "olhando": 1,
+        "anim": "pulando"
+       },
+       {
+        "quem": "miqueias",
+        "x": 680,
+        "olhando": -1,
+        "anim": "pulando"
+       }
+      ],
+      "falas": [
+       {
+        "quem": "narrador",
+        "texto": "Um dia contaram pra ele da aposta... e todo mundo riu junto. No jogo, ele virou o professor do inglês malfeito."
+       }
+      ],
+      "efeitos": [
+       "confete"
+      ],
+      "sons": [
+       {
+        "som": "risada",
+        "t": 0.3
+       }
+      ]
+     }
+    ]
+   },
+   "rosto": [
+    "miqueias"
+   ]
+  },
+  {
+   "id": "caleb",
+   "titulo": "CALEB E O SHAPE",
+   "resumo": "O Caleb faz academia, se gaba e leva o Da Roça pra treinar.",
+   "quem": [
+    "^caleb\\b"
+   ],
+   "palavras": [
+    "\\bshape\\b",
+    "\\bcardio\\b",
+    "leg day"
+   ],
+   "roteiro": {
+    "cenas": [
+     {
+      "cenario": "academia",
+      "hora": 15,
+      "duracao": 3.6,
+      "camera": {
+       "de": {
+        "x": 600,
+        "y": 420,
+        "zoom": 1.0
+       },
+       "para": {
+        "x": 700,
+        "y": 420,
+        "zoom": 1.15
+       },
+       "tempo": 3.4
+      },
+      "atores": [
+       {
+        "quem": "caleb",
+        "x": 650,
+        "olhando": 1,
+        "anim": "brilho"
+       }
+      ],
+      "efeitos": [
+       {
+        "tipo": "entrada",
+        "dur": 0.8
+       },
+       {
+        "tipo": "cartao",
+        "texto": "COMO NASCEU",
+        "sub": "CALEB E O SHAPE",
+        "t": 0.3,
+        "dur": 2.7
+       }
+      ],
+      "sons": [
+       {
+        "som": "plim",
+        "t": 0.3
+       }
+      ]
+     },
+     {
+      "cenario": "academia",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 700,
+        "y": 420,
+        "zoom": 1.45
+       },
+       "para": {
+        "x": 710,
+        "y": 420,
+        "zoom": 1.55
+       },
+       "tempo": 6
+      },
+      "atores": [
+       {
+        "quem": "caleb",
+        "x": 640,
+        "olhando": 1,
+        "anim": "brilho"
+       },
+       {
+        "quem": "daroca",
+        "x": 780,
+        "olhando": -1,
+        "anim": "suor"
+       }
+      ],
+      "falas": [
+       {
+        "quem": "caleb",
+        "texto": "Olha esse shape, Da Roça! Bora treinar comigo hoje."
+       },
+       {
+        "quem": "daroca",
+        "texto": "De novo?! Eu ainda tô dolorido de ontem!",
+        "emocao": "sad"
+       },
+       {
+        "quem": "caleb",
+        "texto": "Cardio, meu filho! CARDIO!"
+       }
+      ]
+     },
+     {
+      "cenario": "academia",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 700,
+        "y": 420,
+        "zoom": 1.3
+       },
+       "para": {
+        "x": 760,
+        "y": 420,
+        "zoom": 1.4
+       },
+       "tempo": 6
+      },
+      "atores": [
+       {
+        "quem": "caleb",
+        "x": 620,
+        "anim": "correndo",
+        "ate": 900,
+        "tempo": [
+         0.3,
+         2.6
+        ]
+       },
+       {
+        "quem": "daroca",
+        "x": 560,
+        "anim": "correndo+suor",
+        "ate": 840,
+        "tempo": [
+         0.5,
+         2.8
+        ]
+       }
+      ],
+      "falas": [
+       {
+        "quem": "narrador",
+        "texto": "Na vida real o Caleb faz academia, vive se gabando do shape... e sempre leva o Da Roça pra treinar junto."
+       }
+      ]
+     }
+    ]
+   },
+   "rosto": [
+    "caleb",
+    "daroca"
+   ]
+  },
+  {
+   "id": "lucas",
+   "titulo": "LUCAS, O SAPO",
+   "resumo": "O Lucas é baixinho, tem cara de sapo do Minecraft e a mãe dele faz um bolo que a turma ama.",
+   "quem": [
+    "^lucas\\b"
+   ],
+   "palavras": [
+    "\\bsapo\\b"
+   ],
+   "roteiro": {
+    "cenas": [
+     {
+      "cenario": "escola",
+      "hora": 15,
+      "duracao": 3.6,
+      "camera": {
+       "de": {
+        "x": 600,
+        "y": 420,
+        "zoom": 1.0
+       },
+       "para": {
+        "x": 700,
+        "y": 420,
+        "zoom": 1.15
+       },
+       "tempo": 3.4
+      },
+      "atores": [
+       {
+        "quem": "lucas",
+        "x": 660,
+        "olhando": 1
+       }
+      ],
+      "efeitos": [
+       {
+        "tipo": "entrada",
+        "dur": 0.8
+       },
+       {
+        "tipo": "cartao",
+        "texto": "COMO NASCEU",
+        "sub": "LUCAS, O SAPO",
+        "t": 0.3,
+        "dur": 2.7
+       }
+      ],
+      "sons": [
+       {
+        "som": "plim",
+        "t": 0.3
+       }
+      ]
+     },
+     {
+      "cenario": "escola",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 710,
+        "y": 420,
+        "zoom": 1.55
+       },
+       "para": {
+        "x": 715,
+        "y": 420,
+        "zoom": 1.65
+       },
+       "tempo": 6
+      },
+      "atores": [
+       {
+        "quem": "lucas",
+        "x": 660,
+        "olhando": 1
+       },
+       {
+        "quem": "menezes",
+        "x": 780,
+        "olhando": -1
+       }
+      ],
+      "falas": [
+       {
+        "quem": "narrador",
+        "texto": "O Lucas é muito baixinho. E o rosto dele lembra o sapo do Minecraft."
+       },
+       {
+        "quem": "menezes",
+        "texto": "Fala, Sapo!"
+       },
+       {
+        "quem": "lucas",
+        "texto": "Golpe baixo! Eu já sou baixo, pô!",
+        "emocao": "taunted"
+       }
+      ]
+     },
+     {
+      "cenario": "escola",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 720,
+        "y": 420,
+        "zoom": 1.4
+       },
+       "para": {
+        "x": 720,
+        "y": 420,
+        "zoom": 1.5
+       },
+       "tempo": 6
+      },
+      "atores": [
+       {
+        "quem": "lucas",
+        "x": 660,
+        "olhando": 1
+       },
+       {
+        "quem": "menezes",
+        "x": 780,
+        "olhando": -1
+       },
+       {
+        "quem": "daroca",
+        "x": 900,
+        "anim": "correndo+coracao",
+        "ate": 840,
+        "tempo": [
+         0,
+         0.8
+        ]
+       }
+      ],
+      "falas": [
+       {
+        "quem": "daroca",
+        "texto": "Lucas! Tua mãe fez bolo hoje?!",
+        "emocao": "greed"
+       },
+       {
+        "quem": "narrador",
+        "texto": "A mãe do Lucas faz bolo pra vender, e a turma é viciada nesse bolo."
+       },
+       {
+        "quem": "narrador",
+        "texto": "Por isso, no jogo, o Lucas é o confeiteiro do bolo de sapo."
+       }
+      ]
+     }
+    ]
+   },
+   "rosto": [
+    "lucas"
+   ]
+  },
+  {
+   "id": "mota",
+   "titulo": "O CRAQUE MOTA",
+   "resumo": "O Mota é muito habilidoso no futebol.",
+   "quem": [
+    "^(gabriel )?mota\\b"
+   ],
+   "palavras": [
+    "campo do mota"
+   ],
+   "roteiro": {
+    "cenas": [
+     {
+      "cenario": "quadra",
+      "hora": 15,
+      "duracao": 3.6,
+      "camera": {
+       "de": {
+        "x": 1500,
+        "y": 420,
+        "zoom": 1.0
+       },
+       "para": {
+        "x": 1700,
+        "y": 420,
+        "zoom": 1.15
+       },
+       "tempo": 3.4
+      },
+      "atores": [
+       {
+        "quem": "mota",
+        "x": 1640,
+        "olhando": 1
+       }
+      ],
+      "efeitos": [
+       {
+        "tipo": "entrada",
+        "dur": 0.8
+       },
+       {
+        "tipo": "cartao",
+        "texto": "COMO NASCEU",
+        "sub": "O CRAQUE MOTA",
+        "t": 0.3,
+        "dur": 2.7
+       }
+      ],
+      "sons": [
+       {
+        "som": "plim",
+        "t": 0.3
+       }
+      ]
+     },
+     {
+      "cenario": "quadra",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 1680,
+        "y": 420,
+        "zoom": 1.35
+       },
+       "para": {
+        "x": 1760,
+        "y": 420,
+        "zoom": 1.45
+       },
+       "tempo": 7
+      },
+      "atores": [
+       {
+        "quem": "caleb",
+        "x": 1720,
+        "olhando": -1,
+        "anim": "pulando"
+       },
+       {
+        "quem": "mota",
+        "x": 1540,
+        "anim": "correndo",
+        "ate": 1880,
+        "tempo": [
+         0.4,
+         2.6
+        ],
+        "pulo": 22
+       }
+      ],
+      "falas": [
+       {
+        "quem": "narrador",
+        "texto": "Na vida real o Mota é muito habilidoso no futebol."
+       },
+       {
+        "quem": "mota",
+        "texto": "A bola volta pro pé porque tem contrato!"
+       },
+       {
+        "quem": "caleb",
+        "texto": "Como é que ele faz isso?!",
+        "emocao": "confused"
+       }
+      ],
+      "efeitos": [
+       {
+        "tipo": "texto",
+        "texto": "CANETA!",
+        "t": 1.7,
+        "x": 520,
+        "y": 150,
+        "cor": "#ffd23a",
+        "dur": 1.6
+       }
+      ],
+      "sons": [
+       {
+        "som": "whoosh",
+        "t": 1.4
+       }
+      ]
+     }
+    ]
+   },
+   "rosto": [
+    "mota"
+   ]
+  },
+  {
+   "id": "allef",
+   "titulo": "ALLEF SEM FREIO",
+   "resumo": "O Allef não sabe o limite da zoação, mas é tudo na resenha.",
+   "quem": [
+    "^allef\\b"
+   ],
+   "palavras": [],
+   "roteiro": {
+    "cenas": [
+     {
+      "cenario": "patio",
+      "hora": 15,
+      "duracao": 3.6,
+      "camera": {
+       "de": {
+        "x": 1700,
+        "y": 420,
+        "zoom": 1.0
+       },
+       "para": {
+        "x": 1900,
+        "y": 420,
+        "zoom": 1.15
+       },
+       "tempo": 3.4
+      },
+      "atores": [
+       {
+        "quem": "allef",
+        "x": 1840,
+        "olhando": 1
+       }
+      ],
+      "efeitos": [
+       {
+        "tipo": "entrada",
+        "dur": 0.8
+       },
+       {
+        "tipo": "cartao",
+        "texto": "COMO NASCEU",
+        "sub": "ALLEF SEM FREIO",
+        "t": 0.3,
+        "dur": 2.7
+       }
+      ],
+      "sons": [
+       {
+        "som": "plim",
+        "t": 0.3
+       }
+      ]
+     },
+     {
+      "cenario": "patio",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 1920,
+        "y": 420,
+        "zoom": 1.45
+       },
+       "para": {
+        "x": 1930,
+        "y": 420,
+        "zoom": 1.55
+       },
+       "tempo": 6
+      },
+      "atores": [
+       {
+        "quem": "allef",
+        "x": 1820,
+        "olhando": 1
+       },
+       {
+        "quem": "daroca",
+        "x": 1960,
+        "olhando": -1
+       },
+       {
+        "quem": "menezes",
+        "x": 2060,
+        "olhando": -1
+       }
+      ],
+      "falas": [
+       {
+        "quem": "allef",
+        "texto": "Ô Da Roça, esse chapéu aí já pagou o aluguel desse mês?"
+       },
+       {
+        "quem": "menezes",
+        "texto": "ALLEEEF!"
+       },
+       {
+        "quem": "daroca",
+        "texto": "Passou do ponto, Allef!",
+        "emocao": "taunted"
+       },
+       {
+        "quem": "allef",
+        "texto": "É resenha, pô!"
+       }
+      ]
+     },
+     {
+      "cenario": "patio",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 1920,
+        "y": 420,
+        "zoom": 1.3
+       },
+       "para": {
+        "x": 1920,
+        "y": 420,
+        "zoom": 1.4
+       },
+       "tempo": 6
+      },
+      "atores": [
+       {
+        "quem": "allef",
+        "x": 1820,
+        "olhando": 1,
+        "anim": "pulando"
+       },
+       {
+        "quem": "daroca",
+        "x": 1960,
+        "olhando": -1,
+        "anim": "pulando"
+       },
+       {
+        "quem": "menezes",
+        "x": 2060,
+        "olhando": -1,
+        "anim": "pulando"
+       }
+      ],
+      "falas": [
+       {
+        "quem": "narrador",
+        "texto": "O Allef não sabe o limite da zoação: fala muita besteira e passa do ponto..."
+       },
+       {
+        "quem": "narrador",
+        "texto": "...mas é tudo na resenha. E a turma ri demais."
+       }
+      ],
+      "sons": [
+       {
+        "som": "risada",
+        "t": 0.3
+       }
+      ]
+     }
+    ]
+   },
+   "rosto": [
+    "allef"
+   ]
+  },
+  {
+   "id": "nicolas",
+   "titulo": "NICOLAS, O PROTAGONISTA",
+   "resumo": "Desde o ano passado o Nicolas se acha o protagonista da vida, e fala de um jeito formal e robótico.",
+   "quem": [
+    "^nicolas\\b"
+   ],
+   "palavras": [
+    "protagonista",
+    "coadjuvante",
+    "aura suprema"
+   ],
+   "roteiro": {
+    "cenas": [
+     {
+      "cenario": "escola",
+      "hora": 15,
+      "duracao": 3.6,
+      "camera": {
+       "de": {
+        "x": 2900,
+        "y": 420,
+        "zoom": 1.0
+       },
+       "para": {
+        "x": 3100,
+        "y": 420,
+        "zoom": 1.15
+       },
+       "tempo": 3.4
+      },
+      "atores": [
+       {
+        "quem": "nicolas",
+        "x": 3060,
+        "olhando": 1,
+        "anim": "brilho"
+       }
+      ],
+      "efeitos": [
+       {
+        "tipo": "entrada",
+        "dur": 0.8
+       },
+       {
+        "tipo": "cartao",
+        "texto": "COMO NASCEU",
+        "sub": "NICOLAS, O PROTAGONISTA",
+        "t": 0.3,
+        "dur": 2.7
+       }
+      ],
+      "sons": [
+       {
+        "som": "plim",
+        "t": 0.3
+       }
+      ]
+     },
+     {
+      "cenario": "escola",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 3120,
+        "y": 420,
+        "zoom": 1.45
+       },
+       "para": {
+        "x": 3130,
+        "y": 420,
+        "zoom": 1.55
+       },
+       "tempo": 6
+      },
+      "atores": [
+       {
+        "quem": "nicolas",
+        "x": 3060,
+        "olhando": 1
+       },
+       {
+        "quem": "davi",
+        "x": 3200,
+        "olhando": -1
+       }
+      ],
+      "falas": [
+       {
+        "quem": "nicolas",
+        "texto": "Saudações, colega. Eu, o protagonista desta história, irei agora ao bebedouro."
+       },
+       {
+        "quem": "davi",
+        "texto": "Ó o protagonista indo beber água!"
+       },
+       {
+        "quem": "nicolas",
+        "texto": "Afirmativo. A hidratação é essencial para o personagem principal."
+       }
+      ]
+     },
+     {
+      "cenario": "escola",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 3120,
+        "y": 420,
+        "zoom": 1.3
+       },
+       "para": {
+        "x": 3120,
+        "y": 420,
+        "zoom": 1.4
+       },
+       "tempo": 6
+      },
+      "atores": [
+       {
+        "quem": "nicolas",
+        "x": 3060,
+        "olhando": 1,
+        "anim": "brilho"
+       },
+       {
+        "quem": "davi",
+        "x": 3200,
+        "olhando": -1,
+        "anim": "pulando"
+       }
+      ],
+      "falas": [
+       {
+        "quem": "narrador",
+        "texto": "Desde o ano passado o Nicolas se acha o protagonista da vida. E fala tudo de um jeito formal e robótico."
+       },
+       {
+        "quem": "narrador",
+        "texto": "E o Davi Costa adora zoar ele por isso."
+       }
+      ],
+      "sons": [
+       {
+        "som": "risada",
+        "t": 0.3
+       }
+      ]
+     }
+    ]
+   },
+   "rosto": [
+    "nicolas",
+    "davi"
+   ]
+  },
+  {
+   "id": "bigodon",
+   "titulo": "BIGODON",
+   "resumo": "A barbearia de luxo que o pai do Davi Costa administra.",
+   "quem": [
+    "^davi\\b"
+   ],
+   "palavras": [
+    "bigodon"
+   ],
+   "roteiro": {
+    "cenas": [
+     {
+      "cenario": "bigodon",
+      "hora": 15,
+      "duracao": 3.6,
+      "camera": {
+       "de": {
+        "x": 700,
+        "y": 420,
+        "zoom": 1.0
+       },
+       "para": {
+        "x": 900,
+        "y": 420,
+        "zoom": 1.15
+       },
+       "tempo": 3.4
+      },
+      "atores": [
+       {
+        "quem": "davi",
+        "x": 860,
+        "olhando": 1
+       }
+      ],
+      "efeitos": [
+       {
+        "tipo": "entrada",
+        "dur": 0.8
+       },
+       {
+        "tipo": "cartao",
+        "texto": "COMO NASCEU",
+        "sub": "BIGODON",
+        "t": 0.3,
+        "dur": 2.7
+       }
+      ],
+      "sons": [
+       {
+        "som": "plim",
+        "t": 0.3
+       }
+      ]
+     },
+     {
+      "cenario": "bigodon",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 910,
+        "y": 420,
+        "zoom": 1.45
+       },
+       "para": {
+        "x": 920,
+        "y": 420,
+        "zoom": 1.55
+       },
+       "tempo": 6
+      },
+      "atores": [
+       {
+        "quem": "vitor",
+        "x": 760,
+        "olhando": 1
+       },
+       {
+        "quem": "davi",
+        "x": 860,
+        "olhando": 1
+       },
+       {
+        "quem": "daroca",
+        "x": 980,
+        "olhando": -1
+       }
+      ],
+      "falas": [
+       {
+        "quem": "daroca",
+        "texto": "Davi, libera um corte de graça aí!"
+       },
+       {
+        "quem": "davi",
+        "texto": "De graça só o cheirinho da loção!"
+       },
+       {
+        "quem": "narrador",
+        "texto": "A Bigodon é a barbearia de luxo que o pai do Davi Costa administra. A turma vive brincando, pedindo corte de graça."
+       }
+      ]
+     },
+     {
+      "cenario": "bigodon",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 900,
+        "y": 420,
+        "zoom": 1.3
+       },
+       "para": {
+        "x": 900,
+        "y": 420,
+        "zoom": 1.4
+       },
+       "tempo": 6
+      },
+      "atores": [
+       {
+        "quem": "vitor",
+        "x": 760,
+        "olhando": 1
+       },
+       {
+        "quem": "davi",
+        "x": 860,
+        "olhando": 1,
+        "anim": "brilho"
+       },
+       {
+        "quem": "daroca",
+        "x": 980,
+        "olhando": -1,
+        "anim": "pulando"
+       }
+      ],
+      "falas": [
+       {
+        "quem": "narrador",
+        "texto": "No jogo, quem cuida da Bigodon é o próprio Davi."
+       },
+       {
+        "quem": "narrador",
+        "texto": "Na vida real ele é muito amigo do Da Roça... e adora zoar o Nicolas."
+       }
+      ]
+     }
+    ]
+   },
+   "rosto": [
+    "davi"
+   ]
+  },
+  {
+   "id": "vitor",
+   "titulo": "VITOR",
+   "resumo": "O Vitor é muito amigo do Davi Costa, tímido mas legal.",
+   "quem": [
+    "^vitor\\b"
+   ],
+   "palavras": [],
+   "roteiro": {
+    "cenas": [
+     {
+      "cenario": "bigodon",
+      "hora": 15,
+      "duracao": 3.6,
+      "camera": {
+       "de": {
+        "x": 700,
+        "y": 420,
+        "zoom": 1.0
+       },
+       "para": {
+        "x": 900,
+        "y": 420,
+        "zoom": 1.15
+       },
+       "tempo": 3.4
+      },
+      "atores": [
+       {
+        "quem": "vitor",
+        "x": 860,
+        "olhando": 1
+       }
+      ],
+      "efeitos": [
+       {
+        "tipo": "entrada",
+        "dur": 0.8
+       },
+       {
+        "tipo": "cartao",
+        "texto": "COMO NASCEU",
+        "sub": "VITOR",
+        "t": 0.3,
+        "dur": 2.7
+       }
+      ],
+      "sons": [
+       {
+        "som": "plim",
+        "t": 0.3
+       }
+      ]
+     },
+     {
+      "cenario": "bigodon",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 920,
+        "y": 420,
+        "zoom": 1.55
+       },
+       "para": {
+        "x": 920,
+        "y": 420,
+        "zoom": 1.65
+       },
+       "tempo": 6
+      },
+      "atores": [
+       {
+        "quem": "vitor",
+        "x": 860,
+        "olhando": 1,
+        "emocao": "embarrassed"
+       },
+       {
+        "quem": "davi",
+        "x": 980,
+        "olhando": -1
+       }
+      ],
+      "falas": [
+       {
+        "quem": "davi",
+        "texto": "Fala alguma coisa, Vitor!"
+       },
+       {
+        "quem": "vitor",
+        "texto": "...oi.",
+        "emocao": "embarrassed"
+       },
+       {
+        "quem": "davi",
+        "texto": "Esse é o Vitor! Meu parceiro!"
+       },
+       {
+        "quem": "narrador",
+        "texto": "O Vitor é muito amigo do Davi Costa. Tímido... mas gente boa demais."
+       }
+      ]
+     }
+    ]
+   },
+   "rosto": [
+    "vitor",
+    "davi"
+   ]
+  },
+  {
+   "id": "reis_crime",
+   "titulo": "O REI DO CRIME",
+   "resumo": "Na resenha, tudo de errado que acontece foi o Reis.",
+   "quem": [
+    "^(gabriel )?re+i+s\\b",
+    "^reis\\b",
+    "^dona dalva",
+    "^seu tiao",
+    "^kelly\\b"
+   ],
+   "palavras": [
+    "rei do (crime|morro)",
+    "comanda o crime",
+    "lendas? do re+i+s"
+   ],
+   "roteiro": {
+    "cenas": [
+     {
+      "cenario": "escola",
+      "hora": 15,
+      "duracao": 3.6,
+      "camera": {
+       "de": {
+        "x": 2900,
+        "y": 420,
+        "zoom": 1.0
+       },
+       "para": {
+        "x": 3100,
+        "y": 420,
+        "zoom": 1.15
+       },
+       "tempo": 3.4
+      },
+      "atores": [
+       {
+        "quem": "daroca",
+        "x": 3020,
+        "olhando": 1
+       },
+       {
+        "quem": "menezes",
+        "x": 3140,
+        "olhando": -1
+       }
+      ],
+      "efeitos": [
+       {
+        "tipo": "entrada",
+        "dur": 0.8
+       },
+       {
+        "tipo": "cartao",
+        "texto": "COMO NASCEU",
+        "sub": "O REI DO CRIME",
+        "t": 0.3,
+        "dur": 2.7
+       }
+      ],
+      "sons": [
+       {
+        "som": "plim",
+        "t": 0.3
+       }
+      ]
+     },
+     {
+      "cenario": "escola",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 3080,
+        "y": 420,
+        "zoom": 1.5
+       },
+       "para": {
+        "x": 3090,
+        "y": 420,
+        "zoom": 1.6
+       },
+       "tempo": 6
+      },
+      "atores": [
+       {
+        "quem": "daroca",
+        "x": 3020,
+        "olhando": 1
+       },
+       {
+        "quem": "menezes",
+        "x": 3140,
+        "olhando": -1
+       }
+      ],
+      "falas": [
+       {
+        "quem": "daroca",
+        "texto": "Sumiu meu lápis!"
+       },
+       {
+        "quem": "menezes",
+        "texto": "Foi o Reis."
+       },
+       {
+        "quem": "daroca",
+        "texto": "E ontem choveu o dia todo."
+       },
+       {
+        "quem": "menezes",
+        "texto": "Foi o Reis."
+       }
+      ]
+     },
+     {
+      "cenario": "escola",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 3140,
+        "y": 420,
+        "zoom": 1.35
+       },
+       "para": {
+        "x": 3150,
+        "y": 420,
+        "zoom": 1.45
+       },
+       "tempo": 6
+      },
+      "atores": [
+       {
+        "quem": "daroca",
+        "x": 3020,
+        "olhando": 1
+       },
+       {
+        "quem": "menezes",
+        "x": 3140,
+        "olhando": -1
+       },
+       {
+        "quem": "reeis",
+        "x": 3360,
+        "anim": "correndo+exclama",
+        "ate": 3260,
+        "tempo": [
+         0,
+         0.8
+        ]
+       }
+      ],
+      "falas": [
+       {
+        "quem": "reeis",
+        "texto": "EU TAVA EM CASA!"
+       },
+       {
+        "quem": "narrador",
+        "texto": "Na resenha, a turma diz que o Reis comanda tudo de errado que acontece. Sumiu alguma coisa? Foi o Reis."
+       },
+       {
+        "quem": "narrador",
+        "texto": "É tudo zoação. E foi daí que nasceram as lendas do Reeis na favela do jogo."
+       }
+      ],
+      "sons": [
+       {
+        "som": "risada",
+        "t": 1.4
+       }
+      ]
+     }
+    ]
+   },
+   "rosto": [
+    "reeis"
+   ]
+  },
+  {
+   "id": "freddy",
+   "titulo": "O BRAÇO FORTE DO REEIS",
+   "resumo": "O Freddy é primo do Reis na vida real.",
+   "quem": [
+    "^freddy\\b"
+   ],
+   "palavras": [
+    "braco forte"
+   ],
+   "roteiro": {
+    "cenas": [
+     {
+      "cenario": "favela",
+      "hora": 15,
+      "duracao": 3.6,
+      "camera": {
+       "de": {
+        "x": 800,
+        "y": 420,
+        "zoom": 1.0
+       },
+       "para": {
+        "x": 900,
+        "y": 420,
+        "zoom": 1.15
+       },
+       "tempo": 3.4
+      },
+      "atores": [
+       {
+        "quem": "freddy",
+        "x": 860,
+        "olhando": 1
+       },
+       {
+        "quem": "reeis",
+        "x": 980,
+        "olhando": -1
+       }
+      ],
+      "efeitos": [
+       {
+        "tipo": "entrada",
+        "dur": 0.8
+       },
+       {
+        "tipo": "cartao",
+        "texto": "COMO NASCEU",
+        "sub": "O BRAÇO FORTE DO REEIS",
+        "t": 0.3,
+        "dur": 2.7
+       }
+      ],
+      "sons": [
+       {
+        "som": "plim",
+        "t": 0.3
+       }
+      ]
+     },
+     {
+      "cenario": "favela",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 920,
+        "y": 420,
+        "zoom": 1.45
+       },
+       "para": {
+        "x": 930,
+        "y": 420,
+        "zoom": 1.55
+       },
+       "tempo": 6
+      },
+      "atores": [
+       {
+        "quem": "freddy",
+        "x": 860,
+        "olhando": 1,
+        "anim": "brilho"
+       },
+       {
+        "quem": "reeis",
+        "x": 980,
+        "olhando": -1
+       }
+      ],
+      "falas": [
+       {
+        "quem": "narrador",
+        "texto": "Freddy é o nome dele mesmo, sem apelido."
+       },
+       {
+        "quem": "narrador",
+        "texto": "E ele é o braço forte do Reeis porque, na vida real, os dois são primos."
+       },
+       {
+        "quem": "freddy",
+        "texto": "Mexeu com o primo, mexeu comigo!"
+       }
+      ]
+     },
+     {
+      "cenario": "favela",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 920,
+        "y": 420,
+        "zoom": 1.3
+       },
+       "para": {
+        "x": 920,
+        "y": 420,
+        "zoom": 1.4
+       },
+       "tempo": 6
+      },
+      "atores": [
+       {
+        "quem": "freddy",
+        "x": 860,
+        "olhando": 1,
+        "anim": "pulando"
+       },
+       {
+        "quem": "reeis",
+        "x": 980,
+        "olhando": -1,
+        "anim": "pulando"
+       }
+      ],
+      "falas": [
+       {
+        "quem": "reeis",
+        "texto": "OOO REEEIS!"
+       },
+       {
+        "quem": "freddy",
+        "texto": "OPEESTY!"
+       }
+      ],
+      "efeitos": [
+       "confete"
+      ]
+     }
+    ]
+   },
+   "rosto": [
+    "freddy",
+    "reeis"
+   ]
+  },
+  {
+   "id": "dede",
+   "titulo": "DEDÉ FUMACINHA",
+   "resumo": "Zoação com o jeito lento e sonolento do Dedé.",
+   "quem": [
+    "^dede\\b"
+   ],
+   "palavras": [
+    "fumacinha"
+   ],
+   "roteiro": {
+    "cenas": [
+     {
+      "cenario": "patio",
+      "hora": 15,
+      "duracao": 3.6,
+      "camera": {
+       "de": {
+        "x": 1700,
+        "y": 420,
+        "zoom": 1.0
+       },
+       "para": {
+        "x": 1900,
+        "y": 420,
+        "zoom": 1.15
+       },
+       "tempo": 3.4
+      },
+      "atores": [
+       {
+        "quem": "dede",
+        "x": 1880,
+        "olhando": 1,
+        "anim": "zzz"
+       }
+      ],
+      "efeitos": [
+       {
+        "tipo": "entrada",
+        "dur": 0.8
+       },
+       {
+        "tipo": "cartao",
+        "texto": "COMO NASCEU",
+        "sub": "DEDÉ FUMACINHA",
+        "t": 0.3,
+        "dur": 2.7
+       }
+      ],
+      "sons": [
+       {
+        "som": "plim",
+        "t": 0.3
+       }
+      ]
+     },
+     {
+      "cenario": "patio",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 1930,
+        "y": 420,
+        "zoom": 1.5
+       },
+       "para": {
+        "x": 1940,
+        "y": 420,
+        "zoom": 1.6
+       },
+       "tempo": 6
+      },
+      "atores": [
+       {
+        "quem": "dede",
+        "x": 1880,
+        "olhando": 1,
+        "anim": "zzz"
+       },
+       {
+        "quem": "menezes",
+        "x": 2000,
+        "olhando": -1
+       }
+      ],
+      "falas": [
+       {
+        "quem": "menezes",
+        "texto": "Acorda, Dedé!"
+       },
+       {
+        "quem": "dede",
+        "texto": "Hã? Eu tô acordado... acho.",
+        "emocao": "confused"
+       },
+       {
+        "quem": "narrador",
+        "texto": "O apelido é zoação da turma com o jeito do Dedé: sempre lento, com cara de sono, como se vivesse no meio da fumaça."
+       },
+       {
+        "quem": "narrador",
+        "texto": "Daí veio o Dedé Fumacinha."
+       }
+      ]
+     }
+    ]
+   },
+   "rosto": [
+    "dede"
+   ]
+  },
+  {
+   "id": "ollyan",
+   "titulo": "ORELHAS AO VENTO",
+   "resumo": "O Ollyan tem orelhas grandes na vida real.",
+   "quem": [
+    "^ollyan\\b"
+   ],
+   "palavras": [
+    "orelhas? ao vento",
+    "orelhada",
+    "turbina de orelha"
+   ],
+   "roteiro": {
+    "cenas": [
+     {
+      "cenario": "patio",
+      "hora": 15,
+      "duracao": 3.6,
+      "camera": {
+       "de": {
+        "x": 1700,
+        "y": 420,
+        "zoom": 1.0
+       },
+       "para": {
+        "x": 1900,
+        "y": 420,
+        "zoom": 1.15
+       },
+       "tempo": 3.4
+      },
+      "atores": [
+       {
+        "quem": "ollyan",
+        "x": 1900,
+        "olhando": 1
+       }
+      ],
+      "efeitos": [
+       {
+        "tipo": "entrada",
+        "dur": 0.8
+       },
+       {
+        "tipo": "cartao",
+        "texto": "COMO NASCEU",
+        "sub": "ORELHAS AO VENTO",
+        "t": 0.3,
+        "dur": 2.7
+       },
+       "folhas"
+      ],
+      "sons": [
+       {
+        "som": "plim",
+        "t": 0.3
+       }
+      ]
+     },
+     {
+      "cenario": "patio",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 1950,
+        "y": 420,
+        "zoom": 1.45
+       },
+       "para": {
+        "x": 1960,
+        "y": 420,
+        "zoom": 1.55
+       },
+       "tempo": 6
+      },
+      "atores": [
+       {
+        "quem": "ollyan",
+        "x": 1900,
+        "olhando": 1
+       },
+       {
+        "quem": "daroca",
+        "x": 2020,
+        "olhando": -1
+       }
+      ],
+      "falas": [
+       {
+        "quem": "narrador",
+        "texto": "Na vida real o Ollyan tem orelhas grandes."
+       },
+       {
+        "quem": "daroca",
+        "texto": "Cuidado, Ollyan! Se ventar forte, tu decola!"
+       },
+       {
+        "quem": "ollyan",
+        "texto": "Engraçadinho..."
+       }
+      ],
+      "efeitos": [
+       "folhas"
+      ]
+     },
+     {
+      "cenario": "patio",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 1950,
+        "y": 420,
+        "zoom": 1.1
+       },
+       "para": {
+        "x": 1950,
+        "y": 420,
+        "zoom": 1.2
+       },
+       "tempo": 6
+      },
+      "atores": [
+       {
+        "quem": "ollyan",
+        "x": 1900,
+        "olhando": 1,
+        "anim": "voando",
+        "y": 330
+       },
+       {
+        "quem": "daroca",
+        "x": 2020,
+        "olhando": -1,
+        "anim": "exclama"
+       }
+      ],
+      "falas": [
+       {
+        "quem": "narrador",
+        "texto": "No jogo... ele decola mesmo."
+       }
+      ],
+      "efeitos": [
+       "folhas",
+       {
+        "tipo": "texto",
+        "texto": "ORELHAS AO VENTO!",
+        "t": 0.4,
+        "x": 480,
+        "y": 120,
+        "cor": "#ffd23a",
+        "dur": 2.5
+       }
+      ],
+      "sons": [
+       {
+        "som": "whoosh",
+        "t": 0.3
+       }
+      ]
+     }
+    ]
+   },
+   "rosto": [
+    "ollyan"
+   ]
+  },
+  {
+   "id": "rato",
+   "titulo": "O RATO",
+   "resumo": "Uma foto do Menezes pequeno em que ele parecia um ratinho.",
+   "quem": [
+    "^menezes\\b"
+   ],
+   "palavras": [
+    "\\brat(o|os|ex|inho)\\b",
+    "rei dos ratos"
+   ],
+   "roteiro": {
+    "cenas": [
+     {
+      "fundo": "sala_aula",
+      "hora": 15,
+      "duracao": 3.6,
+      "camera": {
+       "de": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.22
+       },
+       "para": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.28
+       },
+       "tempo": 8
+      },
+      "atores": [
+       {
+        "quem": "menezes",
+        "x": 480,
+        "olhando": 1
+       }
+      ],
+      "efeitos": [
+       "memoria",
+       {
+        "tipo": "entrada",
+        "dur": 0.8
+       },
+       {
+        "tipo": "cartao",
+        "texto": "COMO NASCEU",
+        "sub": "O RATO",
+        "t": 0.3,
+        "dur": 2.7
+       }
+      ],
+      "sons": [
+       {
+        "som": "plim",
+        "t": 0.3
+       }
+      ]
+     },
+     {
+      "fundo": "sala_aula",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.0
+       },
+       "para": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.0
+       },
+       "tempo": 1
+      },
+      "atores": [
+       {
+        "quem": "menezes",
+        "x": 300,
+        "olhando": 1
+       },
+       {
+        "quem": "reeis",
+        "x": 680,
+        "olhando": -1
+       }
+      ],
+      "falas": [
+       {
+        "quem": "narrador",
+        "texto": "Ano passado, alguém mostrou uma foto do Menezes pequeno."
+       },
+       {
+        "quem": "narrador",
+        "texto": "Ele parecia um ratinho."
+       },
+       {
+        "quem": "reeis",
+        "texto": "RATEEEX!"
+       }
+      ],
+      "efeitos": [
+       "memoria",
+       "vinheta",
+       {
+        "tipo": "ref_foto_rato",
+        "t": 0.2,
+        "dur": 60,
+        "legenda": "RATEX"
+       }
+      ],
+      "sons": [
+       {
+        "som": "plim",
+        "t": 0.2
+       }
+      ]
+     },
+     {
+      "fundo": "sala_aula",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.4
+       },
+       "para": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.5
+       },
+       "tempo": 6
+      },
+      "atores": [
+       {
+        "quem": "menezes",
+        "x": 480,
+        "olhando": 1,
+        "anim": "brilho"
+       }
+      ],
+      "falas": [
+       {
+        "quem": "narrador",
+        "texto": "Este ano o apelido encurtou: virou o RATO."
+       },
+       {
+        "quem": "menezes",
+        "texto": "O REI DOS RATOS MANDOU!"
+       },
+       {
+        "quem": "narrador",
+        "texto": "E o Rato é o dono deste jogo. Foi ele que juntou todas essas piadas aqui."
+       }
+      ],
+      "sons": [
+       {
+        "som": "tambor",
+        "t": 0.2
+       }
+      ]
+     }
+    ]
+   },
+   "rosto": [
+    "menezes"
+   ]
+  },
+  {
+   "id": "peido",
+   "titulo": "O PEIDO COMO PODER",
+   "resumo": "O Da Roça gostava de peidar e rir, e um dia comprou um spray de peido.",
+   "quem": [],
+   "palavras": [
+    "peid",
+    "gas no talo",
+    "combustivel e caseiro",
+    "gas natural",
+    "tanque de gas"
+   ],
+   "roteiro": {
+    "cenas": [
+     {
+      "fundo": "sala_aula",
+      "hora": 15,
+      "duracao": 3.6,
+      "camera": {
+       "de": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.22
+       },
+       "para": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.28
+       },
+       "tempo": 8
+      },
+      "atores": [
+       {
+        "quem": "daroca",
+        "x": 480,
+        "olhando": 1
+       }
+      ],
+      "efeitos": [
+       "memoria",
+       {
+        "tipo": "entrada",
+        "dur": 0.8
+       },
+       {
+        "tipo": "cartao",
+        "texto": "COMO NASCEU",
+        "sub": "O PEIDO COMO PODER",
+        "t": 0.3,
+        "dur": 2.7
+       }
+      ],
+      "sons": [
+       {
+        "som": "plim",
+        "t": 0.3
+       }
+      ]
+     },
+     {
+      "fundo": "sala_aula",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.22
+       },
+       "para": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.28
+       },
+       "tempo": 8
+      },
+      "atores": [
+       {
+        "quem": "menezes",
+        "x": 340,
+        "olhando": 1,
+        "anim": "correndo",
+        "ate": 80,
+        "tempo": [
+         1.4,
+         2.6
+        ]
+       },
+       {
+        "quem": "daroca",
+        "x": 480,
+        "olhando": 1
+       },
+       {
+        "quem": "reeis",
+        "x": 620,
+        "olhando": -1,
+        "anim": "correndo",
+        "ate": 900,
+        "tempo": [
+         1.4,
+         2.6
+        ]
+       }
+      ],
+      "falas": [
+       {
+        "quem": "daroca",
+        "texto": "Kkkkkkkkk!",
+        "emocao": "friend"
+       },
+       {
+        "quem": "narrador",
+        "texto": "Antes, o Da Roça adorava peidar e rir. Todo mundo saía de perto esperando o ar normalizar."
+       }
+      ],
+      "efeitos": [
+       "memoria",
+       "vinheta",
+       {
+        "tipo": "texto",
+        "texto": "PRRRT!",
+        "t": 0.8,
+        "x": 480,
+        "y": 230,
+        "cor": "#7ac943",
+        "dur": 1.6
+       }
+      ]
+     },
+     {
+      "fundo": "sala_aula",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.45
+       },
+       "para": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.55
+       },
+       "tempo": 6
+      },
+      "atores": [
+       {
+        "quem": "daroca",
+        "x": 440,
+        "olhando": 1,
+        "anim": "brilho"
+       },
+       {
+        "quem": "menezes",
+        "x": 600,
+        "olhando": -1,
+        "anim": "exclama"
+       }
+      ],
+      "falas": [
+       {
+        "quem": "narrador",
+        "texto": "Hoje ele parou. Mas um dia ele comprou um SPRAY DE PEIDO."
+       },
+       {
+        "quem": "menezes",
+        "texto": "NÃO, DA ROÇA! O SPRAY NÃO!"
+       },
+       {
+        "quem": "narrador",
+        "texto": "Aí não teve jeito: no jogo, o poder dele virou o peido."
+       }
+      ],
+      "efeitos": [
+       {
+        "tipo": "texto",
+        "texto": "PSSSSST!",
+        "t": 0.5,
+        "x": 560,
+        "y": 200,
+        "cor": "#7ac943",
+        "dur": 2
+       }
+      ]
+     }
+    ]
+   },
+   "rosto": [
+    "daroca"
+   ]
+  },
+  {
+   "id": "carro_gas",
+   "titulo": "O CARRO A GÁS",
+   "resumo": "A aula de combustíveis, o carro a gás do pai do Da Roça e a ideia do Nikolas.",
+   "quem": [],
+   "palavras": [
+    "carro a gas"
+   ],
+   "roteiro": {
+    "cenas": [
+     {
+      "fundo": "sala_aula",
+      "hora": 15,
+      "duracao": 3.6,
+      "camera": {
+       "de": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.22
+       },
+       "para": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.28
+       },
+       "tempo": 8
+      },
+      "atores": [
+       {
+        "quem": "daroca",
+        "x": 380,
+        "olhando": 1
+       },
+       {
+        "quem": "nikolas",
+        "x": 560,
+        "olhando": -1
+       }
+      ],
+      "efeitos": [
+       "memoria",
+       {
+        "tipo": "entrada",
+        "dur": 0.8
+       },
+       {
+        "tipo": "cartao",
+        "texto": "COMO NASCEU",
+        "sub": "O CARRO A GÁS",
+        "t": 0.3,
+        "dur": 2.7
+       }
+      ],
+      "sons": [
+       {
+        "som": "plim",
+        "t": 0.3
+       }
+      ]
+     },
+     {
+      "fundo": "sala_aula",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.22
+       },
+       "para": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.28
+       },
+       "tempo": 8
+      },
+      "atores": [
+       {
+        "quem": "daroca",
+        "x": 380,
+        "olhando": 1
+       },
+       {
+        "quem": "nikolas",
+        "x": 560,
+        "olhando": -1
+       }
+      ],
+      "falas": [
+       {
+        "quem": "narrador",
+        "texto": "Numa aula, o professor falou de carros e combustíveis... inclusive de carro a gás."
+       },
+       {
+        "quem": "daroca",
+        "texto": "O carro do meu pai é a gás!"
+       },
+       {
+        "quem": "nikolas",
+        "texto": "Então ele sai VOANDO com o gás, igual o Smoker de One Piece!"
+       }
+      ],
+      "efeitos": [
+       "memoria",
+       "vinheta"
+      ]
+     },
+     {
+      "cenario": "roca",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 700,
+        "y": 420,
+        "zoom": 1.0
+       },
+       "para": {
+        "x": 900,
+        "y": 420,
+        "zoom": 1.1
+       },
+       "tempo": 6
+      },
+      "atores": [
+       {
+        "quem": "carro",
+        "x": 300,
+        "olhando": 1,
+        "ate": 1100,
+        "tempo": [
+         0.3,
+         5
+        ],
+        "y": 300
+       }
+      ],
+      "falas": [
+       {
+        "quem": "narrador",
+        "texto": "A turma riu muito. E no jogo... o carro a gás do pai do Da Roça voa mesmo."
+       }
+      ],
+      "efeitos": [
+       "brilhos"
+      ],
+      "sons": [
+       {
+        "som": "whoosh",
+        "t": 0.4
+       },
+       {
+        "som": "risada",
+        "t": 1.2
+       }
+      ]
+     }
+    ]
+   },
+   "rosto": [
+    "nikolas",
+    "daroca"
+   ]
+  },
+  {
+   "id": "bivolt",
+   "titulo": "BIVOLT",
+   "resumo": "As meninas levam Bivolt escondido pra sala e os meninos tomam tudo.",
+   "quem": [],
+   "palavras": [
+    "bivolt"
+   ],
+   "roteiro": {
+    "cenas": [
+     {
+      "fundo": "sala_aula",
+      "hora": 15,
+      "duracao": 3.6,
+      "camera": {
+       "de": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.22
+       },
+       "para": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.28
+       },
+       "tempo": 8
+      },
+      "atores": [
+       {
+        "quem": "giselle",
+        "x": 300,
+        "olhando": 1
+       },
+       {
+        "quem": "eloisa",
+        "x": 400,
+        "olhando": -1
+       }
+      ],
+      "efeitos": [
+       {
+        "tipo": "entrada",
+        "dur": 0.8
+       },
+       {
+        "tipo": "cartao",
+        "texto": "COMO NASCEU",
+        "sub": "BIVOLT",
+        "t": 0.3,
+        "dur": 2.7
+       }
+      ],
+      "sons": [
+       {
+        "som": "plim",
+        "t": 0.3
+       }
+      ]
+     },
+     {
+      "fundo": "sala_aula",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.22
+       },
+       "para": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.28
+       },
+       "tempo": 8
+      },
+      "atores": [
+       {
+        "quem": "giselle",
+        "x": 300,
+        "olhando": 1
+       },
+       {
+        "quem": "eloisa",
+        "x": 400,
+        "olhando": -1
+       },
+       {
+        "quem": "daroca",
+        "x": 620,
+        "olhando": -1
+       },
+       {
+        "quem": "reeis",
+        "x": 720,
+        "olhando": -1
+       }
+      ],
+      "falas": [
+       {
+        "quem": "giselle",
+        "texto": "(Psiu... passa o Bivolt por baixo da mesa...)"
+       },
+       {
+        "quem": "narrador",
+        "texto": "As meninas levam Bivolt pra tomar na sala, escondido do professor."
+       }
+      ]
+     },
+     {
+      "fundo": "sala_aula",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.35
+       },
+       "para": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.45
+       },
+       "tempo": 6
+      },
+      "atores": [
+       {
+        "quem": "eloisa",
+        "x": 340,
+        "olhando": 1,
+        "anim": "raiva"
+       },
+       {
+        "quem": "daroca",
+        "x": 520,
+        "olhando": -1,
+        "anim": "brilho"
+       },
+       {
+        "quem": "reeis",
+        "x": 640,
+        "olhando": -1,
+        "anim": "brilho"
+       }
+      ],
+      "falas": [
+       {
+        "quem": "eloisa",
+        "texto": "AFF, VEYR! CADÊ MEU BIVOLT?!"
+       },
+       {
+        "quem": "daroca",
+        "texto": "Energia, mano! ENERGIA!",
+        "emocao": "friend"
+       },
+       {
+        "quem": "narrador",
+        "texto": "Os meninos tomam tudo, o Da Roça junto, e ganham energia. No jogo, o Bivolt dá dez segundos turbinados."
+       }
+      ],
+      "efeitos": [
+       {
+        "tipo": "texto",
+        "texto": "GLUP GLUP GLUP!",
+        "t": 0.3,
+        "x": 580,
+        "y": 160,
+        "cor": "#5ac8ff",
+        "dur": 2
+       }
+      ],
+      "sons": [
+       {
+        "som": "plim",
+        "t": 0.3
+       }
+      ]
+     }
+    ]
+   },
+   "rosto": [
+    "giselle",
+    "eloisa"
+   ]
+  },
+  {
+   "id": "acai",
+   "titulo": "AÇAÍ DE QUARTA",
+   "resumo": "A promoção de quarta numa loja de açaí de Itabuna.",
+   "quem": [],
+   "palavras": [
+    "\\bacai\\b"
+   ],
+   "roteiro": {
+    "cenas": [
+     {
+      "fundo": "ref_loja_acai",
+      "hora": 15,
+      "duracao": 3.6,
+      "camera": {
+       "de": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.0
+       },
+       "para": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.08
+       },
+       "tempo": 3.4
+      },
+      "atores": [
+       {
+        "quem": "daroca",
+        "x": 400,
+        "olhando": 1
+       },
+       {
+        "quem": "menezes",
+        "x": 540,
+        "olhando": -1
+       }
+      ],
+      "efeitos": [
+       {
+        "tipo": "entrada",
+        "dur": 0.8
+       },
+       {
+        "tipo": "cartao",
+        "texto": "COMO NASCEU",
+        "sub": "AÇAÍ DE QUARTA",
+        "t": 0.3,
+        "dur": 2.7
+       }
+      ],
+      "sons": [
+       {
+        "som": "plim",
+        "t": 0.3
+       }
+      ]
+     },
+     {
+      "fundo": "ref_loja_acai",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.25
+       },
+       "para": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.3
+       },
+       "tempo": 6
+      },
+      "atores": [
+       {
+        "quem": "daroca",
+        "x": 400,
+        "olhando": 1
+       },
+       {
+        "quem": "menezes",
+        "x": 540,
+        "olhando": -1
+       }
+      ],
+      "falas": [
+       {
+        "quem": "menezes",
+        "texto": "Hoje é quarta, Da Roça!"
+       },
+       {
+        "quem": "daroca",
+        "texto": "DIA DE AÇAÍ!",
+        "emocao": "friend"
+       },
+       {
+        "quem": "narrador",
+        "texto": "Uma loja de açaí de Itabuna tem promoção todo dia. Mas o Menezes e o Da Roça gostam de ir na quarta, que é a mais barata."
+       },
+       {
+        "quem": "narrador",
+        "texto": "É papo de um copo cheio sair por uns 13 reais."
+       }
+      ]
+     },
+     {
+      "fundo": "ref_loja_acai",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.4
+       },
+       "para": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.5
+       },
+       "tempo": 6
+      },
+      "atores": [
+       {
+        "quem": "daroca",
+        "x": 420,
+        "olhando": 1,
+        "anim": "coracao"
+       },
+       {
+        "quem": "menezes",
+        "x": 540,
+        "olhando": -1,
+        "anim": "coracao"
+       }
+      ],
+      "falas": [
+       {
+        "quem": "narrador",
+        "texto": "Por isso a aventura do jogo começa numa quarta-feira... e o prêmio é o açaí de quarta."
+       }
+      ],
+      "efeitos": [
+       "coracoes"
+      ]
+     }
+    ]
+   },
+   "rosto": [
+    "daroca",
+    "menezes"
+   ]
+  },
+  {
+   "id": "daroca",
+   "titulo": "O NOME DA ROÇA",
+   "resumo": "Chico Bento no shopping, o corte do Júlio do Cocoricó e o nome Da Roça.",
+   "quem": [
+    "^da roca\\b"
+   ],
+   "palavras": [
+    "chico bento",
+    "julio da roca",
+    "caipira no shopping"
+   ],
+   "roteiro": {
+    "cenas": [
+     {
+      "cenario": "shopping",
+      "hora": 15,
+      "duracao": 3.6,
+      "camera": {
+       "de": {
+        "x": 1300,
+        "y": 420,
+        "zoom": 1.0
+       },
+       "para": {
+        "x": 1500,
+        "y": 420,
+        "zoom": 1.15
+       },
+       "tempo": 3.4
+      },
+      "atores": [
+       {
+        "quem": "daroca",
+        "x": 1500,
+        "olhando": 1
+       }
+      ],
+      "efeitos": [
+       "memoria",
+       {
+        "tipo": "entrada",
+        "dur": 0.8
+       },
+       {
+        "tipo": "cartao",
+        "texto": "COMO NASCEU",
+        "sub": "O NOME DA ROÇA",
+        "t": 0.3,
+        "dur": 2.7
+       }
+      ],
+      "sons": [
+       {
+        "som": "plim",
+        "t": 0.3
+       }
+      ]
+     },
+     {
+      "cenario": "shopping",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 1500,
+        "y": 420,
+        "zoom": 1.5
+       },
+       "para": {
+        "x": 1510,
+        "y": 420,
+        "zoom": 1.6
+       },
+       "tempo": 6
+      },
+      "atores": [
+       {
+        "quem": "daroca",
+        "x": 1500,
+        "olhando": 1,
+        "emocao": "sad"
+       }
+      ],
+      "falas": [
+       {
+        "quem": "narrador",
+        "texto": "Um dia ele ganhou dinheiro pra ir ao shopping com uma garota."
+       },
+       {
+        "quem": "daroca",
+        "texto": "Ela... não veio.",
+        "emocao": "sad"
+       },
+       {
+        "quem": "daroca",
+        "texto": "Então eu vou gastar tudo sozinho!",
+        "emocao": "greed"
+       }
+      ],
+      "efeitos": [
+       "memoria",
+       "vinheta"
+      ]
+     },
+     {
+      "cenario": "shopping",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 1500,
+        "y": 420,
+        "zoom": 1.3
+       },
+       "para": {
+        "x": 1500,
+        "y": 420,
+        "zoom": 1.4
+       },
+       "tempo": 6
+      },
+      "atores": [
+       {
+        "quem": "menezes",
+        "x": 1380,
+        "olhando": 1,
+        "anim": "pulando"
+       },
+       {
+        "quem": "daroca",
+        "x": 1500,
+        "olhando": -1,
+        "anim": "raiva"
+       },
+       {
+        "quem": "reeis",
+        "x": 1620,
+        "olhando": -1,
+        "anim": "pulando"
+       }
+      ],
+      "falas": [
+       {
+        "quem": "menezes",
+        "texto": "CHICOOO BENTOOO NO SHOPPINGGG!"
+       },
+       {
+        "quem": "narrador",
+        "texto": "Depois ele cortou o cabelo e ficou a cara do Júlio do Cocoricó."
+       },
+       {
+        "quem": "reeis",
+        "texto": "JÚLIO DA ROÇA!"
+       }
+      ],
+      "efeitos": [
+       "memoria",
+       "vinheta"
+      ],
+      "sons": [
+       {
+        "som": "risada",
+        "t": 0.2
+       }
+      ]
+     },
+     {
+      "cenario": "roca",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 700,
+        "y": 420,
+        "zoom": 1.25
+       },
+       "para": {
+        "x": 700,
+        "y": 420,
+        "zoom": 1.4
+       },
+       "tempo": 6
+      },
+      "atores": [
+       {
+        "quem": "daroca",
+        "x": 700,
+        "olhando": 1,
+        "anim": "brilho"
+       }
+      ],
+      "falas": [
+       {
+        "quem": "narrador",
+        "texto": "Este ano a turma encurtou: ficou só DA ROÇA."
+       },
+       {
+        "quem": "narrador",
+        "texto": "Na Campanha 2, a missão Chico Bento no Shopping lembra essa história."
+       },
+       {
+        "quem": "narrador",
+        "texto": "E este jogo é uma homenagem a ele. Quem fez foi o Menezes, o dono do jogo: juntou as resenhas, as piadas e a turma da escola."
+       }
+      ],
+      "efeitos": [
+       "confete",
+       {
+        "tipo": "cartao",
+        "texto": "DA ROÇA",
+        "sub": "O NOME DO HERÓI",
+        "t": 0.4,
+        "dur": 3
+       }
+      ],
+      "sons": [
+       {
+        "som": "fanfarra",
+        "t": 0.4
+       }
+      ]
+     }
+    ]
+   },
+   "rosto": [
+    "daroca"
+   ]
+  },
+  {
+   "id": "jaglion",
+   "titulo": "JAGLION",
+   "resumo": "Leão com onça dá jaglion.",
+   "quem": [
+    "^amanda\\b"
+   ],
+   "palavras": [
+    "jaglion",
+    "\\bonca\\b"
+   ],
+   "roteiro": {
+    "cenas": [
+     {
+      "cenario": "patio",
+      "hora": 15,
+      "duracao": 3.6,
+      "camera": {
+       "de": {
+        "x": 1700,
+        "y": 420,
+        "zoom": 1.0
+       },
+       "para": {
+        "x": 1900,
+        "y": 420,
+        "zoom": 1.15
+       },
+       "tempo": 3.4
+      },
+      "atores": [
+       {
+        "quem": "amanda",
+        "x": 1840,
+        "olhando": 1
+       }
+      ],
+      "efeitos": [
+       {
+        "tipo": "entrada",
+        "dur": 0.8
+       },
+       {
+        "tipo": "cartao",
+        "texto": "COMO NASCEU",
+        "sub": "JAGLION",
+        "t": 0.3,
+        "dur": 2.7
+       }
+      ],
+      "sons": [
+       {
+        "som": "plim",
+        "t": 0.3
+       }
+      ]
+     },
+     {
+      "cenario": "patio",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 1960,
+        "y": 420,
+        "zoom": 1.45
+       },
+       "para": {
+        "x": 1970,
+        "y": 420,
+        "zoom": 1.55
+       },
+       "tempo": 6
+      },
+      "atores": [
+       {
+        "quem": "amanda",
+        "x": 1840,
+        "olhando": 1
+       },
+       {
+        "quem": "daroca",
+        "x": 1960,
+        "olhando": -1,
+        "anim": "coracao"
+       },
+       {
+        "quem": "menezes",
+        "x": 2080,
+        "olhando": -1
+       }
+      ],
+      "falas": [
+       {
+        "quem": "narrador",
+        "texto": "Um dia a Amanda chegou com um casaco de onça."
+       },
+       {
+        "quem": "menezes",
+        "texto": "(O Da Roça é um leão... e a Amanda é uma onça!)"
+       },
+       {
+        "quem": "menezes",
+        "texto": "(Peraí... onça não cruza com leão.)"
+       }
+      ]
+     },
+     {
+      "cenario": "patio",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 1900,
+        "y": 420,
+        "zoom": 1.0
+       },
+       "para": {
+        "x": 1900,
+        "y": 420,
+        "zoom": 1.0
+       },
+       "tempo": 1
+      },
+      "atores": [
+       {
+        "quem": "menezes",
+        "x": 1700,
+        "olhando": 1,
+        "anim": "celular"
+       }
+      ],
+      "falas": [
+       {
+        "quem": "narrador",
+        "texto": "Mas a piada era boa demais. Então ele pesquisou o resultado de leão com onça..."
+       },
+       {
+        "quem": "menezes",
+        "texto": "JAGLION!!!"
+       }
+      ],
+      "efeitos": [
+       {
+        "tipo": "ref_busca",
+        "x": 700,
+        "t": 0.2,
+        "dur": 60,
+        "busca": "leão + onça",
+        "resultado": "JAGLION"
+       }
+      ],
+      "sons": [
+       {
+        "som": "digitar",
+        "t": 0.3
+       },
+       {
+        "som": "plim",
+        "t": 2.2
+       }
+      ]
+     },
+     {
+      "cenario": "patio",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 1960,
+        "y": 420,
+        "zoom": 1.2
+       },
+       "para": {
+        "x": 2100,
+        "y": 420,
+        "zoom": 1.3
+       },
+       "tempo": 4
+      },
+      "atores": [
+       {
+        "quem": "menezes",
+        "x": 2000,
+        "olhando": 1,
+        "anim": "correndo",
+        "ate": 2300,
+        "tempo": [
+         0.3,
+         2.4
+        ]
+       },
+       {
+        "quem": "daroca",
+        "x": 1840,
+        "olhando": 1,
+        "anim": "correndo+raiva",
+        "ate": 2180,
+        "tempo": [
+         0.6,
+         2.6
+        ]
+       }
+      ],
+      "falas": [
+       {
+        "quem": "daroca",
+        "texto": "VOLTA AQUI, MENEZES!"
+       },
+       {
+        "quem": "narrador",
+        "texto": "Desde então, o Menezes chama o Da Roça (ou a Amanda) de Jaglion. E o Da Roça pega ar e vem bater nele."
+       }
+      ],
+      "sons": [
+       {
+        "som": "passos",
+        "t": 0.3
+       }
+      ]
+     }
+    ]
+   },
+   "rosto": [
+    "amanda",
+    "daroca"
+   ]
+  },
+  {
+   "id": "swift",
+   "titulo": "CLARA SWIFT",
+   "resumo": "A Maria Clara, do grupinho do Arthur, é muito fã da Taylor Swift.",
+   "quem": [
+    "swift"
+   ],
+   "palavras": [
+    "\\bswift"
+   ],
+   "roteiro": {
+    "cenas": [
+     {
+      "cenario": "patio",
+      "hora": 15,
+      "duracao": 3.6,
+      "camera": {
+       "de": {
+        "x": 2100,
+        "y": 420,
+        "zoom": 1.0
+       },
+       "para": {
+        "x": 2300,
+        "y": 420,
+        "zoom": 1.15
+       },
+       "tempo": 3.4
+      },
+      "atores": [
+       {
+        "quem": "arthur",
+        "x": 2240,
+        "olhando": 1
+       },
+       {
+        "quem": "aica",
+        "x": 2360,
+        "olhando": -1
+       }
+      ],
+      "efeitos": [
+       {
+        "tipo": "entrada",
+        "dur": 0.8
+       },
+       {
+        "tipo": "cartao",
+        "texto": "COMO NASCEU",
+        "sub": "CLARA SWIFT",
+        "t": 0.3,
+        "dur": 2.7
+       },
+       "brilhos"
+      ],
+      "sons": [
+       {
+        "som": "plim",
+        "t": 0.3
+       }
+      ]
+     },
+     {
+      "cenario": "patio",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 2300,
+        "y": 420,
+        "zoom": 1.35
+       },
+       "para": {
+        "x": 2310,
+        "y": 420,
+        "zoom": 1.45
+       },
+       "tempo": 6
+      },
+      "atores": [
+       {
+        "quem": "arthur",
+        "x": 2240,
+        "olhando": 1
+       },
+       {
+        "quem": "aica",
+        "x": 2360,
+        "olhando": -1
+       }
+      ],
+      "falas": [
+       {
+        "quem": "narrador",
+        "texto": "No grupinho do Arthur, no pátio, tem a Maria Clara."
+       },
+       {
+        "quem": "narrador",
+        "texto": "Ela é muito fã da Taylor Swift... e até parece com ela."
+       },
+       {
+        "quem": "aica",
+        "texto": "Aff, veyr! Ela sabe todas as músicas!"
+       },
+       {
+        "quem": "narrador",
+        "texto": "A turma juntou as duas: CLARA SWIFT."
+       },
+       {
+        "quem": "narrador",
+        "texto": "Ela não aparece no jogo, mas o irmão dela é o guia da roça. E o pátio virou o pátio das swifties."
+       }
+      ],
+      "efeitos": [
+       "brilhos"
+      ]
+     }
+    ]
+   },
+   "rosto": [
+    "arthur",
+    "aica"
+   ]
+  },
+  {
+   "id": "gordo",
+   "titulo": "O GORDO",
+   "resumo": "O apelido do Jorge no ano passado.",
+   "quem": [
+    "^jorge\\b"
+   ],
+   "palavras": [
+    "\\bgordo\\b"
+   ],
+   "roteiro": {
+    "cenas": [
+     {
+      "fundo": "sala_aula",
+      "hora": 15,
+      "duracao": 3.6,
+      "camera": {
+       "de": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.22
+       },
+       "para": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.28
+       },
+       "tempo": 8
+      },
+      "atores": [
+       {
+        "quem": "pre_jorge",
+        "x": 480,
+        "olhando": 1
+       }
+      ],
+      "efeitos": [
+       "memoria",
+       {
+        "tipo": "entrada",
+        "dur": 0.8
+       },
+       {
+        "tipo": "cartao",
+        "texto": "COMO NASCEU",
+        "sub": "O GORDO",
+        "t": 0.3,
+        "dur": 2.7
+       }
+      ],
+      "sons": [
+       {
+        "som": "plim",
+        "t": 0.3
+       }
+      ]
+     },
+     {
+      "fundo": "sala_aula",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.22
+       },
+       "para": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.28
+       },
+       "tempo": 8
+      },
+      "atores": [
+       {
+        "quem": "pre_daroca",
+        "x": 340,
+        "olhando": 1
+       },
+       {
+        "quem": "pre_jorge",
+        "x": 480,
+        "olhando": -1
+       },
+       {
+        "quem": "pre_reeis",
+        "x": 620,
+        "olhando": -1
+       }
+      ],
+      "falas": [
+       {
+        "quem": "narrador",
+        "texto": "Ano passado, o apelido do Jorge era Gordo."
+       },
+       {
+        "quem": "narrador",
+        "texto": "Porque ele era gordinho... e só. Usava um moletom preto com estampa de pizza."
+       }
+      ],
+      "efeitos": [
+       "memoria",
+       "vinheta"
+      ]
+     },
+     {
+      "fundo": "sala_aula",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.45
+       },
+       "para": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.55
+       },
+       "tempo": 6
+      },
+      "atores": [
+       {
+        "quem": "jorge",
+        "x": 480,
+        "olhando": -1
+       },
+       {
+        "quem": "daroca",
+        "x": 340,
+        "olhando": 1
+       }
+      ],
+      "falas": [
+       {
+        "quem": "narrador",
+        "texto": "Hoje ele tá magro, de cachos e óculos."
+       },
+       {
+        "quem": "daroca",
+        "texto": "Mas pra gente vai ser sempre o Gordo!",
+        "emocao": "friend"
+       },
+       {
+        "quem": "jorge",
+        "texto": "Nem começa, Da Roça."
+       }
+      ]
+     }
+    ]
+   },
+   "rosto": [
+    "pre_jorge",
+    "jorge"
+   ]
+  },
+  {
+   "id": "miguel",
+   "titulo": "MIGUEL",
+   "resumo": "O goleiro da sala, que só tira 10 e foi fazer intercâmbio.",
+   "quem": [
+    "^miguel\\b"
+   ],
+   "palavras": [
+    "intercambio"
+   ],
+   "roteiro": {
+    "cenas": [
+     {
+      "cenario": "quadra",
+      "hora": 15,
+      "duracao": 3.6,
+      "camera": {
+       "de": {
+        "x": 1500,
+        "y": 420,
+        "zoom": 1.0
+       },
+       "para": {
+        "x": 1700,
+        "y": 420,
+        "zoom": 1.15
+       },
+       "tempo": 3.4
+      },
+      "atores": [
+       {
+        "quem": "miguel",
+        "x": 1760,
+        "olhando": -1
+       }
+      ],
+      "efeitos": [
+       {
+        "tipo": "entrada",
+        "dur": 0.8
+       },
+       {
+        "tipo": "cartao",
+        "texto": "COMO NASCEU",
+        "sub": "MIGUEL",
+        "t": 0.3,
+        "dur": 2.7
+       }
+      ],
+      "sons": [
+       {
+        "som": "plim",
+        "t": 0.3
+       }
+      ]
+     },
+     {
+      "cenario": "quadra",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 1700,
+        "y": 420,
+        "zoom": 1.4
+       },
+       "para": {
+        "x": 1710,
+        "y": 420,
+        "zoom": 1.5
+       },
+       "tempo": 6
+      },
+      "atores": [
+       {
+        "quem": "mota",
+        "x": 1600,
+        "olhando": 1,
+        "anim": "ataque"
+       },
+       {
+        "quem": "miguel",
+        "x": 1760,
+        "olhando": -1,
+        "anim": "pulando"
+       }
+      ],
+      "falas": [
+       {
+        "quem": "narrador",
+        "texto": "O Miguel é amigo da turma e era o goleiro da sala."
+       },
+       {
+        "quem": "mota",
+        "texto": "Não acredito! Ele pega tudo!",
+        "emocao": "confused"
+       }
+      ],
+      "efeitos": [
+       {
+        "tipo": "texto",
+        "texto": "DEFENDEU!",
+        "t": 0.8,
+        "x": 560,
+        "y": 140,
+        "cor": "#5ac8ff",
+        "dur": 1.6
+       }
+      ],
+      "sons": [
+       {
+        "som": "impacto",
+        "t": 0.8
+       }
+      ]
+     },
+     {
+      "fundo": "sala_aula",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.45
+       },
+       "para": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.55
+       },
+       "tempo": 6
+      },
+      "atores": [
+       {
+        "quem": "miguel",
+        "x": 480,
+        "olhando": 1,
+        "anim": "brilho"
+       }
+      ],
+      "falas": [
+       {
+        "quem": "narrador",
+        "texto": "E é inteligente demais: só tira 10, sem colar nada."
+       }
+      ],
+      "efeitos": [
+       {
+        "tipo": "texto",
+        "texto": "10",
+        "t": 0.4,
+        "x": 640,
+        "y": 170,
+        "cor": "#e8483a",
+        "dur": 4,
+        "tamanho": 70
+       }
+      ],
+      "sons": [
+       {
+        "som": "plim",
+        "t": 0.4
+       }
+      ]
+     },
+     {
+      "cenario": "escola",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 3060,
+        "y": 420,
+        "zoom": 1.4
+       },
+       "para": {
+        "x": 3080,
+        "y": 420,
+        "zoom": 1.5
+       },
+       "tempo": 8
+      },
+      "atores": [
+       {
+        "quem": "daroca",
+        "x": 2980,
+        "olhando": 1,
+        "anim": "celular"
+       }
+      ],
+      "falas": [
+       {
+        "quem": "narrador",
+        "texto": "No meio do ano ele foi fazer intercâmbio nos Estados Unidos... mas continua conversando e zoando a turma de lá."
+       }
+      ],
+      "efeitos": [
+       {
+        "tipo": "chat",
+        "titulo": "TURMA",
+        "x": 700,
+        "t": 0.2,
+        "mensagens": [
+         {
+          "de": "Miguel",
+          "texto": "aqui tá fazendo 5 graus kkk",
+          "t": 0
+         },
+         {
+          "de": "Da Roça",
+          "texto": "volta logo, goleiro!",
+          "eu": true,
+          "t": 1.2
+         },
+         {
+          "de": "Miguel",
+          "texto": "tirei 10 aqui também",
+          "t": 2.2
+         },
+         {
+          "de": "Menezes",
+          "texto": "OPRAI O MIGUEL",
+          "t": 3.2
+         }
+        ]
+       }
+      ],
+      "sons": [
+       {
+        "som": "plim",
+        "t": 0.3
+       },
+       {
+        "som": "plim",
+        "t": 1.5
+       },
+       {
+        "som": "plim",
+        "t": 2.5
+       },
+       {
+        "som": "plim",
+        "t": 3.5
+       }
+      ]
+     }
+    ]
+   },
+   "rosto": [
+    "miguel"
+   ]
+  },
+  {
+   "id": "kaua",
+   "titulo": "KAUA, O INVENTOR",
+   "resumo": "O Kaua tem mania de desmontar as coisas da sala.",
+   "quem": [
+    "^kaua\\b(?!.*influ)"
+   ],
+   "palavras": [],
+   "roteiro": {
+    "cenas": [
+     {
+      "fundo": "sala_aula",
+      "hora": 15,
+      "duracao": 3.6,
+      "camera": {
+       "de": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.22
+       },
+       "para": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.28
+       },
+       "tempo": 8
+      },
+      "atores": [
+       {
+        "quem": "kaua",
+        "x": 560,
+        "olhando": -1
+       }
+      ],
+      "efeitos": [
+       {
+        "tipo": "entrada",
+        "dur": 0.8
+       },
+       {
+        "tipo": "cartao",
+        "texto": "COMO NASCEU",
+        "sub": "KAUA, O INVENTOR",
+        "t": 0.3,
+        "dur": 2.7
+       }
+      ],
+      "sons": [
+       {
+        "som": "plim",
+        "t": 0.3
+       }
+      ]
+     },
+     {
+      "fundo": "sala_aula",
+      "hora": 15,
+      "camera": {
+       "de": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.22
+       },
+       "para": {
+        "x": 480,
+        "y": 420,
+        "zoom": 1.28
+       },
+       "tempo": 8
+      },
+      "atores": [
+       {
+        "quem": "kaua",
+        "x": 560,
+        "olhando": -1,
+        "anim": "ataque"
+       },
+       {
+        "quem": "almiro",
+        "x": 730,
+        "olhando": -1,
+        "anim": "raiva"
+       }
+      ],
+      "falas": [
+       {
+        "quem": "almiro",
+        "texto": "KAUA! CADÊ O VENTILADOR DA SALA?!",
+        "emocao": "taunted"
+       },
+       {
+        "quem": "kaua",
+        "texto": "Tá aqui... em quarenta e sete pedaços.",
+        "emocao": "embarrassed"
+       },
+       {
+        "quem": "narrador",
+        "texto": "O Kaua tem mania de desmontar tudo o que vê na sala."
+       },
+       {
+        "quem": "narrador",
+        "texto": "Por isso, no jogo, ele é o inventor da oficina: transforma lápis, borracha e clipe em arma."
+       }
+      ],
+      "efeitos": [
+       {
+        "tipo": "texto",
+        "texto": "CLIC!",
+        "t": 0.4,
+        "x": 380,
+        "y": 200,
+        "cor": "#f6f6f0",
+        "dur": 1
+       },
+       {
+        "tipo": "texto",
+        "texto": "CLAC!",
+        "t": 1.2,
+        "x": 470,
+        "y": 170,
+        "cor": "#f6f6f0",
+        "dur": 1
+       },
+       {
+        "tipo": "texto",
+        "texto": "PLOFT!",
+        "t": 2,
+        "x": 400,
+        "y": 140,
+        "cor": "#ffd23a",
+        "dur": 1.4
+       }
+      ],
+      "sons": [
+       {
+        "som": "plim",
+        "t": 0.4
+       },
+       {
+        "som": "plim",
+        "t": 1.2
+       },
+       {
+        "som": "impacto",
+        "t": 2
+       }
+      ]
+     }
+    ]
+   },
+   "rosto": [
+    "kaua"
+   ]
+  }
+ ]
+}

@@ -310,8 +310,8 @@
     }
     if (id === 'vagner') {
       const ja = !!q.pescaria;
-      api.say([fala(N, ja ? 'O açude ainda tá falando daquela pescaria! Bora de novo? A fogueira tá acesa pro peixe frito.' : 'Psiu... fala baixo que os peixes escutam. Sou o Vagner, pescador desse açude desde menino.'), fala(N, 'Quando a boia afundar, puxa! Aperta o botão ou E na hora certa. Pega três peixes e tu vira pescador de verdade.', 'Pescar')], () => {
-        window.PescariaBene?.abrir?.({ onFim: (peixes) => { if (peixes >= 3 && !q.pescaria) { q.pescaria = true; api.xp(150, 'side-pescaria'); api.curar(); api.toast(`${peixes} peixes! Seu Vagner fritou na fogueira: vida e gás cheios e XP de pescador.`); api.save(); } else if (peixes >= 3) { api.curar(); api.toast(`${peixes} peixes! Peixe frito de novo: vida e gás cheios.`); } else api.toast(`${peixes} peixe(s). O Seu Vagner disse que a boia não espera ninguém.`); } });
+      api.say([fala(N, ja ? 'O açude ainda tá falando daquela pescaria! Bora de novo? A fogueira tá acesa pro peixe frito.' : 'Psiu... fala baixo que os peixes escutam. Sou o Vagner, pescador desse açude desde menino.'), fala(N, 'Segura a vara, solta no verde e agita a isca. Quando morder, cobre o peixe com a barra.', 'Pegar a vara')], () => {
+        window.PescariaBene?.abrir?.({ onFim: (peixes) => { if (peixes >= 3 && !q.pescaria) { q.pescaria = true; api.xp(150, 'side-pescaria'); api.curar(); api.toast(`${peixes} peixes! Seu Vagner fritou na fogueira: vida e gás cheios e XP de pescador.`); api.save(); } else if (peixes >= 3) { api.curar(); api.toast(`${peixes} peixes! Peixe frito de novo: vida e gás cheios.`); } else api.toast(`${peixes} peixe(s). Seu Vagner quer ver três peixes em cinco arremessos.`); } });
       });
     }
   }
