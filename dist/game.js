@@ -881,7 +881,7 @@
   }
   function update(dt){
     time+=dt;transition=Math.max(0,transition-dt);toastTimer=Math.max(0,toastTimer-dt);if(!toastTimer){const e=$('toast');if(e){e.classList.remove('show');e.hidden=true;}}
-    if(!started||paused||dialog||defeated){updateEffects(dt);return;}
+    if(!started||paused||dialog||defeated||window.PescariaBene?.aberto?.()){updateEffects(dt);return;}
     if(cutscene){const film=cutscene,before=film.index;if(window.GameMusic?.isCutsceneTimed)film.options.musicTimed=window.GameMusic.isCutsceneTimed(film.kind);film.audioElapsed=(film.audioElapsed||0)+dt;window.Cinematics.update(film,dt);if(film.done)finishCutscene();else if(film.index!==before){epilogueCue(film);updateUI();}return;}if(won){updateEffects(dt);return;}
     if(room&&room.phase!=='inside'){updateRoomTransition(dt);updateEffects(dt);return;}
     if(arena&&arena.phase!=='active'){updateArenaTransition(dt);updateEffects(dt);return;}
