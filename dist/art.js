@@ -1268,10 +1268,10 @@
     if(hit){c.globalAlpha=.55;r(c,-17,-63,35,61,'#ffe4bc');}
     c.restore();
   }
-  function vehicle(c,x,y,t=0) {
+  function vehicle(c,x,y,t=0,parked=false) {
     c.save();c.translate(Math.round(x),Math.round(y+Math.sin(t*5)*2));
     // Father's homemade flying gas car: riveted body, canisters and a visible propeller.
-    for(let i=0;i<5;i++){c.save();c.globalAlpha*=.7-i*.1;oval(c,-68-i*14,-8+Math.sin(t*12-i)*4,5+i*2,3+i,'#b9d774',2);c.restore();}
+    for(let i=0;!parked&&i<5;i++){c.save();c.globalAlpha*=.7-i*.1;oval(c,-68-i*14,-8+Math.sin(t*12-i)*4,5+i*2,3+i,'#b9d774',2);c.restore();}
     r(c,-51,-25,103,29,P.ink);r(c,-47,-24,95,26,'#6c8651');r(c,-44,-22,87,7,'#a2ac65');r(c,-48,-7,97,8,'#3c5943');
     poly(c,[[-28,-25],[-20,-48],[19,-48],[34,-25]],P.ink);poly(c,[[-23,-26],[-16,-44],[15,-44],[27,-26]],'#9cad92');r(c,-4,-43,4,18,'#455e50');r(c,-18,-41,10,12,'#d2d2a0');
     r(c,-38,-2,20,13,'#2e3e35');r(c,23,-2,20,13,'#2e3e35');r(c,-33,1,10,7,'#9f9d71');r(c,28,1,10,7,'#9f9d71');r(c,45,-18,8,9,'#f2d78b');r(c,-54,-16,8,9,'#b06c49');
@@ -1280,7 +1280,7 @@
     for(let i=0;i<8;i++)r(c,-42+i*11,-19,2,2,'#c4ca8f');r(c,-1,-20,3,20,'#4c6d50');r(c,8,-13,5,2,'#3a5641');
     const prop=Math.sin(t*38),propY=Math.cos(t*38)*17;limb(c,[[-58-prop*3,-14-propY],[-58+prop*3,-14+propY]],4,'#d5dbc0');r(c,-63,-18,9,7,'#3b5547');r(c,-61,-17,5,4,'#a5b492');
     r(c,5,-17,18,7,'#e0c581');c.fillStyle='#455d45';c.font='bold 6px monospace';c.fillText('GÁS',7,-11);
-    for(let i=0;i<4;i++)r(c,-25+i*19,14+Math.sin(t*12+i)*3,10,3,'#b4c26e');
+    for(let i=0;!parked&&i<4;i++)r(c,-25+i*19,14+Math.sin(t*12+i)*3,10,3,'#b4c26e');
     c.restore();
   }
   function cake(c,x,y) {
