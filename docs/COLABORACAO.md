@@ -700,3 +700,8 @@ Escreva sempre no fim, com data, quem é e o que fez ou vai fazer.
     Mecha Jegue Zero e Shinobi do Sertão.
   - Pôster novo na parede da sala, em pixel: SAMURAI DO CACAU (herói de faixa vermelha, espada e pôr do sol).
   - Versão `sala-ti.js?v=anime1`, cache `v4.5.6-anime1`.
+- **2026-12-04 · Claude:** **Builds do Caio Murder Adventure 1, jogo de um amigo** (`.github/workflows/ipa-cma1.yml`, `.github/cma1-pc/`).
+  - Não mexe no Da Roça. O workflow baixa o repositório público `purcelld70-dev/O-reeis` (commit fixo, ou outro pelo
+    "Run workflow"), gera o IPA sem assinatura num Mac com o script do próprio repositório e o instalador e a versão
+    portátil (.exe) para Windows com o Electron de `.github/cma1-pc` (servidor local na porta 47923, outra que a do Da Roça).
+  - Publica tudo numa pré-release `cma1-b<número>`. O código de fora só roda em trabalhos sem permissão de escrita.

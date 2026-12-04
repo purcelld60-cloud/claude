@@ -1,13 +1,15 @@
-name: IPA do Caio Murder Adventure 1 (O-reeis)
-# Compila o IPA sem assinatura do repositório público purcelld70-dev/O-reeis num Mac do GitHub
-# e publica aqui como pré-lançamento (não vira a "última versão" do Da Roça).
-# O código de fora roda num trabalho SEM permissão de escrita; só o trabalho de publicar,
+name: Caio Murder Adventure 1 (O-reeis) - IPA e Windows
+# Compila o jogo do repositório público purcelld70-dev/O-reeis e publica aqui como pré-lançamento
+# (não vira a "última versão" do Da Roça):
+#   - iPhone e iPad: IPA sem assinatura, num Mac do GitHub, com o script do próprio repositório;
+#   - Windows: instalador e versão portátil (.exe), com o Electron de .github/cma1-pc.
+# O código de fora roda em trabalhos SEM permissão de escrita; só o trabalho de publicar,
 # que não executa nada de fora, pode criar a Release.
 
 on:
   push:
     branches: ['claude/**']
-    paths: ['.github/workflows/ipa-cma1.yml']
+    paths: ['.github/workflows/ipa-cma1.yml', '.github/cma1-pc/**']
   workflow_dispatch:
     inputs:
       commit:
@@ -43,22 +45,70 @@ jobs:
           compression-level: 0
           retention-days: 30
 
+  exe:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/cma1-pc
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: purcelld70-dev/O-reeis
+          ref: ${{ github.event.inputs.commit || '586c218c198dcccdf6992d841554589cbf673c8b' }}
+          path: oreeis
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Colocar o jogo e o ícone dentro do programa
+        run: |
+          P=.github/cma1-pc
+          rm -rf "$P/jogo" && cp -R oreeis/dist "$P/jogo"
+          cp oreeis/ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png "$P/icone.png"
+          VERSAO=$(node -p "require('./oreeis/package.json').version")
+          cd "$P" && npm pkg set version="$VERSAO"
+      - name: Instalar o Electron
+        working-directory: .github/cma1-pc
+        run: npm install --no-audit --no-fund
+      - name: Montar o instalador e a versão portátil
+        working-directory: .github/cma1-pc
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npx electron-builder --win --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cma1-exe
+          path: .github/cma1-pc/saida/*.exe
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
+
   publicar:
-    needs: compilar
+    needs: [compilar, exe]
+    # publica o que ficou pronto, mesmo que um dos dois falhe
+    if: ${{ !cancelled() && (needs.compilar.result == 'success' || needs.exe.result == 'success') }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: cma1-ipa
+          pattern: cma1-*
           path: saida
+          merge-multiple: true
       - name: Publicar em Releases
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           ls -la saida
-          gh release create "cma1-ios-b${{ github.run_number }}" saida/*.ipa \
+          gh release create "cma1-b${{ github.run_number }}" saida/* \
             --repo "${{ github.repository }}" --target "${{ github.sha }}" --prerelease \
-            --title "Caio Murder Adventure 1 · IPA sem assinatura (build ${{ github.run_number }})" \
-            --notes "IPA sem assinatura do jogo Caio Murder Adventure 1, compilado do repositório público purcelld70-dev/O-reeis. Para instalar no iPhone é preciso assinar (AltStore, Sideloadly ou certificado próprio)."
+            --title "Caio Murder Adventure 1 · iPhone e Windows (build ${{ github.run_number }})" \
+            --notes "Jogo Caio Murder Adventure 1, compilado do repositório público purcelld70-dev/O-reeis. Windows: baixe CMA1-Instalador (instala com atalho) ou CMA1-Portatil (abre direto, sem instalar); F11 ou Alt+Enter liga a tela cheia; se aparecer o aviso do SmartScreen, clique em Mais informações > Executar assim mesmo. iPhone e iPad: o IPA vem sem assinatura; para instalar é preciso assinar (AltStore, Sideloadly ou certificado próprio)."
