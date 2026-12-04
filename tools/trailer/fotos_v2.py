@@ -54,7 +54,7 @@ def botao(d, cx, y, s, tam=40, cor='#8fc46b'):
 TELAS = [('01-roca', 'roca', 45), ('02-chefe-marco', 'chefe_marco', 28), ('03-chefe-nicolas', 'chefe_nicolas', 40), ('04-chefe-reeis', 'chefe_reeisBoss', 44),
          ('05-chefe-rabiscao', 'chefe_giant', 44), ('06-baile-ollyan', 'ollyan', 96), ('07-mapa-carro-a-gas', 'mapa_c1', 40), ('08-jorge', 'jorge_anime', 25),
          ('09-conquista', 'c2_cidade', 14), ('10-vilao-tonhao', 'vilao_tonhao', 8), ('11-referencia-rato', 'ref_rato', 210), ('12-referencia-opesty', 'ref_opesty', 200),
-         ('13-botao-referencia', 'ref_botao', 50), ('14-creditos-turma', 'creditos_fim', 220), ('15-mapa-conquista', 'mapa_c2', 10), ('16-perseguicao-br116', 'c2_luta_tonhao', 30)]
+         ('13-botao-referencia', 'ref_botao', 88), ('14-creditos-turma', 'creditos_fim', 220), ('15-mapa-conquista', 'mapa_c2', 10), ('16-perseguicao-br116', 'c2_luta_tonhao', 30)]
 for nome, cena, i in TELAS: quadro(cena, i).save(os.path.join(OUT, 'capturas', nome + '.png'), optimize=True)
 
 # ---------- posts quadrados ----------
@@ -62,7 +62,7 @@ POSTS = [('01-jogue-agora', 'roca', 45, 'JOGUE AGORA', 'No celular e no PC', 960
          ('02-dez-chefes', 'chefe_marco', 28, '10 CHEFES', 'Cada um com seus golpes', 960, 560, 1.15),
          ('03-baile-ollyan', 'ollyan', 96, 'O BAILE DO OLLYAN', 'O teto vai abrir', 960, 560, 1.0),
          ('04-campanha-2', 'c2_cidade', 14, 'CAMPANHA 2', 'Vitória da Conquista', 960, 540, 1.0),
-         ('05-historias-da-turma', 'ref_rato', 210, '42 HISTÓRIAS DA TURMA', 'Toque em REFERÊNCIA e veja como cada piada nasceu', 960, 540, 1.0),
+         ('05-historias-da-turma', 'ref_rato', 210, '42 HISTÓRIAS DA TURMA', 'Toque em REFERÊNCIA e veja como cada piada nasceu', 843, 540, 1.0),
          ('06-carro-a-gas', 'mapa_c1', 40, 'VOE DE CARRO A GÁS', 'A cidade inteira no mapa', 960, 540, 1.0)]
 for nome, cena, i, tit, sub, cx, cy, esc in POSTS:
     src = quadro(cena, i); im = madeira(1080, 1080); d = ImageDraw.Draw(im)
@@ -85,7 +85,7 @@ def story(nome, fotos, tit, sub, rodape):
     im.save(os.path.join(OUT, 'stories', nome + '-1080x1920.png'), optimize=True)
 story('01-jogue-agora', [('roca', 45, 960, 560, 1.3), ('chefe_marco', 28, 960, 560, 1.2), ('ollyan', 96, 960, 560, 1.0)],
       'JOGUE AGORA', 'Uma aventura cultivada em Itabuna', 'Campanha 1 · Campanha 2 · Arena online · Fliperama')
-story('02-historias-da-turma', [('ref_botao', 50, 640, 715, 2.0), ('ref_rato', 210, 960, 540, 1.0), ('creditos_fim', 220, 960, 540, 1.0)],
+story('02-historias-da-turma', [('ref_botao', 88, 560, 720, 2.2), ('ref_rato', 210, 960, 540, 1.0), ('creditos_fim', 220, 960, 540, 1.0)],
       '42 HISTÓRIAS DA TURMA', 'Toque em REFERÊNCIA durante a conversa', 'Cada piada tem uma cutscene de como nasceu')
 story('03-campanha-2', [('c2_cidade', 14, 960, 520, 1.1), ('vilao_tonhao', 8, 960, 540, 1.0), ('c2_luta_tonhao', 30, 960, 600, 1.2)],
       'CAMPANHA 2', 'Vitória da Conquista · a busca pelo Jorge', '8 vilões novos · táxi pela cidade · perseguição na BR-116')
@@ -99,7 +99,7 @@ texto(d, (960, 880), 'JOGUE AGORA', 96, '#ffd36b', borda=9)
 texto(d, (960, 985), 'No celular e no PC · Campanha 1 e 2 · Arena online · Fliperama', 34, '#fff4dc', borda=5, fonte=F2)
 capa.save(os.path.join(OUT, 'capa-1920x1080.png'), optimize=True)
 
-mini = recorte(quadro('chefe_nicolas', 40), 1280, 720, 960, 600, 1.2); mini = ImageEnhance.Brightness(mini).enhance(.75); d = ImageDraw.Draw(mini)
+mini = recorte(quadro('chefe_nicolas', 40), 1280, 720, 960, 600, 1.2); mini = ImageEnhance.Brightness(mini).enhance(.6); d = ImageDraw.Draw(mini)
 logo(mini, 640, 210, 820)
 texto(d, (640, 470), 'TRAILER 2', 120, '#ffd36b', borda=10)
 texto(d, (640, 590), 'Referências, créditos da turma e muito mais', 34, '#fff4dc', borda=5, fonte=F2)
