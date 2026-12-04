@@ -1,7 +1,8 @@
-name: Caio Murder Adventure 1 (O-reeis) - IPA e Windows
+name: Caio Murder Adventure 1 (O-reeis) - IPA, APK e Windows
 # Compila o jogo do repositório público purcelld70-dev/O-reeis e publica aqui como pré-lançamento
 # (não vira a "última versão" do Da Roça):
 #   - iPhone e iPad: IPA sem assinatura, num Mac do GitHub, com o script do próprio repositório;
+#   - Android: APK com o app Android do próprio repositório (pasta android/), montado com o Gradle de .github/cma1-android;
 #   - Windows: instalador e versão portátil (.exe), com o Electron de .github/cma1-pc.
 # O código de fora roda em trabalhos SEM permissão de escrita; só o trabalho de publicar,
 # que não executa nada de fora, pode criar a Release.
@@ -9,7 +10,7 @@ name: Caio Murder Adventure 1 (O-reeis) - IPA e Windows
 on:
   push:
     branches: ['claude/**']
-    paths: ['.github/workflows/ipa-cma1.yml', '.github/cma1-pc/**']
+    paths: ['.github/workflows/ipa-cma1.yml', '.github/cma1-pc/**', '.github/cma1-android/**']
   workflow_dispatch:
     inputs:
       commit:
@@ -90,10 +91,69 @@ jobs:
           compression-level: 0
           retention-days: 30
 
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/cma1-android
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: purcelld70-dev/O-reeis
+          ref: ${{ github.event.inputs.commit || '586c218c198dcccdf6992d841554589cbf673c8b' }}
+          path: oreeis
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Colocar o app Android do O-reeis e o jogo no projeto
+        run: |
+          M=.github/cma1-android/app/src/main
+          mkdir -p "$M/java" "$M/assets"
+          cp -R oreeis/android/src/. "$M/java/"
+          cp -R oreeis/android/res "$M/res"
+          cp -R oreeis/dist "$M/assets/game"
+          # o Gradle novo pega pacote e SDKs do build.gradle.kts; o resto do manifesto fica igual
+          python3 - "$M/AndroidManifest.xml" <<'PY'
+          import re, sys
+          m = open('oreeis/android/AndroidManifest.xml', encoding='utf-8').read()
+          nome = re.search(r'android:versionName="([^"]+)"', m).group(1)
+          cod = re.search(r'android:versionCode="(\d+)"', m).group(1)
+          m = re.sub(r'\s+package="[^"]*"', '', m, count=1)
+          m = re.sub(r'\s*<uses-sdk[^>]*/>', '', m)
+          open(sys.argv[1], 'w', encoding='utf-8').write(m)
+          open('versao.env', 'w').write(f'VERSAO={nome}\nCODIGO={cod}\n')
+          PY
+          cat versao.env >> "$GITHUB_ENV"
+          cat "$M/AndroidManifest.xml"
+      - name: Compilar o APK
+        working-directory: .github/cma1-android
+        run: gradle --no-daemon assembleRelease -PversionName="$VERSAO" -PversionCode="$CODIGO"
+      - name: Nomear o APK
+        run: |
+          mkdir -p apk
+          cp .github/cma1-android/app/build/outputs/apk/release/*.apk "apk/CMA1-${VERSAO}.apk"
+          ls -la apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cma1-apk
+          path: apk/*.apk
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
+
   publicar:
-    needs: [compilar, exe]
-    # publica o que ficou pronto, mesmo que um dos dois falhe
-    if: ${{ !cancelled() && (needs.compilar.result == 'success' || needs.exe.result == 'success') }}
+    needs: [compilar, exe, apk]
+    # publica o que ficou pronto, mesmo que algum falhe
+    if: ${{ !cancelled() && (needs.compilar.result == 'success' || needs.exe.result == 'success' || needs.apk.result == 'success') }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -110,5 +170,5 @@ jobs:
           ls -la saida
           gh release create "cma1-b${{ github.run_number }}" saida/* \
             --repo "${{ github.repository }}" --target "${{ github.sha }}" --prerelease \
-            --title "Caio Murder Adventure 1 · iPhone e Windows (build ${{ github.run_number }})" \
-            --notes "Jogo Caio Murder Adventure 1, compilado do repositório público purcelld70-dev/O-reeis. Windows: baixe CMA1-Instalador (instala com atalho) ou CMA1-Portatil (abre direto, sem instalar); F11 ou Alt+Enter liga a tela cheia; se aparecer o aviso do SmartScreen, clique em Mais informações > Executar assim mesmo. iPhone e iPad: o IPA vem sem assinatura; para instalar é preciso assinar (AltStore, Sideloadly ou certificado próprio)."
+            --title "Caio Murder Adventure 1 · Android, iPhone e Windows (build ${{ github.run_number }})" \
+            --notes "Jogo Caio Murder Adventure 1, compilado do repositório público purcelld70-dev/O-reeis. Android: baixe o CMA1-*.apk e instale (permita instalar apps desconhecidos). Windows: baixe CMA1-Instalador (instala com atalho) ou CMA1-Portatil (abre direto, sem instalar); F11 ou Alt+Enter liga a tela cheia; se aparecer o aviso do SmartScreen, clique em Mais informações > Executar assim mesmo. iPhone e iPad: o IPA vem sem assinatura; para instalar é preciso assinar (AltStore, Sideloadly ou certificado próprio)."
