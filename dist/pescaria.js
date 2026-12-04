@@ -1,27 +1,144 @@
-/* Pescaria do Vagner (Açude da Roça, Campanha 1). Cinco arremessos: quando a boia afundar, PUXE
-   (E, Espaço, Enter ou o botão na tela). Puxar antes da hora espanta o peixe. Esc sai.
-   API: PescariaBene.abrir({ onFim(peixes) }), PescariaBene.aberto(). Sem save: a campanha decide o prêmio. */
+/* Pescaria do Vagner: arremesso, agitação da isca e disputa com o peixe.
+   A campanha continua responsável pela recompensa e pelo save. */
 (() => {
   'use strict';
   if (window.PescariaBene) return;
-  const LW = 480, LH = 270, TENTATIVAS = 5, JANELA = .62, TAU = Math.PI * 2;
-  const R = (c, x, y, w, h, cor) => { c.fillStyle = cor; c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
-  const ell = (c, x, y, rx, ry, cor) => { c.fillStyle = cor; c.beginPath(); c.ellipse(Math.round(x), Math.round(y), rx, ry, 0, 0, TAU); c.fill(); };
-  const PEIXES = [['TILÁPIA', '#a8b8c0'], ['TRAÍRA', '#7a8a5a'], ['PIABA', '#d8d0a0'], ['CARÁ', '#c8a06a'], ['TUCUNARÉ', '#e8b84a']];
-  let box = null, cv = null, ctx = null, raf = 0, j = null, aoFim = null;
 
-  function novoArremesso() { j.fase = 'espera'; j.espera = 1.2 + Math.random() * 2.3; j.tf = 0; j.msg = ''; }
-  function puxar() {
-    if (!j || j.fim) return;
-    if (j.fase === 'mordeu') { j.peixes++; j.ultimo = PEIXES[Math.floor(Math.random() * PEIXES.length)]; (j.peixesTipo = j.peixesTipo || []).push(j.ultimo[0]); j.fase = 'pegou'; j.tf = 0; j.msg = 'PEGOU UMA ' + j.ultimo[0] + '!'; }
-    else if (j.fase === 'espera') { j.fase = 'espantou'; j.tf = 0; j.msg = 'CEDO DEMAIS! O PEIXE FUGIU'; }
+  const LW = 480, LH = 270, TENTATIVAS = 5, TAU = Math.PI * 2;
+  const VERDE_INICIO = .65, VERDE_FIM = .83;
+  const PEIXES = ['TILÁPIA', 'TRAÍRA', 'PIABA', 'CARÁ', 'TUCUNARÉ'];
+  const TECLAS = ['KeyE', 'Space', 'Enter', 'KeyJ'];
+  const limite = (valor, min = 0, max = 1) => Math.min(max, Math.max(min, valor));
+  const R = (c, x, y, w, h, cor) => { c.fillStyle = cor; c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+  let tela = null, ctx = null, raf = 0, j = null, aoFim = null;
+
+  function mudarFase(fase, dica, rotulo = '') {
+    j.fase = fase;
+    j.tf = 0;
+    tela.box.dataset.fase = fase;
+    tela.dica.textContent = dica;
+    tela.acao.textContent = rotulo || 'Arremessar';
+    tela.acao.hidden = !rotulo;
+    tela.agitar.hidden = true;
   }
+
+  function prepararArremesso() {
+    j.forca = 0;
+    j.alvoX = 300;
+    j.alvoY = 158;
+    mudarFase('pronto', 'Mire na água. Segure e solte no verde.', 'Arremessar');
+  }
+
+  function iniciarPressao(entrada) {
+    if (j.entrada !== null || !['pronto', 'recolher'].includes(j.fase)) return false;
+    j.entrada = entrada;
+    if (j.fase === 'pronto') mudarFase('mirando', 'Solte quando o marcador chegar no verde.', 'Arremessar');
+    return true;
+  }
+
+  function terminarPressao(entrada, cancelada = false) {
+    if (!j || entrada !== j.entrada) return;
+    j.entrada = null;
+    if (j.fase !== 'mirando') return;
+    if (cancelada) {
+      prepararArremesso();
+      return;
+    }
+    j.preciso = j.forca >= VERDE_INICIO && j.forca <= VERDE_FIM;
+    j.boiaX = limite(j.alvoX + (j.forca - .74) * 108, 174, 440);
+    j.boiaY = j.alvoY;
+    mudarFase('arremessando', j.preciso ? 'Arremesso preciso!' : 'Isca lançada.');
+  }
+
+  function atrairPeixe() {
+    j.mordidaEm = (j.preciso ? 4.2 : 5.8) + Math.random() * 1.4;
+    j.proximoAgitar = .4;
+    j.agitadaEm = -1;
+    mudarFase('atrair', 'Toque em AGITAR ou aperte E para atrair o peixe.');
+  }
+
+  function mostrarAgitar() {
+    tela.agitar.style.left = (46 + Math.random() * 35).toFixed(1) + '%';
+    tela.agitar.style.top = (47 + Math.random() * 30).toFixed(1) + '%';
+    tela.agitar.hidden = false;
+    j.proximoAgitar = j.tf + 1.4;
+  }
+
+  function agitar() {
+    if (j.fase !== 'atrair' || tela.agitar.hidden) return;
+    tela.agitar.hidden = true;
+    j.agitadaEm = j.tf;
+    j.proximoAgitar = j.tf + .28;
+    j.mordidaEm = Math.max(j.tf + .12, j.mordidaEm - .95);
+  }
+
+  function mordida() {
+    j.peixe = PEIXES[Math.floor(Math.random() * PEIXES.length)];
+    j.centro = .5;
+    j.velocidade = 0;
+    j.largura = j.preciso ? .32 : .26;
+    j.posPeixe = .5;
+    j.progresso = .28;
+    j.sentido = Math.random() < .5 ? -1 : 1;
+    mudarFase('recolher', 'Cubra o peixe com a barra branca. Segure para ir à direita, solte para voltar.', 'Puxar');
+  }
+
+  function terminarTentativa(pegou) {
+    j.entrada = null;
+    if (pegou) {
+      j.peixes++;
+      j.peixesTipo.push(j.peixe);
+    }
+    mudarFase(pegou ? 'pegou' : 'escapou', pegou ? 'Você pescou: ' + j.peixe + '!' : 'O peixe escapou!');
+  }
+
+  function recolher(dt) {
+    const t = j.tf;
+    const posPeixe = .5 + j.sentido * (.27 * Math.sin(t * 1.65) + .095 * Math.sin(t * 3.4));
+    j.peixeVaiDireita = posPeixe > j.posPeixe;
+    j.posPeixe = posPeixe;
+    const metade = j.largura / 2;
+    const aceleracao = j.entrada !== null ? 2.2 : -1.9;
+    j.velocidade = limite(j.velocidade + aceleracao * dt, -.78, .78);
+    const posicao = j.centro + j.velocidade * dt;
+    j.centro = limite(posicao, metade, 1 - metade);
+    if (j.centro !== posicao) j.velocidade = 0;
+    j.cobriu = Math.abs(j.posPeixe - j.centro) <= metade;
+    j.progresso = limite(j.progresso + dt * (j.cobriu ? .34 : -.19));
+    if (j.progresso >= 1) terminarTentativa(true);
+    else if (j.progresso <= 0 || t >= 18) terminarTentativa(false);
+  }
+
   function quadro(agora) {
-    if (!j) return; const dt = Math.min(.1, (agora - (j.ultimoT || agora)) / 1000); j.ultimoT = agora; j.t += dt; j.tf += dt;
-    if (j.fase === 'espera' && j.tf >= j.espera) { j.fase = 'mordeu'; j.tf = 0; }
-    else if (j.fase === 'mordeu' && j.tf >= JANELA) { j.fase = 'escapou'; j.tf = 0; j.msg = 'ESCAPOU! PUXE QUANDO A BOIA AFUNDAR'; }
-    else if (['pegou', 'espantou', 'escapou'].includes(j.fase) && j.tf >= 1.3) { j.tent++; if (j.tent >= TENTATIVAS) { j.fim = true; setTimeout(() => fechar(j?.peixes || 0), 1400); } else novoArremesso(); }
-    desenhar(); raf = requestAnimationFrame(quadro);
+    if (!j) return;
+    const dt = document.hidden ? 0 : limite((agora - (j.ultimoT ?? agora)) / 1000, 0, .05);
+    j.ultimoT = agora;
+    j.t += dt;
+    j.tf += dt;
+
+    if (j.fase === 'mirando') {
+      const ciclo = (j.tf * 1.45) % 2;
+      j.forca = ciclo <= 1 ? ciclo : 2 - ciclo;
+    } else if (j.fase === 'arremessando' && j.tf >= .42) {
+      atrairPeixe();
+    } else if (j.fase === 'atrair') {
+      if (j.tf >= j.mordidaEm) mordida();
+      else if (j.tf >= j.proximoAgitar) mostrarAgitar();
+    } else if (j.fase === 'recolher') {
+      recolher(dt);
+    } else if (['pegou', 'escapou'].includes(j.fase) && j.tf >= 1.25) {
+      j.tent++;
+      if (j.tent === TENTATIVAS) {
+        const resultado = j.peixes >= 3 ? 'Pescador de verdade!' : 'Volte ao Vagner para tentar de novo.';
+        mudarFase('fim', 'Capturas: ' + j.peixes + ' de ' + TENTATIVAS + '. ' + resultado);
+      } else prepararArremesso();
+    } else if (j.fase === 'fim' && j.tf >= 1.6) {
+      fechar();
+      return;
+    }
+
+    desenhar();
+    raf = requestAnimationFrame(quadro);
   }
   // fundo parado (céu, serra, mata, casinha, píer) desenhado uma vez por hora do dia
   const fundos = {};
@@ -73,46 +190,237 @@
     if (!noite) { const x = 220 + Math.sin(t * .7) * 60, y = 150 + Math.sin(t * 1.9) * 12, a = Math.sin(t * 40) > 0; R(c, x, y, 6, 1, '#3a6ac8'); R(c, x + 1, y - (a ? 2 : 1), 3, 1, 'rgba(220,240,255,.8)'); }
     // Vagner e o Da Roça no píer
     try { window.Art?.drawCharacter?.(c, 'vagner', 40, 174, { frame: t, facing: 1, grounded: true, scale: .85 }); window.Art?.drawCharacter?.(c, 'daroca', 108, 174, { frame: t, facing: 1, grounded: true, scale: .9, attack: j.fase === 'pegou' && j.tf < .4 }); } catch (e) {}
-    // vara em pixel (cabo com molinete), linha pontilhada em curva e a boia
-    const puxa = j.fase === 'pegou' ? Math.max(0, 1 - j.tf * 2) : 0, tx = 186 - puxa * 14, ty = 92 - puxa * 18;
-    for (let k = 0; k <= 22; k++) { const u = k / 22, x = 118 + (tx - 118) * u, y = 142 + (ty - 142) * u - Math.sin(u * Math.PI) * (j.fase === 'mordeu' ? 5 : 2); R(c, x, y, k < 6 ? 2 : 1, 2, k < 6 ? '#3a2414' : '#8a5a2a'); }
-    R(c, 120, 140, 4, 4, '#9aa0a6'); R(c, 121, 141, 2, 2, '#3a3e44');
-    const bx = 300, base = 158, afunda = j.fase === 'mordeu' ? 5 + Math.round(Math.sin(j.tf * 30) * 2) : j.fase === 'espera' ? Math.round(Math.sin(t * 2) * 1.2) : 0;
-    if (j.fase !== 'pegou') { for (let k = 0; k <= 30; k++) { const u = k / 30, x = tx + (bx - tx) * u, y = ty + (base + afunda - 8 - ty) * u * u + Math.sin(u * Math.PI) * -6; R(c, x, y, 1, 1, noite ? 'rgba(200,210,240,.6)' : 'rgba(255,255,255,.8)'); }
-      const by = base + afunda; R(c, bx - 3, by - 6, 6, 3, '#e8433a'); R(c, bx - 2, by - 7, 4, 1, '#ff7a6a'); R(c, bx - 3, by - 3, 6, 3, '#f2f2ee'); R(c, bx - 2, by, 4, 1, '#c8c8c0'); R(c, bx, by - 12, 1, 5, '#1c1c1c'); R(c, bx - 4, by + 1, 9, 1, noite ? '#4a6a9a' : '#c8e8f8'); }
-    if (j.fase === 'mordeu') { for (let k = 0; k < 3; k++) { const r = 6 + k * 5 + Math.round(j.tf * 18), a = .7 - k * .2; c.globalAlpha = Math.max(0, a); for (let i = 0; i < 24; i++) { const an = i / 24 * TAU; R(c, bx + Math.cos(an) * r, base + 4 + Math.sin(an) * r * .3, 1, 1, '#ffffff'); } } c.globalAlpha = 1;
-      for (let k = 0; k < 5; k++) { const u = (j.tf * 3 + k / 5) % 1; R(c, bx - 6 + k * 3, base - u * 8, 1, 1, '#e8f8ff'); }
-      if (Math.floor(j.tf * 8) % 2 === 0) PK.contorno(c, '!', bx, base - 26, 16, '#ffd24a', '#3a1a0a'); }
-    // peixe pulando para a mão do Da Roça, com gotas
-    if (j.fase === 'pegou' && j.ultimo) { const u = Math.min(1, j.tf / .6), fx = bx - (bx - 140) * u, fy = base - Math.sin(u * Math.PI) * 70 - u * 20; PK.peixe(c, j.ultimo[0], fx, fy, 1, false);
-      for (let k = 0; k < 6; k++) { const v = (j.tf * 2 + k / 6) % 1; R(c, fx + (PK.hash(k) - .5) * 20, fy + v * 24, 1, 2, '#c8e8ff'); } }
-    // peixes no balde (um rabo para cada peixe pego)
-    for (let k = 0; k < Math.min(j.peixes, 5); k++) { const x = 138 + k * 2.5, y = 158 - (k % 2); R(c, x, y, 2, 3, j.peixesTipo?.[k] ? '#c8d0d8' : '#a8b8c0'); R(c, x - 1, y - 1, 1, 1, '#a8b8c0'); R(c, x + 2, y - 1, 1, 1, '#a8b8c0'); }
+    desenharLinha(c, PK, noite);
     // placar: um peixinho por pegada e a contagem dos arremessos
     PK.painel(c, 300, 6, 172, 30, { fundo: '#13283a', borda: '#9ad0e8', rebite: '#5a8aa8' });
     for (let k = 0; k < TENTATIVAS; k++) { const x = 318 + k * 22, y = 21; if (k < j.peixes) PK.peixe(c, (j.peixesTipo && j.peixesTipo[k]) || 'TILÁPIA', x, y, 1); else { c.globalAlpha = .3; PK.peixe(c, 'PIABA', x, y, 1); c.globalAlpha = 1; } }
     PK.texto(c, `${Math.min(j.tent + 1, TENTATIVAS)}/${TENTATIVAS}`, 448, 21, 8, '#fff6dc');
-    PK.painel(c, 6, 6, 118, 20, { fundo: '#2a1e12', borda: '#e8c24a' }); PK.texto(c, 'PESCARIA', 65, 16, 8, '#ffe9a8');
-    if (j.fase === 'mordeu') PK.contorno(c, 'PUXA!', bx, 112, 16, Math.floor(t * 10) % 2 ? '#ffd24a' : '#ffffff', '#3a1a0a');
-    if (j.msg) { const bom = j.fase === 'pegou'; PK.painel(c, 120, 238, 240, 24, { fundo: bom ? '#14301e' : '#3a1414', borda: bom ? '#7af07a' : '#ff9a7a' }); PK.texto(c, j.msg, LW / 2, 250, 8, bom ? '#b8ffb8' : '#ffd0c0'); }
-    if (j.fim) { PK.painel(c, 70, 96, 340, 64, { fundo: '#101c2a', borda: j.peixes >= 3 ? '#7af07a' : '#ffd24a', rebite: '#5a8aa8' }); PK.texto(c, j.peixes >= 3 ? `${j.peixes} PEIXES!` : `${j.peixes} PEIXE(S)`, LW / 2, 116, 16, j.peixes >= 3 ? '#b8ffb8' : '#ffe9a8'); PK.texto(c, j.peixes >= 3 ? 'PESCADOR DE VERDADE!' : 'O VAGNER RIU DE VOCÊ.', LW / 2, 140, 8, '#fff6dc'); }
+    if (j.fase === 'mirando') desenharMedidor(c, PK);
+    if (j.fase === 'recolher') desenharDisputa(c, PK);
+    if (j.fase === 'fim') {
+      PK.painel(c, 70, 96, 340, 64, { fundo: '#101c2a', borda: '#e8c24a', rebite: '#5a8aa8' });
+      PK.texto(c, 'PEIXES: ' + j.peixes + '/' + TENTATIVAS, LW / 2, 117, 14, '#ffe9a8');
+      PK.texto(c, j.peixes >= 3 ? 'PESCADOR DE VERDADE!' : 'TENTE DE NOVO COM O VAGNER', LW / 2, 139, 8, '#fff6dc');
+    }
   }
-  function tecla(e) { if (!box) return; if (e.code === 'Escape') { e.preventDefault(); e.stopPropagation(); fechar(j?.peixes || 0); return; } if (['KeyE', 'Space', 'Enter', 'KeyJ'].includes(e.code)) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) puxar(); } }
+
+  function desenharLinha(c, PK, noite) {
+    const puxando = j.fase === 'recolher' && j.entrada !== null || j.fase === 'pegou';
+    const tx = puxando ? 171 : 186, ty = puxando ? 75 : 92;
+    for (let k = 0; k <= 22; k++) {
+      const u = k / 22, x = 118 + (tx - 118) * u;
+      const y = 142 + (ty - 142) * u - Math.sin(u * Math.PI) * (puxando ? 5 : 2);
+      R(c, x, y, k < 6 ? 2 : 1, 2, k < 6 ? '#3a2414' : '#8a5a2a');
+    }
+    R(c, 120, 140, 4, 4, '#9aa0a6');
+    R(c, 121, 141, 2, 2, '#3a3e44');
+    if (['pronto', 'mirando'].includes(j.fase)) {
+      const x = j.alvoX, y = j.alvoY;
+      R(c, x - 7, y, 5, 1, '#fff6dc');
+      R(c, x + 3, y, 5, 1, '#fff6dc');
+      R(c, x, y - 3, 1, 7, '#fff6dc');
+      return;
+    }
+    if (j.fase === 'fim' || j.fase === 'escapou') return;
+    let bx = j.boiaX, by = j.boiaY;
+    const fase = j.fase, tf = j.tf;
+    if (fase === 'arremessando') {
+      const u = limite(tf / .42);
+      bx = tx + (bx - tx) * u;
+      by = ty + (by - ty) * u - Math.sin(u * Math.PI) * 42;
+    } else if (fase === 'recolher') by += Math.sin(tf * 22) * 2 + 4;
+    else by += Math.sin(j.t * 2) * 1.2;
+
+    if (fase === 'pegou') {
+      const u = limite(tf / .6);
+      PK.peixe(c, j.peixe, bx + (140 - bx) * u, by - Math.sin(u * Math.PI) * 70 - u * 20, 1, false);
+      return;
+    }
+
+    for (let k = 0; k <= 30; k++) {
+      const u = k / 30, x = tx + (bx - tx) * u;
+      const y = ty + (by - 6 - ty) * u * u - Math.sin(u * Math.PI) * 6;
+      R(c, x, y, 1, 1, noite ? 'rgba(200,210,240,.6)' : 'rgba(255,255,255,.8)');
+    }
+    R(c, bx - 3, by - 6, 6, 3, '#e8433a');
+    R(c, bx - 3, by - 3, 6, 3, '#f2f2ee');
+    R(c, bx, by - 10, 1, 4, '#3b2424');
+
+    const agitouAgora = fase === 'atrair' && j.agitadaEm >= 0 && tf - j.agitadaEm < .6;
+    if (agitouAgora || fase === 'recolher' && tf < .65) {
+      const idade = agitouAgora ? tf - j.agitadaEm : tf;
+      const raio = 5 + idade * 26;
+      c.globalAlpha = limite(1 - idade / .7);
+      for (let i = 0; i < 24; i++) {
+        const a = i / 24 * TAU;
+        R(c, bx + Math.cos(a) * raio, by + Math.sin(a) * raio * .32, 1, 1, '#def6ff');
+      }
+      c.globalAlpha = 1;
+    }
+    if (fase === 'recolher' && tf < .65) PK.contorno(c, 'MORDEU!', bx, by - 22, 10, '#ffd24a', '#2a1a0a');
+  }
+
+  function desenharMedidor(c, PK) {
+    const x = 116, y = 230, w = 248;
+    PK.painel(c, x - 8, y - 17, w + 16, 35, { fundo: '#13283a', borda: '#9ad0e8' });
+    PK.texto(c, 'PRECISÃO DO ARREMESSO', LW / 2, y - 9, 8, '#fff6dc');
+    R(c, x, y, w, 10, '#284c61');
+    R(c, x + w * VERDE_INICIO, y, w * (VERDE_FIM - VERDE_INICIO), 10, '#73c668');
+    R(c, x + w * j.forca - 2, y - 2, 4, 14, '#fff6dc');
+  }
+
+  function desenharDisputa(c, PK) {
+    const x = 66, y = 213, w = 348;
+    PK.painel(c, x - 8, y - 17, w + 16, 63, { fundo: '#13283a', borda: '#9ad0e8' });
+    PK.texto(c, 'MANTENHA A BARRA SOBRE O PEIXE', LW / 2, y - 9, 8, '#fff6dc');
+    R(c, x, y, w, 16, '#28566d');
+    const esquerda = x + w * (j.centro - j.largura / 2);
+    R(c, esquerda, y, w * j.largura, 16, '#b8d0d6');
+    R(c, esquerda + 1, y + 2, w * j.largura - 2, 12, '#fff8e6');
+    PK.peixe(c, j.peixe, x + w * j.posPeixe, y + 8, 1, j.peixeVaiDireita);
+    R(c, x, y + 27, w, 9, '#284c61');
+    R(c, x, y + 27, w * j.progresso, 9, j.cobriu ? '#8dd774' : '#e6a65a');
+    PK.contorno(c, Math.round(j.progresso * 100) + '%', LW / 2, y + 31, 7, '#fff6dc', '#173241');
+  }
+
+  function ponteiro(e) {
+    if (e.button !== 0 || j.entrada !== null) return;
+    if (e.currentTarget === tela.canvas && j.fase === 'pronto') {
+      const area = tela.canvas.getBoundingClientRect();
+      const x = (e.clientX - area.left) / area.width * LW;
+      const y = (e.clientY - area.top) / area.height * LH;
+      if (x < 162 || y < 110 || y > 218) return;
+      j.alvoX = limite(x, 175, 440);
+      j.alvoY = y;
+    }
+    if (!iniciarPressao(e.pointerId)) return;
+    e.preventDefault();
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+  }
+
+  function tecla(e) {
+    if (e.code === 'Escape' && e.type === 'keydown') {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      fechar();
+      return;
+    }
+    if (e.code === 'Tab' && e.type === 'keydown') {
+      const botoes = [tela.sair, tela.agitar, tela.acao].filter((botao) => !botao.hidden);
+      const indice = botoes.indexOf(document.activeElement);
+      const proximo = indice === -1 ? (e.shiftKey ? botoes.length - 1 : 0)
+        : (indice + (e.shiftKey ? -1 : 1) + botoes.length) % botoes.length;
+      e.preventDefault();
+      botoes[proximo].focus();
+      return;
+    }
+    const controle = window.ControlSettings;
+    const teclaDeAcao = TECLAS.includes(e.code) || controle?.matches?.('interact', e.code)
+      || controle?.matches?.('jump', e.code);
+    if (!teclaDeAcao || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.target === tela.sair && ['Space', 'Enter'].includes(e.code) && j.entrada !== e.code) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (e.type === 'keyup') terminarPressao(e.code);
+    else if (!e.repeat) {
+      if (j.fase === 'atrair') agitar();
+      else iniciarPressao(e.code);
+    }
+  }
+
+  function interromperControle() {
+    terminarPressao(j.entrada, true);
+    j.ultimoT = null;
+  }
+
+  function prepararEstilo() {
+    if (document.getElementById('pbEstilo')) return;
+    const st = document.createElement('style');
+    st.id = 'pbEstilo';
+    st.textContent = `
+      .pb-overlay{position:fixed;inset:0;z-index:9000;background:#0a1720e8;display:flex;align-items:center;justify-content:center;color:#fff6dc;font:14px/1.3 monospace;touch-action:none;user-select:none}
+      .pb-painel{width:min(94vw,calc((100dvh - 112px)*16/9),900px);display:grid;gap:8px}
+      .pb-topo,.pb-controles{display:flex;align-items:center;justify-content:space-between;gap:10px}
+      .pb-topo strong{font:11px Pixel,monospace;color:#ffe9a8}
+      .pb-lago{position:relative;box-shadow:0 0 0 2px #e8c24a,0 0 0 5px #5a3a22}
+      .pb-lago canvas{display:block;width:100%;aspect-ratio:16/9;image-rendering:pixelated;touch-action:none}
+      .pb-overlay[data-fase=pronto] canvas{cursor:crosshair}
+      .pb-overlay button{font:bold 13px monospace;color:#fff6dc;background:#28566d;border:2px solid #a1cee0;border-radius:0;min-height:40px;padding:6px 12px;touch-action:none;cursor:pointer}
+      .pb-overlay button:active{background:#3a7aa8}
+      .pb-overlay button:focus-visible{outline:2px solid #ffe9a8;outline-offset:2px}
+      .pb-overlay button[hidden]{display:none}
+      .pb-overlay .pb-sair{min-height:32px;background:#2a1e12;border-color:#d8ad64}
+      .pb-overlay .pb-agitar{position:absolute;transform:translate(-50%,-50%);color:#173241;background:#fff3c9;border-color:#ba8b47;box-shadow:2px 3px 0 #18394a}
+      .pb-dica{margin:0;min-height:2.6em}
+      @media (max-width:580px),(max-height:460px){.pb-overlay{font-size:12px}.pb-painel{gap:6px}.pb-topo strong{font-size:9px}}
+    `;
+    document.head.append(st);
+  }
+
   function abrir(o = {}) {
-    if (box) return false; aoFim = o.onFim || null;
-    if (!document.getElementById('pbEstilo')) { const st = document.createElement('style'); st.id = 'pbEstilo'; st.textContent = '.pb-overlay{position:fixed;inset:0;z-index:9000;background:rgba(6,14,20,.86);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-family:monospace;touch-action:none;user-select:none}.pb-overlay canvas{width:min(96vw,calc(78vh*16/9),960px);aspect-ratio:16/9;image-rendering:pixelated;border:4px solid #5a3a22;box-shadow:0 0 0 2px #e8c24a,0 6px 0 2px #2a1a0e;border-radius:0}.pb-puxar{font:16px Pixel,monospace;color:#fff6dc;background:#2a5a7a;border:0;border-radius:0;padding:14px 36px;box-shadow:0 0 0 3px #0a1a2a,inset 0 -4px 0 #1a3a52,inset 0 3px 0 #5a9ac8;text-shadow:2px 2px 0 #0a1a2a}.pb-puxar:active{background:#3a7aa8;transform:translateY(2px)}.pb-sair{font:8px Pixel,monospace;color:#ffd24a;background:#2a1e12;border:0;border-radius:0;padding:8px 14px;box-shadow:0 0 0 2px #ffd24a}'; document.head.append(st); }
-    box = document.createElement('div'); box.className = 'pb-overlay'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Pescaria do Vagner');
-    cv = document.createElement('canvas'); cv.width = LW; cv.height = LH; ctx = cv.getContext('2d'); box.append(cv);
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'pb-puxar'; b.textContent = 'PUXAR!'; b.addEventListener('pointerdown', (e) => { e.preventDefault(); puxar(); }); box.append(b);
-    const s = document.createElement('button'); s.type = 'button'; s.className = 'pb-sair'; s.textContent = 'SAIR (Esc)'; s.addEventListener('click', () => fechar(j?.peixes || 0)); box.append(s);
-    document.body.append(box); addEventListener('keydown', tecla, true);
-    j = { t: 0, tf: 0, tent: 0, peixes: 0, fase: 'espera', espera: 1.5, msg: '', fim: false, ultimoT: 0 }; novoArremesso();
-    window.dispatchEvent(new CustomEvent('controls-capture', { detail: { active: true } })); cancelAnimationFrame(raf); raf = requestAnimationFrame(quadro); return true;
+    if (tela) return false;
+    prepararEstilo();
+    const box = document.createElement('div');
+    box.className = 'pb-overlay';
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-modal', 'true');
+    box.setAttribute('aria-label', 'Pescaria do Vagner');
+    box.innerHTML = '<div class="pb-painel"><div class="pb-topo"><strong>PESCARIA DO VAGNER</strong><button class="pb-sair" type="button">Sair</button></div><div class="pb-lago"><canvas aria-label="Açude e medidor de pesca"></canvas><button class="pb-agitar" type="button" hidden>Agitar</button></div><div class="pb-controles"><p class="pb-dica" role="status"></p><button class="pb-acao" type="button">Arremessar</button></div></div>';
+    const canvas = box.querySelector('canvas');
+    const acao = box.querySelector('.pb-acao'), sair = box.querySelector('.pb-sair');
+    tela = { box, canvas, acao, sair, agitar: box.querySelector('.pb-agitar'), dica: box.querySelector('.pb-dica') };
+    canvas.width = LW;
+    canvas.height = LH;
+    ctx = canvas.getContext('2d');
+    for (const el of [canvas, acao]) {
+      el.addEventListener('pointerdown', ponteiro);
+      el.addEventListener('pointerup', (e) => terminarPressao(e.pointerId));
+      for (const nome of ['pointercancel', 'lostpointercapture']) {
+        el.addEventListener(nome, (e) => terminarPressao(e.pointerId, true));
+      }
+    }
+    tela.agitar.addEventListener('click', agitar);
+    sair.addEventListener('click', fechar);
+    box.addEventListener('contextmenu', (e) => e.preventDefault());
+    j = { t: 0, tf: 0, tent: 0, peixes: 0, peixesTipo: [], entrada: null, ultimoT: null };
+    aoFim = o.onFim || null;
+    prepararArremesso();
+    const host = document.fullscreenElement || document.webkitFullscreenElement || document.body;
+    host.append(box);
+    acao.focus({ preventScroll: true });
+    addEventListener('keydown', tecla, true);
+    addEventListener('keyup', tecla, true);
+    addEventListener('blur', interromperControle);
+    document.addEventListener('visibilitychange', interromperControle);
+    window.dispatchEvent(new CustomEvent('controls-capture', { detail: { active: true } }));
+    raf = requestAnimationFrame(quadro);
+    return true;
   }
-  function fechar(peixes) {
-    if (!box) return; cancelAnimationFrame(raf); removeEventListener('keydown', tecla, true); box.remove(); box = null; j = null;
-    window.dispatchEvent(new CustomEvent('controls-capture', { detail: { active: false } })); document.getElementById('gameCanvas')?.focus?.();
-    const fn = aoFim; aoFim = null; if (fn) try { fn(peixes || 0); } catch (e) {}
+
+  function fechar() {
+    if (!tela) return;
+    const peixes = j.peixes, fn = aoFim;
+    cancelAnimationFrame(raf);
+    removeEventListener('keydown', tecla, true);
+    removeEventListener('keyup', tecla, true);
+    removeEventListener('blur', interromperControle);
+    document.removeEventListener('visibilitychange', interromperControle);
+    tela.box.remove();
+    tela = null;
+    ctx = null;
+    j = null;
+    aoFim = null;
+    window.dispatchEvent(new CustomEvent('controls-capture', { detail: { active: false } }));
+    document.getElementById('gameCanvas')?.focus?.();
+    fn?.(peixes);
   }
-  window.PescariaBene = Object.freeze({ abrir, aberto: () => !!box, estado: () => j && { fase: j.fase, peixes: j.peixes, tent: j.tent } });
+
+  window.PescariaBene = Object.freeze({
+    abrir,
+    aberto: () => !!tela,
+    estado: () => j && {
+      fase: j.fase, peixes: j.peixes, tent: j.tent, forca: j.forca,
+      preciso: j.preciso, peixe: j.posPeixe, barra: j.centro, progresso: j.progresso
+    }
+  });
 })();

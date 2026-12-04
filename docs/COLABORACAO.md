@@ -467,3 +467,5 @@ Escreva sempre no fim, com data, quem é e o que fez ou vai fazer.
   - O cliente avisa no Output qualquer módulo que leve mais de 0,5 s para carregar.
 
 - **2026-12-03 · Codex:** Na branch `chatgpt/carro-estacionado-acude`, corrigi o botão do carro nos cenários extras da Campanha 1. O carro fica estacionado no cenário e sua posição vai para o save. A entrada exige proximidade, e o coletável agora se chama Água com gás e tem uma garrafa azul em pixel art.
+
+- **2026-12-03 · Codex:** Na branch de teste `chatgpt/apk-teste-acude`, a pescaria do Seu Vagner ganhou arremesso com faixa de precisão, agitação da isca e uma disputa de barra para capturar o peixe. A missão conserva a meta de três peixes em cinco tentativas e a recompensa da campanha.
