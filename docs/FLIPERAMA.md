@@ -9,6 +9,18 @@ Minigames 2D em pixel art, para jogar sozinho ou em dupla no mesmo aparelho. O c
 - **INVENTÁRIO:** linha do fliperama com as fichas, as medalhas e o botão JOGAR.
 - **Nos mapas:** máquinas de fliperama na roça, escola, quadra, praça, favela, campo e pátio. Chegue perto e aperte E.
 
+## O salão
+
+O fliperama abre num salão em pixel: o seu personagem (P1) anda pelo carpete e o P2 vem atrás. Cada jogo tem a sua máquina, com uma demonstração rodando na tela, o nome no letreiro e a medalha colada na lateral quando você ganha uma.
+
+- **Andar:** setas ou WASD (o direcional do controle também). Ao soltar perto de uma máquina, o personagem para bem na frente dela. Os botões ◀ e ▶ embaixo levam até a máquina vizinha.
+- **Entrar:** A (ou cima) na frente da máquina. A câmera mergulha na tela e abre as regras do jogo.
+- **Toque ou mouse:** toque numa máquina para ir até ela; toque de novo para abrir. Tocar no chão também faz o personagem andar.
+- **Estações:** SAÍDA (porta à esquerda), MODO TV (sofá e televisão), máquina ONLINE (com antena e globo), máquina de garra (enfeite) e LOJA DE FICHAS (balcão com o robô atendente). B abre a loja de qualquer lugar.
+- **Vida no salão:** os personagens que você libera na loja aparecem jogando nas máquinas e comemoram de vez em quando; os bonecos da turma ficam na prateleira da loja (apagados até serem liberados); uma galinha anda pelo carpete e foge de quem chega perto.
+
+O código do salão fica em `dist/fliperama.js`, na parte "salão do fliperama": `mapa()` monta a lista de estações (uma máquina por item de `GAMES`, então um jogo novo ganha máquina sozinho), `montaSalao()` pinta a parte fixa uma vez e `animSalao()` e `desenhaSalao()` desenham o que mexe. A demonstração da tela de cada jogo fica em `DEMO` (26x20 px); um jogo sem demonstração mostra barras na cor dele. O nome curto do letreiro fica em `CURTO`.
+
 Enquanto o fliperama está aberto, a campanha fica parada e o cronômetro não conta. O progresso do fliperama fica salvo só neste aparelho (`daroca-fliperama-v1`) e não muda o save da campanha.
 
 ## Os 11 minigames
@@ -77,7 +89,7 @@ Acrescente um objeto na lista `GAMES` em `dist/fliperama.js`, ou chame `Fliperam
 }
 ```
 
-Para desenhar o ícone no menu, acrescente um caso em `gameIcon`. Os sons (`sfx('pick')`, `'hit'`, `'win'` e outros) são sintetizados e não precisam de arquivo.
+Para desenhar o ícone nas regras, acrescente um caso em `gameIcon`; para a tela da máquina no salão, um caso em `DEMO`. Os sons (`sfx('pick')`, `'hit'`, `'win'` e outros) são sintetizados e não precisam de arquivo.
 
 ### Visual neon
 
