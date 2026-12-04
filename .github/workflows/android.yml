@@ -5,12 +5,9 @@ name: Gerar APK (Android e Android TV)
 # ("Instalar apps desconhecidos"). Não usa senhas nem keystore.
 on:
   workflow_dispatch:
-  push:
-    branches: [main, 'claude/**']
-    paths: ['dist/**', 'native/android/**', '.github/workflows/android.yml', '.github/scripts/**']
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: android-${{ github.ref }}
@@ -53,7 +50,7 @@ jobs:
       - name: Nomear o APK
         run: |
           DATA=$(date -u +%Y%m%d)
-          NOME="DaRoca-${VERSAO}-${DATA}-b${{ github.run_number }}.apk"
+          NOME="DaRoca-Teste-Acude-${VERSAO}-${DATA}-b${{ github.run_number }}.apk"
           APK=$(ls native/android/app/build/outputs/apk/release/*.apk | head -1)
           cp "$APK" "$NOME"
           cp "$APK" DaRoca.apk
@@ -65,11 +62,3 @@ jobs:
           name: DaRoca-apk
           path: ${{ env.NOME }}
 
-      - name: Publicar em Releases
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release create "android-b${{ github.run_number }}" "$NOME" DaRoca.apk \
-            --target "${{ github.sha }}" \
-            --title "Da Roça Android ${VERSAO} (build ${{ github.run_number }})" \
-            --notes "APK para Android e Android TV. Baixe DaRoca.apk e instale (permita instalar apps desconhecidos)."

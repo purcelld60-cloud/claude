@@ -11,7 +11,7 @@ android {
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.daroca.adventure"
+        applicationId = "com.daroca.adventure.testeacude"
         minSdk = 24
         targetSdk = 34
         versionCode = appVersionCode
