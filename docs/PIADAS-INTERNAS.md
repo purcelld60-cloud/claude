@@ -1,5 +1,7 @@
 # Piadas internas e referências do Da Roça Adventure
 
+O Da Roça Adventure é uma homenagem ao Da Roça: o jogo junta as resenhas, as piadas internas e as pessoas que a turma conheceu na escola ao longo do tempo.
+
 Lista de tudo que foge do português comum no jogo: bordões, gritos, apelidos, histórias que se repetem, lugares reais e memes. Ela é a base da função futura de **entender a referência de cada fala**.
 
 Cada item traz:
