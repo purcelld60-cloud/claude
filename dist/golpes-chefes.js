@@ -252,10 +252,10 @@
       const y0 = b.topo + dy, bor = 22, fer = 12, cone = 46, ponta = 14, corpo = b.alt - bor - fer - cone;
       px(b.x0, y0, b.w, bor, '#7a2a3a'); px(b.x0 + 2, y0 + 2, b.w - 4, bor - 2, '#e88a9a'); px(b.x0 + 4, y0 + 3, 5, bor - 6, '#ffc0c8'); // borracha
       px(b.x0, y0 + bor, b.w, fer, '#4a5058'); for (let i = 0; i < 3; i++) px(b.x0 + 1, y0 + bor + 2 + i * 4, b.w - 2, 2, i % 2 ? '#6a7078' : '#b8c0c8'); // ponteira de metal
-      const yc = y0 + bor + fer, f1 = b.w * .3, f2 = b.w * .4; // corpo sextavado (três faces)
-      px(b.x0, yc, b.w, corpo, '#5a3a08'); px(b.x0 + 1, yc, f1, corpo, '#f8d860'); px(b.x0 + 1 + f1, yc, f2, corpo, '#f2c94c'); px(b.x0 + 1 + f1 + f2, yc, b.w - 2 - f1 - f2, corpo, '#c89a2a');
-      px(b.x0 + 1 + f1, yc, 1, corpo, '#a87a1a'); px(b.x0 + f1 + f2, yc, 1, corpo, '#a87a1a'); px(b.x0 + 4, yc, 2, corpo, '#fff0a0');
-      for (let i = 0; i < 2; i++) px(b.x0 + f1 + f2 * .3, yc + 30 + i * 14, f2 * .4, 3, '#2a2a2a'); // "HB"
+      const yc = y0 + bor + fer, f1 = b.w * .3, f2 = b.w * .4; // corpo sextavado roxo (três faces)
+      px(b.x0, yc, b.w, corpo, '#2a1048'); px(b.x0 + 1, yc, f1, corpo, '#c49af0'); px(b.x0 + 1 + f1, yc, f2, corpo, '#9a5ad8'); px(b.x0 + 1 + f1 + f2, yc, b.w - 2 - f1 - f2, corpo, '#6a32a8');
+      px(b.x0 + 1 + f1, yc, 1, corpo, '#4e2280'); px(b.x0 + f1 + f2, yc, 1, corpo, '#4e2280'); px(b.x0 + 4, yc, 2, corpo, '#ecdcff');
+      for (let i = 0; i < 2; i++) px(b.x0 + f1 + f2 * .3, yc + 30 + i * 14, f2 * .4, 3, '#f2dc8a'); // "HB" dourado no lápis roxo
       const yk = yc + corpo; // madeira apontada e grafite
       for (let y = 0; y < cone; y += 2) { const ww = b.w - (b.w - 14) * y / cone; px(b.x0 + (b.w - ww) / 2, yk + y, ww, 2, y % 6 < 2 ? '#d8b088' : '#e8c8a0'); }
       for (let y = 0; y < ponta; y += 2) { const ww = 14 - 12 * y / ponta; px(b.x0 + (b.w - ww) / 2, yk + cone + y, ww, 2, y < 4 ? '#2a2a2a' : '#4a4a52'); }

@@ -32,7 +32,7 @@
      skin/shade: pele e sombra · build: normal | belly | slim | strong · h: altura relativa
      top: cor da roupa de cima · topKind: tee | jacket | hoodie | polo | tank | apron | overall | coat | vest | puffer | uniform | robe | cardigan
      inner: cor por baixo da jaqueta · sleeve: 'short' mostra o braço · pants · skirt · shoes
-     hair: { style, color } · hat · glasses · beard · mustache · scarf · item (objeto na mão) · pose (gesto parado) */
+     hair: { style, color } · hat · glasses · beard · mustache · scarf · braces (aparelho nos dentes) · item (objeto na mão) · pose (gesto parado) */
   const SPEC = {
     // trio
     jorge_gordo: { name: 'Jorge (época do trio)', skin: '#dcaa82', shade: '#b07e5c', build: 'chubby', top: '#1c1e22', topKind: 'pullover', print: 'pizza', pants: '#3b4b63', hair: { style: 'curly', color: '#22170f', fade: '#5a4436' }, thinGlasses: '#26221f', pose: 'relaxed' },
@@ -131,6 +131,14 @@
       case 'fringe': r(c, -13, -64, 28, 9, OUT); r(c, -12, -63, 26, 8, col); r(c, -12, -58, 4, 8, col); r(c, 2, -57, 12, 3, col); r(c, -7, -62, 13, 1, hi); break;
       case 'buzz': r(c, -12, -62, 26, 5, col); r(c, -12, -58, 3, 6, col); r(c, -8, -61, 14, 1, hi); break;
       case 'bald': r(c, -12, -55, 3, 7, col); r(c, -9, -57, 3, 3, col); r(c, -4, -61, 12, 2, '#f0d2b8'); break;
+      case 'shiny': { // careca lisa e brilhando, no estilo da do Almiro: topo em domo e um brilho que passeia
+        for (let yy = -9; yy <= 0; yy++) { const w = Math.round(Math.sqrt(Math.max(0, 1 - (yy / 9.5) * (yy / 9.5))) * 13); r(c, -w, -60 + yy, w * 2 + 2, 1, OUT); }
+        for (let yy = -8; yy <= 1; yy++) { const w = Math.round(Math.sqrt(Math.max(0, 1 - (yy / 9.5) * (yy / 9.5))) * 12); r(c, 1 - w, -60 + yy, w * 2, 1, S.skin); }
+        r(c, -10, -64, 3, 7, S.shade); r(c, -3, -68, 11, 2, shadeHex(S.skin, 1.06)); r(c, -1, -67, 7, 1, shadeHex(S.skin, 1.1));
+        const gx = 5 + Math.round(Math.sin(t * 2) * 2), gy = -66;
+        r(c, gx - 4, gy, 9, 2, '#fff6e0'); r(c, gx, gy - 4, 2, 9, '#fff6e0'); r(c, gx, gy, 2, 2, '#ffffff');
+        if (Math.sin(t * 4.2) > .25) { r(c, gx + 6, gy - 5, 2, 2, '#fffbe8'); r(c, gx - 6, gy + 4, 2, 2, '#fff2c8'); }
+        break; }
       case 'long': r(c, -12, -64, 27, 9, OUT); r(c, -11, -63, 25, 8, col); r(c, -12, -58, 5, 16, col); r(c, 3, -58, 12, 3, col); r(c, -6, -62, 12, 1, hi); break;
       case 'ponytail': r(c, -12, -63, 26, 8, col); r(c, -12, -58, 4, 9, col); r(c, 4, -57, 10, 2, col); r(c, -7, -62, 13, 1, hi); break;
       case 'bun': r(c, -12, -63, 26, 8, col); r(c, -12, -58, 4, 8, col); r(c, 10, -58, 4, 3, col); r(c, -6, -62, 10, 1, H.gray || hi); r(c, 2, -61, 8, 1, H.gray || hi); break;
@@ -315,6 +323,7 @@
     else if (mood === 'shock') { r(c, 4, -46, 5, 4, '#4a2a22'); }
     else r(c, 2, -44, 8, 2, mouthC);
     if (S.lipstick) r(c, 3, -45, 7, 1, S.lipstick);
+    if (S.braces && !['sad', 'cry', 'shock'].includes(mood)) { r(c, 2, -46, 11, 3, mouthC); r(c, 3, -46, 9, 2, '#f6f4ee'); r(c, 3, -45, 9, 1, S.braces); for (let k = 0; k < 5; k++) r(c, 3 + k * 2, -46, 1, 1, shadeHex(S.braces, .55)); } // aparelho nos dentes: sorriso aberto com os bráquetes
     if (S.mustache) { r(c, 3, -48, 11, 3, S.mustache); r(c, 2, -46, 3, 2, S.mustache); }
     if (S.goatee) { r(c, 3, -42, 8, 3, S.goatee); r(c, 4, -39, 6, 2, S.goatee); } // cavanhaque
     if (S.beard) { r(c, -9, -50, 6, 9, S.beard); r(c, -4, -44, 18, 4, S.beard); r(c, 1, -47, 12, 2, S.beard); r(c, 3, -45, 7, 1, '#7a4a3a'); }

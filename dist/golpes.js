@@ -274,10 +274,10 @@
   };
   // erupções no chão por estilo: [x-r, x+r] x [chao-alt, chao]
   const CHAO_ESTILO = {
-    tinta(h, chao, t, alt, lite) { // lápis do Marco furando o chão, com pingos de tinta
+    tinta(h, chao, t, alt, lite) { // lápis roxos do Marco furando o chão, com pingos de tinta
       const n = Math.max(3, Math.round(h.r * 2 / 14)), f = Q(t);
       for (let i = 0; i < n; i++) { const x = h.x - h.r + 7 + i * (h.r * 2 - 14) / Math.max(1, n - 1), a = alt * (i % 2 ? .82 : 1) * (.95 + .05 * ((f + i) % 2)), w = 6;
-        px(x - w / 2, chao - a + 10, w, a - 10, '#f2c94c'); px(x - w / 2, chao - a + 10, 2, a - 10, '#c89a2a'); px(x - w / 2, chao - 8, w, 4, '#9aa0a6'); px(x - w / 2, chao - 4, w, 4, '#e88a9a');
+        px(x - w / 2, chao - a + 10, w, a - 10, '#9a5ad8'); px(x - w / 2, chao - a + 10, 2, a - 10, '#6a32a8'); px(x + w / 2 - 2, chao - a + 10, 1, a - 10, '#c49af0'); px(x - w / 2, chao - 8, w, 4, '#9aa0a6'); px(x - w / 2, chao - 4, w, 4, '#e88a9a');
         for (let k = 0; k < 7; k++) px(x - (w / 2) * (1 - k / 7), chao - a + 10 - k, w * (1 - k / 7), 1, k < 4 ? '#e8c8a0' : '#2a2a2a'); }
       px(h.x - h.r, chao - 3, h.r * 2, 3, COR.tinta[0]);
       if (!lite) for (let i = 0; i < 5; i++) bolha(h.x - h.r + hsh(i * 7 + f) * h.r * 2, chao - 4 - hsh(i + f) * 14, 2, COR.tinta[1]);

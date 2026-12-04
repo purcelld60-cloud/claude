@@ -88,7 +88,9 @@
   const rand=(a,b)=>a+Math.random()*(b-a),clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
   const activePointers=new Map(),heldActions=new Set(['left','right','up','down','jump']),pointerTimes=new WeakMap(),keyboardClicks=new WeakMap();
   const npcAvailable=id=>id==='reeis'?q.reeis:id==='freddy'?q.freddy:id==='nicolas'?q.nicolas:id==='dede'?q.dede:id==='arthur'?q.arthur:true;
-  function closestNPC(){if(room?.phase==='inside')return Math.abs(player.x-room.teacherX)<105&&Math.abs(player.y-FLOOR)<100?[room.id,{name:window.FavelaCasas?.ehCasa?.(room.id)?FavelaCasas.nomeNpc(room.id):room.id==='almiro'?'Professor Almiro':'Professor Miqueias',scene,x:room.teacherX}]:null;return Object.entries(npcInfo).filter(([id,n])=>npcAvailable(id)&&n.scene===scene&&Math.abs(player.x-n.x)<105&&Math.abs(player.y-FLOOR)<100).sort((a,b)=>Math.abs(a[1].x-player.x)-Math.abs(b[1].x-player.x))[0];}
+  // salas extras que usam o mesmo sistema das salas dos professores: casas da favela e a sala do TI da escola
+  function salaExtra(id){return window.FavelaCasas?.ehCasa?.(id)?window.FavelaCasas:window.SalaTI?.ehCasa?.(id)?window.SalaTI:null;}
+  function closestNPC(){if(room?.phase==='inside')return Math.abs(player.x-room.teacherX)<105&&Math.abs(player.y-FLOOR)<100?[room.id,{name:salaExtra(room.id)?salaExtra(room.id).nomeNpc(room.id):room.id==='almiro'?'Professor Almiro':'Professor Miqueias',scene,x:room.teacherX}]:null;return Object.entries(npcInfo).filter(([id,n])=>npcAvailable(id)&&n.scene===scene&&Math.abs(player.x-n.x)<105&&Math.abs(player.y-FLOOR)<100).sort((a,b)=>Math.abs(a[1].x-player.x)-Math.abs(b[1].x-player.x))[0];}
   const bossNames={igor:'Igor · Fiscal do Lanche',kaique:'Kaique · Monitor do Corredor',marco:'Marco',menezes:'Menezes · Rato',nikolas:'Nikolas Arroganti',reeisBoss:'Reeis · Rei da Favela',giant:'Rabiscão · Monstro Gigante',freddy:'Freddy · Braço Forte do Reeis',nicolas:'Nicolas Carvalho · Aura Suprema',dede:'Dedé · Fumacinha',arthur:'Arthur · Duelo do pátio'};const nomeBoss=t=>window.C2Luta?.skin&&t===window.C2Luta.skin.kit?window.C2Luta.skin.nome:bossNames[t];
   function bossAccess(e){
     const tasks={patioAccepted:'Vá ao Pátio da escola e converse com Aica ou Ravile, perto da entrada.',freddy:'Enfrente Freddy, o capanga mais forte, no caminho antes de Reeis.',mota:'Vença o futebol do Mota no Campo do Mota para aprender o dash.',almiro:'Entre na sala 01 do colégio e devolva os três cadernos ao professor Almiro.',miqueias:'Entre na sala 02 e complete o quiz de inglês do professor Miqueias.',reeis:'Vá à Favela do Reeis, vença o rei do morro e recrute sua ajuda.',marco:'Vença Marco no pátio do Colégio Adventista.',giant:'Vá ao Caderno do Caos e vença o monstro gigante.',menezes:'Vença Menezes no final do Colégio Adventista.',trained:'Termine o treino de reflexo com Caleb na academia.'};
@@ -104,7 +106,7 @@
   }
   function getDialogueAnchor(){
     if(!dialog)return null;const line=dialog.lines[dialog.index];if(!line)return null;const speaker=line.name||'Da Roça',norm=speaker.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();let x=player.x,y=player.y-62,type='daroca';
-    if(room&&(norm.includes(room.id)||window.FavelaCasas?.falante?.(room.id,norm))){x=room.teacherX;y=FLOOR-76;type=window.FavelaCasas?.morador?.(room.id)||room.id;}
+    if(room&&(norm.includes(room.id)||salaExtra(room.id)?.falante?.(room.id,norm))){x=room.teacherX;y=FLOOR-76;type=salaExtra(room.id)?.morador?.(room.id)||room.id;}
     else if(!norm.includes('da roca')&&!norm.includes('diario')){
       const npc=Object.entries(npcInfo).find(([id,n])=>n.scene===scene&&(norm.includes(id)||norm.includes(n.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase())));
       const enemy=enemies.find(e=>norm.includes(e.type==='reeisBoss'?'reeis':e.type==='giant'?'rabiscao':e.type));
@@ -266,7 +268,7 @@
     document.querySelectorAll('[data-action="reeis"]').forEach(el=>{el.classList.toggle('unlocked',q.reeis);el.title=q.reeis?(reeisCooldown>0?`Reeis recarregando: ${Math.ceil(reeisCooldown)}s`:'Chamar Reeis (R)'):'Vença Reeis na favela para conquistar sua ajuda';});
     setText('dashValue',dashCooldown>0?dashCooldown.toFixed(1)+'s':'PRONTO');document.querySelectorAll('[data-action="dash"]').forEach(el=>{el.classList.toggle('cooldown',dashCooldown>0);el.setAttribute('aria-disabled',String(dashCooldown>0||vehicle||!q.mota&&!q.trained));});
     if(shell){shell.classList.toggle('is-epilogue',cutscene?.kind==='jorge_epilogue');shell.classList.toggle('is-chapter-ended',chapterEnded);shell.classList.toggle('is-cutscene',!!cutscene||ollyanEncounter?.stage==='intro');shell.classList.toggle('is-ollyan-flight',!!ollyanEncounter);shell.classList.toggle('is-room',!!room);shell.classList.toggle('is-arena',!!arena);}
-    show('chapterEndScreen',chapterEnded);show('cinematicOverlay',(!!cutscene||ollyanEncounter?.stage==='intro')&&!paused);show('roomOverlay',!!room&&!cutscene&&!activity);setText('roomName',room?(window.FavelaCasas?.ehCasa?.(room.id)?FavelaCasas.nome(room.id):room.id==='almiro'?'Sala do Professor Almiro':'Sala do Professor Miqueias'):'');if(cutscene){const beat=window.Cinematics.beat(cutscene);setText('cinematicTitle',beat.title);setText('cinematicName',beat.speaker);setText('cinematicText',beat.text);setText('cinematicCounter',`${beat.index+1} / ${beat.total}`);}const exit=$('roomExitBtn');if(exit)exit.disabled=room?.phase!=='inside';
+    show('chapterEndScreen',chapterEnded);show('cinematicOverlay',(!!cutscene||ollyanEncounter?.stage==='intro')&&!paused);show('roomOverlay',!!room&&!cutscene&&!activity);setText('roomName',room?(salaExtra(room.id)?salaExtra(room.id).nome(room.id):room.id==='almiro'?'Sala do Professor Almiro':'Sala do Professor Miqueias'):'');if(cutscene){const beat=window.Cinematics.beat(cutscene);setText('cinematicTitle',beat.title);setText('cinematicName',beat.speaker);setText('cinematicText',beat.text);setText('cinematicCounter',`${beat.index+1} / ${beat.total}`);}const exit=$('roomExitBtn');if(exit)exit.disabled=room?.phase!=='inside';
     const dinner=activity?.kind==='dinner';
     show('activityOverlay',!!activity&&!paused&&!dialog&&!cutscene);
     shell?.classList.toggle('is-activity',!!activity);
@@ -412,7 +414,8 @@
       const first=!q.rayssaVisit,quest=window.BivoltQuest?.interact?.(id,q,items);say(quest?.lines||visitTalk(id),()=>{if(first&&!q.rayssaVisit){q.rayssaVisit=true;awardXP(90,'side-rayssa-visit');}if(quest?.action){const result=window.BivoltQuest.complete(q,quest.action,items);if(result?.xp)awardXP(result.xp,result.source||'side-bivolt-unlock');if(result?.message)toast(result.message);}save();updateUI();});return;
     }
     if(id==='allef'){say(visitTalk(id));return;}
-    if(window.FavelaCasas?.ehCasa?.(id)){window.FavelaCasas.falar(id,q,{say,save:()=>{save();updateUI();}});return;}if(window.LugaresC1?.ehNpc?.(id)){window.LugaresC1.falar(id,q,{say,toast,save:()=>{save();updateUI();},curar:()=>{player.hp=bonus().maxHP;player.gas=bonus().maxGas;updateUI();},xp:(n2,src)=>awardXP(n2,src),materiais:(k)=>{for(let i=0;i<k;i++){const key=['pencil','eraser','clip'][i%3];items[key]=Math.min(999,(items[key]||0)+1);}}});return;}
+    if(window.FavelaCasas?.ehCasa?.(id)){window.FavelaCasas.falar(id,q,{say,save:()=>{save();updateUI();}});return;}
+    if(window.SalaTI?.ehCasa?.(id)){window.SalaTI.falar(id,q,{say,toast,save:()=>{save();updateUI();},desafio:()=>startActivity('ti')});return;}if(window.LugaresC1?.ehNpc?.(id)){window.LugaresC1.falar(id,q,{say,toast,save:()=>{save();updateUI();},curar:()=>{player.hp=bonus().maxHP;player.gas=bonus().maxGas;updateUI();},xp:(n2,src)=>awardXP(n2,src),materiais:(k)=>{for(let i=0;i<k;i++){const key=['pencil','eraser','clip'][i%3];items[key]=Math.min(999,(items[key]||0)+1);}}});return;}
     if(id==='mc_batidao'){ // Concurso da Fantasia: dança no ritmo e ganha o traje DA JEGUE
       const N=n.name,ja=!!q.daJegue;
       if(ja){say([{name:N,text:'Olha ele aí, o DA JEGUE em pessoa! Veste a fantasia no espelho e manda o passinho, que o baile pede bis!'}]);return;}
@@ -520,7 +523,7 @@
   dinnerMeter.style.setProperty('--band-end',(window.AmandaDinner.band.end*100)+'%');
   function startActivity(kind){
     if(!window.Activities?.create){toast('Minigame indisponível. Recarregue a atualização.');return false;}
-    if(kind==='football'&&scene!==7)return false;if(kind==='quiz'&&room?.id!=='miqueias')return false;
+    if(kind==='football'&&scene!==7)return false;if(kind==='quiz'&&room?.id!=='miqueias')return false;if(kind==='ti'&&!window.SalaTI?.ehCasa?.(room?.id))return false;
     if(kind==='dinner'&&(scene!==npcInfo.amanda.scene||closestNPC()?.[0]!=='amanda'))return false;
     releaseInputs();vehicle=false;activity=window.Activities.create(kind,{level:levelState().level,trained:q.trained,dating:q.amandaDating});activityCallback=kind;updateUI();return true;
   }
@@ -539,6 +542,7 @@
       updateUI();
       return;
     }
+    if(kind==='ti'){window.SalaTI?.fim?.(result,q,{say,toast,xp:(n2,src)=>awardXP(n2,src),save:()=>{save();updateUI();}});updateUI();save();return;}
     if(result.success){if(kind==='football'){const first=!q.mota;q.mota=true;awardXP(first?300:70,first?'quest-mota':null);say([{name:'Mota',text:first?'GOOOL! Três gols! Agora o dash é seu: L, Shift ou o botão » pra escapar dos golpes.':'Gol de quem treina! XP ganho. Pode repetir sempre que quiser evoluir.'},'O bolo vai receber um passe de respeito!'],()=>toast('Dash desbloqueado! Distribua seus pontos de nível nos atributos.'));}else{q.miqueias=true;awardXP(260,'quest-miqueias');say([{name:'Professor Miqueias',text:'ALLRIGHT! You win the English, beleza creuza! Your papaias got elemental powers, concorda ou sem corda?'},'A aula melhorou até meu papel!',{name:'Professor Miqueias',text:'Level3 fire, level5 electric! Go level up and visit the favela, é ou não é?'}],()=>toast('Papaias elementais liberadas! Evolua o nível para fortalecer os disparos.'));}}
     else toast(kind==='football'?'Quase! Converse com Mota para tentar os chutes de novo.':'Tente novamente com o professor.');updateUI();save();
   }
@@ -1271,9 +1275,9 @@
 
   function drawRoomFrame(){
     const r=room;if(r.phase!=='inside'){if(window.Art?.drawScene)Art.drawScene(ctx,scene,r.exteriorCamera,time);else{ctx.fillStyle='#7d9277';ctx.fillRect(0,0,W,H);}sprite('daroca',r.returnX-r.exteriorCamera,FLOOR,{...playerSpriteOptions(),moving:false});}
-    ctx.save();ctx.globalAlpha=r.blend;if(window.FavelaCasas?.ehCasa?.(r.id))FavelaCasas.desenhar(ctx,r.id,time);else if(window.Art?.drawClassroom)Art.drawClassroom(ctx,r.id,time);else{ctx.fillStyle='#d5c6a0';ctx.fillRect(0,0,W,H);ctx.fillStyle='#354f42';ctx.fillRect(0,FLOOR,W,H-FLOOR);}
-    const px=r.phase==='entering'?120:player.x,py=r.phase==='entering'?FLOOR:player.y;sprite('daroca',px,py,playerSpriteOptions());const casa=window.FavelaCasas?.ehCasa?.(r.id);sprite(casa?FavelaCasas.morador(r.id):r.id,r.teacherX,FLOOR,{facing:-1,frame:time,moving:false,grounded:true,talking:!!dialog});pill(casa?FavelaCasas.nomeNpc(r.id).toUpperCase():r.id==='almiro'?'PROFESSOR ALMIRO':'PROFESSOR MIQUEIAS',r.teacherX,FLOOR-105,'#f1dba5');
-    if(r.phase==='inside'&&!dialog){if(Math.abs(player.x-r.teacherX)<105&&Math.abs(player.y-FLOOR)<100)pill('[E] conversar',r.teacherX,FLOOR-140,'#d5e6a4');if(Math.abs(player.x-r.exitX)<105)pill(casa?'[E] sair da casa':'[E] sair da sala',r.exitX,FLOOR-110,'#f0d298');}ctx.restore();
+    ctx.save();ctx.globalAlpha=r.blend;const extra=salaExtra(r.id);if(extra)extra.desenhar(ctx,r.id,time);else if(window.Art?.drawClassroom)Art.drawClassroom(ctx,r.id,time);else{ctx.fillStyle='#d5c6a0';ctx.fillRect(0,0,W,H);ctx.fillStyle='#354f42';ctx.fillRect(0,FLOOR,W,H-FLOOR);}
+    const px=r.phase==='entering'?120:player.x,py=r.phase==='entering'?FLOOR:player.y;sprite('daroca',px,py,playerSpriteOptions());const casa=extra;sprite(casa?casa.morador(r.id):r.id,r.teacherX,FLOOR,{facing:-1,frame:time,moving:false,grounded:true,talking:!!dialog});pill(casa?casa.nomeNpc(r.id).toUpperCase():r.id==='almiro'?'PROFESSOR ALMIRO':'PROFESSOR MIQUEIAS',r.teacherX,FLOOR-105,'#f1dba5');
+    if(r.phase==='inside'&&!dialog){if(Math.abs(player.x-r.teacherX)<105&&Math.abs(player.y-FLOOR)<100)pill('[E] conversar',r.teacherX,FLOOR-140,'#d5e6a4');if(Math.abs(player.x-r.exitX)<105)pill(casa?.saida||(casa?'[E] sair da casa':'[E] sair da sala'),r.exitX,FLOOR-110,'#f0d298');}ctx.restore();
   }
   function drawMinions(){for(const m of minions){if(m.dead||arena&&!m.summoned)continue;if(m.type==='rat'&&window.Art?.drawRat)Art.drawRat(ctx,m.x,m.y,time,{facing:m.dir,hit:m.hit>0});else if((m.type==='thug'||m.kind==='thug')&&window.Art?.drawThug)Art.drawThug(ctx,m.x,m.y,time,{facing:player.x<m.x?-1:1,tier:m.tier,weapon:m.weapon,hit:m.hit>0,moving:false,attack:!!m.charging});else if(window.Art?.drawMinion)Art.drawMinion(ctx,m.x,m.y,m.kind,time,{facing:m.dir,hit:m.hit>0,moving:m.kind!==2,angry:Math.abs(m.x-player.x)<360,type:m.design||m.variant||m.type});else if(window.Art?.drawDoodle)Art.drawDoodle(ctx,m.x,m.y-22,m.kind,time,false);else{ctx.fillStyle=m.hit>0?'#fff2d8':'#a679ac';ctx.fillRect(m.x-18,m.y-34,36,34);ctx.fillStyle='#fff3df';ctx.fillRect(m.x-11,m.y-25,7,7);ctx.fillRect(m.x+4,m.y-25,7,7);}ctx.fillStyle='#2b3f33';ctx.fillRect(m.x-20,m.y-48,40,4);ctx.fillStyle='#dab7dd';ctx.fillRect(m.x-19,m.y-47,38*m.hp/m.max,2);}}
 
@@ -1324,7 +1328,7 @@
     if(window.Graphics?.isShader?.())pickupsLater=true;else drawPickupsNow(ctx);
     for(const [id,n] of Object.entries(npcInfo))if(n.scene===scene&&Math.abs(n.x-camera-W/2)<W/2+180&&npcAvailable(id)){sprite(id,n.x,FLOOR,{facing:id==='ravid'?1:-1,frame:time,moving:false,grounded:true,talking:id==='ravid'||!!dialog&&[n.name,n.name.split(' ·')[0]].includes(dialog.lines[dialog.index]?.name),injured:id==='ravile'&&!q.arthur,helping:id==='aica'&&!q.arthur,expressive:id==='arthur',smoking:id==='dede',smoke:id==='dede'});if(id==='swift'){pill('Irmão de Clara',n.x,FLOOR-112,nearNPC===id?'#ffe19b':'#e0d7ba');pill('Swift',n.x,FLOOR-96,'#e0d7ba');}else pill(n.name,n.x,FLOOR-100,nearNPC===id?'#ffe19b':'#e0d7ba');if(nearNPC===id&&started&&!dialog)pill('[E] conversar',n.x,FLOOR-134,'#b8e5a4');}
     if(scene===0&&window.Art?.drawVehicle)Art.drawVehicle(ctx,1040,FLOOR-5,time);
-    drawMinions();window.FavelaCasas?.portas?.(ctx,scene,time);for(const d of window.WorldData?.doors||[])if(d.scene===scene&&Math.abs(player.x-d.x)<110&&Math.abs(player.y-FLOOR)<80)pill(vehicle?'[V] estacionar para entrar':'[E] '+d.label,d.x,FLOOR-125,'#f3d89e');
+    drawMinions();window.FavelaCasas?.portas?.(ctx,scene,time);window.SalaTI?.portas?.(ctx,scene,time);for(const d of window.WorldData?.doors||[])if(d.scene===scene&&Math.abs(player.x-d.x)<110&&Math.abs(player.y-FLOOR)<80)pill(vehicle?'[V] estacionar para entrar':'[E] '+d.label,d.x,FLOOR-125,'#f3d89e');
     }
     for(const trap of window.WorldData?.sarueTraps||[])if(trap.scene===scene&&(!arena||arena.type==='marco')&&window.Art?.drawSarueTrap)Art.drawSarueTrap(ctx,trap.x,FLOOR,time,marcoTrapTriggered);
     for(const e of enemies){if(e.hp<=0||arena&&e.type!==arena.type)continue;

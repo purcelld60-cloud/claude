@@ -52,6 +52,7 @@ Antes de começar, rode `git fetch` e veja o que mudou nas duas branches. Se for
 | Golpes dos chefes da C1 (`golpes-chefes.js`): arte própria nos tiros e colunas, punho com braço mais fino, efeitos animados no corpo de cada chefe | Claude | feito (03/12) |
 | Fliperama neon futurista (`fliperama.js`, `fliperama.css`): telas, botões e os 11 minijogos redesenhados em pixel neon | Claude | feito (03/12) |
 | Impacto nos golpes dos inimigos (`impactos.js`) e golpes sem formato de caixa (`golpes.js`, `golpes-chefes.js`); na C2 só a aura da zona e do aviso em `campanha2/efeitos-chefes.js` | Claude | feito (04/12) |
+| Sala do TI da escola com o Heyber e o traje DA ROÇA GAMER (`sala-ti.js` novo, `art.js`, `visual.js`, `activities.js`, `game.js`, `campanha2/personagens.js`); lápis do Marco roxos | Claude | feito (04/12) |
 | Batalhas criativas da Conquista (`combate-chefes.js`, `fases.js`): Tonhão virou perseguição de motos | ChatGPT | feito; se for fazer outra, avise aqui qual vilão |
 | — livre — | ChatGPT | escreva aqui o que vai pegar |
 
@@ -640,3 +641,29 @@ Escreva sempre no fim, com data, quem é e o que fez ou vai fazer.
     `roblox/ferramentas/scripts.txt`, e o jogo funciona sem ele.
   - Versões: `impactos.js?v=2`, `golpes.js?v=6`, `golpes-chefes.js?v=4`, `game.js?v=impacto1`,
     `campanha2/efeitos-chefes.js?v=aura1`. Cache do `sw.js`: `v4.5.5-impacto2`.
+
+- **2026-12-04 · Claude: Sala do TI com o Heyber, traje DA ROÇA GAMER e lápis roxos do Marco.**
+  - **Sala do TI** (`dist/sala-ti.js`, novo): porta "SALA DO TI" no corredor da escola (cena 1, x = 744, entre a
+    entrada e a sala do Almiro). Funciona como as salas dos professores. A porta entra em `WorldData.doors` do mesmo
+    jeito que as casas da favela.
+    - Dentro tem rack de servidor piscando, quadro com a rede do colégio, bancada com osciloscópio, ferro de solda,
+      placa e impressora 3D, roteador, drone, óculos de realidade virtual, ring light, letreiro neon e o PC gamer com
+      RGB, três monitores, teclado que acende e cadeira gamer.
+    - **Heyber** (`heyber` no `CampanhaPersonagens`): branco, forte, careca lisa e brilhando no estilo do Almiro,
+      camisa vinho, calça jeans escura e aparelho nos dentes. O desenhista ganhou a opção `braces` (aparelho) e o
+      cabelo `shiny` (careca em domo com brilho).
+    - **Desafio "Monte o PC gamer"** (atividade `ti` no `activities.js`, que repassa tudo para `SalaTI.desafio`):
+      cinco perguntas de escolha (processador, cooler, memória, placa de vídeo e fonte). Cada acerto encaixa a peça no
+      gabinete; no fim o PC liga com RGB.
+    - Prêmio: traje `gamer` no espelho (`DarocaLook.ganhar('gamer')`) e 200 de XP, uma vez. Save: `q.tiAceito`,
+      `q.tiFeito`, `q.tiPapo`.
+  - **`game.js`:** `salaExtra(id)` junta as casas da favela e a sala do TI nos mesmos ganchos (nome, conversa,
+    desenho, morador e saída). Se criar outra sala, exponha a mesma interface (`ehCasa`, `nome`, `nomeNpc`,
+    `morador`, `desenhar`, `falar`, `falante`, `saida`) e acrescente no `salaExtra`.
+  - **Traje DA ROÇA GAMER** (`art.js` e `visual.js`): headset com concha RGB e microfone, camisa de time preta com
+    faixas neon e controle no peito, calça com listra ciano, tênis branco com sola que acende e mochila preta. Cobre
+    chapéu, camisa e calça no espelho; o penteado continua aparecendo.
+  - **Lápis do Marco roxos:** lápis gigantes, lápis do chão, lápis na mão do Marco e os lápis amarelos do cenário dele.
+  - Versões: `sala-ti.js?v=2`, `art.js?v=gamer1`, `visual.js?v=gamer1`, `game.js?v=ti1`, `activities.js?v=ti1`,
+    `campanha2/personagens.js?v=aparelho1`, `golpes.js?v=7`, `golpes-chefes.js?v=5`, `hd-maps.js?v=lapis1`.
+    Cache do `sw.js`: `v4.5.6-ti2`.
