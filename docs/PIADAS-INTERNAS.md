@@ -33,7 +33,7 @@ Levantamento feito em 04/12/2026 em `dist/` (campanha 1, campanha 2, arena, flip
 ### Teketeketeketeke!
 - **No jogo:** provocação do Menezes ("Da Roça pegou ar! Teketeketeke!"); um golpe dele se chama assim.
 - **Origem (contada pelo dono):** nasceu no dia em que o Da Roça foi na casa do dono. O sofá fez barulho de peido; o dono perguntou se ele tinha peidado, e o Da Roça gaguejou tentando dizer que foi o sofá. Saiu algo parecido com "teketeketeke". Desde então, toda vez que o Da Roça gagueja, o dono fala "teketeketeke" e ele fica com raiva.
-- **Observação:** no jogo, quem fala é o Menezes; a origem real é do Da Roça.
+- **Observação:** no jogo, quem fala é o Menezes; na vida real, é o dono do jogo que fala isso para o Da Roça.
 
 ### Ó pra Ravid falando sozinho!
 - **No jogo:** a quinta provocação do Menezes, zoando o Ravid, que conversa com a parede.
@@ -133,10 +133,10 @@ Levantamento feito em 04/12/2026 em `dist/` (campanha 1, campanha 2, arena, flip
 
 ## 2. Apelidos e personagens
 
-- **Da Roça:** o protagonista, de chapéu de palha. "Garoto da roça com um grande coração e um tanque de gás natural." Viaja no carro a gás do pai. As meninas zoam o chapéu o tempo todo. *Origem: a confirmar.*
+- **Da Roça:** o protagonista, de chapéu de palha. "Garoto da roça com um grande coração e um tanque de gás natural." Viaja no carro a gás do pai. As meninas zoam o chapéu o tempo todo. *Origem do nome (contada pelo dono): um dia ele ganhou dinheiro para ir ao shopping com uma garota, mas ela não foi; ele gastou o dinheiro todo lá mesmo e a turma gritou "CHICOOO BENTOOO NO SHOPPINGGG". Depois ele cortou o cabelo e ficou parecido com o Júlio do Cocoricó, e a turma passou a chamar de "Júlio da Roça". Este ano ficou só "Da Roça".*
 - **Gabriel REEEIS (Gabriel Reis):** "vem das favelas de Itabuna e carrega a fama de rei do crime", "o rei do morro". Vira aliado. *Origem: a confirmar.*
 - **Nikolas Arroganti / Nikolas Poudi / Nariz de batata / Batatão / Rei do Catarro:** o chefão da campanha 1, ex-amigo que roubou o bolo. Esfrega o nariz para carregar catarro; na luta ele come um pão podre (com fumaça) a cada fase. *Origem: o nariz gordinho de batata (ver seção 1). Na vida real também é "Pipi Potato".*
-- **Lucas, o Sapo:** confeiteiro baixinho, autor do "bolo de sapo". *Origem: a confirmar.*
+- **Lucas, o Sapo:** confeiteiro baixinho, autor do "bolo de sapo". *Origem (contada pelo dono): o Lucas é pequeno demais e o rosto dele parece o sapo do Minecraft.*
 - **Menezes, o Rato:** o vilão das provocações. Mergulha em bueiros e chama "um exército de ratos" ("O REI DOS RATOS MANDOU!"). *Origem: a confirmar.*
 - **Marco:** desenhista do caos, odeia ser chamado de saruê (origem na seção 1). Desenha brainrots (agora roxos) e usa lápis roxos.
 - **Igor, o fiscal do lanche:** monitor careca e gordinho que quer saber se você trouxe lanche. Tem minigame próprio no fliperama ("Igor Comilão"). *Origem: a confirmar.*
@@ -172,8 +172,8 @@ Levantamento feito em 04/12/2026 em `dist/` (campanha 1, campanha 2, arena, flip
 - **Açaí de quarta-feira:** a aventura começa numa quarta-feira em Itabuna e o prêmio é o açaí de quarta ("AÇAÍ NA QUARTA-FEIRA!", "A QUARTA-FEIRA TEM GOSTO DE VITÓRIA!", "Separando o açaí de quarta...", "o boleto do açaí"). *Origem (contada pelo dono): uma loja de açaí de Itabuna tem promoção todo dia, e o dono e o Da Roça gostam de ir na quarta, quando é mais barata: um copo cheio sai por uns 13 reais.*
 - **O peido como poder:** voo com peido, combo de três peidos (ensinado pelo Almiro) e o botão "Peidão". *Origem: a confirmar.*
 - **Bolinhas de papel e papaias elementais:** a arma do Da Roça; na campanha 2, o Almiro dá bronca no trio por causa delas.
-- **O carro a gás do pai:** o meio de transporte da campanha 1; ficou em Itabuna na campanha 2.
-- **Bivolt:** o energético que dá dez segundos de atributos turbinados (missão "Energia da resenha"). *Origem: a confirmar.*
+- **O carro a gás do pai:** o meio de transporte da campanha 1; ficou em Itabuna na campanha 2. *Origem (contada pelo dono): numa aula, o professor falou de carros e combustíveis, inclusive carro a gás. O carro do pai do Da Roça é a gás, e o Nikolas disse que o carro sai voando com o gás, igual ao Smoker de One Piece.*
+- **Bivolt:** o energético que dá dez segundos de atributos turbinados (missão "Energia da resenha", na Casa de Rayssa com as meninas). *Origem (contada pelo dono): as meninas levam Bivolt para tomar na sala escondido do professor, e os meninos (o Da Roça junto) tomam tudo e ganham energia.*
 - **O Arthur puxou o cabelo da Ravile:** missão do pátio; o Arthur termina "puxado pela própria orelha".
 - **O pátio fã de Taylor Swift:** cartazes, pulseirinhas e violão ("SWIFTIES DO PÁTIO"), pedido do dono. É o pátio do grupinho do Arthur, onde fica a Maria Clara, a "Clara Swift" (seção 2).
 - **Jaglion:** fantasia de leão do Da Roça (pedido do dono), ganha pelo jantar com a Amanda.
@@ -225,7 +225,7 @@ Não são da turma, mas a função também pode explicar:
 - **Brainrots italianos** (os bichos do Marco): Tung Tung Tung Sahur, Tralalero Tralala, Bombardiro Crocodilo, Ballerina Cappuccina, Chimpanzini Bananini, Lirilì Larilà, Brr Brr Patapim e Trippi Troppi.
 - **Gírias de internet nas falas das meninas:** farmar aura, "deixa ele cozinhar", delulu, "fiquei gag", fanfic, sigma ("+40 de vida · sigma demais").
 - **Taylor Swift:** o pátio da escola cheio de swifties.
-- **Chico Bento:** o traje caipira da campanha 2 (missão "Caipira no Shopping").
+- **Chico Bento:** o traje caipira da campanha 2 (missão "Caipira no Shopping"). É piada da turma também: "CHICOOO BENTOOO NO SHOPPINGGG" foi o que gritaram quando o Da Roça gastou no shopping o dinheiro do encontro que não aconteceu (ver Da Roça, seção 2). O Júlio do Cocoricó também entra na história do nome dele.
 - **Lojas paródia de Conquista:**
   - Casas Baixa (Casas Bahia), Pague Mais (Pague Menos), Escuro Celulares (Claro), Ricardo Elétrico (Ricardo Eletro), Insistente (Insinuante), Ótica Diz-que-vê (Ótica Diniz);
   - Pernambucranas (Pernambucanas), Ravaianas (Havaianas), Drogaria São Paulinho (Drogaria São Paulo), Habibis (Habib's), Bobo's (Bob's), Chilli Beiço (Chilli Beans);
