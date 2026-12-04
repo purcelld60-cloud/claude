@@ -152,17 +152,25 @@
       for (let y = 0; y < a; y += 3) { const k = y / a; px(x - 2 + Math.sin(t * 30 + i + y * .2) * k * 2, chao - 4 - y, k > .7 ? 2 : 4, 3, k < .3 ? pal[1] : k < .7 ? pal[2] : pal[3]); }
     }
   }
-  function feixe(h, chao, t, pal) { // feixe astral do céu ao chão, largura 2r
-    for (let x = -h.r; x < h.r; x += 4) { const f = 1 - Math.abs(x + 2) / h.r; ctx.globalAlpha = .35 + .55 * f; px(h.x + x, 0, 4, chao, f > .75 ? pal[3] : f > .45 ? pal[2] : pal[1]); }
-    ctx.globalAlpha = 1;
-    for (let i = 0; i < 8; i++) { const y = (t * 380 + i * 70) % chao, x = h.x + (hsh(i) - .5) * (h.r * 2 - 6); px(x - 3, y, 7, 1, '#ffffff'); px(x, y - 3, 1, 7, '#ffffff'); }
-    px(h.x - h.r, chao - 3, h.r * 2, 3, pal[3]);
+  function feixe(h, chao, t, pal) { // feixe astral do céu ao chão: beirada que ondula, miolo branco, estrelas descendo e luz espirrando no chão
+    for (let y = 0; y < chao; y += 4) {
+      const w = h.r * (.86 + Math.sin(y * .045 + t * 9) * .1 + Math.sin(y * .11 - t * 13) * .05);
+      ctx.globalAlpha = .4; px(h.x - w, y, w * 2, 4, pal[1]);
+      ctx.globalAlpha = .75; px(h.x - w * .62, y, w * 1.24, 4, pal[2]);
+      ctx.globalAlpha = 1; px(h.x - w * .26, y, w * .52, 4, pal[3]);
+    }
+    for (let i = 0; i < 8; i++) { const y = (t * 380 + i * 70) % chao, x = h.x + (hsh(i) - .5) * (h.r * 1.6); px(x - 3, y, 7, 1, '#ffffff'); px(x, y - 3, 1, 7, '#ffffff'); }
+    ctx.globalAlpha = .85; for (let yy = 0; yy < 10; yy += 2) { const ww = h.r * 1.25 * (1 - yy / 11); px(h.x - ww, chao - 2 - yy, ww * 2, 2, yy < 4 ? pal[3] : pal[2]); } ctx.globalAlpha = 1;
   }
-  function zonaProvoca(h, chao, t, pal) { // parede rosa que joga o Da Roça para cima
-    ctx.save(); ctx.globalAlpha = .28; px(h.x - h.r, chao - ALT.chao, h.r * 2, ALT.chao, pal[2]); ctx.restore();
-    px(h.x - h.r, chao - ALT.chao, h.r * 2, 2, pal[3]); px(h.x - h.r, chao - 3, h.r * 2, 3, pal[1]);
-    for (let i = 0; i < 6; i++) { const x = h.x - h.r + 12 + i * (h.r * 2 - 24) / 5, y = chao - 10 - ((t * 90 + i * 23) % (ALT.chao - 20)); px(x - 1, y, 3, 10, pal[3]); px(x - 4, y + 2, 9, 2, pal[3]); px(x - 3, y + 1, 7, 1, pal[3]); }
+  function zonaProvoca(h, chao, t, pal) { // aura rosa que joga o Da Roça para cima: chama de contorno vivo com setas subindo
+    const A = ALT.chao;
+    ctx.save();
+    for (let y = 0; y < A; y += 3) { const u = y / A; let w = h.r * (.82 + .14 * Math.sin(u * 8 + t * 10)); if (u > .78) w *= Math.sqrt(Math.max(0, 1 - Math.pow((u - .78) / .22, 2))); ctx.globalAlpha = .26; px(h.x - w, chao - y - 3, w * 2, 3, pal[2]); ctx.globalAlpha = .55; px(h.x - w, chao - y - 3, 2, 3, pal[3]); px(h.x + w - 2, chao - y - 3, 2, 3, pal[3]); }
+    ctx.restore();
+    for (let yy = 0; yy < 6; yy += 2) { const ww = h.r * (1 - yy / 7); px(h.x - ww, chao - 2 - yy, ww * 2, 2, yy < 2 ? pal[1] : pal[2]); }
+    for (let i = 0; i < 6; i++) { const x = h.x - h.r + 12 + i * (h.r * 2 - 24) / 5, y = chao - 10 - ((t * 90 + i * 23) % (A - 20)); px(x - 1, y, 3, 10, pal[3]); px(x - 4, y + 2, 9, 2, pal[3]); px(x - 3, y + 1, 7, 1, pal[3]); }
   }
+
   // ======================================================================
   // ESTILO DE CADA PERSONAGEM (forma e cor do poder dele; sempre dentro da área do golpe)
   // Regras: forma reconhecível mesmo sem cor; clarão curto no impacto, forma forte, resto que some
@@ -185,7 +193,10 @@
     ouro: ['#5a3a08', '#b8860b', '#f2c94c', '#fff6c0'], laser: ['#3a0612', '#e02a4a', '#ff8aa0', '#bff6ff']
   };
   // clarão do impacto: os primeiros instantes do golpe (só dentro da área)
-  function clarao(b, idade, cor) { const a = 1 - idade / .1; if (a <= 0) return; ctx.save(); ctx.globalAlpha = a * .75; px(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0, cor); ctx.restore(); }
+  // clarão: riscos de luz verticais de tamanhos diferentes + brilho rasante no chão (nada de forma cheia)
+  function clarao(b, idade, cor) { const a = 1 - idade / .1; if (a <= 0) return; ctx.save(); const w = b.x1 - b.x0, h = b.y1 - b.y0, cx = (b.x0 + b.x1) / 2, n = Math.max(3, Math.round(w / 9));
+    for (let i = 0; i < n; i++) { const u = n > 1 ? i / (n - 1) - .5 : 0, x = cx + u * w * .8, comp = h * (.45 + .55 * (1 - Math.abs(u) * 1.6)) * (.75 + .25 * hsh(i * 13 + b.x0)), y0 = b.y1 - comp; ctx.globalAlpha = a * (.5 + .4 * (1 - Math.abs(u))); px(x - 1, y0, i % 2 ? 2 : 3, comp, cor); }
+    ctx.globalAlpha = a * .8; for (let yy = 0; yy < 6; yy += 2) { const ww = w * .7 * (1 - yy / 7); px(cx - ww, b.y1 - 3 - yy, ww * 2, 2, cor); } ctx.restore(); }
   function lasca(x, y, w, h, cores, seed) { // pedra angulosa em degraus
     for (let yy = 0; yy < h; yy += 3) { const k = yy / h, ww = Math.max(2, w * (1 - k * .8) + (hsh(seed + yy) - .5) * 3); px(x - ww / 2 + (hsh(seed * 3 + yy) - .5) * 2, y - yy - 3, ww, 3, k < .2 ? cores[0] : k < .55 ? cores[1] : k < .85 ? cores[2] : cores[3]); }
   }
@@ -244,10 +255,11 @@
       ratinho(cx - dir * 2, chao - A * .85 - 4, dir);
       if (!lite) for (let i = 0; i < 3; i++) { const yy = chao - 8 - ((t * 30 + i * 13) % (A * .6)); bolha(cx + (i - 1) * 6, yy, 1.5, C[3]); }
     },
-    astral(h, cx, dir, chao, t) { // Nicolas: parede de luz das estrelas
+    astral(h, cx, dir, chao, t) { // Nicolas: onda de luz das estrelas em lua crescente, com rastro de brilho
       const M = ONDA.meia, A = ONDA.alt, f = Q(t), C = COR.astral;
-      for (let x = -M; x < M; x += 3) { const k = 1 - Math.abs(x + 1.5) / M; for (let y = 0; y < A; y += 3) px(cx + x, chao - y - 3, 3, 3, k > .75 ? C[3] : k > .45 ? C[2] : k > .2 ? C[1] : C[0]); }
-      for (let i = 0; i < 4; i++) { const y = chao - 8 - ((f * 5 + i * 13) % (A - 12)), x = cx + (hsh(i + 2) - .5) * (2 * M - 8); brilho4(x, y, 1 + (f + i) % 2, '#ffffff'); }
+      for (let j = 3; j >= 0; j--) { const alt = A * (1 - j * .1); for (let y = 0; y < alt; y += 2) { const u = y / alt, bulge = Math.sin(u * Math.PI) * (M - 2 - j * 2.5); ctx.globalAlpha = 1 - j * .18; px(cx + dir * (bulge - j * 4) - 2, chao - y - 2, j ? 4 : 3, 2, j === 0 ? C[3] : j === 1 ? C[2] : j === 2 ? C[1] : C[0]); } }
+      ctx.globalAlpha = 1;
+      for (let i = 0; i < 4; i++) { const y = chao - 8 - ((f * 5 + i * 13) % (A - 12)), x = cx - dir * (2 + hsh(i + 2) * (M - 4)); brilho4(x, y, 1 + (f + i) % 2, '#ffffff'); }
     },
     ouro(h, cx, dir, chao, t) { // Reeis: onda de ouro com moedas girando
       const M = ONDA.meia, A = ONDA.alt, f = Q(t), C = COR.ouro;
@@ -255,11 +267,9 @@
       for (let i = 0; i < 3; i++) { const k = ((t * 1.5 + i / 3) % 1), y = chao - A * .5 - Math.sin(k * Math.PI) * (A * .45); moeda(cx + (i - 1) * 7, y, f + i); }
       brilho4(cx + dir * 4, chao - A + 6 + (f % 3) * 3, 2, C[3]);
     },
-    laser(h, cx, dir, chao, t) { // Kaique (monitor): varredura de laser com linhas de leitura
+    laser(h, cx, dir, chao, t) { // Kaique (monitor): leque de lasers com pontas acesas em alturas diferentes
       const M = ONDA.meia, A = ONDA.alt, f = Q(t, 16), C = COR.laser;
-      for (let x = -M; x < M; x += 4) { const forte = (x + M + f * 4) % 12 < 4; px(cx + x, chao - A, 2, A, forte ? C[1] : C[0]); if (forte) px(cx + x, chao - A, 1, A, C[2]); }
-      for (let y = chao - A; y < chao; y += 6) px(cx - M, y + (f % 2) * 3, 2 * M, 1, C[3]);
-      px(cx - M, chao - A, 2 * M, 2, C[2]);
+      for (let x = -M, i = 0; x < M; x += 4, i++) { const k = 1 - Math.abs(x + 2) / M, a = A * (.4 + .6 * k) * (.82 + .18 * Math.sin(t * 30 + i * 1.7)), forte = (i + f) % 3 === 0; px(cx + x, chao - a, 2, a, forte ? C[1] : C[0]); if (forte) px(cx + x, chao - a, 1, a, C[2]); px(cx + x - 1, chao - a - 2, 4, 3, C[3]); }
     }
   };
   // erupções no chão por estilo: [x-r, x+r] x [chao-alt, chao]
@@ -293,11 +303,10 @@
       for (let x = h.x - h.r; x < h.x + h.r; x += 3) { const k = 1 - Math.abs(x + 1.5 - h.x) / h.r, a = alt * (.3 + .7 * k); for (let y = 0; y < a; y += 3) px(x, chao - y - 3, 3, 3, y / a < .3 ? C[0] : y / a < .8 ? C[1] : C[2]); }
       for (let i = 0; i < 4; i++) moeda(h.x + (hsh(i * 3) - .5) * h.r * 1.4, chao - alt * .5 - ((t * 40 + i * 11) % (alt * .45)), f + i);
     },
-    laser(h, chao, t, alt) { // grade de laser subindo do chão
-      const f = Q(t, 16), C = COR.laser;
-      for (let x = h.x - h.r; x < h.x + h.r; x += 6) { px(x, chao - alt, 2, alt, ((x + f * 6) % 18) < 6 ? C[1] : C[0]); }
-      for (let y = chao - alt; y < chao; y += 8) px(h.x - h.r, y + (f % 2) * 4, h.r * 2, 1, C[2]);
-      px(h.x - h.r, chao - alt, h.r * 2, 2, C[3]);
+    laser(h, chao, t, alt) { // grade de laser subindo do chão: barras com pontas acesas, mais altas no meio, e uma varredura curva
+      const f = Q(t, 16), C = COR.laser; let i = 0;
+      for (let x = h.x - h.r; x < h.x + h.r; x += 6, i++) { const k = 1 - Math.abs(x + 1 - h.x) / h.r, a = alt * (.45 + .55 * Math.pow(Math.max(0, k), .6)) * (.85 + .15 * Math.sin(t * 24 + i)); px(x, chao - a, 2, a, (i + f) % 3 === 0 ? C[1] : C[0]); px(x - 1, chao - a - 2, 4, 3, C[3]); }
+      const yv = chao - ((t * 120) % alt); for (let x = h.x - h.r; x < h.x + h.r; x += 3) px(x, yv + Math.sin((x - h.x) * .08 + t * 6) * 3, 3, 1, C[2]);
     },
     soco(h, chao, t, alt) { // lascas de cimento (soco no chão)
       const n = Math.max(3, Math.round(h.r * 2 / 12));

@@ -141,11 +141,25 @@
       for(let i=0;i<3;i++) risco(c,[[x-8+i*7,y-13],[x-10+i*7,y-19],[x-7+i*7,y-22-i%2*3]],'#f9dbac',2);
     }
   }
+  // aura de contorno vivo no lugar da caixa: base larga, beirada que ondula e ponta arredondada (só desenho; a área continua a mesma)
+  function aura(c, x, bot, top, meia, cor, t, alfa) {
+    const alt = bot - top; if (alt <= 2) return;
+    c.save();
+    for (let y = 0; y < alt; y += 3) { const u = y / alt; let w = meia * (u < .12 ? 1 + (.12 - u) * 2 : 1) * (.88 + .12 * Math.sin(u * 9 + t * 8)); if (u > .78) w *= Math.sqrt(Math.max(0, 1 - Math.pow((u - .78) / .22, 2)));
+      c.globalAlpha = alfa; P(c, x - w, bot - y - 3, w * 2, 3, cor); c.globalAlpha = alfa * 2.6; P(c, x - w, bot - y - 3, 2, 3, cor); P(c, x + w - 2, bot - y - 3, 2, 3, cor); }
+    c.restore();
+  }
+  function fiapos(c, x, bot, top, meia, cor, t, forca) { // fiapos subindo mostram largura e altura do golpe que vem
+    const alt = bot - top; c.save();
+    for (let i = 0; i < 5; i++) { const ux = x - meia * .8 + i * meia * .4, fase = (t * (1 + i * .13) + i * .37) % 1, comp = alt * (.25 + .35 * forca), yb = bot - fase * alt;
+      for (let s2 = 0; s2 < comp; s2 += 3) { const yy = yb + s2; if (yy > bot || yy < top) continue; c.globalAlpha = (.2 + .5 * forca) * (1 - s2 / comp); P(c, ux + Math.sin((yy + t * 60) * .08 + i) * 2.5, yy, 2, 3, cor); } }
+    c.restore();
+  }
   function zona(c, o, u, cor) {
     const x=o.x0, bot=o.y0+o.ry, top=o.y0-o.ry, w=o.rx*2, h=o.ry*2, l=x-o.rx;
     const pulsa = Math.sin(Math.PI * u);
-    P(c,l,bot-4,w,4,cor); cantos(c,x,o.y0,w-2,h-3,cor,7);
-    c.save(); c.globalAlpha *= .14 + .10*pulsa; P(c,l,top,w,h,cor); c.restore();
+    for(let yy=0;yy<6;yy+=2){const ww=w*.5*(1-yy/7);P(c,x-ww,bot-2-yy,ww*2,2,cor);} // brilho em lente no chão
+    aura(c,x,bot,top,o.rx*.9,cor,performance.now()/1000,.1+.08*pulsa); // aura viva no lugar da caixa
     switch(o.art) {
       case 'fratura':
         for(let k=-2;k<=2;k++)risco(c,[[x+k*w*.17-3,bot],[x+k*w*.17,top-3-Math.sin(u*Math.PI)*7],[x+k*w*.17+4,bot]],'#ffe3a7',2);
@@ -214,7 +228,7 @@
   function aviso(c,o,cor,pct) {
     if (o.art==='fratura') return; // As rachaduras e setas já acompanham o piso em movimento.
     if (o.area) {
-      const w=o.rx*2, h=o.ry*2; cantos(c,o.x0,o.y0,w,h,cor);
+      const w=o.rx*2, h=o.ry*2; fiapos(c,o.x0,o.y0+o.ry,o.y0-o.ry,o.rx,cor,performance.now()/1000,pct);
       P(c,o.x0-o.rx,o.y0+o.ry-4,w,4,tinta); P(c,o.x0-o.rx,o.y0+o.ry-4,w*pct,3,cor);
       // Os dentes apontam para dentro da área e permanecem visíveis sobre fundos claros.
       for(const lado of [-1,1]) {

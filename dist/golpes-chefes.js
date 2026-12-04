@@ -177,11 +177,33 @@
     px(x0 + tw - 9, ty + 3, 8, 8, C[0]); px(x0 + tw - 8, ty + 4, 6, 6, C[4]); px(x0 + tw - 7, ty + 5, 2, 2, '#ffffff');
     px(px0, base - 2, pw, 2, C[1]); // pulso
   }
+  // jato com contorno vivo (nunca um retângulo): pé alargado, cintura que ondula, beirada irregular e ponta arredondada.
+  // meia = meia largura média (a área do golpe continua a mesma no golpes.js); cores: sombra, corpo, luz, brilho.
+  // o.cai: o jato vem de cima (a fonte é o topo e a ponta fica embaixo)
+  function jato(cx, base, topo, meia, t, seed, cores, o = {}) {
+    const alt = base - topo; if (alt <= 2 || meia <= 1) return;
+    const passo = 3, cai = !!o.cai, f = Q(t, 12);
+    for (let y = 0; y < alt; y += passo) {
+      const u = y / alt; let p = 1;
+      if (u < .12) p = 1 + (.12 - u) / .12 * .28; // pé (ou fonte) alargado
+      p *= .9 + .1 * Math.sin(u * 9 + t * 7 + seed);
+      if (u > .8) { const q = (u - .8) / .2; p *= Math.sqrt(Math.max(0, 1 - q * q)); } // ponta arredondada
+      const w = Math.max(1.5, meia * p + (hsh(seed + y * .7 + f) - .5) * 3), yy = cai ? topo + y : base - y - passo, dx = Math.sin(u * 5 + t * 5 + seed) * 2 * u;
+      px(cx + dx - w, yy, w * 2, passo, cores[0]);
+      if (w > 3) px(cx + dx - w + 2, yy, w * 2 - 4, passo, cores[1]);
+      px(cx + dx - w * .55, yy, w * .9, passo, cores[2]);
+      px(cx + dx - w * .38, yy, Math.max(1, w * .22), passo, cores[3]);
+    }
+  }
+  function aro(cx, chao, rw, escuro, claro) { // aro oval no chão (bueiro, poça)
+    for (let yy = 0; yy < 6; yy += 2) { const ww = rw * Math.sqrt(1 - Math.pow((yy - 2.5) / 3.5, 2)); px(cx - ww, chao - 6 + yy, ww * 2, 2, escuro); }
+    px(cx - rw * .8, chao - 5, rw * 1.6, 1, claro);
+  }
   const PILAR = {
     soco(h, b, t, idade, lite) { // Freddy: punho de concreto que sobe do chão (gancho); braço mais fino que o punho
       const C = P.concreto, sobe = sai(idade / .09), dy = (1 - sobe) * b.alt, treme = idade < .25 ? (Q(t, 30) % 2 ? 1 : -1) : 0;
       const x0 = b.x0 + treme, w = b.w, topo = b.topo + dy, punho = b.punho;
-      for (let y = topo + punho; y < b.chao; y += 4) pedraFaixa(x0, y, w, 4, C, Math.floor((y - topo) / 4) * 7 + h.x, 3);
+      for (let y = topo + punho; y < b.chao; y += 4) { const i = Math.floor((y - topo) / 4), a = Math.round(hsh(i * 3 + h.x) * 4), c2 = Math.round(hsh(i * 5 + h.x) * 4); pedraFaixa(x0 + a, y, w - a - c2, 4, C, i * 7 + h.x, 3); } // beirada quebrada, não reta
       for (let i = 0; i < 3; i++) px(x0 + w * (.3 + i * .2), topo + punho + 4, 2, (b.chao - topo - punho) * .35, C[1]); // músculo do antebraço
       px(x0 + w * .26, topo + punho + 14, 2, b.alt - punho - 20, '#7a3a1a'); px(x0 + w * .66, topo + punho + 22, 2, 18, '#7a3a1a'); // ferragem
       for (let i = 0; i < 3; i++) { const y = topo + punho + 16 + i * 26, x = x0 + 10 + hsh(i + h.x) * (w - 26); px(x, y, 2, 7, C[0]); px(x + 2, y + 6, 2, 6, C[0]); px(x - 2, y + 11, 2, 5, C[0]); }
@@ -189,45 +211,44 @@
       for (let i = 0; i < 5; i++) { const x = x0 + 4 + i * (w - 12) / 4, a = 10 + hsh(i * 3 + h.x) * 14; for (let yy = 0; yy < a; yy += 3) { const ww = Math.max(3, 12 * (1 - yy / a)); px(x - ww / 2 + 4, b.chao - yy - 3, ww, 3, yy < 3 ? C[0] : yy / a < .6 ? C[1] : C[3]); } }
       if (!lite) for (let i = 0; i < 6; i++) { const k = (t * 2.4 + i / 6) % 1; ctx.globalAlpha = 1 - k; px(x0 + hsh(i * 5 + h.x) * (w - 4), b.chao - 10 - k * (b.alt - 20), 3, 3, i % 2 ? C[3] : P.tijolo[2]); ctx.globalAlpha = 1; }
     },
-    ouro(h, b, t, idade, lite) { // Reeis: torre de barras de ouro que sobe com a coroa do rei no alto
-      const O = P.ouro, coroa = 30, linhas = Math.ceil((b.alt - coroa) / 12), visiveis = Math.ceil(linhas * sai(idade / .1)), f = Q(t);
-      for (let i = 0; i < visiveis; i++) {
-        const y = b.chao - (i + 1) * 12, deslo = i % 2 ? b.w * .5 : b.w * .25;
-        px(b.x0, y, b.w, 12, O[0]); px(b.x0 + 1, y + 1, b.w - 2, 10, O[3]); px(b.x0 + 1, y + 1, b.w - 2, 3, O[4]); px(b.x0 + 1, y + 9, b.w - 2, 2, O[2]);
-        for (let sx = b.x0 + deslo; sx < b.x0 + b.w - 2; sx += b.w * .5) px(sx, y + 1, 1, 10, O[1]);
-        px(b.x0 + deslo - b.w * .16, y + 5, 6, 2, O[2]); // marca da barra
+    ouro(h, b, t, idade, lite) { // Reeis: chama de ouro saindo do chão, com barras e moedas girando dentro e a coroa do rei no alto
+      const O = P.ouro, sobe = sai(idade / .1), topo = b.chao - b.alt * sobe, cx = b.x0 + b.w / 2, alto = b.chao - topo, f = Q(t);
+      ctx.globalAlpha = .4; jato(cx, b.chao, topo, b.w * .6, t * 1.2, h.x, [O[1], O[2], O[3], O[4]]); ctx.globalAlpha = 1;
+      jato(cx, b.chao, topo + 18, b.w * .4, t * 1.7, h.x + 9, [O[1], O[2], O[3], O[4]]);
+      for (let i = 0; i < (lite ? 4 : 8); i++) { // barras e moedas subindo em espiral
+        const k = (t * .9 + i / 8) % 1, y = b.chao - 10 - k * Math.max(0, alto - 40), x = cx + Math.sin(k * 7 + i * 1.7) * b.w * .26;
+        if (i % 2) { const bw = [12, 9, 4, 9][(f + i) % 4]; px(x - bw / 2, y - 3, bw, 6, O[0]); px(x - bw / 2 + 1, y - 2, Math.max(1, bw - 2), 4, O[3]); px(x - bw / 2 + 1, y - 2, Math.max(1, bw - 2), 1, O[4]); }
+        else { const w2 = [5, 3, 1, 3][(f + i) % 4]; px(x - w2, y - 4, w2 * 2 + 1, 8, O[1]); px(x - w2 + 1, y - 3, Math.max(1, w2 * 2 - 1), 6, O[3]); }
       }
-      if (visiveis >= linhas) { // coroa (as pontas ficam numa luz dourada que preenche a área)
-        const y0 = b.topo, base = y0 + coroa - 10;
-        ctx.globalAlpha = .55; px(b.x0, y0, b.w, coroa - 10, '#ffd166'); ctx.globalAlpha = 1;
-        for (let i = 0; i < 5; i++) { const cx = b.x0 + 4 + i * (b.w - 8) / 4, hh = i % 2 ? 12 : 20; for (let yy = 0; yy < hh; yy += 2) { const ww = Math.max(2, 9 * (1 - yy / hh)); px(cx - ww / 2, base - yy, ww, 2, yy < 2 ? O[2] : O[3]); } px(cx - 2, base - hh - 3, 4, 4, i === 2 ? '#e0303a' : O[4]); }
-        px(b.x0, base, b.w, 10, O[0]); px(b.x0 + 1, base + 1, b.w - 2, 8, O[3]); px(b.x0 + 1, base + 1, b.w - 2, 2, O[4]);
-        for (let i = 0; i < 3; i++) { const gx = b.x0 + b.w * (.25 + i * .25); px(gx - 2, base + 3, 4, 4, i === 1 ? '#3a7ae0' : '#e0303a'); px(gx - 1, base + 3, 1, 1, '#ffffff'); }
+      for (let yy = 0; yy < 10; yy += 2) { const ww = b.w * .62 * (1 - yy / 11); px(cx - ww, b.chao - 2 - yy, ww * 2, 2, yy < 2 ? O[0] : yy < 6 ? O[2] : O[3]); } // monte de ouro na base
+      if (sobe >= 1) { // coroa flutuando no alto
+        const cw = Math.min(b.w * .9, 44), x0 = cx - cw / 2, base = topo + 16 + Math.round(Math.sin(t * 5) * 2);
+        for (let i = 0; i < 5; i++) { const ux = x0 + 4 + i * (cw - 8) / 4, hh = i % 2 ? 10 : 16; for (let yy = 0; yy < hh; yy += 2) { const ww = Math.max(2, 8 * (1 - yy / hh)); px(ux - ww / 2, base - yy, ww, 2, yy < 2 ? O[2] : O[3]); } px(ux - 2, base - hh - 3, 4, 4, i === 2 ? '#e0303a' : O[4]); }
+        px(x0, base, cw, 9, O[0]); px(x0 + 1, base + 1, cw - 2, 7, O[3]); px(x0 + 1, base + 1, cw - 2, 2, O[4]);
+        for (let i = 0; i < 3; i++) { const gx = x0 + cw * (.25 + i * .25); px(gx - 2, base + 3, 4, 3, i === 1 ? '#3a7ae0' : '#e0303a'); px(gx - 1, base + 3, 1, 1, '#ffffff'); }
       }
-      if (!lite) for (let i = 0; i < 4; i++) { const k = ((f + i * 5) % 12) / 12, x = b.x0 + 4 + hsh(i * 7 + h.x) * (b.w - 8), y = b.chao - 8 - hsh(i + f * .1) * (b.alt * .8); ctx.globalAlpha = 1 - k; px(x - 3, y, 7, 1, '#ffffff'); px(x, y - 3, 1, 7, '#ffffff'); ctx.globalAlpha = 1; }
+      if (!lite) for (let i = 0; i < 4; i++) { const k = ((f + i * 5) % 12) / 12, x = cx + (hsh(i * 7 + h.x) - .5) * b.w * .8, y = b.chao - 8 - hsh(i + f * .1) * (alto * .8); ctx.globalAlpha = 1 - k; px(x - 3, y, 7, 1, '#ffffff'); px(x, y - 3, 1, 7, '#ffffff'); ctx.globalAlpha = 1; }
     },
-    esgoto(h, b, t, idade, lite) { // Menezes: gêiser de esgoto estourando o bueiro
-      const E = P.esgoto, sobe = sai(idade / .1), topo = b.chao - b.alt * sobe, f = Q(t, 16);
-      for (let x = b.x0; x < b.x0 + b.w; x += 3) {
-        const k = 1 - Math.abs(x + 1.5 - (b.x0 + b.w / 2)) / (b.w / 2), cor = k > .7 ? E[3] : k > .35 ? E[2] : k > .12 ? E[1] : E[0];
-        px(x, topo, 3, b.chao - topo, cor);
-        const fase = Math.floor(hsh(x * .37 + h.x) * 60), vel = 220 + hsh(x + 3) * 120, comp = 10 + Math.floor(hsh(x + 7) * 14);
-        for (let y = b.chao - ((fase + Math.floor(t * vel)) % 60); y > topo; y -= 60) px(x, Math.max(topo, y - comp), 3, comp, k > .5 ? E[4] : E[3]); // filetes subindo
-      }
-      for (let y = b.chao - ((Math.floor(t * 180)) % 26); y > topo + 8; y -= 26) { const ww = b.w * (.55 + .2 * Math.sin(y * .07 + t * 6)); px(b.x0 + (b.w - ww) / 2, y, ww, 2, E[3]); } // ondas da água subindo
-      px(b.x0 + b.w * .42, topo, 3, b.chao - topo, E[4]); px(b.x0 + b.w * .46, topo, 1, b.chao - topo, E[5]);
-      for (let i = 0; i < 9; i++) { const yy = topo + 6 + ((i * 29 + Math.floor(t * 200)) % Math.max(1, b.chao - topo - 10)); px(b.x0 + 3 + hsh(i) * (b.w - 8), yy, 2, 4, E[5]); }
-      for (let i = 0; i < 6; i++) bolha(b.x0 + 6 + i * (b.w - 12) / 5, topo + 6 + (i % 2) * 4 + ((f + i) % 2), 6, i % 2 ? E[4] : E[5], E[3]); // espuma no topo
-      const giro = Math.abs(Math.cos(f * .55)), tw = Math.max(4, b.w * .7 * giro), ty = topo + 2 + Math.sin(t * 9) * 3; // tampa girando no alto
-      px(b.x0 + b.w / 2 - tw / 2, ty, tw, 7, P.ferro[0]); px(b.x0 + b.w / 2 - tw / 2 + 1, ty + 1, tw - 2, 5, P.ferro[2]); if (tw > 14) for (let gx = -tw / 2 + 4; gx < tw / 2 - 3; gx += 5) px(b.x0 + b.w / 2 + gx, ty + 2, 2, 3, P.ferro[1]);
-      const ry = b.chao - 30 - ((t * 140) % Math.max(1, b.chao - topo - 50)); // rato subindo no jato
-      px(b.x0 + b.w * .45 - 5, ry - 3, 10, 4, '#4a4448'); px(b.x0 + b.w * .45 + 3, ry - 5, 3, 2, '#5a5458'); px(b.x0 + b.w * .45 - 9, ry - 2, 4, 1, '#e88a9a');
-      px(b.x0, b.chao - 5, b.w, 5, P.ferro[0]); px(b.x0 + 2, b.chao - 5, b.w - 4, 1, P.ferro[3]); // aro do bueiro
+    esgoto(h, b, t, idade, lite) { // Menezes: gêiser de esgoto estourando o bueiro (cintura que ondula, coroa de espuma, gotas caindo)
+      const E = P.esgoto, sobe = sai(idade / .1), topo = b.chao - b.alt * sobe, cx = b.x0 + b.w / 2, f = Q(t, 16), alto = b.chao - topo;
+      ctx.globalAlpha = .45; jato(cx, b.chao, topo, b.w * .6, t, h.x, [E[0], E[1], E[2], E[3]]); ctx.globalAlpha = 1; // névoa em volta
+      jato(cx, b.chao, topo + 10, b.w * .44, t * 1.4, h.x + 5, [E[1], E[2], E[3], E[4]]);
+      if (alto > 30) for (let i = 0; i < (lite ? 4 : 8); i++) { const k = (t * (1.6 + hsh(i) * .8) + hsh(i * 3 + h.x)) % 1, y = b.chao - 8 - k * (alto - 24), x = cx + (hsh(i * 7 + h.x) - .5) * b.w * .5 + Math.sin(k * 8 + i) * 2; px(x, y, 2, 8 + (i % 3) * 3, i % 2 ? E[4] : E[5]); } // filetes subindo
+      for (let i = 0; i < 9; i++) { const a = Math.PI * (i / 8), r = 5 + (i % 3) * 2 + ((f + i) % 2); bolha(cx + Math.cos(a) * b.w * .55, topo + 14 - Math.sin(a) * 12, r, i % 2 ? E[4] : E[5], E[3]); } // coroa de espuma
+      if (!lite) for (let i = 0; i < 10; i++) { const k = (t * 2.2 + i / 10) % 1, a = Math.PI * (.15 + .7 * hsh(i * 5 + h.x)), d = k * b.w * .9; ctx.globalAlpha = 1 - k; px(cx + Math.cos(a) * d * (i % 2 ? 1 : -1) - 1, topo + 6 - Math.sin(a) * d * .8 + k * k * 30, 3, 3, i % 3 ? E[5] : E[4]); ctx.globalAlpha = 1; } // borrifo saindo da coroa
+      if (!lite) for (let i = 0; i < 6; i++) { const k = (t * 1.3 + i / 6) % 1, lado = i % 2 ? 1 : -1, x = cx + lado * (b.w * .3 + k * b.w * .3), y = topo + 10 + k * k * alto * .6 - Math.sin(k * Math.PI) * 14; ctx.globalAlpha = 1 - k; px(x - 1, y - 1, 3, 3, E[4]); px(x - 1, y - 1, 1, 1, E[5]); ctx.globalAlpha = 1; } // gotas caindo pelos lados
+      const giro = Math.abs(Math.cos(f * .55)), tw = Math.max(4, b.w * .62 * giro), ty = topo - 2 + Math.sin(t * 9) * 3; // tampa girando no alto
+      px(cx - tw / 2, ty, tw, 7, P.ferro[0]); px(cx - tw / 2 + 1, ty + 1, tw - 2, 5, P.ferro[2]); if (tw > 14) for (let gx = -tw / 2 + 4; gx < tw / 2 - 3; gx += 5) px(cx + gx, ty + 2, 2, 3, P.ferro[1]);
+      if (alto > 60) { const ry = b.chao - 30 - ((t * 140) % Math.max(1, alto - 50)); px(cx - 5, ry - 3, 10, 4, '#4a4448'); px(cx + 3, ry - 5, 3, 2, '#5a5458'); px(cx - 9, ry - 2, 4, 1, '#e88a9a'); } // rato subindo no jato
+      aro(cx, b.chao, b.w * .55, P.ferro[0], P.ferro[3]); // aro do bueiro
     },
     tinta(h, b, t, idade, lite) { // Marco: lápis gigante caindo do céu, com a coluna de tinta atrás
       const T = P.tinta, desce = sai(idade / .08), dy = -(1 - desce) * b.alt;
-      ctx.globalAlpha = .5; for (let x = b.x0; x < b.x0 + b.w; x += 4) { const k = 1 - Math.abs(x + 2 - (b.x0 + b.w / 2)) / (b.w / 2); px(x, b.topo, 4, b.alt, k > .6 ? T[3] : T[2]); } ctx.globalAlpha = 1;
-      for (let x = b.x0; x < b.x0 + b.w; x += 4) for (let y = b.topo + ((x * 5 + Math.floor(t * 300)) % 40); y < b.chao; y += 40) px(x, y, 2, 10, T[4]);
+      ctx.globalAlpha = .5; jato(b.x0 + b.w / 2, b.chao, b.topo, b.w * .4, t, h.x, [T[1], T[2], T[3], T[4]], { cai: true }); ctx.globalAlpha = 1; // rastro de tinta que o lápis deixa
+      for (let i = 0; i < 5; i++) { const x = b.x0 + b.w * (.3 + i * .1), y = b.topo + ((i * 37 + Math.floor(t * 300)) % Math.max(1, b.alt)); px(x, y, 2, 10, T[4]); }
+      const inc = (hsh(h.x * .13) - .5) * .12 + (desce >= 1 ? Math.sin(idade * 42) * Math.exp(-idade * 7) * .05 : 0), pcx = b.x0 + b.w / 2; // inclinado e tremendo ao cravar
+      ctx.save(); ctx.translate(pcx, b.chao); ctx.rotate(inc); ctx.translate(-pcx, -b.chao);
+      b = Object.assign({}, b, { x0: pcx - b.w * .36, w: b.w * .72 });
       const y0 = b.topo + dy, bor = 22, fer = 12, cone = 46, ponta = 14, corpo = b.alt - bor - fer - cone;
       px(b.x0, y0, b.w, bor, '#7a2a3a'); px(b.x0 + 2, y0 + 2, b.w - 4, bor - 2, '#e88a9a'); px(b.x0 + 4, y0 + 3, 5, bor - 6, '#ffc0c8'); // borracha
       px(b.x0, y0 + bor, b.w, fer, '#4a5058'); for (let i = 0; i < 3; i++) px(b.x0 + 1, y0 + bor + 2 + i * 4, b.w - 2, 2, i % 2 ? '#6a7078' : '#b8c0c8'); // ponteira de metal
@@ -238,11 +259,12 @@
       const yk = yc + corpo; // madeira apontada e grafite
       for (let y = 0; y < cone; y += 2) { const ww = b.w - (b.w - 14) * y / cone; px(b.x0 + (b.w - ww) / 2, yk + y, ww, 2, y % 6 < 2 ? '#d8b088' : '#e8c8a0'); }
       for (let y = 0; y < ponta; y += 2) { const ww = 14 - 12 * y / ponta; px(b.x0 + (b.w - ww) / 2, yk + cone + y, ww, 2, y < 4 ? '#2a2a2a' : '#4a4a52'); }
+      ctx.restore();
       if (desce >= 1) for (let i = 0; i < 7; i++) { const k = i / 6, x = b.x0 + k * b.w, a = 10 + (1 - Math.abs(k - .5) * 2) * 6 + Math.abs(k - .5) * 46 * (.85 + .15 * Math.sin(t * 20 + i)); bolha(clamp(x, b.x0 + 5, b.x0 + b.w - 5), b.chao - Math.min(a, 40) / 2, Math.min(9, a / 3), i % 2 ? T[2] : T[1], T[0]); } // respingo de tinta no chão
     },
     fumaca(h, b, t, idade, lite) { // Dedé: coluna de fumaça grossa, em rolos que sobem, com brasa e cinza
       const F = P.fumaca, sobe = sai(idade / .12), topo = b.chao - b.alt * sobe, passo = 17, rolo = (t * 40) % passo;
-      ctx.globalAlpha = .4; px(b.x0, topo, b.w, b.chao - topo, F[2]); ctx.globalAlpha = 1;
+      ctx.globalAlpha = .3; jato(b.x0 + b.w / 2, b.chao, topo, b.w * .5, t * .6, h.x, [F[1], F[2], F[2], F[3]]); ctx.globalAlpha = 1;
       for (let y = b.chao - 6 + rolo, n = 0; y > topo - passo; y -= passo, n++) {
         const k = clamp((b.chao - y) / b.alt, 0, 1), base = k < .3 ? F[1] : k < .65 ? F[2] : F[3], luz = k < .3 ? F[2] : k < .65 ? F[3] : F[4], sombra = k < .3 ? F[0] : k < .65 ? F[1] : F[2];
         const lin = Math.floor((y - rolo) / passo), m = 3;
@@ -269,21 +291,18 @@
     for (let i = 0; i < 6; i++) { const x = b.fx0 + 8 + i * (b.fw - 16) / 5, a = 8 + ((Q(t, 10) + i * 3) % 5) * 5; px(x - 3, topo + 3, 6, a, G[3]); px(x - 2, topo + 3, 2, a - 2, G[5]); bolha(x, topo + 3 + a, 3, G[4]); } // catarro escorrendo
     for (let i = 0; i < 5; i++) { const x = b.x0 + 4 + i * (b.w - 8) / 4; bolha(x, b.chao - 6, 8, G[3], G[1]); }
   }
-  function CASCATA(h, b, t, idade, lite) { // Nikolas (aura e titã): cascata de catarro caindo do céu
-    const G = P.catarro, A = P.aura, desce = sai(idade / .08), fim = b.topo + b.alt * desce, lanca = h.golpe === 'skySlimeLances';
-    for (let x = b.x0; x < b.x0 + b.w; x += 3) {
-      const k = 1 - Math.abs(x + 1.5 - (b.x0 + b.w / 2)) / (b.w / 2);
-      px(x, b.topo, 3, fim - b.topo, lanca && k < .2 ? A[1] : k > .7 ? G[4] : k > .4 ? G[3] : k > .15 ? G[2] : G[1]);
-      const fase = Math.floor(hsh(x * .53 + h.x) * 48), vel = 360 + hsh(x + 1) * 160, comp = 8 + Math.floor(hsh(x + 5) * 12);
-      for (let y = b.topo + ((fase + Math.floor(t * vel)) % 48); y < fim; y += 48) px(x, y, 3, Math.min(comp, fim - y), k > .5 ? G[5] : G[4]); // filetes descendo
-    }
-    if (lanca) for (let y = b.topo; y < fim; y += 8) { px(b.x0, y, 2, 4, A[2]); px(b.x0 + b.w - 2, y + 4, 2, 4, A[2]); }
-    if (desce >= 1) for (let i = 0; i < 6; i++) { const x = b.x0 + 5 + i * (b.w - 10) / 5, a = 12 + ((Q(t, 12) + i * 2) % 4) * 6; bolha(x, b.chao - a / 2, Math.min(9, b.w / 8), i % 2 ? G[4] : G[3], G[1]); px(x - 1, b.chao - a - 6, 3, 3, G[5]); }
+  function CASCATA(h, b, t, idade, lite) { // Nikolas (aura e titã): cascata de catarro caindo do céu, com beirada que escorre
+    const G = P.catarro, A = P.aura, desce = sai(idade / .08), fim = b.topo + b.alt * desce, lanca = h.golpe === 'skySlimeLances', cx = b.x0 + b.w / 2;
+    ctx.globalAlpha = .45; jato(cx, fim, b.topo, b.w * .58, t, h.x, lanca ? [A[0], A[1], G[3], G[4]] : [G[1], G[2], G[3], G[4]], { cai: true }); ctx.globalAlpha = 1;
+    jato(cx, fim, b.topo, b.w * .4, t * 1.5, h.x + 4, [G[2], G[3], G[4], G[5]], { cai: true });
+    for (let i = 0; i < (lite ? 4 : 8); i++) { const k = (t * (2.2 + hsh(i) * .8) + hsh(i * 3 + h.x)) % 1, y = b.topo + k * Math.max(0, fim - b.topo - 10), x = cx + (hsh(i * 7 + h.x) - .5) * b.w * .5; px(x, y, 3, 8 + (i % 3) * 4, i % 2 ? G[5] : G[6]); } // filetes descendo
+    if (lanca) for (let y = b.topo + ((Q(t, 12) * 3) % 14); y < fim; y += 14) for (const lado of [-1, 1]) { const x = cx + lado * b.w * (.48 + .06 * Math.sin(y * .1 + t * 8)); px(x - 1, y, 2, 4, A[2]); px(x - 1, y + 1, 1, 1, A[3]); } // faíscas da aura nas beiradas
+    if (desce >= 1) for (let i = 0; i < 6; i++) { const u = i / 5 - .5, x = cx + u * b.w * 1.1, a = 10 + ((Q(t, 12) + i * 2) % 4) * 5 * (1 - Math.abs(u)); bolha(x, b.chao - a / 2, Math.min(9, b.w / 8) * (1 - Math.abs(u) * .6), i % 2 ? G[4] : G[3], G[1]); px(x - 1, b.chao - a - 6, 3, 3, G[5]); } // respingo no chão
   }
   function MAO(h, b, t, idade, lite) { // Nikolas titã: a mão aberta desce com os dedos para baixo e esmaga o chão
     const K = P.pele, G = P.catarro, desce = sai(idade / .08), y0 = b.topo - (1 - desce) * b.alt, alt = b.alt, x0 = b.x0, w = b.w, chao = y0 + alt;
     const manga = 14, palma = alt * .4, yp = y0 + manga, yd = yp + palma, dx0 = x0 + w * .2, dw = (w - (dx0 - x0)) / 4;
-    ctx.globalAlpha = .7; px(x0, yd - 6, w, chao - yd + 6, G[2]); ctx.globalAlpha = 1; // catarro entre os dedos
+    for (let i = 0; i < 3; i++) { const sx = dx0 + dw * (i + 1), l = (chao - yd) * (.35 + .2 * Math.sin(t * 6 + i)); px(sx - 2, yd - 2, 4, l, G[3]); px(sx - 1, yd - 2, 1, l - 2, G[5]); bolha(sx, yd + l, 3, G[4]); } // fios de catarro entre os dedos
     for (let i = 0; i < 4; i++) bolha(x0 + 6 + i * (w - 12) / 3, chao - 6, 9, G[3], G[1]);
     px(x0, y0, w, manga, '#3a1e4a'); px(x0 + 1, y0, w - 2, manga - 2, '#7a4a9a'); px(x0 + 3, y0 + 3, w - 6, 2, '#a87ac8'); // manga roxa
     px(x0 + 4, yp, w - 4, palma + 2, K[0]); px(x0 + 5, yp, w - 7, palma, K[2]); px(x0 + 5, yp, 6, palma, K[3]); px(x0 + w - 10, yp, 7, palma, K[1]);
@@ -294,12 +313,12 @@
       px(fx + 1, yd - 4, dw - 2, l + 4, K[0]); px(fx + 2, yd - 4, dw - 4, l + 2, K[2]); px(fx + 2, yd - 4, 3, l, K[3]);
       px(fx + 3, yd - 2, dw - 6, 3, K[4]); // nó
       px(fx + 3, yd + l * .45, dw - 6, 1, K[1]); // dobra
-      px(fx + 3, yd + l - 7, dw - 6, 5, '#f4d0c0'); px(fx + 3, yd + l - 7, dw - 6, 1, K[1]); // unha
-      px(fx + 1, yd + l - 2, 2, 2, K[0]); px(fx + dw - 3, yd + l - 2, 2, 2, K[0]);
+      bolha(fx + dw / 2, yd + l - 2, dw / 2 - 1, K[2], K[0]); // ponta redonda
+      px(fx + 3, yd + l - 8, dw - 6, 5, '#f4d0c0'); px(fx + 3, yd + l - 8, dw - 6, 1, K[1]); // unha
     }
     const tl = (chao - yd) * .55; // dedão saindo para o lado
     px(x0, yd - palma * .4, w * .24, palma * .4 + tl, K[0]); px(x0 + 1, yd - palma * .4, w * .24 - 3, palma * .4 + tl - 2, K[2]); px(x0 + 1, yd - palma * .4, 3, palma * .4 + tl - 4, K[3]);
-    px(x0 + 3, yd + tl - 9, w * .24 - 7, 5, '#f4d0c0');
+    bolha(x0 + w * .12, yd + tl - 4, w * .12 - 1, K[2], K[0]); px(x0 + 3, yd + tl - 10, w * .24 - 7, 5, '#f4d0c0');
     for (let i = 0; i < 5; i++) { const x = x0 + 6 + i * (w - 12) / 4, a = 8 + ((Q(t, 10) + i) % 3) * 6; px(x - 2, yp - 2, 5, a, G[3]); px(x - 1, yp - 2, 2, a - 2, G[5]); bolha(x, yp + a, 3, G[4]); } // catarro escorrendo da manga
   }
   function pilar(c, h, t, lite, estilo, idade, chao) {
@@ -309,7 +328,8 @@
     b.fw = punho ? h.r * 2 * PU.escala : b.w; b.fx0 = h.x - b.fw / 2; b.punho = punho ? Math.min(PU.alt, h.height * .4) : 0;
     c.save(); c.imageSmoothingEnabled = false;
     if ((h.life || 0) < .08) c.globalAlpha *= clamp((h.life || 0) / .08, 0, 1);
-    c.beginPath(); c.rect(b.fx0, estilo === 'tinta' || h.golpe === 'giantPalm' ? -2000 : b.topo, b.fw, estilo === 'tinta' || h.golpe === 'giantPalm' ? chao + 2000 : h.height); c.clip(); // o que cai do céu entra pelo alto
+    const doCeu = estilo === 'tinta' || h.golpe === 'giantPalm'; // o que cai do céu entra pelo alto
+    c.beginPath(); c.rect(b.fx0 - 16, doCeu ? -2000 : b.topo - 26, b.fw + 32, doCeu ? chao + 2004 : h.height + 30); c.clip(); // margem: o contorno ondula, não é a caixa
     try { f(h, b, t, idade, lite); } finally { c.restore(); }
     return true;
   }
@@ -325,8 +345,14 @@
     const caixas = window.Golpes?.perigoCaixas?.(h, chao) || [{ x0, y0: topo, x1: x0 + w, y1: chao }];
     for (const k of caixas) {
       const y1 = Math.min(k.y1, chao);
-      c.globalAlpha = .08 + .1 * prog * (.6 + .4 * Math.abs(Math.sin(t * 10))); px(k.x0, k.y0, k.x1 - k.x0, y1 - k.y0, COR_AVISO[estilo]);
-      c.globalAlpha = .35 + .3 * prog; for (let y = k.y0; y < y1; y += 8) { px(k.x0, y, 2, Math.min(4, y1 - y), COR_AVISO[estilo]); if (y + 4 < y1) px(k.x1 - 2, y + 4, 2, Math.min(4, y1 - y - 4), COR_AVISO[estilo]); }
+      // sem caixa: fiapos de energia subindo na largura do golpe, brilho em lente no chão e uma faísca marcando até onde vai
+      const kw = k.x1 - k.x0, kc = (k.x0 + k.x1) / 2, alto = y1 - k.y0, cor = COR_AVISO[estilo], n = lite ? 3 : 5;
+      for (let i = 0; i < n; i++) {
+        const u = n > 1 ? i / (n - 1) : .5, x = k.x0 + kw * (.14 + .72 * u), fase = (t * (.9 + hsh(i + h.x) * .6) + hsh(i * 3 + h.x)) % 1, comp = alto * (.25 + .35 * prog), yb = y1 - fase * alto;
+        for (let s2 = 0; s2 < comp; s2 += 3) { const yy = yb + s2; if (yy > y1 || yy < k.y0) continue; c.globalAlpha = (.15 + .5 * prog) * (1 - s2 / comp); px(x + Math.sin((yy + t * 60) * .08 + i) * 2.5, yy, 2, 3, cor); }
+      }
+      if (y1 >= chao - 1) { c.globalAlpha = .18 + .3 * prog * (.6 + .4 * Math.abs(Math.sin(t * 10))); for (let yy = 0; yy < 6; yy += 2) { const ww = kw * .5 * (1 - yy / 7); px(kc - ww, y1 - 2 - yy, ww * 2, 2, cor); } }
+      if (prog > .35 && k.y0 < y1 - 20) { c.globalAlpha = .4 + .4 * prog; const s3 = f % 2 ? 3 : 2; px(kc - s3, k.y0 + 2, s3 * 2 + 1, 1, cor); px(kc, k.y0 + 2 - s3, 1, s3 * 2 + 1, cor); }
     }
     c.globalAlpha = 1;
     if (estilo === 'esgoto') { // a tampa do bueiro treme e solta vapor
@@ -546,6 +572,9 @@
   }
 
   const temCorpo = (e) => !!(e && EFEITO[e.type] && !e.conquista);
+  // de onde o golpe sai (impactos.js desenha a carga e a saída ali): mão, boca ou nariz; no avanço, o meio do corpo
+  const SAIDA = { igor: 'boca', menezes: 'boca', dede: 'boca', nikolas: 'nariz' };
+  function origem(e, g) { if (/dash|belly|roll|charge/i.test(String(e.kind || ''))) return { x: e.x, y: g.pe - g.alto * .5 }; const k = SAIDA[e.type]; return k ? g[k] : g.mao; }
   // o Kaique desenha a própria mira (laser vermelho até o alvo); o game.js então não risca a linha genérica
   const mira = (e) => !!(e && e.type === 'kaique' && !e.conquista && e.state === 'windup' && e.kind !== 'dash' && e.kind !== 'monitorReload');
   // chamado pelo boss-fx.js a cada quadro (dt do jogo); face = lado em que o chefe olha
@@ -556,7 +585,12 @@
     const g = geo(e, m.face);
     if (e.state === 'windup' && m.est !== 'windup') { m.sem = (m.sem + 1) % 9973; m.disparou = false; }
     const atirou = e.visualAttackAt != null && e.visualAttackAt !== m.atk;
-    if (atirou || (m.est === 'windup' && e.state !== 'windup' && e.state !== 'dashing' && !m.disparou)) { fx.solta?.(m, e, g, m.face, L); m.pos = 0; m.disparou = true; m.posG = g; }
+    if (atirou || (m.est === 'windup' && e.state !== 'windup' && e.state !== 'dashing' && !m.disparou)) { fx.solta?.(m, e, g, m.face, L); m.pos = 0; m.disparou = true; m.posG = g; const o = origem(e, g); window.Impactos?.solta?.(o.x, o.y, m.face, e.type); }
+    // pouso da barriga do Igor e fim do avanço: impacto no chão (só desenho)
+    if (m.est !== e.state && window.Impactos) {
+      if (m.est === 'bellyAir') window.Impactos.bate(e.x, CHAO, { tipo: 'chao', forca: 3, tema: e.type, largura: g.meia * 1.6 });
+      else if (m.est === 'dashing' || m.est === 'bellyRolling') window.Impactos.bate(e.x + (e.dashDir || m.face) * g.meia * .6, CHAO, { tipo: 'chao', forca: 1, tema: e.type });
+    }
     m.atk = e.visualAttackAt; m.est = e.state; m.pos += dt;
     if (e.state === 'windup') fx.carga?.(m, e, g, clamp(1 - (e.stateTimer || 0) / (e.windupDuration || 1), 0, 1), dt, m.face, L);
     else if (e.state === 'dashing' || e.state === 'bellyRolling') fx.rastro?.(m, e, g, dt, L, m.face);
@@ -574,6 +608,7 @@
     const m = memC.get(e); if (!m) return;
     const fx = EFEITO[e.type], L = leve(); ctx = c; c.save();
     try {
+      if (e.state === 'windup' && camada === 'frente' && window.Impactos) { const g = geo(e, m.face), o = origem(e, g); window.Impactos.carga(c, o.x, o.y, clamp(1 - (e.stateTimer || 0) / (e.windupDuration || 1), 0, 1), e.type, t); ctx = c; }
       if (e.state === 'windup' && fx.veCarga) { const g = geo(e, m.face); fx.veCarga(e, g, clamp(1 - (e.stateTimer || 0) / (e.windupDuration || 1), 0, 1), t, m.face, L, camada, m); c.globalAlpha = 1; }
       if (camada === 'frente') {
         const dura = fx.dura || .22;

@@ -51,6 +51,7 @@ Antes de começar, rode `git fetch` e veja o que mudou nas duas branches. Se for
 | Roblox (`roblox/`): conversor do jogo para Luau, navegador simulado, canvas em Lua, hospedeiro do Roblox | Claude | em andamento |
 | Golpes dos chefes da C1 (`golpes-chefes.js`): arte própria nos tiros e colunas, punho com braço mais fino, efeitos animados no corpo de cada chefe | Claude | feito (03/12) |
 | Fliperama neon futurista (`fliperama.js`, `fliperama.css`): telas, botões e os 11 minijogos redesenhados em pixel neon | Claude | feito (03/12) |
+| Impacto nos golpes dos inimigos (`impactos.js`) e golpes sem formato de caixa (`golpes.js`, `golpes-chefes.js`); na C2 só a aura da zona e do aviso em `campanha2/efeitos-chefes.js` | Claude | feito (04/12) |
 | Batalhas criativas da Conquista (`combate-chefes.js`, `fases.js`): Tonhão virou perseguição de motos | ChatGPT | feito; se for fazer outra, avise aqui qual vilão |
 | — livre — | ChatGPT | escreva aqui o que vai pegar |
 
@@ -617,3 +618,25 @@ Escreva sempre no fim, com data, quem é e o que fez ou vai fazer.
     roxa e a feira neon do Igor.
   - Modo TV: os quadros dos jogadores saíram de cima do QR code. Ícone novo do Igor no menu.
   - Testado: 60 quadros por segundo no celular deitado, sem erros no console. Cache do `sw.js`: `v4.5.4-neon1`.
+
+- **2026-12-04 · Claude: Impacto épico nos golpes dos chefes e vilões, e golpes que não parecem caixas.**
+  - **ChatGPT, atenção:** mexi pouco em `campanha2/efeitos-chefes.js` (arquivo seu). Criei `aura(...)` e `fiapos(...)`
+    e troquei só o desenho de `cantos` e do retângulo translúcido em `zona` e no aviso de área. Nada de lógica, área,
+    dano ou tempo mudou. Se for mexer nesse arquivo, mantenha as duas funções ou avise aqui.
+  - **`dist/impactos.js` (novo, só desenho):** `Impactos.bate(x, y, {tipo, forca, tema, largura})` com onda de choque,
+    rachadura no chão, estilhaços no tema de cada chefe (moeda do Reeis, tinta do Marco, esgoto do Menezes, farinha,
+    folha, vidro...), clarão, tremor e uma pausa curtíssima. `carga` desenha o golpe sendo preparado, `solta` a saída.
+    Tem limite de partículas e modo leve (`Graphics.isLite`). Com 15 impactos ao mesmo tempo gasta uns 4 ms; no Pixel 7
+    ficou em 59 quadros por segundo.
+  - **Ganchos no `game.js`:** `impactoPerigo(h)` quando um perigo cai no chão, `impactosConquista(e, f)` para as áreas e
+    marcas dos vilões da C2, impacto no jogador dentro de `hurt` e nos tiros que acabam no chão ou no ar. Quando o
+    jogador acerta o inimigo, ele só pisca, como antes. `Impactos.limpar()` roda no renascer.
+  - **Sem caixas:** as colunas e zonas que pareciam a hitbox pintada viraram formas orgânicas: gêiser de esgoto do
+    Menezes, chama de ouro do Reeis, lápis inclinados do Marco, nuvem de fumaça, cascata de gosma, mão de gosma com
+    dedos redondos, feixe astral ondulado, laser com pontas acesas, aviso com fiapos e brilho no chão. Helpers novos
+    em `golpes-chefes.js`: `jato(...)` e `aro(...)`.
+  - **Não mudou:** `Golpes.perigoCaixas`, dano, tempos, controles, saves e áudio. A dificuldade é a mesma.
+  - `fases.js` (luta reserva da C2) e o Roblox ficaram de fora; `impactos.js` ainda não está em
+    `roblox/ferramentas/scripts.txt`, e o jogo funciona sem ele.
+  - Versões: `impactos.js?v=2`, `golpes.js?v=6`, `golpes-chefes.js?v=4`, `game.js?v=impacto1`,
+    `campanha2/efeitos-chefes.js?v=aura1`. Cache do `sw.js`: `v4.5.5-impacto2`.
