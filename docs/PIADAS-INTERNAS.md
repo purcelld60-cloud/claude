@@ -14,12 +14,12 @@ Levantamento feito em 04/12/2026 em `dist/` (campanha 1, campanha 2, arena, flip
 
 ### OOO REEEIS! / OHHHH REEEEIS! / Ô REEEIS!
 - **No jogo:** o grito do Gabriel Reeis. É o poder de chamar o Reeis (tecla R na campanha 1, depois de vencer e recrutar ele na favela). Aparece em mais de 40 falas, com o número de E variando (REEEIS, REEEEIS, REEEEEEIS). O Freddy usa para zoar o próprio chefe ("Ô REEEIS, tá se achando rei?"). Na campanha 2: "OOO REEEIS! O trio não tem castigo, tem PAUSA!" e "O TRIO VOLTOU! OOO REEEEIS!". Também está pichado na favela.
-- **Origem:** a confirmar.
+- **Origem (contada pelo dono):** nasceu na copa do mundo da escola. O dono estava gravando a turma dele jogar (a sala do Reis, do Da Roça e dos amigos); o Reis deu um drible muito bonito e o dono gritou "OPESTEEE REEEIS" no vídeo. Quando mandou os vídeos para a turma, todo mundo riu dos gritos. Daí o dono passou a repetir "OOO REEEIS" e "OPESTY REEEIS", misturando com outros, como "OPESTYY DA ROÇA" e "O RATOOOO". Hoje a escola toda conhece o "OPESTII REEEIS".
 
 ### OPEESTY DA ROÇA! (também OPEEESTI, OPEEEESTIIIIIIIII)
 - **No jogo:** bordão do Freddy ("OPEESTY DA ROÇA! Ô REEEIS!"), golpe "Cotovelada OPEESTY" na arena. A Aica grita "OPEEEESTIIIIIIIII!" quando o Arthur leva a lição, e "Joelhada OPEEESTI" é golpe dela.
-- **Origem (contada pelo dono):** veio da Aica. Quando ela chegou na escola, este ano, fez vários amigos e, numa comemoração, gritou "OPESTIIII". Todo mundo riu e a turma começou a repetir a partir daí.
-- **Observação:** no jogo, quem mais usa é o Freddy; a origem real é da Aica.
+- **Origem (contada pelo dono):** o "OPESTIIII" veio da Aica. Quando ela chegou na escola, este ano, fez vários amigos e, numa comemoração, gritou "OPESTIIII". Todo mundo riu e a turma começou a repetir a partir daí. Depois o dono juntou com o grito do Reis na copa da escola ("OPESTEEE REEEIS", ver acima) e com outros nomes, como "OPESTYY DA ROÇA".
+- **Observação:** no jogo, quem mais usa é o Freddy; a origem real é da Aica e do grito da copa.
 
 ### Da Roça poudiaaam! / Reeeis pouddiaaam! / POUDII!
 - **No jogo:** provocação do Menezes, o Rato. Vira sufixo de várias coisas: "Nikolas Poudi" (o apelido oficial do chefe), "RATO POUDI", "BRAINROT POUDII!", "CERCO POUDIAAAM!", "GIRO POUDII!", "REEIS POUDIAAAM!".
@@ -28,11 +28,12 @@ Levantamento feito em 04/12/2026 em `dist/` (campanha 1, campanha 2, arena, flip
 
 ### Da Roça pegou ar!
 - **No jogo:** outra provocação do Menezes; é o que os inimigos comuns gritam por padrão ("DA ROÇA PEGOU AR!").
-- **Origem:** a confirmar.
+- **Origem:** "pegar ar" é ficar com raiva (é o jeito que o dono usa, por exemplo no caso do Kaique com o IRACI). De onde veio a frase "Da Roça pegou ar", a confirmar.
 
 ### Teketeketeketeke!
 - **No jogo:** provocação do Menezes ("Da Roça pegou ar! Teketeketeke!"); um golpe dele se chama assim.
-- **Origem:** a confirmar.
+- **Origem (contada pelo dono):** nasceu no dia em que o Da Roça foi na casa do dono. O sofá fez barulho de peido; o dono perguntou se ele tinha peidado, e o Da Roça gaguejou tentando dizer que foi o sofá. Saiu algo parecido com "teketeketeke". Desde então, toda vez que o Da Roça gagueja, o dono fala "teketeketeke" e ele fica com raiva.
+- **Observação:** no jogo, quem fala é o Menezes; a origem real é do Da Roça.
 
 ### Ó pra Ravid falando sozinho!
 - **No jogo:** a quinta provocação do Menezes, zoando o Ravid, que conversa com a parede.
@@ -40,11 +41,11 @@ Levantamento feito em 04/12/2026 em `dist/` (campanha 1, campanha 2, arena, flip
 
 ### SEU GILÓ HOMI!
 - **No jogo:** bordão do Dedé; é o nome do golpe especial dele na arena ("SEU GILÓ HOMI! Perdeu na fumaça, foi?") e ele grita durante a luta na favela.
-- **Origem:** a confirmar.
+- **Origem (contada pelo dono):** frase marcante do Dedé. Ele fala quando alguém mente ou inventa uma coisa que está na cara que é mentira; quer dizer "que mentira, véi". No pingue-pongue do intervalo, a turma inventa o placar errado só para ele falar isso e todo mundo rir.
 
 ### Aff veyr juro
 - **No jogo:** bordão das meninas (Eloisa, Giselle, Rayssa, Ana Laura, Aica e Ravile). Começa quase toda fala delas (mais de 70 vezes). A missão da Casa de Rayssa se chama "Aff, veyr, juro". Vem junto com "você se passou", "se toca" e "bestaiado".
-- **Origem:** a confirmar.
+- **Origem (contada pelo dono):** é um ditado de menina.
 
 ### Você se passou! / Se toca! / Bestaiado
 - **No jogo:** vocabulário das meninas, principalmente contra o Arthur ("Arthur se passou!", "esse bestaiado", "Se toca, bestaiado!"). "Sequência bestaiada" é golpe do Arthur. Placa na escola: "SE TOCA, MENINO".
@@ -56,11 +57,11 @@ Levantamento feito em 04/12/2026 em `dist/` (campanha 1, campanha 2, arena, flip
 
 ### IRACI, VOLTA PRA SALA!
 - **No jogo:** golpe especial do Kaique, o monitor. Na luta, a palavra IRACI fica no chão como armadilha e deixa o Kaique furioso.
-- **Origem:** a confirmar (quem é a Iraci?).
+- **Origem (contada pelo dono):** Iraci é o nome da mãe do Kaique. Ele fica com muito ódio quando falam o nome dela. Foi o Da Roça que descobriu o nome e contou para os amigos; quando eles falam, o Kaique "pega ar" (fica com raiva).
 
 ### Ô pivete, entrega essas bolinhas aí, moral!
 - **No jogo:** frase do Kaique, que quer confiscar as bolinhas de papel.
-- **Origem:** a confirmar.
+- **Origem:** o "moral" vem do Almirão (Professor Almiro), que gosta de chamar os outros de "moral" (ver "sacana é com cerveja"). O resto da frase do Kaique, a confirmar.
 
 ### Cadê o lanche, pivete? Fortalece o pai!
 - **No jogo:** frase do Igor, o "fiscal do lanche".
@@ -68,7 +69,7 @@ Levantamento feito em 04/12/2026 em `dist/` (campanha 1, campanha 2, arena, flip
 
 ### SARUÊ / NÃO. ME. CHAMA. DE. SARUÊ!
 - **No jogo:** o apelido que o Marco odeia. Na luta, "SARUÊ" é uma armadilha no chão: se o Da Roça pisar, o Marco fica com aura vermelha e desenha brainrots e criaturas Six Seven. Golpe "SARUÊ EM FÚRIA"; minigame "Piso SARUÊ"; tem uma "moita do saruê" no cenário.
-- **Origem:** a confirmar.
+- **Origem (contada pelo dono):** apelido do Marco. No ano passado, umas garotas falaram para ele que ele parecia um filhote de saruê; a turma ouviu e começou a zoar com isso.
 
 ### SIX SEVEN! / SIX... SEVEN! / Monstro 67
 - **No jogo:** o monstro gigante que o Marco desenhou (Colosso Six Seven, "Monstro 67" na arena), com golpes "Soco SIX", "SEVEN voador" e "SIX… SEVEN!". Os rabiscos gritam "SIX SEVEN!".
@@ -76,7 +77,8 @@ Levantamento feito em 04/12/2026 em `dist/` (campanha 1, campanha 2, arena, flip
 
 ### Ô NARIZ DE BATATA! / É AERODINÂMICO!
 - **No jogo:** a provocação da campanha 1 (botão "Batata!"): o Da Roça grita "Ô NARIZ DE BATATA!" e o Nikolas responde "É AERODINÂMICO!". O ataque do Nikolas é "Catarro de batata"; títulos de cena: "UM NARIZ, UMA BATATA, UM PLANO", "A BATATA ESTÁ CARREGADA", "BATATA ASSADA NA RESENHA". Nos créditos o Da Roça chama ele de "Batatão". Na campanha 2: "BATATA! ...ninguém aqui conhece a Batata."
-- **Origem:** a confirmar.
+- **Origem (contada pelo dono):** zoação com o Nikolas, que tem o nariz gordinho, parecido com uma batata. A turma chama ele de Batata, Batatão ou "Pipi Potato", e ele fica com muita raiva.
+- **Observação:** "Pipi Potato" ainda não aparece no jogo.
 
 ### Ummhumhumm... Oprai Da Roça!
 - **No jogo:** frase do Kaua, da oficina.
@@ -84,7 +86,8 @@ Levantamento feito em 04/12/2026 em `dist/` (campanha 1, campanha 2, arena, flip
 
 ### Ahahaha, Da Roça sacana é com cerveja!
 - **No jogo:** frase de vitória do Professor Almiro na arena.
-- **Origem:** a confirmar.
+- **Origem (contada pelo dono):** são falas do Almirão (Professor Almiro). Ele gosta de chamar os outros de "moral" e de falar "sacana". E, quando alguém pergunta uma coisa cuja resposta é não (por exemplo, se pode usar calculadora na prova de química), ele responde "com cerveja" no lugar de "com certeza": quer dizer que não, que é mentira.
+- **Observação:** no jogo, o "moral" saiu na boca do Kaique ("Ô pivete... moral!").
 
 ### Bordões do Professor Miqueias: ALLRIGHT!, É ou não é?, Beleza Creuza!, Concorda ou sem corda?
 - **No jogo:** o professor que fala "inglês bem malfeito misturado com os bordões da resenha". Frase de vitória: "You is pronto for the surra? É ou não é?". Golpes "Réguada ALLRIGHT" e "BEAUTIFUL, beleza Creuza". Placas na sala dele: "HELLO, TURMA!", "GOOD LANCHE!". Ele ensina as "papaias elementais" (as bolinhas elementais).
@@ -132,16 +135,16 @@ Levantamento feito em 04/12/2026 em `dist/` (campanha 1, campanha 2, arena, flip
 
 - **Da Roça:** o protagonista, de chapéu de palha. "Garoto da roça com um grande coração e um tanque de gás natural." Viaja no carro a gás do pai. As meninas zoam o chapéu o tempo todo. *Origem: a confirmar.*
 - **Gabriel REEEIS (Gabriel Reis):** "vem das favelas de Itabuna e carrega a fama de rei do crime", "o rei do morro". Vira aliado. *Origem: a confirmar.*
-- **Nikolas Arroganti / Nikolas Poudi / Nariz de batata / Batatão / Rei do Catarro:** o chefão da campanha 1, ex-amigo que roubou o bolo. Esfrega o nariz para carregar catarro; na luta ele come um pão podre (com fumaça) a cada fase. *Origem do apelido: a confirmar.*
+- **Nikolas Arroganti / Nikolas Poudi / Nariz de batata / Batatão / Rei do Catarro:** o chefão da campanha 1, ex-amigo que roubou o bolo. Esfrega o nariz para carregar catarro; na luta ele come um pão podre (com fumaça) a cada fase. *Origem: o nariz gordinho de batata (ver seção 1). Na vida real também é "Pipi Potato".*
 - **Lucas, o Sapo:** confeiteiro baixinho, autor do "bolo de sapo". *Origem: a confirmar.*
 - **Menezes, o Rato:** o vilão das provocações. Mergulha em bueiros e chama "um exército de ratos" ("O REI DOS RATOS MANDOU!"). *Origem: a confirmar.*
-- **Marco:** desenhista do caos, odeia ser chamado de saruê. Desenha brainrots (agora roxos) e usa lápis roxos. *Origem: a confirmar.*
+- **Marco:** desenhista do caos, odeia ser chamado de saruê (origem na seção 1). Desenha brainrots (agora roxos) e usa lápis roxos.
 - **Igor, o fiscal do lanche:** monitor careca e gordinho que quer saber se você trouxe lanche. Tem minigame próprio no fliperama ("Igor Comilão"). *Origem: a confirmar.*
-- **Kaique, fiscal da sala:** monitor que manda voltar pra sala; a palavra IRACI deixa ele furioso. *Origem: a confirmar.*
+- **Kaique, fiscal da sala:** monitor que manda voltar pra sala; a palavra IRACI (o nome da mãe dele, ver seção 1) deixa ele furioso.
 - **Ollyan, Orelhas ao Vento:** "Turbina de orelha", "Orelhada cruzada", "Ventilador nervoso". No baile funk ele está magro e bêbado (pedido do dono) e abre um buraco no teto para a luta no céu. *Origem: a confirmar.*
 - **Dedé Fumacinha:** capanga do Reeis, magro, de aparelho nos dentes. Luta com fumaça e cigarro. O dono pediu que ele fosse "um cara drogado de tanto fumar". *Origem do apelido: a confirmar.*
 - **Freddy:** "o braço forte do Reeis", o capanga mais forte, que zoa o próprio chefe. *Origem: a confirmar.*
-- **Professor Almiro, careca reluzente:** o golpe especial é "Reflexo da careca". O dono pediu a "careca estilo de Almiro brilhando" também no Heyber. Na campanha 2 é ele quem pega o trio jogando bolinha de papel. *Origem: a confirmar.*
+- **Professor Almiro (o Almirão), careca reluzente:** o golpe especial é "Reflexo da careca". O dono pediu a "careca estilo de Almiro brilhando" também no Heyber. Na campanha 2 é ele quem pega o trio jogando bolinha de papel. Na vida real chama os outros de "moral", fala "sacana" e responde "com cerveja" quando a resposta é não (seção 1).
 - **Professor Miqueias:** o professor do inglês malfeito (seção 1).
 - **Heyber, da sala do TI:** branco, careca, forte, camisa vinho, calça jeans escura e aparelho nos dentes (descrição do dono). Fala de anime e PC gamer; os animes que ele cita são inventados para o jogo: Samurai do Cacau, Mecha Jegue Zero e Shinobi do Sertão.
 - **Nicolas Carvalho:** "o autoproclamado protagonista" (seção 1).
@@ -154,10 +157,10 @@ Levantamento feito em 04/12/2026 em `dist/` (campanha 1, campanha 2, arena, flip
 - **Amanda:** pintou ela mesma as manchas do casaco de onça; convida o Da Roça para jantar e dá o caminho para o traje Jaglion. *Origem: a confirmar.*
 - **Arthur, Aica e Ravile:** a história do Arthur que puxou o cabelo da Ravile (seção 3).
 - **Eloisa, Giselle, Rayssa e Ana Laura:** as meninas da Casa de Rayssa (seção 1). A Ana Laura "já quer saber do lanche". *Origem: a confirmar.*
-- **Irmão de Clara Swift:** o guia da roça, que explica o jogo e entrega o prêmio do modo fácil. *Origem: a confirmar (quem é a Clara Swift?).*
+- **Irmão de Clara Swift:** o guia da roça, que explica o jogo e entrega o prêmio do modo fácil. *Origem (contada pelo dono): a Clara Swift é a Maria Clara, do grupinho do Arthur no pátio (ela não está no jogo). É muito fã da Taylor Swift e até parece com ela; o dono a descreve como "loira franjuda, cabelo azul e branca". Por isso a turma colocou o nome de Clara Swift.*
 - **MC Batidão:** o MC do concurso de fantasia no baile. *Origem: a confirmar.*
 - **Bigodon:** nome da barbearia (com um bigode gigante no mapa) e, numa lenda do Reeis, um morador que perdeu o dominó. *Origem: a confirmar.*
-- **Jorge, o "Gordo":** o terceiro do trio. Na época do trio era gordinho, com moletom preto com estampa de pizza de contorno branco; hoje é magro, de cachos e óculos (descrição do dono). Vira o chefe final da campanha 2. *Origem do apelido: a confirmar.*
+- **Jorge, o "Gordo":** o terceiro do trio. Na época do trio era gordinho, com moletom preto com estampa de pizza de contorno branco; hoje é magro, de cachos e óculos (descrição do dono). Vira o chefe final da campanha 2. *Origem (contada pelo dono): era o apelido do Jorge no ano passado, porque ele era gordo, e só.*
 - **Fred de Conquista, o "topetudo":** o novo amigo do Jorge, de cabelo preto ondulado com topetinho (descrição do dono).
 - **Miguel:** amigo forte de óculos azuis que volta do intercâmbio, ensina o Da Roça a pegar avião e oferece o casaco (o Da Roça recusa: "Casaco? Na BAHIA?"). *Origem: a confirmar.*
 
@@ -166,13 +169,13 @@ Levantamento feito em 04/12/2026 em `dist/` (campanha 1, campanha 2, arena, flip
 ## 3. Histórias que se repetem (campanha 1)
 
 - **O bolo de sapo roubado:** o Lucas fez um bolo de chocolate para o Da Roça e o Nikolas roubou. Placa: "O TRONO DO BOLO ROUBADO". Final: "Amigo pede. Ladrão corre."
-- **Açaí de quarta-feira:** a aventura começa numa quarta-feira em Itabuna e o prêmio é o açaí de quarta ("AÇAÍ NA QUARTA-FEIRA!", "A QUARTA-FEIRA TEM GOSTO DE VITÓRIA!", "Separando o açaí de quarta...", "o boleto do açaí"). *Origem: a confirmar.*
+- **Açaí de quarta-feira:** a aventura começa numa quarta-feira em Itabuna e o prêmio é o açaí de quarta ("AÇAÍ NA QUARTA-FEIRA!", "A QUARTA-FEIRA TEM GOSTO DE VITÓRIA!", "Separando o açaí de quarta...", "o boleto do açaí"). *Origem (contada pelo dono): uma loja de açaí de Itabuna tem promoção todo dia, e o dono e o Da Roça gostam de ir na quarta, quando é mais barata: um copo cheio sai por uns 13 reais.*
 - **O peido como poder:** voo com peido, combo de três peidos (ensinado pelo Almiro) e o botão "Peidão". *Origem: a confirmar.*
 - **Bolinhas de papel e papaias elementais:** a arma do Da Roça; na campanha 2, o Almiro dá bronca no trio por causa delas.
 - **O carro a gás do pai:** o meio de transporte da campanha 1; ficou em Itabuna na campanha 2.
 - **Bivolt:** o energético que dá dez segundos de atributos turbinados (missão "Energia da resenha"). *Origem: a confirmar.*
 - **O Arthur puxou o cabelo da Ravile:** missão do pátio; o Arthur termina "puxado pela própria orelha".
-- **O pátio fã de Taylor Swift:** cartazes, pulseirinhas e violão ("SWIFTIES DO PÁTIO"), pedido do dono. Tem relação com a Clara Swift? *A confirmar.*
+- **O pátio fã de Taylor Swift:** cartazes, pulseirinhas e violão ("SWIFTIES DO PÁTIO"), pedido do dono. É o pátio do grupinho do Arthur, onde fica a Maria Clara, a "Clara Swift" (seção 2).
 - **Jaglion:** fantasia de leão do Da Roça (pedido do dono), ganha pelo jantar com a Amanda.
 - **Final do modo fácil:** quem zera no fácil ganha uma chupeta e um "Gugu dada" ("O bolo voltou… e a chupeta veio de brinde, bebezinho!").
 - **As lendas do Reeis na favela** (pedido do dono: "assaltou o banco e dividiu pra favela toda"):
