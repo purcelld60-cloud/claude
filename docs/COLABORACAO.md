@@ -711,3 +711,6 @@ Escreva sempre no fim, com data, quem é e o que fez ou vai fazer.
     chamava `lipo -verify_arch arm64 <arquivo>`, que o lipo recusa (o arquivo vem antes); o workflow corrige só a cópia
     do runner. Primeira pré-release completa: `cma1-b5` (IPA, APK, instalador e portátil).
   - Publica tudo numa pré-release `cma1-b<número>`. O código de fora só roda em trabalhos sem permissão de escrita.
+- **2026-12-04 · Claude:** **Lista de piadas internas** (`docs/PIADAS-INTERNAS.md`).
+  - Todos os bordões, gritos, apelidos, histórias que se repetem, lendas do Reeis, piadas da campanha 2, memes, lojas paródia e lugares reais, com onde aparecem no código.
+  - É a base da função futura de explicar a referência de cada fala. Os itens marcados "a confirmar" precisam da explicação do dono antes de virar texto no jogo: não inventem a origem.
