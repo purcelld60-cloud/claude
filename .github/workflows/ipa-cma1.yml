@@ -4,8 +4,8 @@ name: Caio Murder Adventure 1 (O-reeis) - IPA, APK e Windows
 #   - iPhone e iPad: IPA sem assinatura, num Mac do GitHub, com o script do próprio repositório;
 #   - Android: APK com o app Android do próprio repositório (pasta android/), montado com o Gradle de .github/cma1-android;
 #   - Windows: instalador e versão portátil (.exe), com o Electron de .github/cma1-pc.
-# O código de fora roda em trabalhos SEM permissão de escrita; só o trabalho de publicar,
-# que não executa nada de fora, pode criar a Release.
+# O código de fora roda em trabalhos SEM permissão de escrita; só os trabalhos de publicar,
+# que não executam nada de fora, podem criar a Release.
 
 on:
   push:
@@ -19,9 +19,21 @@ on:
 
 permissions: {}
 
+env:
+  TAG: cma1-b${{ github.run_number }}
+  TITULO: Caio Murder Adventure 1 · Android, iPhone e Windows (build ${{ github.run_number }})
+  NOTAS: >-
+    Jogo Caio Murder Adventure 1, compilado do repositório público purcelld70-dev/O-reeis.
+    Android: baixe o CMA1-*.apk e instale (permita instalar apps desconhecidos).
+    Windows: baixe CMA1-Instalador (instala com atalho) ou CMA1-Portatil (abre direto, sem instalar); F11 ou Alt+Enter liga a tela cheia;
+    se aparecer o aviso do SmartScreen, clique em Mais informações > Executar assim mesmo.
+    iPhone e iPad: o IPA vem sem assinatura; para instalar é preciso assinar (AltStore, Sideloadly ou certificado próprio).
+    O IPA entra aqui alguns minutos depois dos outros, quando o Mac termina.
+
 jobs:
   compilar:
-    runs-on: macos-15
+    # o macos-15-intel é o Mac que tem começado na hora; o macos-15 e o macos-14 ficaram presos na fila
+    runs-on: macos-15-intel
     timeout-minutes: 40
     permissions:
       contents: read
@@ -150,25 +162,47 @@ jobs:
           compression-level: 0
           retention-days: 30
 
+  # Android e Windows saem assim que ficam prontos, sem esperar o Mac; o IPA entra na mesma Release depois.
   publicar:
-    needs: [compilar, exe, apk]
-    # publica o que ficou pronto, mesmo que algum falhe
-    if: ${{ !cancelled() && (needs.compilar.result == 'success' || needs.exe.result == 'success' || needs.apk.result == 'success') }}
+    needs: [exe, apk]
+    if: ${{ !cancelled() && (needs.exe.result == 'success' || needs.apk.result == 'success') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: cma1-exe
+          path: saida
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: cma1-apk
+          path: saida
+      - name: Publicar em Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -la saida
+          gh release create "$TAG" saida/* --repo "${{ github.repository }}" --target "${{ github.sha }}" --prerelease --title "$TITULO" --notes "$NOTAS"
+
+  publicar-ipa:
+    needs: [compilar, publicar]
+    if: ${{ !cancelled() && needs.compilar.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/download-artifact@v4
         with:
-          pattern: cma1-*
+          name: cma1-ipa
           path: saida
-          merge-multiple: true
-      - name: Publicar em Releases
+      - name: Juntar o IPA à Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           ls -la saida
-          gh release create "cma1-b${{ github.run_number }}" saida/* \
-            --repo "${{ github.repository }}" --target "${{ github.sha }}" --prerelease \
-            --title "Caio Murder Adventure 1 · Android, iPhone e Windows (build ${{ github.run_number }})" \
-            --notes "Jogo Caio Murder Adventure 1, compilado do repositório público purcelld70-dev/O-reeis. Android: baixe o CMA1-*.apk e instale (permita instalar apps desconhecidos). Windows: baixe CMA1-Instalador (instala com atalho) ou CMA1-Portatil (abre direto, sem instalar); F11 ou Alt+Enter liga a tela cheia; se aparecer o aviso do SmartScreen, clique em Mais informações > Executar assim mesmo. iPhone e iPad: o IPA vem sem assinatura; para instalar é preciso assinar (AltStore, Sideloadly ou certificado próprio)."
+          R="${{ github.repository }}"
+          gh release view "$TAG" --repo "$R" >/dev/null 2>&1 || gh release create "$TAG" --repo "$R" --target "${{ github.sha }}" --prerelease --title "$TITULO" --notes "$NOTAS"
+          gh release upload "$TAG" saida/*.ipa --repo "$R" --clobber
