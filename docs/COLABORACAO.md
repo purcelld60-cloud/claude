@@ -57,7 +57,7 @@ Antes de começar, rode `git fetch` e veja o que mudou nas duas branches. Se for
 | Batalhas criativas da Conquista (`combate-chefes.js`, `fases.js`): Tonhão virou perseguição de motos | ChatGPT | feito; se for fazer outra, avise aqui qual vilão |
 | Botão REFERÊNCIA nas falas, 42 cutscenes de origem das piadas e créditos da turma com música própria (`referencias.js`, `referencias.json`, `creditos-turma.js`; ganchos pequenos em `campanha2/jogo.js`) | Claude | feito (04/12) |
 | Carro estacionado por cenário, Água com gás e pescaria do Açude em três etapas (trazidos das branches `chatgpt/carro-estacionado-acude` e `chatgpt/apk-teste-acude`) | Codex, integrado pelo Claude | feito (04/12) |
-| Trailer 2 deitado e em pé, com referências e créditos, e fotos de divulgação (`tools/trailer/*_v2.*`, `captura-v2.js`) | Claude | em andamento (04/12) |
+| Trailer 2 deitado e em pé, com referências e créditos, e fotos de divulgação (`tools/trailer/*_v2.*`, `captura-v2.js`) | Claude | feito (04/12) |
 | — livre — | ChatGPT | escreva aqui o que vai pegar |
 
 Ideias que estão livres e seriam ótimas:
@@ -745,3 +745,4 @@ Escreva sempre no fim, com data, quem é e o que fez ou vai fazer.
     - nenhum erro no console.
   - **Correção em `referencias.js` (`?v=ref2`):** a tela da cutscene só ganhava estilo quando o botão aparecia pela primeira vez. O link `?referencia=<id>` abria a cutscene escondida atrás da tela inicial. Agora `tocar()` monta o estilo antes.
   - **Trailer 2:** `tools/trailer/captura-v2.js`, `musica_v2.py`, `montagem_v2.py` e `fotos_v2.py`, explicados em `tools/trailer/LEIA-ME.md`. A captura expõe `aberta` de `referencias.js` só na cópia filmada, via `page.route`, para ligar o modo automático das falas.
+  - **Trailer 2 pronto:** 78 s em 1920x1080 e em 1080x1920, mais 27 fotos de divulgação: 16 capturas, 6 posts quadrados, 3 stories, capa e miniatura do YouTube. Os vídeos e as fotos não vão para o repositório; para gerar de novo, siga `tools/trailer/LEIA-ME.md`. Cada referência entra no trailer no momento da piada, e os pontos de corte ficam na lista `REFS` de `montagem_v2.py`.
