@@ -53,7 +53,7 @@ A += [dict(c='ref_botao', b=1, ini=0, v='crop', z=ZB, zv=ZBV, t='E CADA PIADA DA
       dict(c='ref_botao', b=1, ini=56, v='crop', z=ZB, zv=ZBV, t='...TEM SUA HISTÓRIA', s='Uma cutscene de como ela nasceu', cont=True, calmo=True)]
 B = [dict(c='ref_reeis', b=1, ini=14, v='caixa', t='42 HISTÓRIAS DA TURMA', s='Cada piada tem uma cutscene', selo='OOO REEEIS')]
 REFS = [('ref_opesty', 'OPESTY', 150), ('ref_rato', 'O RATO', 150), ('ref_sixseven', 'SIX SEVEN', 172), ('ref_carro_gas', 'O CARRO A GÁS', 150),
-        ('ref_peido', 'O PEIDO COMO PODER', 132), ('ref_bivolt', 'BIVOLT', 140), ('ref_daroca', 'O NOME DA ROÇA', 240), ('ref_acai', 'AÇAÍ DE QUARTA', 150)]
+        ('ref_peido', 'O PEIDO COMO PODER', 132), ('ref_bivolt', 'BIVOLT', 140), ('ref_daroca', 'O NOME DA ROÇA', 240), ('ref_acai', 'AÇAÍ DE QUARTA', 182)]
 for c, selo, ini in REFS: B.append(dict(c=c, b=.5, ini=ini, v='caixa', selo=selo, t='42 HISTÓRIAS DA TURMA', s='Cada piada tem uma cutscene'))
 B += [dict(c='creditos_inicio', b=1, ini=20, v='caixa', t='CRÉDITOS COM CADA PIADA', s='E uma música original: Pra Sempre a Turma'),
       dict(c='creditos_refs', b=2, ini=0, v='caixa', t='CRÉDITOS COM CADA PIADA', s='E uma música original: Pra Sempre a Turma'),
