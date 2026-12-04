@@ -23,7 +23,8 @@ Levantamento feito em 04/12/2026 em `dist/` (campanha 1, campanha 2, arena, flip
 
 ### Da Roça poudiaaam! / Reeeis pouddiaaam! / POUDII!
 - **No jogo:** provocação do Menezes, o Rato. Vira sufixo de várias coisas: "Nikolas Poudi" (o apelido oficial do chefe), "RATO POUDI", "BRAINROT POUDII!", "CERCO POUDIAAAM!", "GIRO POUDII!", "REEIS POUDIAAAM!".
-- **Origem:** a confirmar (é o "da roça pody").
+- **Origem (contada pelo dono):** veio do Da Roça. É um derivado de "podre", falado de um jeito engraçado: ele chama o dono do jogo de "poudiammm", e a turma ri e fica com raiva ao mesmo tempo.
+- **Observação:** no jogo, quem fala é o Menezes; a origem real é do Da Roça.
 
 ### Da Roça pegou ar!
 - **No jogo:** outra provocação do Menezes; é o que os inimigos comuns gritam por padrão ("DA ROÇA PEGOU AR!").
