@@ -18,7 +18,8 @@ Levantamento feito em 04/12/2026 em `dist/` (campanha 1, campanha 2, arena, flip
 
 ### OPEESTY DA ROÇA! (também OPEEESTI, OPEEEESTIIIIIIIII)
 - **No jogo:** bordão do Freddy ("OPEESTY DA ROÇA! Ô REEEIS!"), golpe "Cotovelada OPEESTY" na arena. A Aica grita "OPEEEESTIIIIIIIII!" quando o Arthur leva a lição, e "Joelhada OPEEESTI" é golpe dela.
-- **Origem:** a confirmar.
+- **Origem (contada pelo dono):** veio da Aica. Quando ela chegou na escola, este ano, fez vários amigos e, numa comemoração, gritou "OPESTIIII". Todo mundo riu e a turma começou a repetir a partir daí.
+- **Observação:** no jogo, quem mais usa é o Freddy; a origem real é da Aica.
 
 ### Da Roça poudiaaam! / Reeeis pouddiaaam! / POUDII!
 - **No jogo:** provocação do Menezes, o Rato. Vira sufixo de várias coisas: "Nikolas Poudi" (o apelido oficial do chefe), "RATO POUDI", "BRAINROT POUDII!", "CERCO POUDIAAAM!", "GIRO POUDII!", "REEIS POUDIAAAM!".
