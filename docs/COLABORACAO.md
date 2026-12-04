@@ -55,6 +55,7 @@ Antes de começar, rode `git fetch` e veja o que mudou nas duas branches. Se for
 | Sala do TI da escola com o Heyber e o traje DA ROÇA GAMER (`sala-ti.js` novo, `art.js`, `visual.js`, `activities.js`, `game.js`, `campanha2/personagens.js`); lápis do Marco roxos | Claude | feito (04/12) |
 | Fliperama: salão andável, os 11 jogos reformulados, abertura em pixels com música, controles de celular e Igor redesenhado pixel por pixel (`fliperama.js`, `fliperama.css`) | Claude | feito (04/12) |
 | Batalhas criativas da Conquista (`combate-chefes.js`, `fases.js`): Tonhão virou perseguição de motos | ChatGPT | feito; se for fazer outra, avise aqui qual vilão |
+| Botão REFERÊNCIA nas falas, 42 cutscenes de origem das piadas e créditos da turma com música própria (`referencias.js`, `referencias.json`, `creditos-turma.js`; ganchos pequenos em `campanha2/jogo.js`) | Claude | feito (04/12) |
 | — livre — | ChatGPT | escreva aqui o que vai pegar |
 
 Ideias que estão livres e seriam ótimas:
@@ -714,3 +715,11 @@ Escreva sempre no fim, com data, quem é e o que fez ou vai fazer.
 - **2026-12-04 · Claude:** **Lista de piadas internas** (`docs/PIADAS-INTERNAS.md`).
   - Todos os bordões, gritos, apelidos, histórias que se repetem, lendas do Reeis, piadas da campanha 2, memes, lojas paródia e lugares reais, com onde aparecem no código.
   - É a base da função futura de explicar a referência de cada fala. Os itens marcados "a confirmar" precisam da explicação do dono antes de virar texto no jogo: não inventem a origem.
+- **2026-12-04 · Claude:** **Referências e créditos da turma** (guia em `docs/REFERENCIAS.md`).
+  - O botão **REFERÊNCIA** aparece no meio das falas (C1, C2, cutscenes e moradores). Ele aparece quando quem fala é dono de uma piada ou quando a fala cita uma piada. Ao tocar, abre a cutscene de como a piada nasceu.
+  - Os dados estão em `dist/referencias.json`: 42 piadas, todas com a origem contada pelo dono. Algumas estão em versão leve, porque os colegas também jogam.
+  - Os **créditos da turma** (`dist/creditos-turma.js`) passam por cada piada com a música original *Pra Sempre a Turma*. Eles entram depois dos créditos da C1 e da C2 e pelo botão na tela de fim.
+  - O dono é o **Menezes**. Os créditos dizem "um jogo de Menezes, o dono do jogo".
+  - `referencias.js` e `creditos-turma.js` são os **primeiros scripts** do `index.html`, para o ouvinte de teclado deles rodar antes dos outros. Não mudem essa ordem.
+  - Em `campanha2/jogo.js` entrou o acessor `Campanha2.fala()` (a fala da cutscene na tela). No fim da C2, `telaFim` agora espera os créditos da turma.
+  - Quem criar uma fala nova com bordão da turma não precisa fazer nada: o botão aparece sozinho, se a palavra estiver em `"palavras"`.
