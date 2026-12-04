@@ -31,13 +31,20 @@
   /* ---------- conversa ---------- */
   const fala = (name, text, actionLabel) => (actionLabel ? { name, text, actionLabel } : { name, text });
   const DR = 'Da Roça';
+  // papo do Heyber depois do PC montado: anime e PC gamer (os animes citados são inventados para o jogo)
   const PAPOS = [
+    () => [fala(NPC, 'Dublado ou legendado? Pensa bem, Da Roça. Essa resposta define uma amizade.'), fala(DR, 'Dublado, pra eu comer pipoca sem ler.'), fala(NPC, 'Respeito. Mas eu choro mais no legendado.')],
+    () => [fala(NPC, 'Placa de vídeo boa é igual protagonista de anime: esquenta, faz barulho e no fim salva todo mundo.')],
+    () => [fala(NPC, 'Botei water cooler no PC. Agora ele tá mais frio que vilão de anime no episódio do flashback.'), fala(DR, 'Aquele que chora no final?'), fala(NPC, 'Todo vilão chora no final, parça. É regra.')],
+    () => [fala(NPC, 'Meu setup tem três monitores: um pro jogo, um pro anime e um pra fingir que eu tô trabalhando.')],
+    () => [fala(NPC, 'Saiu temporada nova de Mecha Jegue Zero! Robô gigante em forma de jegue. Melhor coisa que já passou na TV.'), fala(DR, 'Meu tio tem um jegue de verdade lá na roça.'), fala(NPC, 'E ele vira robô?'), fala(DR, 'Só vira bicho quando vê cenoura.')],
+    () => [fala(NPC, 'Por que todo PC gamer tem RGB? Simples: luz colorida dá mais quadros por segundo. Ciência do TI.'), fala(DR, 'Isso é verdade?'), fala(NPC, 'No meu coração é.')],
+    () => [fala(NPC, 'Episódio de enchimento é igual atualização do sistema: ninguém pediu, demora uma hora e no fim nada mudou.')],
+    () => [fala(NPC, 'Meu sonho é fazer um anime da roça: um caipira que ganha poder comendo cacau e grita o nome do golpe na lavoura.'), fala(DR, 'Esse caipira sou eu?'), fala(NPC, 'Você e a sua fome, parça.')],
+    () => [fala(NPC, 'No Samurai do Cacau, o golpe final leva três episódios pra sair. Mas quando sai, o PC até esquenta junto.'), fala(DR, 'Três episódios? Eu já tinha colhido a roça inteira.')],
+    () => [fala(NPC, 'Testei aquele jogo pesado no PC novo: ultra, 144 quadros e a ventoinha cantando a abertura do Shinobi do Sertão.'), fala(DR, 'Ventoinha cantando?'), fala(NPC, 'No ritmo, juro.')],
     () => [fala(NPC, 'Já tentou desligar e ligar de novo? Resolve noventa por cento da vida. Os outros dez é cabo solto.')],
-    () => [fala(NPC, 'A impressora 3D tá fazendo um chapéu de palha em miniatura. Inspiração total, viu?'), fala(DR, 'Vai ter chapéu de palha com RGB?'), fala(NPC, 'Não me dá ideia.')],
-    () => [fala(NPC, 'O Wi-Fi da escola caiu ontem. Não fui eu! Foi alguém baixando vídeo de gato no laboratório.')],
-    () => [fala(NPC, 'Meu aparelho brilha mais que o RGB? Ninguém sabe. É segredo do TI.'), fala(DR, 'Brilha sim, Heyber. Dá pra ver do corredor.')],
-    () => [fala(NPC, 'Servidor piscando verde: tá tudo bem. Se piscar vermelho, eu corro. E você corre junto.')],
-    () => [fala(NPC, 'Esse headset que te dei tem microfone com cancelamento de ruído. Até de peido. Testado.'), fala(DR, 'Tecnologia de ponta!')]
+    () => [fala(NPC, 'Meu aparelho brilha mais que o RGB? Brilha igual olho de protagonista na transformação. Segredo do TI.'), fala(DR, 'Dá pra ver do corredor, Heyber.')]
   ];
   function falar(id, q, api) {
     if (id !== ID || !q) return false;
@@ -47,28 +54,31 @@
     }
     if (!q.tiAceito) {
       api?.say?.([
-        fala(NPC, 'Opa, Da Roça! Bem-vindo à sala do TI. Servidor, roteador, impressora 3D... e o meu xodó: o PC gamer da escola.'),
-        fala(NPC, 'Só que chegaram as peças novas e eu tô sem mão. Me ajuda a montar? Se ligar, tem presente.'),
-        fala(DR, 'Heyber, teu sorriso tá piscando mais que o servidor.'),
-        fala(NPC, 'É o aparelho, parça. Brilha no escuro. Bora montar?'),
-        fala(DR, 'Montar PC? Eu monto até cerca de arame. Bora!', 'Montar o PC')
+        fala(NPC, 'Opa, Da Roça! Bem-vindo à sala do TI. Servidor, impressora 3D, pôster de anime na parede... e o meu xodó: o PC gamer da escola.'),
+        fala(NPC, 'Chegaram as peças novas! Com esse PC eu rodo jogo no ultra e ainda assisto o episódio novo de Samurai do Cacau na outra tela.'),
+        fala(DR, 'Samurai do Cacau? Aquele que grita o nome do golpe antes de bater?'),
+        fala(NPC, 'Esse mesmo! Episódio de vinte minutos, quinze de grito. Obra-prima. Me ajuda a montar o PC? Se ligar, tem presente.'),
+        fala(DR, 'Heyber, teu aparelho tá brilhando igual olho de protagonista na transformação.'),
+        fala(NPC, 'É o poder do TI, parça. Bora montar?'),
+        fala(DR, 'Bora! Modo protagonista ligado.', 'Montar o PC')
       ], () => { q.tiAceito = true; api?.save?.(); api?.desafio?.(); });
       return true;
     }
-    api?.say?.([fala(NPC, 'Voltou! As peças continuam na bancada. Bora terminar esse PC?', 'Montar o PC')], () => api?.desafio?.());
+    api?.say?.([fala(NPC, 'Voltou! As peças tão na bancada esperando, igual eu esperando a segunda temporada. Bora terminar esse PC?', 'Montar o PC')], () => api?.desafio?.());
     return true;
   }
   // fim do desafio (chamado pelo game.js quando o minigame termina)
   function fim(res, q, api) {
     if (!res?.success) { api?.toast?.('O PC ficou pela metade. Fale com o Heyber para continuar.'); return; }
-    if (q.tiFeito) { api?.say?.([fala(NPC, 'Montou de novo em tempo recorde! Já pode abrir assistência técnica.')]); return; }
+    if (q.tiFeito) { api?.say?.([fala(NPC, 'Montou de novo em tempo recorde! Foi mais rápido que arco de treino de anime.')]); return; }
     q.tiFeito = true;
     window.DarocaLook?.ganhar?.('gamer');
     api?.xp?.(200, 'side-ti');
     api?.say?.([
-      fala(NPC, 'LIGOU! Olha esse RGB, parece o baile do Ollyan!'),
+      fala(NPC, 'LIGOU! Olha esse RGB, parece cena de transformação no último episódio!'),
+      fala(NPC, 'Agora roda tudo: jogo no ultra, 144 quadros por segundo e anime na segunda tela sem travar.'),
       fala(NPC, 'Separei um kit pra você: headset com luz, camisa de time, calça com listra neon e tênis que acende.'),
-      fala(DR, 'DA ROÇA GAMER! Agora eu desço o morro com lag zero.'),
+      fala(DR, 'DA ROÇA GAMER! Agora eu desço o morro com lag zero e música de abertura de anime.'),
       fala(NPC, 'Tá no espelho. Abre em INVENTÁRIO › ESPELHO e veste.', 'Pegar o kit')
     ], () => api?.toast?.('DA ROÇA GAMER no espelho! Abra em INVENTÁRIO › ESPELHO.'));
     api?.save?.();
@@ -154,6 +164,19 @@
 
     // pôster "Já tentou reiniciar?"
     R(c, 246, 34, 30, 40, '#1a1a1e'); R(c, 247, 35, 28, 38, '#f2d24a'); for (let a = 0; a < 26; a++) { const k = -1.1 + a / 26 * 5.4; R(c, 261 + Math.cos(k) * 7, 50 + Math.sin(k) * 7, 2, 2, '#1a1a1e'); } R(c, 260, 41, 2, 9, '#1a1a1e');
+    // pôster de anime inventado (SAMURAI DO CACAU, citado pelo Heyber): pôr do sol, linhas de velocidade, herói de faixa vermelha e espada
+    { const X = 342, Y = 16;
+      R(c, X, Y, 30, 42, '#0a0a10'); const ceu = ['#22124a', '#2e1658', '#3e1a62', '#561e68', '#76266a', '#9a3264', '#c44a52', '#e8743a', '#f29a3a'];
+      for (let y = 0; y < 32; y++) R(c, X + 1, Y + 1 + y, 28, 1, ceu[Math.min(ceu.length - 1, Math.floor(y / 3.6))]);
+      for (let y = 0; y < 9; y++) { const w = Math.round(Math.sqrt(Math.max(0, 1 - ((y - 8) / 8) ** 2)) * 8); R(c, X + 15 - w, Y + 24 + y, w * 2, 1, y % 3 === 1 ? '#f2a03a' : '#ffd86a'); }
+      for (const [x0, y0, n] of [[3, 6, 7], [24, 4, 6], [4, 20, 5], [25, 18, 5], [2, 13, 4], [26, 11, 3]]) for (let k = 0; k < n; k++) R(c, X + x0 + (x0 < 15 ? k : -k), Y + y0 + k, 1, 1, '#f2e6ff');
+      for (let k = 0; k < 24; k++) R(c, X + 4 + k, Y + 30 - k, 1, 1, k < 5 ? '#c0392b' : k < 6 ? '#e8c24a' : '#dce4f0'); // espada atravessada
+      R(c, X + 9, Y + 23, 13, 10, '#1c1c34'); R(c, X + 7, Y + 26, 17, 7, '#24244a'); R(c, X + 13, Y + 23, 5, 3, '#f2c8a0'); R(c, X + 14, Y + 26, 3, 5, '#c0392b'); // ombros, pescoço e gola
+      R(c, X + 10, Y + 12, 11, 11, '#f2c8a0'); R(c, X + 10, Y + 20, 11, 3, '#e0a882'); R(c, X + 10, Y + 12, 11, 2, '#d83a3a'); R(c, X + 21, Y + 13, 4, 1, '#d83a3a'); R(c, X + 22, Y + 14, 3, 1, '#a82a2a'); // rosto e faixa
+      for (const [x, y, w, h] of [[9, 6, 13, 6], [8, 8, 2, 6], [21, 8, 2, 5], [11, 4, 2, 2], [15, 3, 2, 3], [19, 4, 2, 2], [7, 7, 2, 2], [22, 6, 2, 2]]) R(c, X + x, Y + y, w, h, '#14142a'); // cabelo espetado
+      for (const ex of [11, 17]) { R(c, X + ex, Y + 15, 3, 4, '#ffffff'); R(c, X + ex + 1, Y + 16, 2, 3, '#3a2ad8'); R(c, X + ex + 1, Y + 16, 1, 1, '#ffffff'); R(c, X + ex, Y + 14, 3, 1, '#14142a'); }
+      R(c, X + 14, Y + 20, 3, 1, '#8a3a3a'); R(c, X + 1, Y + 33, 28, 8, '#0c0c18'); R(c, X + 1, Y + 33, 28, 1, '#e8c24a');
+    }
     // ring light com celular no tripé
     for (const dx of [-6, 0, 6]) for (let k = 0; k < 64; k++) R(c, 262 + dx * k / 64, 154 + k, 1, 1, '#2a2f3e'); R(c, 261, 124, 2, 32, '#2a2f3e');
     // espuma acústica atrás do Heyber
@@ -262,6 +285,7 @@
     const pisca = hsh(Math.floor(t * 7)) > .06 ? 1 : .35;
     textoNeon(ctx, 'SEM WI-FI,', 792, 132, '#ff5ae0', 16, pisca); textoNeon(ctx, 'SEM RESENHA', 792, 166, '#3ae8ff', 16, pisca);
     ctx.font = '8px Pixel, monospace'; ctx.textAlign = 'center'; ctx.fillStyle = '#1a1a1e'; ctx.fillText('JÁ TENTOU', 522, 128); ctx.fillText('REINICIAR?', 522, 140);
+    ctx.font = '6px Pixel, monospace'; ctx.textAlign = 'center'; ctx.fillStyle = '#ffd86a'; ctx.fillText('SAMURAI', 714, 106); ctx.fillText('DO CACAU', 714, 114);
     ctx.fillStyle = '#eafff2'; ctx.fillText('SAÍDA', 76, 220);
     ctx.fillStyle = '#3a6ad0'; ctx.fillText('REDE DO COLÉGIO', 334, 176);
     ctx.fillStyle = '#5a4a30'; ctx.fillText('CABOS', 452, 216);
@@ -303,7 +327,7 @@
     { slot: 'gpu', prompt: 'Agora o slot grandão: qual peça deixa o jogo liso e bonito?', choices: ['PLACA DE VÍDEO', 'ROTEADOR', 'TECLADO'], answer: 0 },
     { slot: 'fonte', prompt: 'Falta energia pra tudo isso! O que vai lá embaixo do gabinete?', choices: ['HEADSET', 'FONTE', 'MICROFONE'], answer: 1 }
   ];
-  const ACERTOS = ['ENCAIXOU! Clique perfeito.', 'Isso! Tá montando igual profissional.', 'Boa! Mais uma peça no lugar.', 'Certinho! Nem precisou de manual.'];
+  const ACERTOS = ['ENCAIXOU! Clique perfeito.', 'Isso! Subiu de nível igual protagonista de anime.', 'Boa! Mais uma peça no lugar.', 'Certinho! Nem precisou de manual.'];
   const ERROS = ['Heyber: kkkk errou, parça! Essa peça nem cabe aí. ', 'Heyber: aí o PC dá tela azul! Tenta outra. ', 'Heyber: quase! Olha o formato do encaixe. '];
   const LIGA = 2.2;
   function criar(options = {}) { return { kind: 'ti', options, time: 0, done: false, success: false, cancelled: false, score: 0, correct: 0, attempts: 0, erros: 0, phase: 'question', phaseTime: 0, cooldown: 0, feedback: '', feedbackGood: true, selected: null, encaixe: -1, encT: 0 }; }

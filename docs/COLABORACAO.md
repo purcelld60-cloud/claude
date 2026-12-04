@@ -693,3 +693,10 @@ Escreva sempre no fim, com data, quem é e o que fez ou vai fazer.
     comida tem o seu desenho (`comidaPx`) e o Igor foi redesenhado pixel por pixel no visual da campanha, em camadas RLE
     (`IGOR_PX`, paleta `IGOR_PAL`/`IGOR_BRAVO`), com cabeça encostada nos ombros, colete, crachá, barriga e braço que estica.
   - Versão `fliperama.js?v=jogos1` e `fliperama.css?v=jogos1`, cache `v4.5.6-jogos1`.
+- **2026-12-04 · Claude:** **Conversa do Heyber sobre anime e PC gamer** (`sala-ti.js`).
+  - Apresentação, volta, fim do desafio e as 12 conversas depois do PC montado agora falam de anime (dublado ou legendado,
+    episódio de enchimento, vilão que chora no flashback, golpe que leva três episódios) e de PC gamer (RGB, water cooler,
+    placa de vídeo, 144 quadros, três monitores). Os animes citados são inventados para o jogo: Samurai do Cacau,
+    Mecha Jegue Zero e Shinobi do Sertão.
+  - Pôster novo na parede da sala, em pixel: SAMURAI DO CACAU (herói de faixa vermelha, espada e pôr do sol).
+  - Versão `sala-ti.js?v=anime1`, cache `v4.5.6-anime1`.
