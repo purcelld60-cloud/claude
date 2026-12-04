@@ -707,4 +707,7 @@ Escreva sempre no fim, com data, quem é e o que fez ou vai fazer.
   - APK: usa o app Android que o próprio O-reeis já tem (`android/`: GameActivity, manifesto e ícone), dentro de um projeto
     Gradle mínimo em `.github/cma1-android`. O workflow só tira `package` e `uses-sdk` do manifesto (o Gradle novo pega do
     `build.gradle.kts`). Assinado com a chave de debug, como o APK do Da Roça.
+  - IPA no `macos-15-intel` (o `macos-15` e o `macos-14` ficaram presos na fila). O `scripts/verificar-ipa.py` do O-reeis
+    chamava `lipo -verify_arch arm64 <arquivo>`, que o lipo recusa (o arquivo vem antes); o workflow corrige só a cópia
+    do runner. Primeira pré-release completa: `cma1-b5` (IPA, APK, instalador e portátil).
   - Publica tudo numa pré-release `cma1-b<número>`. O código de fora só roda em trabalhos sem permissão de escrita.
