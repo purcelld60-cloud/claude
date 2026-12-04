@@ -48,6 +48,17 @@ jobs:
           node-version: '22'
       - name: Versões das ferramentas
         run: xcodebuild -version && node -v && npm -v
+      - name: Corrigir a ordem dos argumentos do lipo na verificação
+        # o lipo quer o arquivo ANTES de -verify_arch; do jeito original ele recusa e o build para no fim
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('scripts/verificar-ipa.py'); s = p.read_text()
+          velho = '["lipo", "-verify_arch", "arm64", str(Path(tmp) / executable)]'
+          novo = '["lipo", str(Path(tmp) / executable), "-verify_arch", "arm64"]'
+          if velho in s: p.write_text(s.replace(velho, novo)); print('lipo corrigido')
+          else: print('linha do lipo não encontrada (talvez já corrigida no O-reeis)')
+          PY
       - name: Compilar para iPhone e iPad e verificar o IPA (script do próprio repositório)
         run: bash scripts/ipa-sem-assinatura.sh
       - uses: actions/upload-artifact@v4
