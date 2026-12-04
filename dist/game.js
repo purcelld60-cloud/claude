@@ -21,6 +21,7 @@
   let reeisPhase='idle',reeisPhaseTimer=0,reeisX=0,reeisY=FLOOR,reeisFacing=1,reeisFireTimer=0;
   let sandbox=null;
   let audioCutsceneSerial=0,ollyanEncounter=null,ollyanRetryGrace=0;
+  let parkedCar=null;
   let room=null,arena=null,cutscene=null,cutsceneCallback=null,minions=[],minionKills=[],lastSafeX=230,tauntCooldown=0;
   let items={pencil:0,eraser:0,clip:0},collected=[],weapon=0,training=null,activity=null,activityCallback=null,seenBossIntros=[],comboStep=0,comboWindow=0,bossHintCooldown=0,marcoTrapTriggered=false;
   const baseBonus=()=>({...{maxHP:100,maxGas:100,damageMultiplier:1,moveSpeed:280,dashCooldown:1.1,projectileTier:0},...(window.Progression?.bonuses?.()||{})});
@@ -200,7 +201,7 @@
     const left=keyHeld('left')||touch.left,right=keyHeld('right')||touch.right,up=keyHeld('up')||touch.up,down=keyHeld('down')||touch.down,jump=keyHeld('jump')||touch.jump;
     const sensitivity=window.ControlSettings?.getSensitivity?.()||1,dir=((right?1:0)-(left?1:0))||joystick.x,targetVX=dir*(vehicle?420:bonus().moveSpeed),accel=(dir?(vehicle?1600:player.ground?1800:1150):(player.ground?2200:950))*sensitivity;
     if(dashTimer>0){player.vx=dashDir*600;afterimages.push({x:player.x,y:player.y,facing:player.facing,life:.2});}else player.vx+=clamp(targetVX-player.vx,-accel*dt,accel*dt);if(Math.abs(player.vx)<.1)player.vx=0;if(dir&&dashTimer<=0)player.facing=Math.sign(dir);player.anim+=Math.abs(player.vx)*dt/18.3;
-    if(vehicle&&player.gas>0){player.vy=jump||up?-190:down?180:joystick.y?joystick.y*190:Math.sin(time*2)*7;player.gas=Math.max(0,player.gas-dt*(dir||jump||up?8:3));if(!player.gas){vehicle=false;toast('Acabou o gás! Aguarde a recarga no chão.');}if(Math.random()<.4)fx(player.x-player.facing*45,player.y-12,'#c1db7b',1,25);}
+    if(vehicle&&player.gas>0){player.vy=jump||up?-190:down?180:joystick.y?joystick.y*190:Math.sin(time*2)*7;player.gas=Math.max(0,player.gas-dt*(dir||jump||up?8:3));if(!player.gas){parkVehicle();toast('Acabou o gás! Aguarde a recarga no chão.');}if(Math.random()<.4)fx(player.x-player.facing*45,player.y-12,'#c1db7b',1,25);}
     else{if(jump&&!prevJump&&player.ground){player.vy=duelo?.estrada?-405:-365;player.ground=false;beep(320,.06,'triangle');}if(jump&&!duelo?.estrada&&!player.ground&&player.gas>0){/* Flight adds lift without clipping the stronger initial jump impulse. */if(player.vy>-235)player.vy=Math.max(-235,player.vy-1050*dt);player.gas=Math.max(0,player.gas-17*dt);if(Math.random()<.35)fx(player.x,player.y+3,'#bed970',1,50);}player.vy+=850*dt;}
     prevJump=!!jump;const oldY=player.y,wasGrounded=player.ground,bounds=arena?.bounds||[25,WORLD-25];player.x=clamp(player.x+player.vx*dt,bounds[0],bounds[1]);player.y+=player.vy*dt;player.ground=false;
     if(terreno)terreno.pousar(duelo,player,oldY,hurt);
@@ -223,7 +224,7 @@
   function beep(freq=440,dur=.09,type='square',volume=.025){if(!sound)return;volume*=window.DarocaAudio?.sfx?.()??1;if(volume<=.0005)return;safe(()=>{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();audioCtx.resume();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.setValueAtTime(freq,audioCtx.currentTime);o.frequency.exponentialRampToValueAtTime(Math.max(35,freq*.5),audioCtx.currentTime+dur);g.gain.setValueAtTime(volume,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur);});}
   function fx(x,y,color,count=10,power=90){const amount=Math.min(12,Math.max(0,Math.round(count*.5)),Math.max(0,96-particles.length));for(let i=0;i<amount;i++)particles.push({x,y,vx:rand(-power,power),vy:rand(-power,power*.35),life:rand(.18,.48),max:.48,color,size:rand(2,4)});}
   function floating(x,y,text,color='#fff4d1'){damageTexts.push({x,y,text,color,life:1.2});}
-  function save(){if(!started||sandbox)return;safe(()=>localStorage.setItem(SAVE,JSON.stringify({q,scene,hp:player.hp,papers:player.papers,items,collected,weapon,minionKills,seenBossIntros,position:{x:!room&&!arena?player.x:lastSafeX,scene},progression:window.Progression?.serialize?.(),run:window.CampaignRun?.serialize?.(),campaignVersion:3.9,version:1})));updateContinue();}
+  function save(){if(!started||sandbox)return;safe(()=>localStorage.setItem(SAVE,JSON.stringify({q,scene,parkedCar:vehicle&&!ollyanEncounter?carParkingSpot():parkedCar,hp:player.hp,papers:player.papers,items,collected,weapon,minionKills,seenBossIntros,position:{x:!room&&!arena?player.x:lastSafeX,scene},progression:window.Progression?.serialize?.(),run:window.CampaignRun?.serialize?.(),campaignVersion:3.9,version:1})));updateContinue();}
   function load(){return safe(()=>{const a=JSON.parse(localStorage.getItem(SAVE));return a&&a.version===1&&a.q?a:null;});}
   let menuLookQuest=load()?.q;
   function getJaglionStatus(){
@@ -461,7 +462,7 @@
     if(id==='mota'){say([{name:n.name,text:q.mota?'Bora repetir? O gol nunca fecha e treino dá XP. Mira, escolhe a força e chuta!':'Sou Gabriel Mota, profissional da resenha e do futebol da escola. Faz 3 gols em 5 chutes pra aprender o dash!'},'Vale gol de peido?',{name:n.name,text:'Hoje só vale bola! Aperta E ou CHUTAR pra travar a mira, de novo pra força. O goleiro se mexe: capricha!'}],()=>startActivity('football'));return;}
     if(id==='lucas'){
       if(!q.carMissionAccepted)say([{name:n.name,text:'Nikolas levou o bolo... e o carro a gás do seu pai está quebrado! Preciso da ventoinha, do cano e da vela.'},'Roubaram o bolo e ainda caiu a manutenção no meu colo?',{name:n.name,text:'As três peças estão espalhadas nas plataformas da roça. Parkour primeiro, vingança depois. Traz tudo aqui que eu conserto!'}],()=>{q.carMissionAccepted=true;toast('Colete as 3 peças pelas plataformas da roça e volte ao Lucas.');});
-      else if(!q.lucas&&q.carParts.length>=3)say([{name:n.name,text:'Ventoinha, cano e vela! Agora sim. *aperta um parafuso, assopra outro* O carro do seu pai voltou!'},'Vruuum! É a mistura de oficina com feijão.',{name:n.name,text:'V entra no carro e abre as rotas. Conheça Mota no campo e os professores na escola antes de enfrentar os chefões!'}],()=>{q.lucas=true;awardXP(250,'quest-repair-car');toast('Carro a gás consertado! V para entrar e escolher uma rota.');});
+      else if(!q.lucas&&q.carParts.length>=3)say([{name:n.name,text:'Ventoinha, cano e vela! Agora sim. *aperta um parafuso, assopra outro* O carro do seu pai voltou!'},'Vruuum! É a mistura de oficina com feijão.',{name:n.name,text:'O carro está na trilha à direita. Chegue perto e aperte V para entrar e escolher a rota. Conheça Mota no campo e os professores na escola antes de enfrentar os chefões!'}],()=>{q.lucas=true;awardXP(250,'quest-repair-car');toast('Carro a gás consertado! Vá até ele para entrar e escolher uma rota.');});
       else say([{name:n.name,text:q.lucas?(q.nikolas?'O bolo voltou! A receita é chocolate e amizade. Sapo é só meu apelido!':'O carro está pronto. Mota ensina o dash no campo; os professores têm missões na escola.'):`Já achou ${q.carParts.length}/3 peças. Procura nas plataformas da roça, inclusive lá no fim!`}]);return;
     }
     if(id==='kaua'){if(!q.kaua)say([{name:n.name,text:kauaVoice+' Lápis, borracha e clipe viram armas! 3 materiais criam o Lançador de régua; mais 5 fazem o Canhão de estojo.'},'Oficina de armas ou papelaria?',{name:n.name,text:'Os dois! Coleta os materiais brilhantes e volta aqui. As papaias ganham poderes na aula do Miqueias!'}],()=>{q.kaua=true;toast('Kauã: 3 materiais para arma1; outros5 para arma2.');});else craft();return;}
@@ -477,7 +478,13 @@
     window.CampaignVfx?.reset?.();
     if(sandbox)exitSandbox();
     resetBivolt();ollyanEncounter=null;ollyanRetryGrace=0;started=true;playing=true;paused=false;won=false;defeated=false;chapterEnded=false;show('chapterEndScreen',false);activeBoss=null;respawnCheckpoint=null;routeTransition=null;room=null;arena=null;cutscene=null;cutsceneCallback=null;lastSafeX=230;tauntCooldown=0;dashTimer=0;dashCooldown=0;reeisPhase='idle';show('startScreen',false);show('pauseScreen',false);show('victoryScreen',false);show('defeatScreen',false);show('dialogBox',false);dialog=null;training=null;activity=null;activityCallback=null;comboStep=0;comboWindow=0;releaseInputs();
-    const data=continuing?load():null;if(data)window.CampaignRun?.restore?.(data.run,{mode:window.Difficulty?.getMode?.()||'normal',legacy:!data.run,completed:!!data.q?.nikolas});else window.CampaignRun?.start?.();q=data?{...emptyQuest(),...data.q}:emptyQuest();q.carParts=Array.isArray(q.carParts)?q.carParts:[];q.notebooks=Array.isArray(q.notebooks)?q.notebooks:[];q.bivoltParts=Array.isArray(q.bivoltParts)?q.bivoltParts:[];q.bivoltCharges=clamp(Math.floor(Number(q.bivoltCharges)||0),0,9);q.npcVisits=q.npcVisits&&typeof q.npcVisits==='object'&&!Array.isArray(q.npcVisits)?{...q.npcVisits}:{};for(const id of Object.keys(q.npcVisits)){const count=Number(q.npcVisits[id]);q.npcVisits[id]=Number.isFinite(count)?clamp(Math.floor(count),0,1000000):0;}window.Progression?.restore?.(data?.progression);seenBossIntros=Array.isArray(data?.seenBossIntros)?data.seenBossIntros:[];items={pencil:0,eraser:0,clip:0};if(data?.items)for(const k of Object.keys(items))items[k]=clamp(Math.floor(Number(data.items[k])||0),0,999);collected=Array.isArray(data?.collected)?data.collected.filter(x=>typeof x==='string'):[];minionKills=Array.isArray(data?.minionKills)?data.minionKills.filter(x=>typeof x==='string'):[];weapon=clamp(Math.floor(Number(data?.weapon)||0),0,2);player=basePlayer();scene=data?(window.LugaresC1?.tem?.(Number(data.scene))?Number(data.scene):clamp(data.scene,0,scenes.length-1)):0;if(scene===3&&!q.trained)scene=2;player.hp=data?Math.min(bonus().maxHP,Math.max(55,data.hp||100)):bonus().maxHP;player.papers=data?Math.max(15,data.papers||30):30;vehicle=false;camera=0;reeisCooldown=0;reeisTimer=0;attackCooldown=0;fartCooldown=0;killCount=0;populate();if(data?.position?.scene===scene){const savedX=Number(data.position.x);const px=clamp(Number.isFinite(savedX)?savedX:230,30,WORLD-30);player.x=px;player.y=FLOOR;player.vy=0;lastSafeX=player.x;camera=clamp(player.x-W*.36,0,WORLD-W);}updateUI();save();canvas.focus();
+    const data=continuing?load():null;if(data)window.CampaignRun?.restore?.(data.run,{mode:window.Difficulty?.getMode?.()||'normal',legacy:!data.run,completed:!!data.q?.nikolas});else window.CampaignRun?.start?.();q=data?{...emptyQuest(),...data.q}:emptyQuest();q.carParts=Array.isArray(q.carParts)?q.carParts:[];q.notebooks=Array.isArray(q.notebooks)?q.notebooks:[];q.bivoltParts=Array.isArray(q.bivoltParts)?q.bivoltParts:[];q.bivoltCharges=clamp(Math.floor(Number(q.bivoltCharges)||0),0,9);q.npcVisits=q.npcVisits&&typeof q.npcVisits==='object'&&!Array.isArray(q.npcVisits)?{...q.npcVisits}:{};for(const id of Object.keys(q.npcVisits)){const count=Number(q.npcVisits[id]);q.npcVisits[id]=Number.isFinite(count)?clamp(Math.floor(count),0,1000000):0;}window.Progression?.restore?.(data?.progression);seenBossIntros=Array.isArray(data?.seenBossIntros)?data.seenBossIntros:[];items={pencil:0,eraser:0,clip:0};if(data?.items)for(const k of Object.keys(items))items[k]=clamp(Math.floor(Number(data.items[k])||0),0,999);collected=Array.isArray(data?.collected)?data.collected.filter(x=>typeof x==='string'):[];minionKills=Array.isArray(data?.minionKills)?data.minionKills.filter(x=>typeof x==='string'):[];weapon=clamp(Math.floor(Number(data?.weapon)||0),0,2);player=basePlayer();scene=data?(window.LugaresC1?.tem?.(Number(data.scene))?Number(data.scene):clamp(data.scene,0,scenes.length-1)):0;if(scene===3&&!q.trained)scene=2;player.hp=data?Math.min(bonus().maxHP,Math.max(55,data.hp||100)):bonus().maxHP;player.papers=data?Math.max(15,data.papers||30):30;vehicle=false;camera=0;reeisCooldown=0;reeisTimer=0;attackCooldown=0;fartCooldown=0;killCount=0;populate();if(data?.position?.scene===scene){const savedX=Number(data.position.x);const px=clamp(Number.isFinite(savedX)?savedX:230,30,WORLD-30);player.x=px;player.y=FLOOR;player.vy=0;lastSafeX=player.x;camera=clamp(player.x-W*.36,0,WORLD-W);}
+    // Saves antigos recebem um carro acessível na fase onde foram retomados.
+    const savedCar=data?.parkedCar;
+    parkedCar=savedCar?.scene===scene&&Number.isFinite(savedCar.x)&&Number.isFinite(savedCar.y)
+      ? {scene,x:clamp(savedCar.x,25,WORLD-25),y:clamp(savedCar.y,95,FLOOR),facing:savedCar.facing<0?-1:1}
+      : carParkingSpot(scene===0?1040:player.x,FLOOR,1);
+    updateUI();save();canvas.focus();
     if(!continuing)startCutscene('intro',()=>{toast('A aventura começou! Encontre Lucas à direita.');openSwiftGuide();});
     else if(q.nikolas&&!q.celebrationSeen)beginCelebration();
     else if(q.nikolas&&(!q.jorgeSeen||q.jorgeStarted))beginPostCelebration();
@@ -499,7 +506,10 @@
   function pause(){window.CampaignRun?.setActive?.(false);releaseInputs();if(!started||won||defeated||chapterEnded)return;paused=true;show('pauseScreen',true);updateUI();save();}
   function resume(){releaseInputs();if(sandbox?.result){toast('Escolha TENTAR DE NOVO ou VOLTAR À CAMPANHA.');show('pauseScreen',true);return;}if(chapterEnded)return;paused=false;show('pauseScreen',false);canvas.focus();updateUI();}
   function reset(){safe(()=>localStorage.removeItem(SAVE));q=emptyQuest();start(false);}
-  function action(a){if(inputCaptured||window.Arena?.isOpen?.())return;if((scene>=12||window.C2Luta?.skin)&&window.CampanhaPoderes){if(window.CampanhaPoderes.sairam().includes(a))return;if(a==='poder1'||a==='poder2'){window.CampanhaPoderes.acionarNoJogo?.(a==='poder1'?0:1);return;}}else if(a==='poder1'||a==='poder2')return;if(a==='interact'){interact();return;}if(!started||paused||dialog||won||defeated||room||cutscene||routeTransition)return;if(a==='bivolt'){activateBivolt();return;}if(ollyanEncounter){if(['paper','fart','dash'].includes(a))window.OllyanEncounter.attack(ollyanEncounter,a);else if(a==='vehicle')toast('E ou FALAR faz o carro voltar ao baile.');updateUI();return;}if(a==='activity'){submitActivity();return;}if(activity)return;if(a==='train'){submitTraining();return;}if(training?.active)return;if(a==='dash'){dash();return;}if(a==='taunt'){taunt();return;}if(a==='paper')paperAttack();if(a==='fart')fartAttack();if(a==='reeis')summon();if(a==='vehicle')toggleVehicle();}
+  function usesCampaign2Controls(){
+    return !!window.C2Luta?.skin || (scene>=12 && !window.LugaresC1?.tem?.(scene));
+  }
+  function action(a){if(inputCaptured||window.Arena?.isOpen?.())return;if(usesCampaign2Controls()&&window.CampanhaPoderes){if(window.CampanhaPoderes.sairam().includes(a))return;if(a==='poder1'||a==='poder2'){window.CampanhaPoderes.acionarNoJogo?.(a==='poder1'?0:1);return;}}else if(a==='poder1'||a==='poder2')return;if(a==='interact'){interact();return;}if(!started||paused||dialog||won||defeated||room||cutscene||routeTransition)return;if(a==='bivolt'){activateBivolt();return;}if(ollyanEncounter){if(['paper','fart','dash'].includes(a))window.OllyanEncounter.attack(ollyanEncounter,a);else if(a==='vehicle')toast('E ou FALAR faz o carro voltar ao baile.');updateUI();return;}if(a==='activity'){submitActivity();return;}if(activity)return;if(a==='train'){submitTraining();return;}if(training?.active)return;if(a==='dash'){dash();return;}if(a==='taunt'){taunt();return;}if(a==='paper')paperAttack();if(a==='fart')fartAttack();if(a==='reeis')summon();if(a==='vehicle')toggleVehicle();}
   function craft(){
     if(!started||paused||dialog||training?.active||activity||won||defeated||room||cutscene||routeTransition)return false;
     if(scene!==0||Math.abs(player.x-npcInfo.kaua.x)>110){toast('Procure Kauã na roça para fabricar uma arma com materiais escolares.');return false;}
@@ -521,7 +531,7 @@
     if(!window.Activities?.create){toast('Minigame indisponível. Recarregue a atualização.');return false;}
     if(kind==='football'&&scene!==7)return false;if(kind==='quiz'&&room?.id!=='miqueias')return false;
     if(kind==='dinner'&&(scene!==npcInfo.amanda.scene||closestNPC()?.[0]!=='amanda'))return false;
-    releaseInputs();vehicle=false;activity=window.Activities.create(kind,{level:levelState().level,trained:q.trained,dating:q.amandaDating});activityCallback=kind;updateUI();return true;
+    releaseInputs();parkVehicle();activity=window.Activities.create(kind,{level:levelState().level,trained:q.trained,dating:q.amandaDating});activityCallback=kind;updateUI();return true;
   }
   function submitActivity(value){if(!activity||paused||dialog||cutscene)return false;const result=window.Activities.submit(activity,value);if(activity?.done)finishActivity();else updateUI();return result;}
   function finishActivity(){
@@ -545,7 +555,7 @@
   function setTrainingZone(){const widths=[.30,.26,.22],starts=[.34,.49,.24];training.zoneStart=starts[training.round-1];training.zoneEnd=training.zoneStart+widths[training.round-1];training.speed=.64+(training.round-1)*.14;}
   function startTraining(){
     if(scene!==2)return;
-    q.training=true;vehicle=false;releaseInputs();player.vx=0;player.vy=0;player.y=FLOOR;player.ground=true;player.facing=1;
+    q.training=true;parkVehicle();releaseInputs();player.vx=0;player.vy=0;player.y=FLOOR;player.ground=true;player.facing=1;
     training={active:true,round:1,hits:0,totalHits:0,score:0,combo:0,bestCombo:0,misses:0,marker:0,direction:1,cooldown:.35,zoneStart:.34,zoneEnd:.64,speed:.64,feedback:'ESPERE O MARCADOR ENTRAR NO VERDE',feedbackGood:true};
     setTrainingZone();updateUI();save();toast('Treino: E, Espaço ou ACERTAR no verde. Você pode errar e tentar de novo!');
   }
@@ -627,7 +637,51 @@
   }
   function dash(){if(!started||paused||dialog||won||defeated||room||cutscene||activity||training?.active||routeTransition)return false;if(!q.mota&&!q.trained){toast('Vença o futebol do Mota para aprender o dash!');return false;}if(vehicle){toast('Estacione o carro com V para usar o dash.');return false;}if(dashCooldown>0)return false;dashDir=(keyHeld('left')||touch.left||joystick.x<-.15)?-1:(keyHeld('right')||touch.right||joystick.x>.15)?1:player.facing;window.CampaignVfx?.emit?.('dash',{x:player.x,y:player.y-3,dir:dashDir});dashTimer=.2;dashCooldown=bonus().dashCooldown;player.facing=dashDir;player.vx=dashDir*600;player.inv=Math.max(player.inv,.18);fx(player.x,player.y-22,'#c0dfb8',18,130);beep(310,.08,'sawtooth');return true;}
   function setJoystick(x,y){if(inputCaptured||window.Arena?.isOpen?.()||!started||paused||dialog||defeated||cutscene||activity||room&&room.phase!=='inside'||arena&&arena.phase!=='active'||training?.active||routeTransition){joystick={x:0,y:0};return;}joystick=window.ControlSettings?.transformJoystick(x,y)||{x:clamp(Number(x)||0,-1,1),y:clamp(Number(y)||0,-1,1)};}
-  function toggleVehicle(){if(ollyanEncounter)return false;if(scene===11&&!vehicle&&player.x>(window.BaileGalpao?.PORTA??760)-70){toast('Dentro do galpão não dá pra ligar o carro. Volte até a porta.');return;}if(room||cutscene||arena){toast('Saia da sala ou da arena para entrar no carro.');return;}if(!q.lucas){toast('Fale com Lucas para recuperar as chaves do carro a gás do seu pai.');return;}if(activeBoss){toast('O chefe não deixa você entrar no carro! Vença ou recue primeiro.');return;}vehicle=!vehicle;releaseInputs();player.vy=0;toast(vehicle?'Carro a gás do seu pai ligado! Escolha uma rota ou dirija com o joystick.':'Carro a gás estacionado.');beep(vehicle?160:90,.2,'sawtooth');if(vehicle)requestRoutePicker('entered-car');}
+  function carParkingSpot(x=player.x,y=player.y,facing=player.facing){
+    const door=scene===11?(window.BaileGalpao?.PORTA??760)-70:window.LugaresC1?.porta?.(scene);
+    x=Math.min(x,door??(WORLD-25));
+    let ground=FLOOR;
+    for(const [left,top,width] of scenePlatforms()){
+      if(x>=left&&x<=left+width&&top>=y-3)ground=Math.min(ground,top);
+    }
+    return {scene,x,y:ground,facing};
+  }
+  function nearParkedCar(){
+    return parkedCar?.scene===scene&&Math.abs(player.x-parkedCar.x)<=90
+      &&Math.abs(player.y-parkedCar.y)<=65;
+  }
+  function parkVehicle(){
+    if(!vehicle)return;
+    parkedCar=carParkingSpot();
+    vehicle=false;
+    player.vx=0;
+    player.vy=0;
+    save();
+  }
+  function toggleVehicle(){
+    if(ollyanEncounter||room||cutscene||arena||activeBoss)return false;
+    if(!q.lucas){toast('Fale com Lucas para recuperar as chaves do carro a gás do seu pai.');return false;}
+    if(vehicle){
+      parkVehicle();
+      releaseInputs();
+      toast('Carro a gás estacionado.');
+      beep(90,.2,'sawtooth');
+      return true;
+    }
+    if(!nearParkedCar()){toast('Chegue perto do carro estacionado para entrar.');return false;}
+    releaseInputs();
+    player.x=parkedCar.x;
+    player.y=parkedCar.y;
+    player.facing=parkedCar.facing;
+    player.vx=0;
+    player.vy=0;
+    dashTimer=0;
+    vehicle=true;
+    toast('Carro a gás ligado! Escolha uma rota ou dirija com o joystick.');
+    beep(160,.2,'sawtooth');
+    requestRoutePicker('entered-car');
+    return true;
+  }
   function damageEnemy(e,n,element){
     if(e.hp<=0||e.state==='underground'||e.conquista?.estado==='phaseChange'||e.damageLock>0||dialog||won||defeated||room||cutscene||arena&&arena.phase!=='active')return;if(!activeBoss&&Math.abs(player.x-e.x)>390)return;if(!activeBoss&&!engageBoss(e))return;if(activeBoss!==e)return;
     e.damageLock=.14;const exposed=e.state==='recover';n=Math.max(1,Math.round(n*(exposed?(e.type==='marco'&&e.phase>1?.9:1):bossProfile(e).armor)));e.hp-=n;window.SceneLife?.impact?.(e.x-player.facing*14,e.y-(e.type==='giant'?80:40),element==='electric'?'#a9e7f4':element==='fire'?'#f4ad60':'#ffd27a',n,-player.facing);shake=Math.max(shake,Math.min(4,1+n/14));epicFreeze(n>=18?.085:exposed?.06:.04);e.hit=.15;window.CampaignVfx?.emit?.('hit',{x:e.x,y:e.y-(e.type==='giant'?80:e.type==='igor'?45*igorScale(e):e.type==='nikolas'&&e.phase>=2?nikolasBounds(e).centerY:32),dir:player.facing,element,damage:n,kind:e.type});if(element==='fire')e.burn=3;if(element==='electric'){if(exposed&&e.conquista)e.conquista.dur+=.08;e.stateTimer+=exposed?.08:0;fx(e.x,e.y-55,'#a8e9ff',12,100);}fx(e.x,e.y-32,e.type==='nikolas'?'#a6d05d':'#e9ae68',8,90);floating(e.x,e.y-85,'−'+n);beep(220,.06);
@@ -689,7 +743,7 @@
     won=true;save();return startCutscene('celebration',finishCelebration);
   }
   function win(){
-    q.nikolas=true;won=true;vehicle=false;window.CampaignRun?.finish?.();save();
+    q.nikolas=true;won=true;parkVehicle();window.CampaignRun?.finish?.();save();
     say([{name:'Nikolas Arroganti',text:'Meu catarro... minha força... e eu nem provei a cobertura!'},
       {name:'Nikolas Arroganti',text:'Anao da roça poudi pra que jogar a bola na mavie po seu arroganthi'},
       {name:'Da Roça',text:'O bolo é do Lucas e da turma. Aprende a pedir um pedaço, Nikolas!'},
@@ -843,12 +897,12 @@
     if(player.ground&&player.hp<bonus().maxHP&&!activeBoss&&!arena)player.hp=Math.min(bonus().maxHP,player.hp+dt*2.5);
     if(!terrenoConquista())camera=clamp(player.x-W*.36,0,WORLD-W);
     nearNPC=closestNPC()?.[0]||null;
-    for(const p of pickups)if(!p.taken&&Math.hypot(player.x-p.x,player.y-23-p.y)<40){p.taken=true;if(p.type==='repair'){if(!q.carParts.includes(p.id))q.carParts.push(p.id);floating(p.x,p.y-25,'PEÇA '+q.carParts.length+'/3','#e7e7a8');awardXP(45,'part-'+p.id);toast('Peça do carro: '+q.carParts.length+'/3. Volte ao Lucas quando completar!');save();}else if(p.type==='notebook'){if(!q.notebooks.includes(p.id))q.notebooks.push(p.id);floating(p.x,p.y-25,'CADERNO '+q.notebooks.length+'/3','#a6dfee');awardXP(30,'notebook-'+p.id);save();}else if(p.type==='gas'){player.gas=Math.min(bonus().maxGas,player.gas+32);floating(p.x,p.y-18,'+GÁS','#c6ee85');}else if(itemNames[p.type]){items[p.type]++;collected.push(p.id);floating(p.x,p.y-18,'+1 '+itemNames[p.type].toUpperCase(),'#b9ddf4');save();}else{player.papers=Math.min(30,player.papers+8);floating(p.x,p.y-18,'+8 PAPÉIS');}beep(720,.08,'triangle');fx(p.x,p.y,'#f1d180',8,60);}
+    for(const p of pickups)if(!p.taken&&Math.hypot(player.x-p.x,player.y-23-p.y)<40){p.taken=true;if(p.type==='repair'){if(!q.carParts.includes(p.id))q.carParts.push(p.id);floating(p.x,p.y-25,'PEÇA '+q.carParts.length+'/3','#e7e7a8');awardXP(45,'part-'+p.id);toast('Peça do carro: '+q.carParts.length+'/3. Volte ao Lucas quando completar!');save();}else if(p.type==='notebook'){if(!q.notebooks.includes(p.id))q.notebooks.push(p.id);floating(p.x,p.y-25,'CADERNO '+q.notebooks.length+'/3','#a6dfee');awardXP(30,'notebook-'+p.id);save();}else if(p.type==='gas'){player.gas=Math.min(bonus().maxGas,player.gas+32);floating(p.x,p.y-18,'ÁGUA COM GÁS','#a6e6ff');}else if(itemNames[p.type]){items[p.type]++;collected.push(p.id);floating(p.x,p.y-18,'+1 '+itemNames[p.type].toUpperCase(),'#b9ddf4');save();}else{player.papers=Math.min(30,player.papers+8);floating(p.x,p.y-18,'+8 PAPÉIS');}beep(720,.08,'triangle');fx(p.x,p.y,'#f1d180',8,60);}
     const toolPick=window.LugaresC1?.coletar?.(q,player,scene);if(toolPick){toast(toolPick.message);floating(player.x,player.y-85,'FERRAMENTAS '+toolPick.count+'/3','#ffd27a');beep(830,.08,'triangle');save();updateUI();}
     const fardaPick=window.MissaoFarda?.coletar?.(q,player,scene);if(fardaPick){toast(fardaPick.message);floating(player.x,player.y-85,'FARDA '+fardaPick.count+'/3','#a8d4ff');beep(830,.08,'triangle');save();updateUI();}
     const bivoltPick=window.BivoltQuest?.collect?.(q,player,scene);if(bivoltPick?.collected){toast(bivoltPick.message);floating(player.x,player.y-85,'BIVOLT '+bivoltPick.count+'/3','#f7d984');beep(830,.08,'triangle');save();updateUI();}
-    if(scene===11){window.BaileGalpao?.sincronizar?.({telhado:!!(q.ollyan||q.ollyanTeto)});const porta=(window.BaileGalpao?.PORTA??760)-70;if(vehicle&&!ollyanEncounter&&player.x>porta){player.x=porta;player.vx=0;vehicle=false;toast('O carro a gás fica na porta do galpão. No baile, só a pé!');}}
-    {const pl=window.LugaresC1?.porta?.(scene);if(pl!=null&&vehicle&&player.x>pl){player.x=pl;player.vx=0;vehicle=false;toast('O carro fica na porta. Lá dentro, só a pé!');}}
+    if(scene===11){window.BaileGalpao?.sincronizar?.({telhado:!!(q.ollyan||q.ollyanTeto)});const porta=(window.BaileGalpao?.PORTA??760)-70;if(vehicle&&!ollyanEncounter&&player.x>porta){player.x=porta;parkVehicle();toast('O carro a gás fica na porta do galpão. No baile, só a pé!');}}
+    {const pl=window.LugaresC1?.porta?.(scene);if(pl!=null&&vehicle&&player.x>pl){player.x=pl;parkVehicle();toast('O carro fica na porta. Lá dentro, só a pé!');}}
     if(scene===11&&!q.ollyan&&ollyanRetryGrace<=0&&Math.abs(player.x-(window.BaileWorld?.getNPC?.().x||3260))<145&&q.lucas){beginOllyanEncounter();return;}
     updateMinions(dt);updateSarueTraps();updateEnemies(dt);updateShots(dt);updateHazards(dt);updateReeis(dt);updateEffects(dt);if(vehicle&&routeEdgeCooldown<=0&&(player.x<38||player.x>WORLD-38)){routeEdgeCooldown=2;requestRoutePicker('world-edge');}
     saveTimer+=dt;if(saveTimer>8){saveTimer=0;save();}uiTimer+=dt;if(uiTimer>.12){uiTimer=0;updateUI();}
@@ -1029,7 +1083,7 @@
       e.phaseHP=window.ConquistaCombate.barras(c2.tema,Math.round(e.hp*c2.vida));
       e.phaseCount=e.phaseHP.length;e.hp=e.max=e.baseMax=e.phaseMaxHp=e.phaseHP[0];
     }
-    activeBoss=e;vehicle=false;epic.intro={age:0,name:nomeBoss(e.type)||'Chefe',level:bossProfile(e).level||1,color:e.type==='nikolas'?'#a6d05d':e.type==='menezes'?'#efbfd3':e.type==='giant'?'#f0a35b':'#e9b45c',slammed:false};releaseInputs();player.inv=Math.max(player.inv,.85);respawnCheckpoint={scene,x:Math.max(180,e.homeX-400),boss:e.type};makeArena(e);
+    parkVehicle();activeBoss=e;epic.intro={age:0,name:nomeBoss(e.type)||'Chefe',level:bossProfile(e).level||1,color:e.type==='nikolas'?'#a6d05d':e.type==='menezes'?'#efbfd3':e.type==='giant'?'#f0a35b':'#e9b45c',slammed:false};releaseInputs();player.inv=Math.max(player.inv,.85);respawnCheckpoint={scene,x:Math.max(180,e.homeX-400),boss:e.type};makeArena(e);
     if(c2&&e.type===c2.kit){
       e.conquista=window.ConquistaCombate.criar(c2.tema,e.x,FLOOR,...arena.bounds,window.Difficulty?.getSettings?.(e.difficultyMode),bossProfile(e).recovery);
       // A cutscene da Conquista já apresentou o vilão. Deixe o primeiro aviso à vista.
@@ -1201,7 +1255,7 @@
   }
   function defeat(){
     if(sandbox){finishSandbox('defeated');return;}
-    resetBivolt();ollyanEncounter=null;defeated=true;vehicle=false;minions=minions.filter(m=>!m.summoned);releaseInputs();reeisPhase='idle';reeisTimer=0;shots=[];hazards=[];
+    resetBivolt();ollyanEncounter=null;defeated=true;parkVehicle();minions=minions.filter(m=>!m.summoned);releaseInputs();reeisPhase='idle';reeisTimer=0;shots=[];hazards=[];
     if(activeBoss){activeBoss.hp=activeBoss.max;activeBoss.x=activeBoss.homeX;bossDefaults(activeBoss);marcoTrapTriggered=false;}activeBoss=null;player.hp=0;player.y=FLOOR;show('defeatScreen',true);save();updateUI();beep(70,.3,'sawtooth');
   }
   function respawn(){if(!defeated)return false;window.CampaignVfx?.reset?.();resetBivolt();ollyanEncounter=null;ollyanRetryGrace=3;marcoTrapTriggered=false;defeated=false;arena=null;room=null;resetWorldSize();show('defeatScreen',false);releaseInputs();player.hp=bonus().maxHP;player.gas=bonus().maxGas;player.papers=30;player.x=respawnCheckpoint?.scene===scene?respawnCheckpoint.x:230;player.y=FLOOR;player.vy=0;player.ground=true;player.inv=1;camera=clamp(player.x-W*.36,0,WORLD-W);for(const e of enemies)if(e.hp>0){e.hp=e.max;e.x=e.homeX;bossDefaults(e);}toast('Nova tentativa: observe o aviso, use dash e ataque na recuperação do chefe.');updateUI();save();return true;}
@@ -1270,8 +1324,38 @@
   // Itens que dá para pegar (papel, gás, materiais, peças e cadernos de missão). Na qualidade ALTA são
   // desenhados depois do shader, para não ganharem brilho, relevo nem contorno de luz.
   let pickupsLater=false;
+  const sparklingWaterSprite=[
+    '...######...',
+    '...#ccHc#...',
+    '...#cccc#...',
+    '....#bb#....',
+    '...#bbbb#...',
+    '..#bbHbbb#..',
+    '.#bLbbbhbb#.',
+    '.#bLbbbhhb#.',
+    '.#cccccccc#.',
+    '.#bLbbbhhb#.',
+    '.#bLbbbhhb#.',
+    '.#cccccccc#.',
+    '.#bLbbbhhb#.',
+    '.#bLbbbhbb#.',
+    '.#bbbbbbbb#.',
+    '.##########.'
+  ];
+  const sparklingWaterColors={'#':'#122332',c:'#155c91',b:'#349bc0',L:'#80d0e6',h:'#c2e6ed',H:'#f0ffff'};
+  function drawSparklingWater(ctx,x,y){
+    const left=Math.round(x)-12,top=Math.round(y)-16;
+    sparklingWaterSprite.forEach((row,iy)=>{
+      for(let ix=0;ix<row.length;ix++){
+        const color=sparklingWaterColors[row[ix]];
+        if(!color)continue;
+        ctx.fillStyle=color;
+        ctx.fillRect(left+ix*2,top+iy*2,2,2);
+      }
+    });
+  }
   function drawPickupsNow(ctx){
-    for(const p of pickups)if(!p.taken){const yy=p.y+Math.sin(time*3+p.t)*4;ctx.fillStyle='#172e2540';ctx.beginPath();ctx.ellipse(p.x,p.y+22,13,4,0,0,7);ctx.fill();if(p.type==='repair'||p.type==='notebook'){ctx.fillStyle=p.type==='repair'?'#e9ca74':'#6ca7c5';ctx.fillRect(p.x-11,yy-14,22,26);ctx.strokeStyle='#f8f1b6';ctx.lineWidth=2;ctx.strokeRect(p.x-12,yy-15,24,28);ctx.fillStyle='#203c3d';ctx.fillRect(p.x-6,yy-7,12,3);ctx.fillRect(p.x-6,yy,8,3);}else if(itemNames[p.type]){if(window.Art?.drawMaterial)Art.drawMaterial(ctx,p.x,yy,p.type);else{ctx.fillStyle=p.type==='pencil'?'#edce6f':p.type==='eraser'?'#eb9eae':'#b7d1dc';ctx.fillRect(p.x-7,yy-10,p.type==='pencil'?6:15,20);ctx.strokeStyle='#f6eac2';ctx.strokeRect(p.x-10,yy-13,22,26);}}else if(p.type==='gas'){ctx.fillStyle='#d5ed9a';ctx.fillRect(p.x-8,yy-11,16,22);ctx.fillStyle='#4e775b';ctx.fillRect(p.x-4,yy-15,8,5);ctx.fillStyle='#678a45';ctx.fillRect(p.x-3,yy-6,6,11);}else{ctx.fillStyle='#fff1cc';ctx.fillRect(p.x-8,yy-10,17,20);ctx.fillStyle='#c6bc9e';ctx.fillRect(p.x-4,yy-5,10,2);ctx.fillRect(p.x-4,yy,8,2);}}
+    for(const p of pickups)if(!p.taken){const yy=p.y+Math.sin(time*3+p.t)*4;ctx.fillStyle='#172e2540';ctx.beginPath();ctx.ellipse(p.x,p.y+22,13,4,0,0,7);ctx.fill();if(p.type==='repair'||p.type==='notebook'){ctx.fillStyle=p.type==='repair'?'#e9ca74':'#6ca7c5';ctx.fillRect(p.x-11,yy-14,22,26);ctx.strokeStyle='#f8f1b6';ctx.lineWidth=2;ctx.strokeRect(p.x-12,yy-15,24,28);ctx.fillStyle='#203c3d';ctx.fillRect(p.x-6,yy-7,12,3);ctx.fillRect(p.x-6,yy,8,3);}else if(itemNames[p.type]){if(window.Art?.drawMaterial)Art.drawMaterial(ctx,p.x,yy,p.type);else{ctx.fillStyle=p.type==='pencil'?'#edce6f':p.type==='eraser'?'#eb9eae':'#b7d1dc';ctx.fillRect(p.x-7,yy-10,p.type==='pencil'?6:15,20);ctx.strokeStyle='#f6eac2';ctx.strokeRect(p.x-10,yy-13,22,26);}}else if(p.type==='gas'){drawSparklingWater(ctx,p.x,yy);}else{ctx.fillStyle='#fff1cc';ctx.fillRect(p.x-8,yy-10,17,20);ctx.fillStyle='#c6bc9e';ctx.fillRect(p.x-4,yy-5,10,2);ctx.fillRect(p.x-4,yy,8,2);}}
   }
   function draw(){
     ctx.save();ctx.clearRect(0,0,W,H);if(ollyanEncounter){window.OllyanEncounter.draw(ctx,ollyanEncounter,{hud:false});window.FxPixel?.desenhar?.(ctx,{dono:'ollyan',camada:'front',mundo:false,tempo:time,atualizar:true});if(ollyanEncounter.stage==='fight'){drawBivoltAura(ctx,ollyanEncounter.player.x,ollyanEncounter.player.y);pill('[E] VOLTAR AO BAILE',W-113,H-25,'#ded6be');}ctx.restore();return;}if(cutscene){window.Cinematics.draw(ctx,cutscene);ctx.restore();return;}if(activity){window.Activities.draw(ctx,activity);ctx.restore();return;}if(room){drawRoomFrame();ctx.restore();return;}if(shake>0)ctx.translate(Math.round(rand(-shake,shake)),Math.round(rand(-shake*.4,shake*.4)));
@@ -1295,7 +1379,16 @@
     if(scene===1)drawSchoolWatch();
     if(window.Graphics?.isShader?.())pickupsLater=true;else drawPickupsNow(ctx);
     for(const [id,n] of Object.entries(npcInfo))if(n.scene===scene&&Math.abs(n.x-camera-W/2)<W/2+180&&npcAvailable(id)){sprite(id,n.x,FLOOR,{facing:id==='ravid'?1:-1,frame:time,moving:false,grounded:true,talking:id==='ravid'||!!dialog&&[n.name,n.name.split(' ·')[0]].includes(dialog.lines[dialog.index]?.name),injured:id==='ravile'&&!q.arthur,helping:id==='aica'&&!q.arthur,expressive:id==='arthur',smoking:id==='dede',smoke:id==='dede'});if(id==='swift'){pill('Irmão de Clara',n.x,FLOOR-112,nearNPC===id?'#ffe19b':'#e0d7ba');pill('Swift',n.x,FLOOR-96,'#e0d7ba');}else pill(n.name,n.x,FLOOR-100,nearNPC===id?'#ffe19b':'#e0d7ba');if(nearNPC===id&&started&&!dialog)pill('[E] conversar',n.x,FLOOR-134,'#b8e5a4');}
-    if(scene===0&&window.Art?.drawVehicle)Art.drawVehicle(ctx,1040,FLOOR-5,time);
+    if(!vehicle&&!arena&&parkedCar?.scene===scene&&window.Art?.drawVehicle){
+      ctx.save();
+      ctx.translate(Math.round(parkedCar.x),0);
+      ctx.scale(parkedCar.facing,1);
+      Art.drawVehicle(ctx,0,parkedCar.y-10,0,true);
+      ctx.restore();
+      if(q.lucas&&nearParkedCar()&&!dialog){
+        pill('[V] Entrar no carro',parkedCar.x,parkedCar.y-72,'#cfe5a7');
+      }
+    }
     drawMinions();window.FavelaCasas?.portas?.(ctx,scene,time);for(const d of window.WorldData?.doors||[])if(d.scene===scene&&Math.abs(player.x-d.x)<110&&Math.abs(player.y-FLOOR)<80)pill(vehicle?'[V] estacionar para entrar':'[E] '+d.label,d.x,FLOOR-125,'#f3d89e');
     }
     for(const trap of window.WorldData?.sarueTraps||[])if(trap.scene===scene&&(!arena||arena.type==='marco')&&window.Art?.drawSarueTrap)Art.drawSarueTrap(ctx,trap.x,FLOOR,time,marcoTrapTriggered);
@@ -1347,7 +1440,7 @@
     drawEpicScreen();
     ctx.restore();
   }
-  function frame(now){window.CampanhaPoderes?.controles?.(scene>=12||!!window.C2Luta?.skin); /* Campanha 2: só os botões básicos + PODER 1 e 2 */if(window.Fliperama?.isOpen?.()||window.Campanha2?.aberto?.()){last=now;window.CampaignRun?.tick?.(now,false);requestAnimationFrame(frame);return;} /* com a Campanha 2 aberta, a principal não desenha por trás */if(window.DAROCA_ROBLOX&&!started&&$('startScreen')&&!$('startScreen').hidden){last=now;requestAnimationFrame(frame);return;} /* Roblox: a tela inicial cobre tudo; não desenha o mundo escondido atrás dela (custava ~1 s por quadro) */const challenge=window.WorldLife?.getStatus?.();const counting=started&&!sandbox&&!won&&!chapterEnded&&!defeated&&!document.hidden&&!window.Arena?.isOpen?.()&&(!paused||challenge?.open&&challenge.stage==='live');window.CampaignRun?.tick?.(now,counting);if(counting&&!cutscene&&!window.SwiftGuide?.isOpen?.())window.CampaignRun?.confirmInitialMode?.();const dt=Math.min(.035,(now-last)/1000);last=now;if(hitStop>0&&started&&!cutscene&&!paused&&!dialog){hitStop=Math.max(0,hitStop-dt);}else{hitStop=0;update(dt);if(started&&!cutscene&&!room&&!activity&&!ollyanEncounter)window.SceneLife?.update?.(dt,{scene,player,camera,time,vehicle,arena:!!arena,dashing:dashTimer>0});if(started&&!cutscene&&!room&&!activity&&!ollyanEncounter&&!arena)window.HdMaps?.touch?.(scene,player.x,player.y,player.vx,player.vy);if(!terrenoConquista())window.Interact?.update?.(dt,{scene,player,camera,time,arena:!!arena,arenaType:arena?.type,homeX:arena?.homeX,room:!!room,shots,enemies,minions,dashing:dashTimer>0});if(activeBoss&&!activeBoss.conquista)window.BossFx?.update?.(dt,{boss:activeBoss,player});}updateEpic(dt);pickupsLater=false;draw();const shaded=window.Graphics?.isShader?.()&&window.Shader?.apply?.(ctx.canvas,{scene,camera,time,outdoor:started&&!cutscene&&!room&&!activity&&!ollyanEncounter&&!arena&&[0,1,3,4,5,7,9].includes(scene)});if(pickupsLater&&!(routeTransition&&!routeTransition.chegada)){const g=(shaded&&window.Shader?.items?.())||ctx;g.save();g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;g.translate(-Math.round(camera),0);try{drawPickupsNow(g);}finally{g.restore();}}requestAnimationFrame(frame);}
+  function frame(now){window.CampanhaPoderes?.controles?.(usesCampaign2Controls()); /* Campanha 2: só os botões básicos + PODER 1 e 2 */if(window.Fliperama?.isOpen?.()||window.Campanha2?.aberto?.()){last=now;window.CampaignRun?.tick?.(now,false);requestAnimationFrame(frame);return;} /* com a Campanha 2 aberta, a principal não desenha por trás */if(window.DAROCA_ROBLOX&&!started&&$('startScreen')&&!$('startScreen').hidden){last=now;requestAnimationFrame(frame);return;} /* Roblox: a tela inicial cobre tudo; não desenha o mundo escondido atrás dela (custava ~1 s por quadro) */const challenge=window.WorldLife?.getStatus?.();const counting=started&&!sandbox&&!won&&!chapterEnded&&!defeated&&!document.hidden&&!window.Arena?.isOpen?.()&&(!paused||challenge?.open&&challenge.stage==='live');window.CampaignRun?.tick?.(now,counting);if(counting&&!cutscene&&!window.SwiftGuide?.isOpen?.())window.CampaignRun?.confirmInitialMode?.();const dt=Math.min(.035,(now-last)/1000);last=now;if(hitStop>0&&started&&!cutscene&&!paused&&!dialog){hitStop=Math.max(0,hitStop-dt);}else{hitStop=0;update(dt);if(started&&!cutscene&&!room&&!activity&&!ollyanEncounter)window.SceneLife?.update?.(dt,{scene,player,camera,time,vehicle,arena:!!arena,dashing:dashTimer>0});if(started&&!cutscene&&!room&&!activity&&!ollyanEncounter&&!arena)window.HdMaps?.touch?.(scene,player.x,player.y,player.vx,player.vy);if(!terrenoConquista())window.Interact?.update?.(dt,{scene,player,camera,time,arena:!!arena,arenaType:arena?.type,homeX:arena?.homeX,room:!!room,shots,enemies,minions,dashing:dashTimer>0});if(activeBoss&&!activeBoss.conquista)window.BossFx?.update?.(dt,{boss:activeBoss,player});}updateEpic(dt);pickupsLater=false;draw();const shaded=window.Graphics?.isShader?.()&&window.Shader?.apply?.(ctx.canvas,{scene,camera,time,outdoor:started&&!cutscene&&!room&&!activity&&!ollyanEncounter&&!arena&&[0,1,3,4,5,7,9].includes(scene)});if(pickupsLater&&!(routeTransition&&!routeTransition.chegada)){const g=(shaded&&window.Shader?.items?.())||ctx;g.save();g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;g.translate(-Math.round(camera),0);try{drawPickupsNow(g);}finally{g.restore();}}requestAnimationFrame(frame);}
   createBivoltControl();
   const editableTarget=target=>!!(target?.isContentEditable||target?.closest?.('input,textarea,select,[contenteditable=""],[contenteditable="true"],[role="textbox"]'));
   const visibleKeyboardButton=target=>{const button=target?.closest?.('button,a');return button&&!button.closest('[hidden],[inert]')&&button.getClientRects().length&&getComputedStyle(button).visibility!=='hidden'?button:null;};
@@ -1459,7 +1552,7 @@
   function startSandboxBoss(type){
     if(!Object.hasOwn(sandboxScenes,type)||!sandboxUnlocked())return false;
     if(!sandbox&&(dialog||cutscene||activeBoss||arena||room||routeTransition||activity||training?.active||ollyanEncounter||bivoltStatus().active)){toast('Termine a cena, conversa ou confronto antes de abrir a revanche.');return false;}
-    if(!sandbox){window.CampaignRun?.setSuspended?.(true);sandbox={type,result:null,snapshot:copyState({difficultyMode:window.Difficulty?.getMode?.()||'normal',started,playing,paused,won,defeated,chapterEnded,scene,camera,player,q,items,collected,weapon,minionKills,seenBossIntros,killCount,lastSafeX,respawnCheckpoint,vehicle,enemies,minions,pickups,targets,progression:window.Progression?.serialize?.(),reeisCooldown,dashCooldown,attackCooldown,fartCooldown})};}
+    if(!sandbox){window.CampaignRun?.setSuspended?.(true);sandbox={type,result:null,snapshot:copyState({difficultyMode:window.Difficulty?.getMode?.()||'normal',started,playing,paused,won,defeated,chapterEnded,scene,camera,player,q,items,collected,weapon,minionKills,seenBossIntros,killCount,lastSafeX,respawnCheckpoint,vehicle,parkedCar,enemies,minions,pickups,targets,progression:window.Progression?.serialize?.(),reeisCooldown,dashCooldown,attackCooldown,fartCooldown})};}
     const snapshot=sandbox.snapshot;sandbox.type=type;sandbox.result=null;sandbox.difficultyMode=window.Difficulty?.getMode?.()||'normal';
     const saved=!snapshot.started?load():null;q=copyState({...emptyQuest(),...(saved?.q||snapshot.q)});window.Progression?.restore?.(saved?.progression||snapshot.progression);weapon=saved?.weapon??snapshot.weapon;items=copyState(saved?.items||snapshot.items);collected=copyState(saved?.collected||snapshot.collected);
     for(const flag of ['lucas','mota','almiro','miqueias','reeis','marco','giant','menezes','trained','training','freddy','patioAccepted','amandaDating'])q[flag]=true;
@@ -1474,7 +1567,7 @@
   function exitSandbox(){
     if(!sandbox)return false;const prior=sandbox.snapshot;releaseInputs();sandbox=null;ollyanEncounter=null;arena=null;activeBoss=null;room=null;dialog=null;dialogCallback=null;cutscene=null;cutsceneCallback=null;activity=null;training=null;routeTransition=null;resetBivolt();
     window.CampaignRun?.setSuspended?.(false);window.Difficulty?.setMode?.(prior.difficultyMode||'normal');
-    ({started,playing,paused,won,defeated,chapterEnded,scene,camera,player,q,items,collected,weapon,minionKills,seenBossIntros,killCount,lastSafeX,respawnCheckpoint,vehicle,enemies,minions,pickups,targets,reeisCooldown,dashCooldown,attackCooldown,fartCooldown}=prior);window.Progression?.restore?.(prior.progression);resetWorldSize();shots=[];hazards=[];particles=[];damageTexts=[];afterimages=[];reeisPhase='idle';reeisTimer=0;
+    ({started,playing,paused,won,defeated,chapterEnded,scene,camera,player,q,items,collected,weapon,minionKills,seenBossIntros,killCount,lastSafeX,respawnCheckpoint,vehicle,parkedCar,enemies,minions,pickups,targets,reeisCooldown,dashCooldown,attackCooldown,fartCooldown}=prior);window.Progression?.restore?.(prior.progression);resetWorldSize();shots=[];hazards=[];particles=[];damageTexts=[];afterimages=[];reeisPhase='idle';reeisTimer=0;
     for(const id of ['victoryScreen','defeatScreen','dialogBox','dialogControls','cinematicOverlay','activityOverlay','trainingAction'])show(id,false);show('startScreen',!started);show('pauseScreen',started&&paused&&!chapterEnded);updateUI();updateContinue();emitGameEvent('sandbox-change',null);if(started&&!paused&&!chapterEnded)canvas.focus();return true;
   }
   window.Game={soundOn:()=>sound,setSoundEnabled,getJaglionStatus,openSwiftGuide,startSandboxBoss,retrySandboxBoss,exitSandbox,activateBivolt,beginOllyanEncounter,retreatOllyan,advanceDialogue:nextDialog,closeDialogue,getDialogueView,getAudioState,getBossStatus,continueExploring,replayEpilogue,returnToMenu,getViewTarget:()=>({y:ollyanEncounter?.player?.y??player.y,vehicle:vehicle||!!ollyanEncounter}),getDialogueAnchor,submitActivity,cancelActivity,spendStat,routeReason,advanceCutscene,skipCutscene,replayIntro,enterRoom,exitRoom,retreatBoss,setJoystick,dash,respawn,releaseInputs,start,travel,pause,resume,reset,submitTraining,cancelTraining,taunt,craft,getState:()=>({run:window.CampaignRun?.getState?.()||null,sandbox:sandbox?{type:sandbox.type,result:sandbox.result,difficultyMode:sandbox.difficultyMode}:null,bivolt:{...bivoltStatus()},ollyan:ollyanEncounter?{...window.OllyanEncounter.getStatus(ollyanEncounter),player:{...ollyanEncounter.player}}:null,started,playing,paused,won,chapterEnded,scene,camera,nearBoss:closestBoss()?{type:closestBoss().type,name:nomeBoss(closestBoss().type),...bossAccess(closestBoss())}:null,q:{...q},player:{...player},enemies:enemies.map(e=>({...e})),targets:targets.map(t=>({...t})),dialog:dialog?{...dialog}:null,items:{...items},materialCount:materialCount(),collected:[...collected],weapon,weaponName:weaponNames[weapon],progression:levelState(),comboStep,seenBossIntros:[...seenBossIntros],activity:activity?{...activity}:null,training:training?{...training}:null,shots:shots.map(s=>({...s})),vehicle,reeisTimer,reeisCooldown,reeisPhase,reeisX,reeisPhaseTimer,joystick:{...joystick},dashTimer,dashCooldown,activeBoss:activeBoss?.type||null,defeated,routeTransition:routeTransition?{...routeTransition}:null,hazards:hazards.map(h=>({...h})),worldWidth:WORLD,room:room?{...room}:null,arena:arena?{...arena}:null,cutscene:cutscene?{...cutscene}:null,minions:minions.map(m=>({...m})),minionKills:[...minionKills],touchActions:Object.keys(touch).filter(a=>touch[a]),activePointers:[...activePointers].map(([pointerId,p])=>({pointerId,action:p.action,pointerType:p.pointerType}))})};

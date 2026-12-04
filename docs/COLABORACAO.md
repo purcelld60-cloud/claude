@@ -465,3 +465,5 @@ Escreva sempre no fim, com data, quem é e o que fez ou vai fazer.
       redesenhada no carregamento.
   - **Resultado em Lua 5.3:** a tela-inicial carrega em 0,02 s (antes 0,21 s) e o logo fica pronto em ~20 quadros.
   - O cliente avisa no Output qualquer módulo que leve mais de 0,5 s para carregar.
+
+- **2026-12-03 · Codex:** Na branch `chatgpt/carro-estacionado-acude`, corrigi o botão do carro nos cenários extras da Campanha 1. O carro fica estacionado no cenário e sua posição vai para o save. A entrada exige proximidade, e o coletável agora se chama Água com gás e tem uma garrafa azul em pixel art.
