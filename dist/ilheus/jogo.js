@@ -451,15 +451,24 @@
   const podeViajar = () => (S.flags.mapa || S.flags.zerou) && !fase?.arena && !hazard?.ativo;
   function pausar(v) {
     if (morto) return; pausado = v; keys.clear(); box.querySelector('.pausa')?.remove(); if (!v) return;
-    painelHtml(`<h2>PAUSA · ILHÉUS</h2><p><b>${R0().nome}</b> — ${R0().obj || ''}</p><button type="button" data-a="voltar">▶ CONTINUAR</button><button type="button" data-a="mapa">MAPA${podeViajar() ? ' E VIAGEM' : ''}</button><button type="button" data-a="quadro">QUADRO DE PISTAS (${S.pistas.length}/30)</button><button type="button" data-a="missoes">MISSÕES</button><button type="button" data-a="poderes">PODERES</button><button type="button" data-a="som">SOM: ${som ? 'LIGADO' : 'DESLIGADO'}</button><button type="button" data-a="sair">SALVAR E SAIR</button>`, (a) => {
+    painelHtml(`<h2>PAUSA · ILHÉUS</h2><p><b>${R0().nome}</b> — ${R0().obj || ''}</p><button type="button" data-a="voltar">▶ CONTINUAR</button><button type="button" data-a="mapa">MAPA${podeViajar() ? ' E VIAGEM' : ''}</button><button type="button" data-a="quadro">QUADRO DE PISTAS (${S.pistas.length}/30)</button><button type="button" data-a="missoes">MISSÕES</button><button type="button" data-a="opcoes">⚙ OPÇÕES</button><button type="button" data-a="poderes">PODERES</button><button type="button" data-a="som">SOM: ${som ? 'LIGADO' : 'DESLIGADO'}</button><button type="button" data-a="sair">SALVAR E SAIR</button>`, (a) => {
       if (a === 'voltar') pausar(false);
       if (a === 'som') { som = !som; window.__somCutscene = som; musica(som ? 'ilheus' : null); pausar(true); }
       if (a === 'sair') { salvar(); fechar(); }
       if (a === 'mapa') { pausado = false; modo = { tipo: 'mapa', cursor: cenaId }; }
       if (a === 'quadro') { pausado = false; modo = { tipo: 'quadro', i: Math.max(0, S.pistas.length - 1) }; }
       if (a === 'poderes') painelHtml(`<h2>PODERES DE ILHÉUS</h2>${Object.entries(PODERES).map(([id, p]) => `<p style="color:${S.poderes.includes(id) ? p.cor : '#7a6a5a'}"><b>${S.poderes.includes(id) ? p.nome : '???'}</b><br>${S.poderes.includes(id) ? p.dica + ' <i>(de ' + p.de + ')</i>' : 'Ainda não liberado.'}</p>`).join('')}<p>Tecla U (ou o botão PODER) usa · Tecla I troca</p><button type="button" data-a="ok">◀ VOLTAR</button>`, () => pausar(true));
+      if (a === 'opcoes') opcoes();
       if (a === 'missoes') painelHtml(`<h2>MISSÕES</h2><p><b>Principal:</b> ${R0().obj}</p><p><b>Chefes vencidos:</b> ${S.vencidos.length}/25</p><p><b>Quadro de investigação:</b> ${S.pistas.length}/30 pistas</p><p><b>O sorriso que vigia:</b> fotografe o mascote em 10 lugares (${S.fotos.length}/10) — prêmio: +20 de vida máxima</p><p><b>O caderno do pai:</b> ache as 6 páginas perdidas (${S.paginas.length}/6) — prêmio: +20 de vida máxima</p><p><b>Poderes:</b> ${S.poderes.length}/7 · <b>Minigames:</b> fale com quem tem um pedido (Dona Zezé, Netinho, Duda, Tainá, Mestre Arraia, Mecânico Arlindo)</p><button type="button" data-a="ok">◀ VOLTAR</button>`, () => pausar(true));
     });
+  }
+
+  // opções: as mesmas da campanha 2 (qualidade e mudar os botões de lugar; o layout dos botões é o mesmo salvo da campanha 2)
+  function opcoes() {
+    const GX = window.Graphics;
+    painelHtml(`<h2>OPÇÕES</h2>${GX ? `<button type="button" data-a="qualidade">QUALIDADE: ${GX.label()}</button>` : ''}${box.querySelector('.c3-c1-shell') ? '<button type="button" data-a="botoes">MUDAR BOTÕES DE LUGAR</button>' : ''}<button type="button" data-a="voltar">◀ VOLTAR</button><p>A/D ou setas andam · ESPAÇO pula · E fala e usa · J papel · K peido · L dash · U usa o poder · I troca · ESC pausa (as teclas mudadas nos controles da campanha 1 valem aqui)</p>`, (a) => {
+      if (a === 'voltar') { pausar(true); return; } if (a === 'qualidade') { GX?.toggle?.(); sfx('plim'); opcoes(); return; }
+      if (a === 'botoes') { pausado = true; box.classList.add('editando'); window.CampanhaBotoes?.editar?.(box.querySelector('.tela'), () => { box.classList.remove('editando'); opcoes(); }); } });
   }
 
   /* =====================================================================
@@ -625,7 +634,7 @@
     if (id === 'escudo') { Q(2, 0, 7, 10, '#e8b030'); Q(3, 1, 1, 8, '#c88a20'); Q(6, 1, 1, 8, '#c88a20'); Q(4, 10, 3, 2, '#e8b030'); }
     if (id === 'chinelo') { Q(2, 0, 6, 11, '#ff6ab8'); Q(3, 1, 4, 9, '#ff9ad0'); Q(4, 2, 2, 4, '#2a6ab8'); }
     if (id === 'arraia') { Q(0, 4, 11, 3, '#8ae07a'); Q(3, 2, 5, 7, '#6ac05a'); Q(9, 6, 2, 5, '#8ae07a'); } }
-  function desenharHud() {
+  function hudProprio() {
     R(14, 12, 236, 44, '#1c1408cc'); R(16, 14, 232, 40, '#3a2818cc'); px(c, 'DA ROCA', 24, 19, '#ffe9b0', { s: 2, align: 'left' });
     R(24, 32, 150, 9, '#1a0e0a'); R(25, 33, 148 * clamp(P.hp / P.max, 0, 1), 7, P.hp < 30 ? (Math.sin(t * 10) > 0 ? '#ff5a4a' : '#c42a1a') : '#e8433a'); R(25, 33, 148 * clamp(P.hp / P.max, 0, 1), 2, '#ff9a8a');
     R(24, 44, 150, 6, '#1a0e0a'); R(25, 45, 148 * P.gas / 100, 4, '#8ad05a'); px(c, Math.ceil(P.hp) + '', 182, 33, '#ffffff', { s: 2, align: 'left' });
@@ -634,11 +643,18 @@
     else px(c, '?', 282, 28, '#7a6a5a', { s: 3 });
     // contador de pistas (o quadro)
     R(14, 60, 120, 18, '#1c1408cc'); R(18, 64, 8, 10, '#f4efe0'); R(20, 66, 4, 1, '#c42a1a'); px(c, `PISTAS ${S.pistas.length}/30`, 32, 65, '#ffe9b0', { align: 'left' });
+  }
+  function hudPoderC1() { // com a barra da campanha 1 em cima: só o poder equipado, embaixo dela (no celular ele já está no botão PODER)
+    if (toque || grosso) return; const id = S.poderes[S.poder % Math.max(1, S.poderes.length)], y = 70; R(14, y, 48, 44, '#1c1408cc'); R(16, y + 2, 44, 40, '#3a2818cc');
+    if (id) { icone(id, 27, y + 9, 2); const cd = P.semPoder > 0 ? 1 : P.cd.poder / PODERES[id].recarga; if (cd > 0) R(16, y + 2, 44, 40 * cd, P.semPoder > 0 ? 'rgba(120,0,0,.6)' : 'rgba(0,0,0,.6)'); px(c, 'U', 38, y + 34, cd > 0 ? '#8a7a6a' : PODERES[id].cor, { s: 1 }); if (S.poderes.length > 1) px(c, 'I TROCA', 38, y + 46, '#c8b898'); }
+    else px(c, '?', 38, y + 16, '#7a6a5a', { s: 3 }); }
+  function desenharHud() {
+    if (topo) hudPoderC1(); else hudProprio();
     const f = fase; if (f?.K && (f.arena || f.B.fugindo) && !f.vencido) { const B = f.B, w = 520, x = (W - w) / 2, y = H - 54; R(x - 4, y - 18, w + 8, 40, '#1c1408dd'); px(c, f.K.nome, x, y - 13, '#ffe9b0', { s: 2, align: 'left' }); px(c, B.fugindo ? 'FUGINDO! ALCANCE ELE!' : f.K.titulo, x + w, y - 12, B.fugindo ? '#ff8a5a' : '#c8a878', { s: 1, align: 'right' });
       R(x, y, w, 12, '#1a0e0a'); R(x + 1, y + 1, (w - 2) * clamp(B.hp / B.max, 0, 1), 10, f.K.cor); R(x + 1, y + 1, (w - 2) * clamp(B.hp / B.max, 0, 1), 3, 'rgba(255,255,255,.35)'); if (B.escudo) R(x + 1, y + 1, w - 2, 10, 'rgba(120,220,255,.35)');
       for (let i = 0; i < f.barras.length; i++) R(x + i * 14, y + 15, 10, 4, i < f.barras.length - B.barra ? '#ffd24a' : '#3a2a1a');
       if ((B.st === 'recupera' || B.stun > 0) && !B.escudo && f.arena) px(c, 'AGORA! A GUARDA ABRIU!', W / 2, y - 30, Math.sin(t * 10) > 0 ? '#ffe24a' : '#ffffff', { s: 2 }); }
-    avisos.forEach((a, i) => { a.t += 1 / 60; const al = clamp(Math.min(a.t * 4, (2.6 - a.t) * 2), 0, 1); if (al <= 0) return; c.globalAlpha = al; const w = a.txt.length * 8 + 24; R(W / 2 - w / 2, 92 + i * 30, w, 24, '#1c1408dd'); px(c, a.txt, W / 2, 99 + i * 30, '#ffe9b0', { s: 2 }); c.globalAlpha = 1; });
+    avisos.forEach((a, i) => { a.t += 1 / 60; const al = clamp(Math.min(a.t * 4, (2.6 - a.t) * 2), 0, 1); if (al <= 0) return; c.globalAlpha = al; const w = a.txt.length * 8 + 24; const ay = topo ? 150 : 92; R(W / 2 - w / 2, ay + i * 30, w, 24, '#1c1408dd'); px(c, a.txt, W / 2, ay + 7 + i * 30, '#ffe9b0', { s: 2 }); c.globalAlpha = 1; });
     avisos = avisos.filter((a) => a.t < 2.6);
     if (cartaz) { cartaz.t += 1 / 60; const a = clamp(Math.min(cartaz.t * 3, (4 - cartaz.t) * 2), 0, 1); if (a > 0) { c.globalAlpha = a; R(0, 196, W, 70, 'rgba(10,8,6,.8)'); R(0, 196, W, 3, '#e8c24c'); R(0, 263, W, 3, '#e8c24c'); px(c, cartaz.titulo, W / 2, 210, '#ffe9b0', { s: 4, sombra: '#000' }); c.globalAlpha = 1; } if (cartaz.t > 4) cartaz = null; }
     if (flashT > 0) { c.fillStyle = `rgba(255,255,255,${flashT * 2})`; c.fillRect(0, 0, W, H); }
@@ -696,7 +712,7 @@
     if (comShader) { const ic = safe(() => window.Shader?.items?.(), null); if (ic) { c = ic; c.imageSmoothingEnabled = false; } }
     try { if (dlg) desenharDlg(); desenharHud(); if (banner) desenharBanner(dt);
       if (fadeT > 0) { c.fillStyle = `rgba(0,0,0,${Math.min(1, fadeT * 1.4)})`; c.fillRect(0, 0, W, H); } } finally { c = c0; }
-    atualizarToque();
+    atualizarToque(); if (topo) { topoAtualizar(); poderesC1(); }
   }
   function segurando() { const s = new Set(); for (const k of keys) { if (k === 'jump') s.add('up'); else if (k === 'paper' || k === 'interact') s.add('a'); else if (k === 'dash' || k === 'fart') s.add('down'); else s.add(k); } return s; }
   function atualizarMenuCanvas() {
@@ -733,11 +749,11 @@
 @media (pointer:fine){.c3j .toque{display:none}}`; document.head.appendChild(st); }
   function montar() {
     css(); box = document.createElement('div'); box.className = 'c3j'; box.hidden = true;
-    box.innerHTML = `<div class="tela"><canvas width="960" height="540"></canvas><div class="obj"><b>OBJETIVO</b><span></span></div><button type="button" class="menu" aria-label="Pausa">☰</button><button type="button" class="pular" hidden>PULAR CENA ▶▶</button>
+    box.innerHTML = `<div class="tela"><canvas width="960" height="540"></canvas><div class="obj"><b>OBJETIVO</b><i></i><span></span></div><button type="button" class="menu" aria-label="Pausa">☰</button><button type="button" class="pular" hidden>PULAR CENA ▶▶</button>
       <div class="toque"><button type="button" class="seta esq" data-b="left" aria-label="Esquerda">◀</button><button type="button" class="seta dir" data-b="right" aria-label="Direita">▶</button>
       <button type="button" class="pulo" data-b="jump">PULAR</button><button type="button" class="acao papel" data-b="paper">PAPEL</button><button type="button" class="acao peido" data-b="fart">PEIDO</button><button type="button" class="acao dash" data-b="dash">DASH</button>
       <button type="button" class="acao poder" data-b="poder1">PODER</button><button type="button" class="acao troca" data-b="poder2">⇄</button><button type="button" class="usar" data-b="interact" hidden>FALAR</button></div></div>`;
-    document.body.appendChild(box); cv = box.querySelector('canvas'); c = cv.getContext('2d', { alpha: false }); c.imageSmoothingEnabled = false;
+    document.body.appendChild(box); box.addEventListener('click', interceptarTopo, true); box.addEventListener('pointerdown', interceptarTopo, true); cv = box.querySelector('canvas'); c = cv.getContext('2d', { alpha: false }); c.imageSmoothingEnabled = false;
     box.querySelector('.menu').addEventListener('click', () => { if (modo && modo.tipo !== 'mini') { modo = null; return; } pausar(!pausado); });
     box.querySelector('.pular').addEventListener('click', (e) => { e.stopPropagation(); pularCut(); });
     cv.addEventListener('pointerdown', () => { if (cut) avancarCut(); else if (dlg) avancarDlg(); });
@@ -768,6 +784,86 @@
   function hudVisivel(v) { box.classList.toggle('cena', !v); box.querySelector('.pular').hidden = v; }
   function atualizarToque() { const u = box.querySelector('.usar'); const quer = !modo && (!!(perto && !dlg) || !!dlg); if (u.hidden === quer) u.hidden = !quer; const txt = dlg ? 'CONTINUAR ▶' : perto ? (perto.tipo === 'sair' ? 'IR ▶' : perto.tipo === 'npc' ? 'FALAR' : 'USAR') : ''; if (u.textContent !== txt) u.textContent = txt; box.classList.toggle('dialogo', !!dlg); box.classList.toggle('minigame', !!modo); }
 
+  /* ---------- interface IGUAL à da campanha 1: a mesma barra de cima (corações, papel, gás, DADOS, INVENTÁRIO, som, pausa, tela cheia)
+     e uma CÓPIA dos botões de toque dela (joystick, posições, tamanhos e estilo). Sem REEEIS, carro a gás, Batata, treino e atividade;
+     no lugar ficam PODER (usa o poder) e TROCAR (troca o poder), igual à campanha 2. ---------- */
+  const FORA_C1 = /^(in-main-menu|is-paused|is-cutscene|is-dialog|is-chapter-ended|is-routing|is-training|is-activity|is-epilogue|is-ollyan-flight|campaign-layout-editing|is-room|is-arena|is-boss)$/;
+  let cssC1 = false, topo = null, joyX = 0; const grosso = !!window.matchMedia?.('(pointer: coarse)').matches;
+  function copiarCssC1() {
+    if (cssC1) return; cssC1 = true; const rel = /touch|joystick|crafted|-btn|c2-poder|c2-controles|campaign-layout|topbar|hud-|player-info|gas-|ammo|paper-icon|inventory|weapon|location|pin-icon|game-actions|icon-button|fullscreen|progress|xp-|stats|hearts|miniPortrait|campaign-chapter|statsBtn|levelValue|pointsValue/;
+    const conv = (r) => { if (r.selectorText !== undefined) return r.selectorText.includes('#gameShell') && rel.test(r.selectorText) ? r.cssText.replace(/#gameShell/g, '#c3GameShell') + '\n' : '';
+      if (r.cssRules && r.media) { let i = ''; for (const q of r.cssRules) i += conv(q); return i ? `@media ${r.media.mediaText}{${i}}\n` : ''; }
+      if (r.cssRules && r.conditionText !== undefined) { let i = ''; for (const q of r.cssRules) i += conv(q); return i ? `@supports ${r.conditionText}{${i}}\n` : ''; } return ''; };
+    let txt = ''; for (const sh of document.styleSheets) { let rules; try { rules = sh.cssRules; } catch (e) { continue; } for (const r of rules || []) { try { txt += conv(r); } catch (e) {} } }
+    txt += `.c3j>#c3GameShell.c3-c1-shell.game-shell{position:fixed!important;inset:0!important;width:auto!important;height:auto!important;min-height:0!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;outline:0!important;overflow:visible!important;pointer-events:none!important;z-index:4!important;transform:none!important;filter:none!important}
+.c3j>.c3-c1-shell .touch-controls{pointer-events:auto;transition:opacity .25s}#c3GameShell .game-topbar{pointer-events:auto}#c3GameShell #travelBtn{display:none!important}
+.c3j.cena>.c3-c1-shell .touch-controls,.c3j.dialogo>.c3-c1-shell .touch-controls :is(.move-joystick,.touch-btn:not([data-action="interact"])){opacity:0!important;pointer-events:none!important}
+.c3j.c1-botoes .toque{display:none!important}.c3j.c1-topo .menu{display:none!important}.c3j.c1-topo .obj{top:clamp(54px,13%,80px)!important}.c3j .obj i{float:right;font-style:normal;color:#e8c66a;margin-left:1em}
+.c3j .c3-c1-shell .c2-poder-btn img{width:46%;height:auto;image-rendering:pixelated}.c3j.c2-editando .c3-c1-shell .touch-controls *{pointer-events:auto}`;
+    const st = document.createElement('style'); st.id = 'c3C1BotoesCss'; st.textContent = txt; document.head.appendChild(st);
+  }
+  const iconesUrl = {};
+  function iconeUrl(id) { // o ícone de pixel do poder (o mesmo do banner) vira imagem para o botão
+    if (!id || !PODERES[id]) return ''; if (iconesUrl[id]) return iconesUrl[id]; const cv2 = document.createElement('canvas'); cv2.width = cv2.height = 24; const c0 = c; c = cv2.getContext('2d'); c.imageSmoothingEnabled = false;
+    try { icone(id, 1, 1, 2); } finally { c = c0; } return (iconesUrl[id] = cv2.toDataURL()); }
+  function controlesC1() {
+    if (!box) return false; devolverTopo(); box.querySelector('.c3-c1-shell')?.remove(); box.classList.remove('c1-botoes');
+    const shell = document.getElementById('gameShell'), orig = shell?.querySelector('.touch-controls'); if (!orig) return false;
+    copiarCssC1();
+    const w = document.createElement('div'); w.className = [...shell.classList].filter((k) => !FORA_C1.test(k)).join(' ') + ' game-shell c2-c1-shell c3-c1-shell c2-controles campaign-layout-ready campaign-layout-playable'; w.id = 'c3GameShell'; const est = shell.getAttribute('style'); if (est) w.setAttribute('style', est);
+    const cl = orig.cloneNode(true);
+    // PODER fica onde era o CARRO A GÁS e TROCAR onde era o BIVOLT (mesma posição e tamanho do layout da campanha 1)
+    for (const [de, para] of [['vehicle', 'poder1'], ['bivolt', 'poder2']]) { const o = cl.querySelector(`[data-action="${de}"]`), p = cl.querySelector(`[data-action="${para}"]`); if (!o || !p) continue;
+      p.setAttribute('style', o.getAttribute('style') || ''); p.classList.add('campaign-layout-target'); if (o.dataset.campaignLayout) p.dataset.campaignLayout = o.dataset.campaignLayout; o.parentNode.insertBefore(p, o); }
+    cl.querySelectorAll('[data-action="reeis"],[data-action="vehicle"],[data-action="taunt"],[data-action="train"],[data-action="activity"],[data-action="bivolt"]').forEach((e) => e.remove());
+    cl.querySelectorAll('[id]').forEach((e) => { e.dataset.c1Id = e.id; e.removeAttribute('id'); }); cl.querySelectorAll('.pressed,.engaged,.active').forEach((e) => e.classList.remove('pressed', 'engaged', 'active'));
+    w.appendChild(cl); box.appendChild(w); box.classList.add('c1-botoes');
+    for (const b of cl.querySelectorAll('[data-action]')) { const id = b.dataset.action;
+      const down = (e) => { e.preventDefault(); toque = true; b.classList.add('pressed'); acao(id, true); }, up = () => { if (!b.classList.contains('pressed')) return; b.classList.remove('pressed'); acao(id, false); };
+      b.addEventListener('pointerdown', down); b.addEventListener('pointerup', up); b.addEventListener('pointerleave', up); b.addEventListener('pointercancel', up); b.addEventListener('contextmenu', (e) => e.preventDefault()); }
+    ligarJoy(cl.querySelector('.move-joystick')); poderesC1(true); levarTopo(w);
+    safe(() => window.CampanhaBotoes?.aplicar?.(box.querySelector('.tela'))); return true;
+  }
+  // joystick: o mesmo da campanha 1 (só o eixo de andar)
+  function ligarJoy(pad) {
+    if (!pad || pad.dataset.c3Ligado) return; pad.dataset.c3Ligado = '1'; const knob = pad.querySelector('.joystick-knob'); let pid = null;
+    const lado = (x) => { const n = x < -.25 ? -1 : x > .25 ? 1 : 0; if (n === joyX) return; if (joyX) acao(joyX < 0 ? 'left' : 'right', false); joyX = n; if (n) acao(n < 0 ? 'left' : 'right', true); };
+    const mover = (e) => { if (e.pointerId !== pid) return; const r = pad.getBoundingClientRect(); const x = clamp((e.clientX - (r.left + r.width / 2)) / (r.width * .34), -1, 1); lado(x); if (knob) knob.style.transform = `translateX(${x * r.width * .34}px)`; };
+    pad.addEventListener('pointerdown', (e) => { toque = true; pid = e.pointerId; pad.classList.add('engaged', 'active'); try { pad.setPointerCapture(pid); } catch (er) {} mover(e); e.preventDefault(); });
+    pad.addEventListener('pointermove', mover); const solta = (e) => { if (e.pointerId !== pid) return; pid = null; lado(0); if (knob) knob.style.transform = ''; pad.classList.remove('engaged', 'active'); }; pad.addEventListener('pointerup', solta); pad.addEventListener('pointercancel', solta);
+  }
+  let ultPoderC1 = 0;
+  function poderesC1(ja) { // os botões PODER/TROCAR e o DASH da cópia mostram o estado de Ilhéus
+    const agora = performance.now(); if (!ja && agora - ultPoderC1 < 150) return; ultPoderC1 = agora; const w = box?.querySelector('.c3-c1-shell'); if (!w || !S) return;
+    const id = S.poderes[S.poder % Math.max(1, S.poderes.length)], p1 = w.querySelector('[data-action="poder1"]'), p2 = w.querySelector('[data-action="poder2"]');
+    if (p1) { const html = id ? `<img class="control-icon" alt="" src="${iconeUrl(id)}"><small>${PODERES[id].nome.split(' ').slice(0, 2).join(' ')}</small><kbd>U</kbd><span class="c2-cd"></span>` : `<svg class="control-icon" viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M4 4h16v2H4zM4 18h16v2H4zM4 6h2v12H4zM18 6h2v12h-2z"/></svg><small>PODER</small><kbd>U</kbd><span class="c2-cd"></span>`;
+      if (p1.dataset.html !== html) { p1.innerHTML = html; p1.dataset.html = html; } p1.classList.toggle('vazio', !id);
+      const f = !id ? 0 : P.semPoder > 0 ? 1 : clamp(P.cd.poder / PODERES[id].recarga, 0, 1); p1.querySelector('.c2-cd')?.style.setProperty('--cd', `${Math.round((1 - f) * 100)}%`); }
+    if (p2) { const html = `<svg class="control-icon" viewBox="0 0 24 24" width="24" height="24" shape-rendering="crispEdges"><path fill="currentColor" d="M4 6h12V3h2v2h2v2h2v2h-2v2h-2v2h-2v-3H4zm16 12H8v3H6v-2H4v-2H2v-2h2v-2h2v-2h2v3h12z"/></svg><small>TROCAR</small><kbd>I</kbd>`;
+      if (p2.dataset.html !== html) { p2.innerHTML = html; p2.dataset.html = html; } p2.classList.toggle('vazio', S.poderes.length < 2); }
+    const dv = w.querySelector('[data-c1-id="dashValue"]'); if (dv) { const txt = P.cd.dash > .05 ? P.cd.dash.toFixed(1).replace('.', ',') + 's' : 'PRONTO'; if (dv.textContent !== txt) dv.textContent = txt; }
+    const fa = w.querySelector('[data-action="interact"] small'); if (fa) { const txt = dlg ? 'CONTINUAR' : perto ? (perto.tipo === 'sair' ? 'IR' : perto.tipo === 'npc' ? 'FALAR' : 'USAR') : 'FALAR'; if (fa.textContent !== txt) fa.textContent = txt; }
+  }
+  function levarTopo(w) {
+    const shell = document.getElementById('gameShell'), bar = topo?.el || shell?.querySelector('.game-topbar'); if (!bar || !w) return;
+    if (!topo) { topo = { el: bar, pai: bar.parentNode, prox: bar.nextSibling, txt: {} }; for (const id of ['hpValue', 'paperValue', 'gasPercent', 'stageName']) { const e = document.getElementById(id); if (e) topo.txt[id] = e.textContent; } topo.gasW = document.getElementById('gasFill')?.style.width || ''; }
+    w.appendChild(bar); box.classList.add('c1-topo'); topoAtualizar();
+  }
+  function devolverTopo() {
+    if (!topo) return; try { topo.pai.insertBefore(topo.el, topo.prox && topo.prox.parentNode === topo.pai ? topo.prox : null); } catch (e) { try { topo.pai.appendChild(topo.el); } catch (e2) {} }
+    for (const [id, v] of Object.entries(topo.txt)) { const e = document.getElementById(id); if (e) e.textContent = v; } const gf = document.getElementById('gasFill'); if (gf) gf.style.width = topo.gasW; safe(() => window.HudMinimal?.close?.()); topo = null; box?.classList.remove('c1-topo');
+  }
+  const pôr = (id, v) => { const e = document.getElementById(id); if (e && e.textContent !== v) e.textContent = v; };
+  function topoAtualizar() {
+    if (!topo || !S) return; const h = clamp(Math.ceil(P.hp / (P.max || 100) * 5), 0, 5);
+    pôr('hpValue', ('♥ '.repeat(h) + '♡ '.repeat(5 - h)).trim()); pôr('paperValue', '∞');
+    const pct = Math.floor(clamp(P.gas / 100, 0, 1) * 100); pôr('gasPercent', pct + '%'); const gf = document.getElementById('gasFill'); if (gf && gf.style.width !== pct + '%') gf.style.width = pct + '%';
+    pôr('stageName', (R0().nome || 'ILHÉUS').toUpperCase());
+    const pi = box.querySelector('.obj i'); const txt = `PISTAS ${S.pistas.length}/30`; if (pi && pi.textContent !== txt) pi.textContent = txt;
+  }
+  function interceptarTopo(e) { if (!topo || !topo.el.contains(e.target)) return; const b = e.target.closest('#pauseBtn'); if (b) { e.preventDefault(); e.stopImmediatePropagation(); if (e.type === 'click' && !cut && !morto) { if (modo && modo.tipo !== 'mini') { modo = null; return; } pausar(!pausado); } } }
+  addEventListener('resize', () => { if (aberto && box) { clearTimeout(window.__c3RecC1); window.__c3RecC1 = setTimeout(() => safe(controlesC1), 250); } });
+
   /* ---------- abrir e fechar ---------- */
   function abrir(o = {}) {
     if (!box) montar(); if (o.novo) safe(() => localStorage.removeItem(KEY)); const antigo = !o.novo && carregar(); S = antigo || novoSave(); fase = null; morto = false; pausado = false; cut = null; dlg = null; banner = null; modo = null; keys.clear(); curasPegas.clear(); box.querySelector('.pausa')?.remove();
@@ -775,10 +871,11 @@
     window.dispatchEvent(new CustomEvent('controls-capture', { detail: { active: true } }));
     if (!antigo || (S.etapa === 0 && !S.flags.abertura)) { S.flags.abertura = 1; irPara(63, 1640); objetivoNovo(R0().obj); tocar('c3_x_abertura', () => { P.x = 420; objetivoNovo(R0().obj); salvar(); }); }
     else { const cp = S.flags.cp; irPara(cp && cp.etapa === S.etapa ? ROTA[cp.etapa].cena : S.cena, cp && cp.etapa === S.etapa ? cp.x : S.x); objetivoNovo(R0().obj || 'Passeie por Ilhéus.'); hudVisivel(true); if (R0().especial === 'onibus' && noPalco()) entrarEtapa(); }
+    safe(controlesC1); dispatchEvent(new Event('c2-controles')); requestAnimationFrame(() => requestAnimationFrame(() => { if (aberto) safe(controlesC1); })); // de novo, com o layout da campanha 1 já calculado
     cancelAnimationFrame(raf); last = 0; raf = requestAnimationFrame(quadro);
   }
   function fechar() {
-    aberto = false; cancelAnimationFrame(raf); if (box) { box.hidden = true; box.querySelector('.pausa')?.remove(); } keys.clear(); musica(null); window.__somCutscene = false; modo = null;
+    aberto = false; safe(devolverTopo); joyX = 0; cancelAnimationFrame(raf); if (box) { box.hidden = true; box.querySelector('.pausa')?.remove(); } keys.clear(); musica(null); window.__somCutscene = false; modo = null;
     safe(() => window.DayTime?.force?.(null)); window.dispatchEvent(new CustomEvent('controls-capture', { detail: { active: false } }));
   }
 

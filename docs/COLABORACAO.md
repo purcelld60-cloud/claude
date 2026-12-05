@@ -482,3 +482,8 @@ Escreva sempre no fim, com data, quem é e o que fez ou vai fazer.
   - em `dist/ilheus/` não sobrou `arc`, `ellipse`, `createRadialGradient`/`createLinearGradient`, `lineWidth`/`stroke` nem polígono liso; os objetos que giram giram em 4 quadros (`q4`);
   - os 9 minigames foram redesenhados (cenário, moldura, sprites); o mapa virou mapa de ladrilhos; o quadro de investigação é de cortiça;
   - foram enchidos os cenários que estavam vazios (cassino, armazém, mata à noite, laboratório e bar). Os degradês dos cenários agora são em faixas (`mixq`).
+- **2026-12-05 · Claude:** Capítulo 3 · camadas nos cenários e interface igual à da campanha 1:
+  - novo `dist/ilheus/decor.js` (`window.IlheusDecor`), chamado pelos `registrar` de `lugares-a.js`/`lugares-b.js`: móveis, objetos e uma faixa de frente com parallax em cada cenário;
+  - `dist/ilheus/jogo.js` agora usa a MESMA barra de cima da campanha 1 (corações, papel, gás, DADOS, INVENTÁRIO, som, pausa, tela cheia) e uma cópia dos botões de toque dela (joystick, posições, tamanhos e estilo), do mesmo jeito que a campanha 2 (`#c3GameShell`). PODER (U) fica onde era o carro a gás e TROCAR (I) onde era o Bivolt; REEEIS, Batata, treino e atividade saem. As teclas mudadas nos controles da campanha 1 valem;
+  - nas OPÇÕES da pausa: qualidade e MUDAR BOTÕES DE LUGAR (o mesmo layout salvo da campanha 2, `CampanhaBotoes`);
+  - `campaign-controls.js` calcula o layout dos botões também com o capítulo 3 aberto (`Ilheus.aberto()`), e `campanha2/botoes.js` aceita `.c3j` além de `.c2j`.
