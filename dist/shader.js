@@ -33,6 +33,13 @@ uniform float heat;
 uniform float night;
 uniform float wet;
 uniform float dof;
+uniform float bloom;
+uniform float split;
+uniform vec3 shTint;
+uniform vec3 hiTint;
+uniform float grain;
+uniform float ca;
+uniform float lamps;
 float lum(vec3 c){return dot(c,vec3(.299,.587,.114));}
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 vec3 at(vec2 p){return texture2D(img,(floor(p)+.5)/res).rgb;}
@@ -42,6 +49,8 @@ void main(){
   // calor: as linhas ondulam em passos inteiros de pixel
   if(heat>0.&&uv.y>.12&&uv.y<.82){float w=sin(pix.y*.35+t*7.)*sin(pix.y*.09-t*2.3);pix.x+=floor(w*heat+.5);}
   vec3 base=at(pix);
+  // (C3) aberração cromática nas bordas, em passos de pixel
+  if(ca>0.){vec2 v0=uv-.5;float e=floor(dot(v0,v0)*ca*8.+.5);if(e>0.){base.r=at(pix+vec2(e,0.)).r;base.b=at(pix-vec2(e,0.)).b;}}
   // reflexo na água: espelha o que está acima da linha d'água, com ondas
   if(water.x>0.){float y0=water.y*res.y,y1=water.z*res.y;if(pix.y>y0&&pix.y<y1){float d=pix.y-y0;float wv=floor(sin(pix.y*.6+t*2.6)*1.5+sin(pix.x*.05+t)*.8+.5);vec3 r=at(vec2(pix.x+wv,y0-d*1.15-2.));float k=.34*(1.-d/(y1-y0));base=mix(base,r*vec3(.78,.9,1.02),k);}}
   // relevo de luz: normal estimada pelo brilho dos pixels vizinhos (2 px = 1 pixel de arte)
@@ -55,7 +64,9 @@ void main(){
   // raios volumétricos em direção ao sol (ou à lua)
   vec3 shaft=vec3(0.);
   if(rays>0.){vec2 dir=(sun-uv)/16.;vec2 s=uv;float decay=1.;float th=mix(.9,.8,golden);for(int i=0;i<16;i++){s+=dir;vec3 c=texture2D(img,s).rgb;float near=smoothstep(.55,.06,length((s-sun)*vec2(res.x/res.y,1.)));float b=max(lum(c)-th,0.)*step(s.y,.6)*near;shaft+=c*b*decay;decay*=mix(.905,.938,golden);}shaft=min(shaft*rays*(.5+golden*.9)*1.25,vec3(.32+golden*.2))*mix(vec3(1.),vec3(1.15,.82,.6),golden);}
-  vec3 col=base+glow*(.38+night*.4)+shaft;
+  vec3 col=base+glow*(.38+night*.4+bloom)+shaft;
+  // (C3) halo quente das luzes à noite: pontos claros espalham luz em cruz pixelada
+  if(lamps>0.){vec3 lg=vec3(0.);for(int i=1;i<5;i++){float r=float(i)*5.;lg+=max(tap(vec2(r,0.))-.8,0.)+max(tap(vec2(-r,0.))-.8,0.)+max(tap(vec2(0.,r))-.8,0.)+max(tap(vec2(0.,-r))-.8,0.);}col+=lg*vec3(1.,.78,.45)*lamps*.35;}
   // luz de contorno: a borda virada para o sol (onde o vizinho é céu claro) ganha um fio de luz quente
   if(rim>0.){vec2 sd=(sun-uv)*res;sd=sd/max(length(sd),1.);vec3 n1=at(pix+floor(sd*2.+.5)),n2=at(pix+floor(sd*7.+.5));
     float lb=lum(base),e=min(lum(n1),lum(n2))-lb;float edge=smoothstep(.09,.3,e)*smoothstep(.85,.45,lb)*smoothstep(.36,.58,min(lum(n1),lum(n2)));
@@ -81,10 +92,14 @@ void main(){
   col=mix(vec3(lum(col)),col,1.1);
   col=(col-.5)*1.07+.5;
   col=col/(1.+max(col-1.,0.)*.6);
+  // (C3) split-toning: sombras frias, luzes quentes (estilo desenho animado)
+  if(split>0.){float l2=lum(col);col=mix(col,col*shTint,split*smoothstep(.55,0.,l2));col=mix(col,col*hiTint,split*smoothstep(.4,1.,l2));}
+  // (C3) grão de filme em blocos de 2px
+  if(grain>0.){float gr=hash(floor(uv*res/2.)+floor(t*24.)*7.)-.5;col+=gr*grain;}
   vec2 v=uv-.5;col*=1.-dot(v,v)*(.55+night*.25);
   gl_FragColor=vec4(clamp(col,0.,1.),1.);
 }`;
-  const NAMES = ['img', 'res', 'sun', 'rays', 'golden', 'rim', 'warm', 't', 'ldir', 'relief', 'fogCol', 'fogY', 'fogAmt', 'water', 'heat', 'night', 'wet', 'dof'];
+  const NAMES = ['img', 'res', 'sun', 'rays', 'golden', 'rim', 'warm', 't', 'ldir', 'relief', 'fogCol', 'fogY', 'fogAmt', 'water', 'heat', 'night', 'wet', 'dof', 'bloom', 'split', 'shTint', 'hiTint', 'grain', 'ca', 'lamps'];
   function init(w, h) {
     try {
       glCanvas = document.createElement('canvas'); glCanvas.width = w; glCanvas.height = h; glCanvas.className = 'shader-layer'; glCanvas.setAttribute('aria-hidden', 'true');
@@ -149,9 +164,10 @@ void main(){
       gl.uniform1f(loc.relief, s.arena === 'menu' ? 0 : (outdoor ? .32 : .22) * (k && k.moon ? .55 : 1));
       const fog = k ? k.s.bot : [.8, .85, .9];
       gl.uniform3f(loc.fogCol, fog[0], fog[1], fog[2]); gl.uniform1f(loc.fogY, .56); gl.uniform1f(loc.fogAmt, outdoor ? .1 + (wx.rain || 0) * .2 + (wx.snow || 0) * .25 : 0);
-      const wa = outdoor && WATER[scene]; gl.uniform3f(loc.water, wa ? 1 : 0, wa ? wa[0] : 0, wa ? wa[1] : 0);
-      const midday = k && !k.moon ? Math.max(0, k.up - .55) * 2.2 : 0; gl.uniform1f(loc.heat, outdoor && HOT[scene] ? HOT[scene] * midday * (1 - (wx.rain || 0)) : 0);
+      const wa0 = outdoor && (s.agua !== undefined ? s.agua : WATER[scene]), wa = typeof wa0 === 'function' ? (() => { try { return wa0(Number(s.camera) || 0); } catch (e) { return null; } })() : wa0; gl.uniform3f(loc.water, wa ? 1 : 0, wa ? wa[0] : 0, wa ? wa[1] : 0);
+      const midday = k && !k.moon ? Math.max(0, k.up - .55) * 2.2 : 0; gl.uniform1f(loc.heat, outdoor && (s.calor ?? HOT[scene]) ? (s.calor ?? HOT[scene]) * midday * (1 - (wx.rain || 0)) : 0);
       gl.uniform1f(loc.night, night); gl.uniform1f(loc.wet, wx.rain || 0); gl.uniform1f(loc.dof, outdoor ? .35 : 0);
+      const fx = s.fx || {}; gl.uniform1f(loc.bloom, fx.bloom || 0); gl.uniform1f(loc.split, fx.split || 0); const st = fx.sombra || [1, 1, 1], ht = fx.luz || [1, 1, 1]; gl.uniform3f(loc.shTint, st[0], st[1], st[2]); gl.uniform3f(loc.hiTint, ht[0], ht[1], ht[2]); gl.uniform1f(loc.grain, fx.grao || 0); gl.uniform1f(loc.ca, fx.ca || 0); gl.uniform1f(loc.lamps, fx.lampadas || 0);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       return true;
     } catch (e) { broken = true; hide(); return false; }
@@ -185,5 +201,5 @@ void main(){
   // contexto 2D da camada dos itens (só existe no quadro em que o shader foi aplicado)
   function items() { if (!itemsCtx || !gl || performance.now() - lastApply > 50 || itemsCv.style.display === 'none') return null; itemsUsed = true; return itemsCtx; }
   let canGL = null; // testado uma vez só: criar contexto WebGL a cada pergunta estoura o limite do navegador
-  window.Shader = Object.freeze({ apply, items, hide, supported: () => { if (broken) return false; if (gl) return true; if (canGL === null) { try { const t = document.createElement('canvas'), x = t.getContext('webgl'); canGL = !!x; x?.getExtension?.('WEBGL_lose_context')?.loseContext?.(); } catch (e) { canGL = false; } } return canGL; } });
+  window.Shader = Object.freeze({ apply, items, hide, agua: (scene, v) => { if (Number(scene) >= 12) WATER[Number(scene)] = v; }, calor: (scene, k) => { if (Number(scene) >= 12) HOT[Number(scene)] = +k || 0; }, supported: () => { if (broken) return false; if (gl) return true; if (canGL === null) { try { const t = document.createElement('canvas'), x = t.getContext('webgl'); canGL = !!x; x?.getExtension?.('WEBGL_lose_context')?.loseContext?.(); } catch (e) { canGL = false; } } return canGL; } });
 })();

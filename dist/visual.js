@@ -1,6 +1,6 @@
 /* Espelho da Bigodon: muda o visual de Da Roça (chapéu, cabelo, camisa, calça) e veste os trajes
    especiais, cada um ganho numa missão: JAGLION (leão, jantar da Amanda), DA JEGUE (burro, concurso do baile funk),
-   CAIPIRA (Campanha 2, "Caipira no Shopping") e FARDA da escola (Colégio Adventista, "Farda nova"). Abre depois de conversar com Davi Costa na Bigodon e,
+   CAIPIRA (Campanha 2, "Caipira no Shopping"), FARDA da escola (Colégio Adventista, "Farda nova") e DA ROÇA GAMER (sala do TI da escola, com o Heyber). Abre depois de conversar com Davi Costa na Bigodon e,
    a partir daí, também pelo INVENTÁRIO. Só aparência: não muda vida, dano nem dificuldade.
    O visual fica salvo neste aparelho ('daroca-visual-v1'); "PADRÃO" volta ao Da Roça de sempre. */
 (() => {
@@ -9,7 +9,7 @@
   const KEY = 'daroca-visual-v1';
   const DEFAULT = { costume: 'normal', hat: 'palha', hatColor: '#c0392b', hairStyle: 'curto', hairColor: '#5f4934', shirt: '#dc8c47', shirtLight: '#e7ac65', pants: '#455b62' };
   const OPTIONS = {
-    costume: [['normal', 'NORMAL'], ['jaglion', 'JAGLION'], ['dajegue', 'DA JEGUE'], ['caipira', 'CAIPIRA'], ['farda', 'FARDA']],
+    costume: [['normal', 'NORMAL'], ['jaglion', 'JAGLION'], ['dajegue', 'DA JEGUE'], ['caipira', 'CAIPIRA'], ['farda', 'FARDA'], ['gamer', 'DA ROÇA GAMER']],
     hat: [['palha', 'PALHA'], ['sem', 'SEM CHAPÉU'], ['bone', 'BONÉ'], ['couro', 'COURO'], ['preto', 'PRETO']],
     hairStyle: [['curto', 'CURTO'], ['black', 'BLACK'], ['moicano', 'MOICANO'], ['raspado', 'RASPADO'], ['comprido', 'COMPRIDO']],
     hairColor: [['#5f4934', 'castanho'], ['#1e1a18', 'preto'], ['#d8b45a', 'loiro'], ['#b5502a', 'ruivo'], ['#e6e2da', 'platinado'], ['#3a6ad0', 'azul'], ['#d0508a', 'rosa']],
@@ -18,7 +18,7 @@
     hatColor: [['#c0392b', 'vermelho'], ['#2a5ad0', 'azul'], ['#2a8a4a', 'verde'], ['#1e1a18', 'preto'], ['#e8c23a', 'amarelo']]
   };
   let look = { ...DEFAULT }, unlocked = false, trajes = {};
-  try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && typeof d === 'object') { unlocked = !!d.unlocked; if (d.trajes && typeof d.trajes === 'object') for (const k of ['dajegue', 'caipira', 'farda']) trajes[k] = d.trajes[k] === true; for (const k of Object.keys(DEFAULT)) if (typeof d.look?.[k] === 'string') look[k] = d.look[k]; } } catch (e) {}
+  try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && typeof d === 'object') { unlocked = !!d.unlocked; if (d.trajes && typeof d.trajes === 'object') for (const k of ['dajegue', 'caipira', 'farda', 'gamer']) trajes[k] = d.trajes[k] === true; for (const k of Object.keys(DEFAULT)) if (typeof d.look?.[k] === 'string') look[k] = d.look[k]; } } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ unlocked, look, trajes })); } catch (e) {} };
   const jaglionStatus = () => window.Game?.getJaglionStatus?.() || 'locked';
   // Cada traje especial é ganho numa missão. Os trajes ganhos ficam neste aparelho (valem nas duas campanhas).
@@ -26,7 +26,8 @@
     jaglion: { nota: 'Capuz de juba, patas e rabo, costurados pelo Vitor. Rugido por sua conta.' },
     dajegue: { nota: 'Orelhonas, crina e rabo de burro. O baile inteiro gritou: DA JEGUE!', dica: 'DA JEGUE: vença o concurso de fantasia no baile funk do Ollyan.' },
     caipira: { nota: 'Chapéu desfiado, xadrez e lenço. Arraiá no meio do shopping.', dica: 'CAIPIRA: na Campanha 2, ajude Dona Fátima no Shopping Conquista (missão "Caipira no Shopping").' },
-    farda: { nota: 'Farda do colégio: camisa branca com listra azul e calça com listra clara.', dica: 'FARDA: no Colégio Adventista, fale com o Allef na recepção (missão "Farda nova").' }
+    farda: { nota: 'Farda do colégio: camisa branca com listra azul e calça com listra clara.', dica: 'FARDA: no Colégio Adventista, fale com o Allef na recepção (missão "Farda nova").' },
+    gamer: { nota: 'Headset com RGB, camisa de time gamer com controle no peito, calça com listra neon e tênis que acende.', dica: 'DA ROÇA GAMER: na escola, entre na SALA DO TI e monte o PC gamer com o Heyber.' }
   };
   const statusTraje = (id) => id === 'normal' ? 'ready' : id === 'jaglion' ? jaglionStatus() : trajes[id] || window.DAROCA_DEV ? 'ready' : 'locked';
   // A escolha de roupa continua no aparelho. O direito de vestir o traje pertence à missão.
@@ -34,7 +35,7 @@
     return look.costume !== 'normal' && statusTraje(look.costume) !== 'ready' ? { ...look, costume: 'normal' } : look;
   }
   // linhas do espelho que o traje cobre (fantasias inteiras cobrem tudo)
-  const cobre = (traje, key) => key !== 'costume' && (traje === 'jaglion' || traje === 'dajegue' || (traje === 'caipira' && ['hat', 'hatColor', 'shirt', 'pants'].includes(key)) || (traje === 'farda' && ['shirt', 'pants'].includes(key)));
+  const cobre = (traje, key) => key !== 'costume' && (traje === 'jaglion' || traje === 'dajegue' || (traje === 'caipira' && ['hat', 'hatColor', 'shirt', 'pants'].includes(key)) || (traje === 'farda' && ['shirt', 'pants'].includes(key)) || (traje === 'gamer' && ['hat', 'hatColor', 'shirt', 'pants'].includes(key)));
   const isDefault = outfit => Object.keys(DEFAULT).every(k => outfit[k] === DEFAULT[k]);
 
   /* ---------------- painel do espelho ---------------- */
@@ -79,7 +80,7 @@
       }
       row.dataset.k = key; row.append(list); rows.append(row);
     }
-    const falta = ['dajegue', 'caipira', 'farda'].find((k) => statusTraje(k) !== 'ready');
+    const falta = ['dajegue', 'caipira', 'farda', 'gamer'].find((k) => statusTraje(k) !== 'ready');
     panel.querySelector('.vp-note').textContent = TRAJES[traje] ? TRAJES[traje].nota : status !== 'ready' ? hint : falta ? TRAJES[falta].dica : isDefault(outfit) ? 'O Da Roça de sempre.' : 'Visual novo, mesma resenha.';
   }
   function drawPreview(now) {
@@ -119,7 +120,7 @@
     get: () => { const outfit = effectiveLook(); return isDefault(outfit) ? null : outfit; },
     current: () => ({ ...effectiveLook() }), open, close, isOpen: () => !!panel && !panel.hidden, unlocked: () => unlocked,
     set: (k, v) => { if (k in DEFAULT && typeof v === 'string' && !(k === 'costume' && statusTraje(v) !== 'ready')) { look[k] = v; save(); } },
-    // missões chamam ganhar('dajegue' | 'caipira' | 'farda'); o traje fica no espelho para sempre neste aparelho
+    // missões chamam ganhar('dajegue' | 'caipira' | 'farda' | 'gamer'); o traje fica no espelho para sempre neste aparelho
     ganhar: (id) => { if (!TRAJES[id] || id === 'jaglion' || trajes[id]) return false; trajes[id] = true; unlocked = true; save(); try { dispatchEvent(new CustomEvent('daroca-traje', { detail: { id } })); } catch (e) {} return true; },
     tem: (id) => statusTraje(id) === 'ready', trajes: () => ({ ...trajes }),
     reset: () => { look = { ...DEFAULT }; save(); }

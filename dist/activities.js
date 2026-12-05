@@ -11,6 +11,7 @@
   ]);
   function create(kind,options={}) {
     if(kind==='dinner')return window.AmandaDinner.create(options);
+    if(kind==='ti')return window.SalaTI.desafio.criar(options); // Heyber: monte o PC gamer (sala-ti.js)
     if(kind==='quiz')return {kind,options,time:0,done:false,success:false,cancelled:false,score:0,correct:0,attempts:0,questionIndex:0,phase:'question',phaseTime:0,cooldown:0,feedback:'',feedbackGood:true,selected:null,questions:QUESTIONS};
     return {kind:'football',options,time:0,done:false,success:false,cancelled:false,score:0,phase:'aim',phaseTime:0,cooldown:.15,aim:.18,aimDirection:1,aimSpeed:.58,power:.05,powerDirection:1,powerSpeed:1.02,keeper:.5,lockedAim:null,lockedKeeper:null,target:null,shot:null,shots:0,totalShots:0,maxShots:5,goals:0,goalArea:{x:548,y:120,w:320,h:205},feedback:'Mota: mira no canto e manda essa bola pra rede!',feedbackGood:true};
   }
@@ -18,6 +19,7 @@
   function nextShot(s){s.phase='aim';s.phaseTime=0;s.cooldown=.18;s.aim=(.17+s.shots*.21)%1;s.aimDirection=s.shots%2?-1:1;s.power=.05;s.powerDirection=1;s.lockedAim=null;s.lockedKeeper=null;s.shot=null;s.target=null;s.feedback='Mota: mais uma! Três gols e o treino é seu.';}
   function update(s,dt){
     if(s?.kind==='dinner')return window.AmandaDinner.update(s,dt);
+    if(s?.kind==='ti')return window.SalaTI.desafio.atualizar(s,dt);
     if(!s||s.done)return;s.time+=Math.max(0,dt);s.phaseTime+=Math.max(0,dt);s.cooldown=Math.max(0,s.cooldown-dt);
     if(s.kind==='quiz'){
       if(s.phase==='feedback'&&s.phaseTime>=.65){if(s.correct>=3){s.done=true;s.success=true;s.phase='complete';s.feedback='ALLRIGHT! You is aprovado, beleza creuza!';}else{s.questionIndex++;s.phase='question';s.phaseTime=0;s.feedback='';s.selected=null;}}
@@ -35,6 +37,7 @@
   }
   function submit(s,value){
     if(s?.kind==='dinner')return window.AmandaDinner.submit(s,value);
+    if(s?.kind==='ti')return window.SalaTI.desafio.responder(s,value);
     if(!s||s.done||s.cooldown>0)return false;
     if(s.kind==='quiz'){
       if(s.phase!=='question')return false;const answer=Number(value),q=QUESTIONS[s.questionIndex%QUESTIONS.length];if(!Number.isInteger(answer)||answer<0||answer>2)return false;s.attempts++;s.selected=answer;s.cooldown=.25;
@@ -52,6 +55,7 @@
   }
   function view(s){
     if(s?.kind==='dinner')return window.AmandaDinner.view(s);
+    if(s?.kind==='ti')return window.SalaTI.desafio.ver(s);
     if(!s)return {title:'',text:'',scoreLabel:'',actionLabel:'',choices:null};
     if(s.kind==='quiz'){const q=QUESTIONS[s.questionIndex%QUESTIONS.length];return {title:'ENGLISH DO MIQUEIAS',text:s.feedback||q.prompt,scoreLabel:`${s.correct} / 3 acertos · ${s.attempts} respostas`,actionLabel:'',choices:q.choices.map((label,value)=>({label,value,disabled:s.phase!=='question'}))};}
     return {title:'FUTEBOL COM GABRIEL MOTA',text:s.feedback,scoreLabel:`${s.goals} / 3 gols · ${s.shots} / ${s.maxShots} chutes · ${s.score} pontos`,actionLabel:s.phase==='aim'?'MIRAR':s.phase==='power'?'CHUTAR!':s.phase==='complete'?'CONCLUÍDO':'A BOLA ESTÁ NO AR…',choices:null};
@@ -151,6 +155,6 @@
     if(s.phase==='feedback'){for(let k=0;k<8;k++)P(c,352+k,146+(k<3?k:3-(k-3)*1.6)|0,2,2,'#9aff9a');PK.texto(c,'ALLRIGHT!',480,314,16,'#9aff9a','center','#1a2e24');}
     else if(s.feedback&&!s.feedbackGood){for(let k=0;k<12;k++){P(c,350+k,136+k,2,2,'#ff9a8a');P(c,361-k,136+k,2,2,'#ff9a8a');}}
   }
-  function draw(c,s){if(!s)return;if(s.kind==='dinner')return window.AmandaArt.drawDinner(c,s);c.save();c.imageSmoothingEnabled=false;if(s.kind==='quiz')quiz(c,s);else football(c,s);c.restore();}
+  function draw(c,s){if(!s)return;if(s.kind==='dinner')return window.AmandaArt.drawDinner(c,s);if(s.kind==='ti')return window.SalaTI.desafio.desenhar(c,s);c.save();c.imageSmoothingEnabled=false;if(s.kind==='quiz')quiz(c,s);else football(c,s);c.restore();}
   window.Activities={create,update,submit,view,draw,cancel};
 })();

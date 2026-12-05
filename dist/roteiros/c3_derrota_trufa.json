@@ -1,0 +1,100 @@
+{
+ "id": "c3_derrota_trufa",
+ "titulo": "Derrota · Dona Trufa",
+ "balao": true,
+ "trilha": "saudade",
+ "cenas": [
+  {
+   "titulo": "CHOCOLATES CORONEL",
+   "cenario": "centro_ilheus",
+   "hora": 18.2,
+   "camera": {
+    "de": {
+     "x": 4150,
+     "y": 420,
+     "zoom": 1.8
+    },
+    "para": {
+     "x": 4150,
+     "y": 420,
+     "zoom": 2
+    },
+    "tempo": 8
+   },
+   "atores": [
+    {
+     "quem": "daroca",
+     "x": 4060,
+     "olhando": 1
+    },
+    {
+     "quem": "c3_trufa",
+     "x": 4220,
+     "olhando": -1,
+     "anim": "suor"
+    },
+    {
+     "quem": "c3_netinho",
+     "x": 3860,
+     "ate": 3980,
+     "tempo": [
+      1,
+      3
+     ],
+     "anim": "correndo"
+    }
+   ],
+   "falas": [
+    {
+     "quem": "c3_trufa",
+     "texto": "Chega! Eu peço demissão! Ele tá na Fazenda Coronel, subindo o Rio Cachoeira!"
+    },
+    {
+     "quem": "c3_trufa",
+     "texto": "O Coronel quer ligar o motor do teu pai na Cacauzilla e cobrir Ilhéus inteira de chocolate. Só dele!"
+    },
+    {
+     "quem": "c3_netinho",
+     "texto": "Da Roça! Sobe na minha canoa! Pelo rio a gente chega na fazenda antes do sol nascer!",
+     "emocao": "friend"
+    },
+    {
+     "quem": "daroca",
+     "texto": "Aguenta mais um pouco, pai. Tô chegando."
+    }
+   ]
+  },
+  {
+   "fundo": "preto",
+   "camera": {
+    "de": {
+     "x": 480,
+     "y": 270,
+     "zoom": 1
+    },
+    "para": {
+     "x": 480,
+     "y": 270,
+     "zoom": 1.15
+    },
+    "tempo": 5
+   },
+   "duracao": 3.8,
+   "efeitos": [
+    {
+     "tipo": "cartao",
+     "texto": "RIO CACHOEIRA",
+     "sub": "NA CANOA DO NETINHO · DE MADRUGADA",
+     "t": 0.2,
+     "dur": 3.5
+    }
+   ],
+   "sons": [
+    {
+     "som": "vento",
+     "t": 0.2
+    }
+   ]
+  }
+ ]
+}

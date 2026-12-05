@@ -1,0 +1,93 @@
+{
+ "id": "c3_chegada",
+ "titulo": "Capítulo 3 · Chegada em Ilhéus",
+ "balao": true,
+ "trilha": "ilheus",
+ "cenas": [
+  {
+   "titulo": "ILHÉUS · AVENIDA SOARES LOPES",
+   "cenario": "orla",
+   "hora": 9,
+   "duracao": 5.5,
+   "camera": {
+    "de": {
+     "x": 600,
+     "y": 300,
+     "zoom": 1
+    },
+    "para": {
+     "x": 1400,
+     "y": 300,
+     "zoom": 1
+    },
+    "tempo": 5.4
+   },
+   "efeitos": [
+    {
+     "tipo": "letreiro",
+     "texto": "ILHÉUS",
+     "sub": "AVENIDA SOARES LOPES · NA MANHÃ SEGUINTE",
+     "t": 0.4,
+     "dur": 4.6
+    }
+   ],
+   "sons": [
+    {
+     "som": "vento",
+     "t": 0.2
+    }
+   ]
+  },
+  {
+   "titulo": "ILHÉUS · AVENIDA SOARES LOPES",
+   "cenario": "orla",
+   "hora": 9.2,
+   "camera": {
+    "de": {
+     "x": 360,
+     "y": 420,
+     "zoom": 1.7
+    },
+    "para": {
+     "x": 420,
+     "y": 420,
+     "zoom": 1.9
+    },
+    "tempo": 7
+   },
+   "atores": [
+    {
+     "quem": "daroca",
+     "x": 160,
+     "ate": 360,
+     "tempo": [
+      0.2,
+      2.4
+     ],
+     "anim": "andando"
+    },
+    {
+     "quem": "c3_gaivota",
+     "x": 520,
+     "y": 330,
+     "anim": "voando"
+    }
+   ],
+   "falas": [
+    {
+     "quem": "daroca",
+     "texto": "Então isso é Ilhéus... mar, coqueiro, cheiro de chocolate no ar...",
+     "emocao": "friend"
+    },
+    {
+     "quem": "daroca",
+     "texto": "...e meu pai em algum lugar por aqui. Alguém deve ter visto um careca de óculos com um carro que voa."
+    },
+    {
+     "quem": "narrador",
+     "texto": "Dica: J joga papel, K solta o peido, L dá o dash e E conversa. No celular, use os botões."
+    }
+   ]
+  }
+ ]
+}
