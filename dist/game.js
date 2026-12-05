@@ -199,6 +199,7 @@
     const terreno=terrenoConquista(duelo);
     if(terreno)terreno.avancar(duelo,dt,player);
     const left=keyHeld('left')||touch.left,right=keyHeld('right')||touch.right,up=keyHeld('up')||touch.up,down=keyHeld('down')||touch.down,jump=keyHeld('jump')||touch.jump;
+    const saltou=!vehicle&&jump&&!prevJump&&player.ground;
     const sensitivity=window.ControlSettings?.getSensitivity?.()||1,dir=((right?1:0)-(left?1:0))||joystick.x,targetVX=dir*(vehicle?420:bonus().moveSpeed),accel=(dir?(vehicle?1600:player.ground?1800:1150):(player.ground?2200:950))*sensitivity;
     if(dashTimer>0){player.vx=dashDir*600;afterimages.push({x:player.x,y:player.y,facing:player.facing,life:.2});}else player.vx+=clamp(targetVX-player.vx,-accel*dt,accel*dt);if(Math.abs(player.vx)<.1)player.vx=0;if(dir&&dashTimer<=0)player.facing=Math.sign(dir);player.anim+=Math.abs(player.vx)*dt/18.3;
     if(vehicle&&player.gas>0){player.vy=jump||up?-190:down?180:joystick.y?joystick.y*190:Math.sin(time*2)*7;player.gas=Math.max(0,player.gas-dt*(dir||jump||up?8:3));if(!player.gas){parkVehicle();toast('Acabou o gás! Aguarde a recarga no chão.');}if(Math.random()<.4)fx(player.x-player.facing*45,player.y-12,'#c1db7b',1,25);}
@@ -211,6 +212,7 @@
     if(!room&&!arena&&player.ground&&player.y===FLOOR&&!gapAt(player.x))lastSafeX=player.x;
     if(player.y>H+80)recoverFall();
     camera=room?0:terreno?(duelo.l+duelo.r-W)/2:arena?arena.homeX-W/2:clamp(player.x-W*.36,0,WORLD-W);
+    if(scene===40&&!room&&!arena)window.LugaresC1?.atualizarGato?.(dt,player,saltou,vehicle);
     // Movement and dodging never cancel a fight. Retreat is an explicit E interaction.
     if(arena)arena.retreatHold=0;
   }
@@ -299,6 +301,7 @@
     const p=$('pauseBtn');if(p)p.setAttribute('aria-label',paused?'Continuar jogo':'Pausar jogo');const nearby=closestBoss();document.querySelectorAll('[data-action=\"interact\"]').forEach(el=>{const label=el.querySelector?.('small');if(label)label.textContent=ollyanEncounter?(ollyanEncounter.stage==='intro'?'AVANÇAR':'RECUAR'):arena&&player.x<=arena.bounds[0]+78?'RECUAR':nearby?(bossAccess(nearby).ok?'DESAFIAR':'MISSÕES'):'FALAR';});
   }
   function populate(){
+    if(scene===40)window.LugaresC1?.reiniciarGato?.();
     resetWorldSize();shots=[];particles=[];damageTexts=[];enemies=[];pickups=[];targets=[];hazards=[];activeBoss=null;minions=[];arena=null;marcoTrapTriggered=false;
     for(let i=0;i<Math.ceil(WORLD/300);i++)pickups.push({x:620+i*280,y:FLOOR-24-(i%3===1?105:0),type:i%3===0?'gas':'paper',taken:false,t:i});
     if(scene===0||scene===1||scene===4){const places=scene===0?[590,645,700,850,900,950,1080,1135]:scene===1?[530,590,650,710,780,1040,1120,1200,1510,1620]:[580,740,980,1450,1830,2460];places.forEach((x,i)=>{const id=`${scene}-material-${i}`;pickups.push({x,y:FLOOR-24,type:['pencil','eraser','clip'][i%3],id,taken:collected.includes(id),t:i});});}
@@ -1376,6 +1379,7 @@
     }
     if(!arena){
     window.BivoltQuest?.draw?.(ctx,0,time,q,scene);window.MissaoFarda?.desenhar?.(ctx,time,q,scene);window.LugaresC1?.desenhar?.(ctx,time,q,scene);
+    if(started&&scene===40&&!arena)window.LugaresC1?.desenharGato?.(ctx,time,camera);
     if(scene===1)drawSchoolWatch();
     if(window.Graphics?.isShader?.())pickupsLater=true;else drawPickupsNow(ctx);
     for(const [id,n] of Object.entries(npcInfo))if(n.scene===scene&&Math.abs(n.x-camera-W/2)<W/2+180&&npcAvailable(id)){sprite(id,n.x,FLOOR,{facing:id==='ravid'?1:-1,frame:time,moving:false,grounded:true,talking:id==='ravid'||!!dialog&&[n.name,n.name.split(' ·')[0]].includes(dialog.lines[dialog.index]?.name),injured:id==='ravile'&&!q.arthur,helping:id==='aica'&&!q.arthur,expressive:id==='arthur',smoking:id==='dede',smoke:id==='dede'});if(id==='swift'){pill('Irmão de Clara',n.x,FLOOR-112,nearNPC===id?'#ffe19b':'#e0d7ba');pill('Swift',n.x,FLOOR-96,'#e0d7ba');}else pill(n.name,n.x,FLOOR-100,nearNPC===id?'#ffe19b':'#e0d7ba');if(nearNPC===id&&started&&!dialog)pill('[E] conversar',n.x,FLOOR-134,'#b8e5a4');}
