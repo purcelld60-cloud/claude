@@ -8,24 +8,42 @@
   if (window.IlheusMapaRPG) return;
   const NOS0 = () => window.IlheusMapa?.NOS || {};
   const h = (a, b = 0) => { const x = Math.sin(a * 127.1 + b * 311.7 + 74.7) * 43758.5453; return x - Math.floor(x); };
+  const shadeHex = (c, k) => (window.Mapa3D?.arte?.shade ? window.Mapa3D.arte.shade(c, k) : c);
   const E = 2; // escala: o mapa antigo (960x540) vira 1920x1088 px
   const COSTA = [[0, 700], [60, 700], [110, 720], [150, 760], [190, 770], [215, 745], [260, 735], [300, 715], [320, 690], [330, 640], [340, 610], [360, 660], [380, 700], [420, 740], [470, 760], [544, 740]];
   const RIO = [[0, 330], [90, 300], [180, 290], [300, 350], [420, 320], [500, 302], [560, 336], [640, 335]];
   const ESTRADA = [[70, 250], [120, 300], [300, 290], [520, 250], [560, 260], [600, 255], [660, 250]];
-  const TX = (x) => (x < 500 ? x * .8 : 400 + (x - 500) * 1.6); // estica o litoral (onde ficam quase todos os lugares) e encolhe o interior
+  const TX = (x) => (x < 500 ? x * .72 : 360 + (x - 500) * 2); // estica o litoral (onde ficam quase todos os lugares) e encolhe o interior
   const L16 = (p) => [TX(p[0]) * E / 16, p[1] * E / 16];
 
+  // onde cada lugar fica, por região (coordenadas do mapa antigo 960x540): roça e Itabuna no oeste, cacau no noroeste,
+  // o rio no meio, o porto ao norte, o Centro na península, a baía e a ponte ao sul do Centro, praias e Olivença no sul
+  const LUGAR = {
+    63: [60, 240], 64: [130, 330], 89: [262, 300], 62: [180, 150], 79: [300, 108], 76: [410, 72],
+    77: [360, 345], 78: [470, 395], 86: [478, 330], 85: [505, 290], 65: [530, 238],
+    72: [588, 96], 71: [650, 92], 73: [706, 124],
+    69: [600, 185], 61: [660, 185], 60: [738, 192], 70: [596, 236], 83: [656, 236], 68: [716, 236], 87: [632, 288], 82: [700, 288],
+    66: [560, 332], 67: [632, 345], 88: [585, 378], 80: [556, 430], 81: [640, 418], 84: [770, 402], 74: [705, 462], 75: [735, 512]
+  };
   // como cada lugar aparece no mapa
   const ESTILO = {
-    63: ['casa', '#b8644a', '#f2e2b8'], 64: ['rodo', '#2c5a9e'], 89: ['placa'], 62: ['fazenda'], 79: ['cabruca'], 76: ['lagoa'], 77: ['ponte'], 78: ['palafita'],
-    65: ['rodo', '#3c8a5a'], 71: ['porto'], 72: ['armazem'], 73: ['farol'], 60: ['quiosque'], 61: ['igreja'], 69: ['casa', '#c43c3a', '#f2c94c'], 70: ['mercado'], 68: ['casa', '#3a3a5a', '#e8c24c'],
-    83: ['palacio'], 82: ['cassino'], 66: ['cristo'], 67: ['ponte'], 80: ['palafita'], 81: ['aviao'], 85: ['fabrica'], 86: ['lab'], 74: ['mansao'], 84: ['iate'], 75: ['quiosque'], 87: ['torre'], 88: ['cemiterio']
+    63: ['roca'], 64: ['rodo', '#2c5a9e'], 89: ['placa'], 62: ['fazenda'], 79: ['cabruca'], 76: ['lagoa'], 77: ['rio'], 78: ['mangue'],
+    65: ['rodo2', '#3c8a5a'], 71: ['porto'], 72: ['armazem'], 73: ['farol'], 60: ['catedral'], 61: ['igreja'], 69: ['sobrados'], 70: ['mercado'], 68: ['bar'],
+    83: ['palacio'], 82: ['cassino'], 66: ['cristo'], 67: ['ponte'], 80: ['palafita'], 81: ['aviao'], 85: ['fabrica'], 86: ['lab'], 74: ['mansao'], 84: ['iate'], 75: ['olivenca'], 87: ['torre'], 88: ['cemiterio']
   };
   function desenhoDe(id, x, y) { // x,y = centro da base do lugar (px do mapa)
     const [tipo, c1, c2] = ESTILO[id] || ['casa'];
     return (P) => { const R = P.R;
       if (tipo === 'casa') P.casa(x - 22, y - 34, 44, 34, { telhado: c1, parede: c2, madeira: false, janelas: [5, 28], porta: 18 });
       else if (tipo === 'rodo') { P.predio(x - 34, y - 36, 68, 36, { parede: '#f2ead8', topo: c1, fachada: 16, faixa: c1 }); R(x - 38, y - 40, 76, 6, c1); for (let k = 0; k < 3; k++) { R(x - 30 + k * 22, y + 4, 18, 8, ['#3c8a5a', '#e8833a', '#2c5a9e'][k]); R(x - 29 + k * 22, y + 5, 16, 3, '#bfe0f0'); } }
+      else if (tipo === 'roca') { P.casa(x - 22, y - 34, 44, 34, { telhado: '#b8644a', parede: '#f2e2b8', madeira: true, janelas: [5, 28], porta: 18 }); for (let k = -36; k <= 36; k += 6) { R(x + k, y + 4, 2, 8, '#8a5a36'); } R(x - 36, y + 6, 74, 1, '#a87a4a'); for (let k = 0; k < 3; k++) { R(x + 26 + k * 6, y - 4, 4, 3, '#f6f6f0'); R(x + 29 + k * 6, y - 5, 1, 1, '#e8433a'); } P.mamoeiro(x - 34, y); }
+      else if (tipo === 'rodo2') { P.predio(x - 34, y - 36, 68, 36, { parede: '#f2ead8', topo: c1, fachada: 16, faixa: c1 }); R(x - 38, y - 40, 76, 6, c1); R(x - 4, y - 52, 8, 12, '#f2f2ee'); R(x - 3, y - 51, 6, 6, '#ffffff'); R(x, y - 50, 1, 3, '#1c1c1c'); P.coqueiro(x - 44, y + 6); P.coqueiro(x + 44, y + 6); for (let k = 0; k < 2; k++) { R(x - 26 + k * 30, y + 4, 22, 8, ['#e8833a', '#3c8a5a'][k]); R(x - 25 + k * 30, y + 5, 20, 3, '#bfe0f0'); } }
+      else if (tipo === 'rio') { R(x - 40, y - 2, 80, 4, '#7a5a3a'); for (let k = -36; k <= 36; k += 9) R(x + k, y + 2, 2, 6, '#5a3820'); R(x - 18, y - 10, 26, 4, '#8a4a2a'); R(x - 16, y - 12, 22, 2, '#a85a3a'); R(x - 2, y - 18, 2, 8, '#5a3820'); R(x - 8, y - 20, 12, 2, '#5a3820'); P.casa(x + 14, y - 30, 26, 24, { telhado: '#9a4a34', parede: '#bfe8c8', madeira: true, janelas: [4], porta: 15 }); }
+      else if (tipo === 'mangue') { for (let k = 0; k < 4; k++) { const mx = x - 30 + k * 20; for (let q = -3; q <= 3; q++) R(mx + q * 2, y - 8 + Math.abs(q), 1, 8 - Math.abs(q), '#5a3820'); P.circ(mx, y - 18, 9, '#2a5a2a', 6); P.circ(mx - 2, y - 20, 6, '#3a7a3a', 4); } for (let k = 0; k < 3; k++) { R(x - 20 + k * 18, y + 6, 5, 3, '#e8433a'); R(x - 21 + k * 18, y + 5, 2, 2, '#e8433a'); R(x - 16 + k * 18, y + 5, 2, 2, '#e8433a'); } }
+      else if (tipo === 'catedral') { P.predio(x - 34, y - 40, 68, 40, { parede: '#f6f0e0', topo: '#9ab0c8', fachada: 16 }); for (const dx of [-24, 24]) { R(x + dx - 7, y - 66, 14, 28, '#f6f0e0'); P.circ(x + dx, y - 68, 7, '#5a8ab0', 5); R(x + dx - 1, y - 80, 2, 8, '#c8a46a'); } P.circ(x, y - 50, 12, '#5a8ab0', 9); R(x - 1, y - 66, 2, 8, '#c8a46a'); R(x - 6, y - 24, 12, 24, '#5a3820'); }
+      else if (tipo === 'sobrados') { const cs = ['#ff8ab0', '#ffd86a', '#8ad8f0', '#a8e8a0']; for (let k = 0; k < 4; k++) { P.predio(x - 40 + k * 20, y - 40 + (k % 2) * 4, 20, 40 - (k % 2) * 4, { parede: cs[k], topo: shadeHex(cs[k], .7), fachada: 10, caixa: false }); R(x - 37 + k * 20, y - 30, 14, 2, '#2a2a2a'); } R(x - 40, y - 46, 80, 1, '#5a5a5a'); for (let k = 0; k < 13; k++) R(x - 39 + k * 6, y - 46 + (k % 2), 3, 3, ['#ff4a6a', '#ffd23a', '#3ac8e8', '#5ad86a'][k % 4]); }
+      else if (tipo === 'bar') { P.predio(x - 26, y - 30, 52, 30, { parede: '#3a3a5a', topo: '#2a2a3a', fachada: 10, caixa: false }); R(x - 30, y - 22, 60, 6, '#e8433a'); for (let k = 0; k < 8; k++) R(x - 30 + k * 8, y - 22, 4, 6, '#f6f6f0'); R(x - 18, y - 36, 36, 8, '#1c1c1c'); R(x - 16, y - 34, 32, 4, '#ffd23a'); for (const dx of [-34, 34]) { R(x + dx - 5, y + 2, 10, 2, '#a8784a'); R(x + dx - 1, y + 4, 2, 6, '#5a3820'); R(x + dx - 4, y - 6, 8, 8, '#ffd23a'); R(x + dx, y - 9, 1, 3, '#5a3820'); } }
+      else if (tipo === 'olivenca') { R(x - 22, y - 18, 44, 18, '#c8a46a'); R(x - 26, y - 26, 52, 9, '#3ac8e8'); for (let k = 0; k < 6; k++) R(x - 26 + k * 9, y - 26, 4, 9, '#f6f6f0'); for (let k = 0; k < 3; k++) { R(x + 28 + k * 6, y - 22, 4, 22, ['#ff4a6a', '#ffd23a', '#5ad86a'][k]); R(x + 29 + k * 6, y - 22, 2, 1, '#ffffff'); } P.coqueiro(x - 36, y + 6); R(x - 20, y - 40, 2, 22, '#5a3820'); R(x - 18, y - 40, 14, 8, '#5a8ab0'); }
       else if (tipo === 'placa') { R(x - 1, y - 22, 3, 22, '#5a3820'); R(x - 18, y - 32, 36, 12, '#2c7a3a'); R(x - 17, y - 31, 34, 10, '#3c9a4a'); R(x - 12, y - 28, 24, 2, '#f2f2ee'); for (let k = -20; k <= 20; k += 8) R(x + k, y + 6, 5, 2, '#f2e2a0'); }
       else if (tipo === 'fazenda') { P.casa(x - 30, y - 34, 60, 34, { telhado: '#9a4a34', parede: '#f2e2b8', madeira: true, janelas: [6, 40], porta: 24 }); R(x + 34, y - 8, 22, 8, '#7a4a2a'); for (let k = 0; k < 5; k++) R(x + 36 + k * 4, y - 6, 3, 3, '#5a2a14'); P.cacaueiro(x - 44, y, .9, id); }
       else if (tipo === 'cabruca') { for (let k = 0; k < 5; k++) P.cacaueiro(x - 30 + k * 15, y - (k % 2) * 8, .8 + (k % 3) * .1, id + k); P.arvore(x, y - 16, 1.4, 'escura', id); }
@@ -54,8 +72,8 @@
   function def(o) {
     const NOS = NOS0(), ids = Object.keys(NOS).map(Number);
     // posições em px, empurradas para não encostar uma na outra
-    const pos = {}; for (const id of ids) pos[id] = [TX(NOS[id][0]) * E, NOS[id][1] * E];
-    for (let it = 0; it < 120; it++) for (const a of ids) for (const b of ids) { if (a >= b) continue; const dx = pos[b][0] - pos[a][0], dy = pos[b][1] - pos[a][1], d = Math.hypot(dx / 1.7, dy) || 1; if (d < 74) { const k = (74 - d) / 2 / d * .5; pos[a][0] -= dx * k; pos[a][1] -= dy * k; pos[b][0] += dx * k; pos[b][1] += dy * k; } }
+    const pos = {}; for (const id of ids) { const q = LUGAR[id] || NOS[id]; pos[id] = [TX(q[0]) * E, q[1] * E]; }
+    for (let it = 0; it < 30; it++) for (const a of ids) for (const b of ids) { if (a >= b) continue; const dx = pos[b][0] - pos[a][0], dy = pos[b][1] - pos[a][1], d = Math.hypot(dx / 1.7, dy) || 1; if (d < 74) { const k = (74 - d) / 2 / d * .5; pos[a][0] -= dx * k; pos[a][1] -= dy * k; pos[b][0] += dx * k; pos[b][1] += dy * k; } }
     for (const id of ids) { pos[id][0] = Math.max(70, Math.min(1850, pos[id][0])); pos[id][1] = Math.max(130, Math.min(1050, pos[id][1])); }
     const cenaNome = (id) => { try { return window.IlheusLore?.ROTA?.find((r) => r.cena === id)?.nome; } catch (e) { return null; } };
     const locais = ids.map((id) => { const [x, y] = pos[id], vis = o.visitados.has(id) || id === o.atual;
