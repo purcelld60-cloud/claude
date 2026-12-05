@@ -62,6 +62,8 @@
     { const wx = 120 + hash(id * 13) * (W - 240), sx = wx - camL; if (vis(sx, 30) && (cidade || n >= 2)) mascote(c, sx, t, n, hx > wx ? 1 : -1); }
     if (n >= 3) { c.fillStyle = 'rgba(40,0,10,.10)'; c.fillRect(0, 0, LW, LH); }
   }
+  // onde o mascote fica em cada cenário (em coordenadas do jogo), para a missão de fotografar
+  firma.mascoteX = (id) => { const def = FIRMA_CENAS[id]; if (!def) return null; const W = def[0] / 2; if (!def[1] && NIVEL() < 2) return null; return (120 + hash(id * 13) * (W - 240)) * 2; };
   window.IlheusFirma = firma;
 
   /* =====================================================================
