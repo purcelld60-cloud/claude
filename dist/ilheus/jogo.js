@@ -34,7 +34,7 @@
   /* ---------- liberação e save (versão 2; o save antigo vira começo novo, com os poderes guardados) ---------- */
   const liberada = () => /[?&](ilheus|campanha2)\b/.test(location.search) || !!window.DAROCA_DEV || !!safe(() => window.Campanha2?.liberada?.(), false);
   const ROTA = L.ROTA, PODERES = L.PODERES, CHEFES = L.CHEFES;
-  const novoSave = () => ({ v: 2, etapa: 0, cena: 63, x: 200, hp: 100, max: 100, poderes: [], poder: 0, flags: {}, pistas: [], vencidos: [], fotos: [], paginas: [], criado: Date.now(), salvo: 0 });
+  const novoSave = () => ({ v: 2, etapa: 0, cena: 63, x: 200, hp: 100, max: 100, poderes: [], poder: 0, flags: {}, pistas: [], vencidos: [], fotos: [], paginas: [], bicos: {}, itens: [], marcas: [], cartas: [], criado: Date.now(), salvo: 0 });
   let S = null;
   const temSave = () => !!safe(() => JSON.parse(localStorage.getItem(KEY) || 'null'), null);
   function carregar() { const d = safe(() => JSON.parse(localStorage.getItem(KEY) || 'null'), null); if (!d || typeof d !== 'object') return null;
@@ -398,6 +398,7 @@
     if (cenaId === 63) { const C = CASA(); for (const it of C) if (!S.flags['pegou_' + it.id] && Math.abs(P.x - it.x) < 60) { perto = { tipo: 'casa', it, rotulo: it.rotulo, x: it.x }; return; } }
     const pg = PAGINAS[cenaId]; if (pg && !S.paginas.includes(cenaId) && Math.abs(P.x - pg[0]) < 50) { perto = { tipo: 'pagina', rotulo: 'PEGAR PÁGINA DO CADERNO', x: pg[0] }; return; }
     const mx = safe(() => window.IlheusFirma?.mascoteX?.(cenaId), null); if (mx && !S.fotos.includes(cenaId) && Math.abs(P.x - mx) < 90) { perto = { tipo: 'foto', rotulo: 'FOTOGRAFAR O MASCOTE', x: mx }; return; }
+    { const ex = extraPerto(); if (ex) { perto = ex; return; } }
     // saída para a próxima etapa (cenários sem chefe)
     if (noPalco() && !r.chefe && r.especial !== 'funeral' && P.x > largura() - 160) { perto = { tipo: 'sair', rotulo: r.especial === 'rodoviaria' ? 'EMBARCAR NO ÔNIBUS' : r.especial === 'casa' ? 'SAIR DE CASA' : 'SEGUIR VIAGEM', x: largura() - 100 }; return; }
   }
@@ -425,11 +426,59 @@
     if (p.tipo === 'foto') { S.fotos.push(cenaId); flashT = .3; sfx('plim'); aviso(`MASCOTE FOTOGRAFADO ${S.fotos.length}/10`); if (S.fotos.length === 10) conversa([['daroca', 'Dez fotos. Em todas, o mascote tá olhando pra MIM. Não pra câmera. Pra mim.', 'shock'], ['daroca', 'Isso não é mascote. É um olho. O "sorriso" que o pai falou... é ISSO.', 'taunted']], () => { P.max += 20; P.hp = P.max; aviso('MISSÃO DO MASCOTE COMPLETA! VIDA MÁXIMA +20'); salvar(); }); else salvar(); }
     if (p.tipo === 'terminal') { const f = fase, tm = p.tm; if (!f.B.escudo) { aviso('O ESCUDO JÁ ESTÁ ABERTO! BATE NELE!'); return; }
       abrirMini(tm.tipo, (r) => { if (r.ok) { f.B.escudo = 0; f.B.stun = 3; f.B.abertoAte = t + 10; f.B.hp = Math.max(1, f.B.hp - f.B.max * .15); aviso(tm.tipo === 'cofre' ? 'O COFRE ABRIU! OS LIVROS CAÍRAM EM CIMA DELE!' : 'DRONES HACKEADOS! O ESCUDO CAIU!'); sfx('fanfarra'); } }, { senha: 1989, ferir: (n) => { P.hp = Math.max(1, P.hp - n); flashT = .1; } }); }
+    if (p.tipo === 'extra') usarExtra(p);
     if (p.tipo === 'sair') { const r = R0(); if (r.especial === 'casa' && !(S.flags.pegou_nota && S.flags.pegou_caixa && S.flags.pegou_gaveta)) { conversa([['daroca', 'Ainda não. ' + (!S.flags.pegou_nota ? 'Aqueles papéis no chão da sala...' : !S.flags.pegou_caixa ? 'A caixa de ferramentas do pai, lá no fundo...' : 'A gaveta trancada do quarto...'), 'confused']]); return; }
       if (r.especial === 'hub' && !S.poderes.includes('rede')) { conversa([['daroca', 'O Netinho tá no píer esperando. Ele viu a van do meu pai.', 'confused']]); return; }
       proximaEtapa(); }
   }
-  function falarCom(n) {
+  /* ---------- BICOS e MISTÉRIOS (dados em extras.js) ---------- */
+  const EXT3 = () => window.IlheusExtras || null, XB = () => EXT3()?.BICOS || [];
+  const sumiuPanama = new Set();
+  const bicoPronto = (b) => (b.itens || []).every((it) => S.itens.includes(b.id + ':' + it.cena));
+  function falarBico(n) { const E = EXT3(); if (!E) return false; S.bicos = S.bicos || {};
+    const entrega = XB().find((b) => S.bicos[b.id] === 1 && (b.entrega || b.quem) === n.id && bicoPronto(b));
+    if (entrega) { conversa(entrega.entregaFala || entrega.fim, () => concluirBico(entrega), n.id); return true; }
+    const novo = XB().find((b) => b.quem === n.id && !S.bicos[b.id]);
+    if (novo) { conversa(novo.pedido, () => { S.bicos[novo.id] = 1; aviso('BICO NOVO: ' + novo.nome.toUpperCase()); sfx('plim'); salvar(); }, n.id); return true; }
+    const ativo = XB().find((b) => b.quem === n.id && S.bicos[b.id] === 1);
+    if (ativo) { conversa([[n.id, ativo.lembra]], null, n.id); return true; }
+    return false; }
+  function concluirBico(b) { S.bicos[b.id] = 2; ganharXP(b.xp, 'c3-bico-' + b.id, P.x, P.y - 90); if (b.vida) { P.max += b.vida; } P.hp = P.max; sfx('fanfarra');
+    aviso('BICO CONCLUÍDO: ' + b.nome.toUpperCase() + (b.vida ? ` · VIDA MÁXIMA +${b.vida}` : '')); salvar(); if (b.cut) tocar(b.cut); }
+  function extraPerto() { const E = EXT3(); if (!E || fase?.arena) return null;
+    for (const b of XB()) if (S.bicos?.[b.id] === 1) for (const it of b.itens || []) if (it.cena === cenaId && !S.itens.includes(b.id + ':' + it.cena) && Math.abs(P.x - it.x) < 60) return { tipo: 'extra', sub: 'item', b, it, rotulo: it.rotulo, x: it.x };
+    const m = E.MARCAS.find((q) => q.cena === cenaId && !S.marcas.includes(cenaId)); if (m && Math.abs(P.x - m.x) < 55) return { tipo: 'extra', sub: 'marca', m, rotulo: 'EXAMINAR A MARCA NA PAREDE', x: m.x };
+    const k = E.CARTAS.find((q) => q.cena === cenaId && !S.cartas.includes(cenaId)); if (k && sumiuPanama.has(cenaId) && Math.abs(P.x - k.x) < 55) return { tipo: 'extra', sub: 'carta', k, rotulo: 'PEGAR A CARTA', x: k.x };
+    return null; }
+  function usarExtra(p) { const E = EXT3();
+    if (p.sub === 'item') { S.itens.push(p.b.id + ':' + p.it.cena); sfx('plim'); const n = p.b.itens.filter((it) => S.itens.includes(p.b.id + ':' + it.cena)).length, tot = p.b.itens.length;
+      const fim = () => { aviso(tot > 1 ? `${p.b.nome.toUpperCase()} ${n}/${tot}` : 'ACHOU! VOLTE E ENTREGUE'); salvar(); };
+      if (p.it.fala) conversa([['daroca', p.it.fala, 'confused']], fim); else fim(); }
+    if (p.sub === 'marca') { S.marcas.push(cenaId); flashT = .2; sfx('plim'); ganharXP(60, 'c3-marca-' + cenaId, P.x, P.y - 90);
+      conversa([['daroca', 'Uma engrenagem com um raio no meio, riscada na pedra. É o desenho do caderno do pai!', 'shock'], ['daroca', 'Embaixo, bem pequeno: ' + p.m.verso, 'confused']], () => { aviso(`A ROTA DA LUZ ${S.marcas.length}/${E.MARCAS.length}`); salvar();
+        if (S.marcas.length === E.MARCAS.length) tocar('c3_x_rota_luz', () => { P.max += 25; P.hp = P.max; ganharXP(600, 'c3-misterio-rota', P.x, P.y - 90); aviso('MISTÉRIO RESOLVIDO: A ROTA DA LUZ · VIDA MÁXIMA +25'); salvar(); conselho(); }); }); }
+    if (p.sub === 'carta') { S.cartas.push(cenaId); sfx('plim'); ganharXP(60, 'c3-carta-' + cenaId, P.x, P.y - 90);
+      conversa([['daroca', p.k.carta + '. O homem de chapéu deixou cair... ou deixou de propósito.', 'confused'], ['daroca', p.k.verso, 'confused']], () => { aviso(`O HOMEM DO PANAMÁ ${S.cartas.length}/${E.CARTAS.length}`); salvar();
+        if (S.cartas.length === E.CARTAS.length) tocar('c3_x_panama', () => { P.max += 25; P.hp = P.max; ganharXP(600, 'c3-misterio-panama', P.x, P.y - 90); aviso('MISTÉRIO RESOLVIDO: O HOMEM DO PANAMÁ · VIDA MÁXIMA +25'); salvar(); conselho(); }); }); }
+  }
+  function conselho() { const E = EXT3(); if (S.flags.conselho || S.marcas.length < E.MARCAS.length || S.cartas.length < E.CARTAS.length) return; S.flags.conselho = 1; salvar(); setTimeout(() => tocar('c3_x_conselho'), 900); }
+  function desenharExtras() { const E = EXT3(); if (!E) return;
+    for (const b of XB()) if (S.bicos?.[b.id] === 1) for (const it of b.itens || []) if (it.cena === cenaId && !S.itens.includes(b.id + ':' + it.cena)) { E.brilho(c, it.x, FLOOR - 12, '#5ac8ff', t, 12); E.item(c, it.tipo, it.x, FLOOR, t); }
+    const m = E.MARCAS.find((q) => q.cena === cenaId && !S.marcas.includes(cenaId)); if (m) E.marca(c, m.x, FLOOR - 70, t, Math.abs(P.x - m.x) < 220);
+    const k = E.CARTAS.find((q) => q.cena === cenaId && !S.cartas.includes(cenaId));
+    if (k && !fase?.arena) { if (!sumiuPanama.has(cenaId)) { const d = Math.abs(P.x - k.x); if (d < 280) { sumiuPanama.add(cenaId); panamaT = { x: k.x, t: 0 }; sfx('misterio'); aviso('QUEM ERA AQUELE HOMEM DE CHAPÉU?'); }
+        else safe(() => window.Art.drawCharacter(c, 'c3n_panama', k.x, FLOOR, { frame: t * .3, facing: P.x < k.x ? -1 : 1, grounded: true })); }
+      else { E.brilho(c, k.x, FLOOR - 12, '#e8a020', t, 10); E.carta(c, k.x, FLOOR, t); } }
+    if (panamaT && panamaT.t < 1.4) { panamaT.t += 1 / 60; const q = panamaT.t / 1.4; c.globalAlpha = Math.max(0, 1 - q * 1.6); safe(() => window.Art.drawCharacter(c, 'c3n_panama', panamaT.x, FLOOR, { frame: 0, facing: -1, grounded: true })); c.globalAlpha = 1;
+      for (let i = 0; i < 22; i++) { const a = Math.sin(i * 12.9898) * 43758.5453, h = a - Math.floor(a), d = q * (20 + h * 60); c.globalAlpha = (1 - q) * .7; R(panamaT.x + Math.cos(h * TAU) * d - 3, FLOOR - 50 + Math.sin(h * TAU) * d * .7 - q * 30, 6, 6, i % 3 ? '#d8d0b8' : '#efe6c8'); } c.globalAlpha = 1; }
+  }
+  let panamaT = null;
+  function painelExtras() { const E = EXT3(); if (!E) return ''; S.bicos = S.bicos || {};
+    const li = XB().map((b) => { const st = S.bicos[b.id] || 0, nm = L.NPCS.find((n) => n.id === b.quem)?.nome || ''; const tot = (b.itens || []).length, n = (b.itens || []).filter((it) => S.itens.includes(b.id + ':' + it.cena)).length;
+      return `<li>${st === 2 ? '✔' : st === 1 ? '▶' : '·'} <b>${b.nome}</b> — ${st === 0 ? 'fale com ' + nm : st === 2 ? 'concluído' : b.dica + (tot > 1 ? ` (${n}/${tot})` : '')}</li>`; }).join('');
+    const feitos = XB().filter((b) => S.bicos[b.id] === 2).length;
+    return `<p><b>Bicos (missões secundárias):</b> ${feitos}/${XB().length}</p><ul class="c3-bicos">${li}</ul><p><b>Mistério · A Rota da Luz:</b> marcas de engrenagem com raio riscadas pela cidade (${S.marcas.length}/${E.MARCAS.length})</p><p><b>Mistério · O Homem do Panamá:</b> um senhor de chapéu aparece de longe e some, deixando cartas (${S.cartas.length}/${E.CARTAS.length})</p>`; }
+  function falarCom(n) { if (falarBico(n)) return;
     const fal = n.falas.map(([q, tx, em]) => [q, tx, em]), id = n.id;
     const depois = () => { S.flags['falou_' + id] = 1;
       if (n.missao === 'pimenta' && !S.poderes.includes('pimenta')) abrirMini('acaraje', (r) => r.ok ? conversa([['c3_zeze', 'Arretado! Toma: acarajé com pimenta ARRETADA. Quem come solta fogo pela boca!']], () => ganharPoder('pimenta')) : conversa([['c3_zeze', 'Ôxe, quase! Fala comigo de novo que a gente tenta.']]));
@@ -474,7 +523,7 @@
       if (a === 'quadro') { pausado = false; modo = { tipo: 'quadro', i: Math.max(0, S.pistas.length - 1) }; }
       if (a === 'poderes') painelHtml(`<h2>PODERES DE ILHÉUS</h2>${Object.entries(PODERES).map(([id, p]) => `<p style="color:${S.poderes.includes(id) ? p.cor : '#7a6a5a'}"><b>${S.poderes.includes(id) ? p.nome : '???'}</b><br>${S.poderes.includes(id) ? p.dica + ' <i>(de ' + p.de + ')</i>' : 'Ainda não liberado.'}</p>`).join('')}<p>Tecla U (ou o botão PODER) usa · Tecla I troca</p><button type="button" data-a="ok">◀ VOLTAR</button>`, () => pausar(true));
       if (a === 'opcoes') opcoes();
-      if (a === 'missoes') painelHtml(`<h2>MISSÕES</h2><p><b>Principal:</b> ${R0().obj}</p><p><b>Chefes vencidos:</b> ${S.vencidos.length}/25</p><p><b>Quadro de investigação:</b> ${S.pistas.length}/30 pistas</p><p><b>O sorriso que vigia:</b> fotografe o mascote em 10 lugares (${S.fotos.length}/10) — prêmio: +20 de vida máxima</p><p><b>O caderno do pai:</b> ache as 6 páginas perdidas (${S.paginas.length}/6) — prêmio: +20 de vida máxima</p><p><b>Poderes:</b> ${S.poderes.length}/7 · <b>Minigames:</b> fale com quem tem um pedido (Dona Zezé, Netinho, Duda, Tainá, Mestre Arraia, Mecânico Arlindo)</p><button type="button" data-a="ok">◀ VOLTAR</button>`, () => pausar(true));
+      if (a === 'missoes') painelHtml(`<h2>MISSÕES</h2><p><b>Principal:</b> ${R0().obj}</p><p><b>Chefes vencidos:</b> ${S.vencidos.length}/25</p><p><b>Quadro de investigação:</b> ${S.pistas.length}/30 pistas</p><p><b>O sorriso que vigia:</b> fotografe o mascote em 10 lugares (${S.fotos.length}/10) — prêmio: +20 de vida máxima</p><p><b>O caderno do pai:</b> ache as 6 páginas perdidas (${S.paginas.length}/6) — prêmio: +20 de vida máxima</p>${painelExtras()}<p><b>Poderes:</b> ${S.poderes.length}/7 · <b>Minigames:</b> fale com quem tem um pedido (Dona Zezé, Netinho, Duda, Tainá, Mestre Arraia, Mecânico Arlindo)</p><button type="button" data-a="ok">◀ VOLTAR</button>`, () => pausar(true));
     });
   }
 
@@ -577,12 +626,13 @@
     const brilho = (x, y, cor) => { const g = .5 + Math.sin(t * 4 + x) * .5; c.globalAlpha = .3 + g * .5; R(x - 9, y - 9, 18, 18, cor); c.globalAlpha = 1; };
     for (const [id, q] of Object.entries(L.PISTAS)) if (q.cena === cenaId && !S.pistas.includes(id) && !CHEFE_DA_CENA[cenaId] && id !== 'p63') { brilho(q.x, FLOOR - 14, '#ff4a3a'); R(q.x - 6, FLOOR - 18, 12, 9, '#f4efe0'); R(q.x - 4, FLOOR - 16, 8, 1, '#6a6a6a'); }
     const pg = PAGINAS[cenaId]; if (pg && !S.paginas.includes(cenaId)) { brilho(pg[0], FLOOR - 12, '#ffe24a'); R(pg[0] - 5, FLOOR - 18, 10, 12, '#e8e2c8'); R(pg[0] - 3, FLOOR - 15, 6, 1, '#1a3a8a'); R(pg[0] - 3, FLOOR - 12, 5, 1, '#1a3a8a'); }
+    safe(desenharExtras);
     if (cenaId === 63) for (const it of CASA()) if (!S.flags['pegou_' + it.id] && it.id !== 'nota') brilho(it.x, FLOOR - 50, '#ffe24a');
     if (f?.arena) for (const tm of f.terminais) { R(tm.x - 22, FLOOR - 70, 44, 70, '#2a2e34'); R(tm.x - 18, FLOOR - 66, 36, 26, f.B.escudo ? (Math.sin(t * 6) > 0 ? '#5ae85a' : '#1a5a2a') : '#3a3a3a'); R(tm.x - 18, FLOOR - 34, 36, 4, '#5a5a62'); if (tm.tipo === 'cofre') { X.disco(c, tm.x, FLOOR - 18, 8, '#6a6a72', 2); R(tm.x - 1, FLOOR - 26, 2, 6, '#c8c8d0'); } }
     // curas
     if (f) for (const q of f.curas) if (!q.pego) { const y = FLOOR - 26 + Math.sin(t * 3 + q.x) * 3; R(q.x - 11, y + 8, 22, 4, '#f2efe6'); R(q.x - 8, y, 16, 9, '#c8702a'); R(q.x - 7, y + 1, 14, 3, '#e8a040'); R(q.x - 6, y + 4, 12, 2, '#c43c3a'); }
     // pessoas
-    for (const n of npcsAqui()) { safe(() => window.Art.drawCharacter(c, cenaId === 88 && !n.spec && !n.arte ? n.id : desenhoNpc(n), n.x, FLOOR, { frame: t, facing: P.x < n.x ? -1 : 1, grounded: true })); if (n.missao && !S.poderes.includes(n.missao) && !S.flags['falou_' + n.id]) { const b = Math.sin(t * 5) * 3; R(n.x - 2, FLOOR - 104 + b, 4, 10, '#ffe24a'); R(n.x - 2, FLOOR - 90 + b, 4, 4, '#ffe24a'); } }
+    for (const n of npcsAqui()) { { const bq = XB().find((b) => b.quem === n.id && !(S.bicos || {})[b.id]), be = XB().find((b) => (S.bicos || {})[b.id] === 1 && (b.entrega || b.quem) === n.id && bicoPronto(b)); if (bq || be) { const b2 = Math.round(Math.sin(t * 5) * 3), cor = be ? '#5ae85a' : '#5ac8ff'; R(n.x - 8, FLOOR - 112 + b2, 16, 16, '#1c1408'); R(n.x - 6, FLOOR - 110 + b2, 12, 12, cor); R(n.x - 2, FLOOR - 108 + b2, 4, 5, '#1c1408'); R(n.x - 2, FLOOR - 101 + b2, 4, 2, '#1c1408'); } } safe(() => window.Art.drawCharacter(c, cenaId === 88 && !n.spec && !n.arte ? n.id : desenhoNpc(n), n.x, FLOOR, { frame: t, facing: P.x < n.x ? -1 : 1, grounded: true })); if (n.missao && !S.poderes.includes(n.missao) && !S.flags['falou_' + n.id]) { const b = Math.sin(t * 5) * 3; R(n.x - 2, FLOOR - 104 + b, 4, 10, '#ffe24a'); R(n.x - 2, FLOOR - 90 + b, 4, 4, '#ffe24a'); } }
     if (f) {
       for (const q of f.pocas) { X.elipse(c, q.x, FLOOR + 3, q.w / 2, 8, q.cor === 'verde' ? 'rgba(60,180,70,.7)' : 'rgba(70,34,16,.85)', 4); R(q.x - q.w / 4, FLOOR, q.w / 6, 2, q.cor === 'verde' ? 'rgba(180,255,160,.6)' : 'rgba(160,110,70,.7)'); if (Math.sin(t * 3 + q.x) > .7) R(q.x + q.w / 5, FLOOR - 2, 4, 4, q.cor === 'verde' ? 'rgba(160,255,140,.8)' : 'rgba(120,80,40,.8)'); }
       for (const m of f.marcas) desenharMarca(m);
@@ -723,6 +773,11 @@
      ===================================================================== */
   // cor de Ilhéus: tudo bem saturado (forte mas suave). Nos lugares alegres, cor viva e clara; nos sombrios (noite, chuva, a Firma por perto), só a saturação, sem clarear
   let filtroAtual = '';
+  // shaders do capítulo 3: bloom, sombras frias/luzes quentes, halo das lâmpadas, calor na praia e, quando a Firma aperta, grão e aberração
+  const PRAIA3 = new Set([60, 66, 74, 75, 80]);
+  function shaderC3() { const r = R0(), h = r.cena === cenaId ? r.hora : (ROTA.find((q) => q.cena === cenaId)?.hora ?? 12), fl = nivelFirma(), noite = h >= 19 || h < 5.5, sombrio = noite || cenaId === 88 || (fl >= 3 && h >= 17), ar = !!fase?.arena;
+    const vida = P.max ? P.hp / P.max : 1, perigo = ar && vida < .3 ? .4 + Math.sin(t * 6) * .2 : 0;
+    return { calor: PRAIA3.has(cenaId) && !noite ? 1.2 : 0, fx: { bloom: sombrio ? .32 : .12, split: sombrio ? .42 : .3, sombra: sombrio ? [.9, .86, 1.16] : [.9, .97, 1.12], luz: sombrio ? [1.1, .96, .86] : [1.07, 1.01, .9], lampadas: noite ? 1 : 0, grao: cenaId === 88 ? .05 : fl >= 3 ? .035 : .012, ca: (fl >= 3 ? .5 : 0) + (ar ? .4 : 0) + perigo } }; }
   function corDoLugar(r) { const h = r ? r.hora : 12, sombrio = h >= 19.5 || h < 5.5 || cenaId === 88 || (safe(nivelFirma, 0) >= 3 && h >= 17);
     const f = sombrio ? 'saturate(1.65) contrast(1.04)' : 'saturate(1.5) contrast(1.06) brightness(1.05)'; const tl = box?.querySelector('.tela'); if (f !== filtroAtual && tl) { filtroAtual = f; tl.style.filter = f; } }
   // o mapa grande no estilo das campanhas 1 e 2 (Mapa3D); o mapa antigo de ladrilhos fica de reserva
@@ -747,7 +802,7 @@
     else { const A = fase.A; cam += (clamp(clamp(P.x - W / 2, A[0] - 40, A[1] - W + 40), 0, largura() - W) - cam) * Math.min(1, dt * 5); }
     safe(() => window.Interact?.update?.(dt, { scene: cenaId, camera: cam, time: t, player: P, shots, enemies: [], minions: [] }));
     c.save(); desenharMundo(); c.restore();
-    const comShader = window.Graphics?.isShader?.() && safe(() => window.Shader?.apply?.(cv, { scene: cenaId, camera: cam, time: t, outdoor: true }), false), c0 = c;
+    const comShader = window.Graphics?.isShader?.() && safe(() => window.Shader?.apply?.(cv, { scene: cenaId, camera: cam, time: t, outdoor: true, ...shaderC3() }), false), c0 = c;
     if (comShader) { const ic = safe(() => window.Shader?.items?.(), null); if (ic) { c = ic; c.imageSmoothingEnabled = false; } }
     try { if (dlg) desenharDlg(); desenharHud(); if (banner) desenharBanner(dt);
       if (fadeT > 0) { c.fillStyle = `rgba(0,0,0,${Math.min(1, fadeT * 1.4)})`; c.fillRect(0, 0, W, H); } } finally { c = c0; }
@@ -939,5 +994,5 @@
     nivelFirma, heroiX: () => P.x, pegou: (id) => !!S?.flags?.['pegou_' + id],
     estado: () => ({ etapa: S?.etapa, nome: S && R0().nome, cena: cenaId, x: Math.round(P.x), hp: Math.round(P.hp), poderes: S?.poderes?.slice() || [], pistas: S?.pistas?.length || 0, vencidos: S?.vencidos?.slice() || [], cutscene: cut?.id || null, dialogo: !!dlg, modo: modo?.tipo || null, banner: banner && +banner.t.toFixed(2), perto: perto?.rotulo || null, arena: !!fase?.arena, chefe: fase?.K ? { slug: fase.slug, hp: fase.B.hp, barra: fase.B.barra, st: fase.B.st, escudo: fase.B.escudo } : null, inimigos: fase ? fase.inimigos.length : 0, fps: Math.round(fps) }),
     // testes
-    _ir: (id, x) => irPara(id, x), _etapa: (i) => { S.etapa = i; irPara(ROTA[i].cena, 200); objetivoNovo(ROTA[i].obj); }, _pos: (x) => { P.x = x; }, _hp: (n) => { P.hp = n; }, _bater: (n) => danoChefe(n), _pular: pularCut, _usar: usar, _poder: ganharPoder, _acao: acao, _mini: (id) => abrirMini(id, () => {}), _modo: (m) => { modo = m; }, _golpe: (g) => { if (fase?.arena) { fase.B.st = 'anda'; fase.B.tt = 0; const K = fase.K; K.__g = K.golpes; K.golpes = [[g]]; iniciarGolpe(fase); K.golpes = K.__g; } }, _limpar: () => { dlg = null; modo = null; if (cut) pularCut(); }, _arena: () => fase?.A });
+    _ir: (id, x) => irPara(id, x), _etapa: (i) => { S.etapa = i; irPara(ROTA[i].cena, 200); objetivoNovo(ROTA[i].obj); }, _pos: (x) => { P.x = x; }, _hp: (n) => { P.hp = n; }, _bater: (n) => danoChefe(n), _pular: pularCut, _usar: usar, _poder: ganharPoder, _acao: acao, _mini: (id) => abrirMini(id, () => {}), _modo: (m) => { modo = m; }, _golpe: (g) => { if (fase?.arena) { fase.B.st = 'anda'; fase.B.tt = 0; const K = fase.K; K.__g = K.golpes; K.golpes = [[g]]; iniciarGolpe(fase); K.golpes = K.__g; } }, _limpar: () => { dlg = null; modo = null; if (cut) pularCut(); }, _arena: () => fase?.A, _save: () => S, _tocar: (id) => tocar(id) });
 })();
