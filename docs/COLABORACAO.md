@@ -487,3 +487,6 @@ Escreva sempre no fim, com data, quem é e o que fez ou vai fazer.
   - `dist/ilheus/jogo.js` agora usa a MESMA barra de cima da campanha 1 (corações, papel, gás, DADOS, INVENTÁRIO, som, pausa, tela cheia) e uma cópia dos botões de toque dela (joystick, posições, tamanhos e estilo), do mesmo jeito que a campanha 2 (`#c3GameShell`). PODER (U) fica onde era o carro a gás e TROCAR (I) onde era o Bivolt; REEEIS, Batata, treino e atividade saem. As teclas mudadas nos controles da campanha 1 valem;
   - nas OPÇÕES da pausa: qualidade e MUDAR BOTÕES DE LUGAR (o mesmo layout salvo da campanha 2, `CampanhaBotoes`);
   - `campaign-controls.js` calcula o layout dos botões também com o capítulo 3 aberto (`Ilheus.aberto()`), e `campanha2/botoes.js` aceita `.c3j` além de `.c2j`.
+- **2026-12-05 · Claude:** Capítulo 3 · cor, animação e mapa:
+  - `jogo.js`: filtro de cor na `.tela` (saturação forte; nos lugares sombrios só a saturação, sem clarear), preparo dos golpes com tremida de aviso e pose de recuperação;
+  - novo `dist/ilheus/mapa-rpg.js` (`window.IlheusMapaRPG`): o mapa de Ilhéus no `Mapa3D`, igual aos das campanhas 1 e 2, em 120x68 lajotas. A pausa → MAPA abre ele; o mapa antigo de ladrilhos (`mapa.js`) fica de reserva e fornece as posições (`IlheusMapa.NOS`).

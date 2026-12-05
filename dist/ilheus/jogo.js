@@ -455,7 +455,7 @@
       if (a === 'voltar') pausar(false);
       if (a === 'som') { som = !som; window.__somCutscene = som; musica(som ? 'ilheus' : null); pausar(true); }
       if (a === 'sair') { salvar(); fechar(); }
-      if (a === 'mapa') { pausado = false; modo = { tipo: 'mapa', cursor: cenaId }; }
+      if (a === 'mapa') { pausado = false; if (!abrirMapaRpg()) modo = { tipo: 'mapa', cursor: cenaId }; }
       if (a === 'quadro') { pausado = false; modo = { tipo: 'quadro', i: Math.max(0, S.pistas.length - 1) }; }
       if (a === 'poderes') painelHtml(`<h2>PODERES DE ILHÉUS</h2>${Object.entries(PODERES).map(([id, p]) => `<p style="color:${S.poderes.includes(id) ? p.cor : '#7a6a5a'}"><b>${S.poderes.includes(id) ? p.nome : '???'}</b><br>${S.poderes.includes(id) ? p.dica + ' <i>(de ' + p.de + ')</i>' : 'Ainda não liberado.'}</p>`).join('')}<p>Tecla U (ou o botão PODER) usa · Tecla I troca</p><button type="button" data-a="ok">◀ VOLTAR</button>`, () => pausar(true));
       if (a === 'opcoes') opcoes();
@@ -697,8 +697,14 @@
   let filtroAtual = '';
   function corDoLugar(r) { const h = r ? r.hora : 12, sombrio = h >= 19.5 || h < 5.5 || cenaId === 88 || (safe(nivelFirma, 0) >= 3 && h >= 17);
     const f = sombrio ? 'saturate(1.65) contrast(1.04)' : 'saturate(1.5) contrast(1.06) brightness(1.05)'; const tl = box?.querySelector('.tela'); if (f !== filtroAtual && tl) { filtroAtual = f; tl.style.filter = f; } }
+  // o mapa grande no estilo das campanhas 1 e 2 (Mapa3D); o mapa antigo de ladrilhos fica de reserva
+  let mapaRpg = false;
+  function abrirMapaRpg() { const M = window.IlheusMapaRPG; if (!M) return false; keys.clear();
+    const ok = safe(() => M.abrir({ atual: cenaId, visitados: visitados(), pode: podeViajar(), aoIr: (cena) => { mapaRpg = false; box.style.visibility = ''; viajar(cena, 200); } }), false);
+    if (ok) { mapaRpg = true; box.style.visibility = 'hidden'; } return ok; }
   function quadro(now) {
     raf = requestAnimationFrame(quadro); if (!aberto) return;
+    if (mapaRpg) { if (window.IlheusMapaRPG?.aberto?.()) { last = now; return; } mapaRpg = false; box.style.visibility = ''; }
     const dt = Math.min(.05, (now - (last || now)) / 1000); last = now; fps += ((dt > 0 ? 1 / dt : 60) - fps) * .05; MUS()?.quadro?.();
     if (cut) { RT().update(cut.s, dt); if (cut.s.done) { const f = cut.depois; cut = null; safe(() => window.DayTime?.force?.(null)); hudVisivel(true); f?.(); } else { hudVisivel(false); c.save(); RT().draw(c, cut.s); c.restore(); aperta.clear(); return; } }
     if (pausado || morto) { aperta.clear(); return; }
