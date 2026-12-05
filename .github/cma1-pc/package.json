@@ -1,0 +1,34 @@
+{
+  "name": "caio-murder-adventure-1",
+  "productName": "Caio Murder Adventure 1",
+  "version": "1.212.5",
+  "description": "Caio Murder Adventure 1 para Windows.",
+  "main": "main.js",
+  "author": "CADI",
+  "license": "MIT",
+  "private": true,
+  "devDependencies": {
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "br.cadi.cma1",
+    "productName": "Caio Murder Adventure 1",
+    "directories": { "output": "saida" },
+    "files": ["main.js", "icone.png", "jogo/**/*"],
+    "win": {
+      "icon": "icone.png",
+      "target": [{ "target": "nsis", "arch": ["x64"] }, { "target": "portable", "arch": ["x64"] }]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Caio Murder Adventure 1",
+      "artifactName": "CMA1-Instalador-${version}.${ext}"
+    },
+    "portable": { "artifactName": "CMA1-Portatil-${version}.${ext}" },
+    "publish": null
+  }
+}

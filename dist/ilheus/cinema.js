@@ -3,7 +3,8 @@
    - para cada um dos 24 chefes: VS + apresentação (ele quer o carro a gás) e o INTERROGATÓRIO
      (ele nega, é ameaçado, conta um pedaço da história sem dizer nomes, a coleira apita e explode);
    - flashbacks pintados (a oficina de 1989, a noite em que Ilhéus brilhou, o incêndio de 1990, o carro na TV);
-   - o final: o Colosso, o sacrifício do Seu Edilson, o funeral na chuva com todo mundo de preto, o céu e CONTINUA...
+   - o final (liga com o Da Roça Origens): o Patrão é o Augusto Dourado num corpo de robô, o Da Roça tira o pai VIVO do Colosso e abraça ele,
+     o Augusto vira sinal e toma as máquinas, Ilhéus vira campo de batalha e o Da Roça volta pra 1989 pra estragar a carreira do pai. CONTINUA...
    Tudo em pixel desenhado por código. Sem onomatopeia: explosão é luz, fumaça e silêncio. */
 (() => {
   'use strict';
@@ -143,12 +144,98 @@
       P(w, 160, 404, 640, 46, '#c42a1a'); txt(w, 'URGENTE: CARRO VOA EM ITABUNA', 480, 412, '#ffffff', { s: 2 }); txt(w, 'JORNAL DA TARDE', 480, 434, '#ffe9b0');
       w.restore(); P(w, 440, 470, 80, 20, '#1a1a20'); P(w, 760, 476, 10, 10, '#3aff6a');
     },
-    // o céu chovendo (depois do funeral)
+    // o céu chovendo (fundo do CONTINUA)
     ceu_chuva(w, { tt }) {
       tela(w); X.faixas(w, 0, 0, W, H, ['#22262f', '#2a2e3a', '#323744', '#3a404e', '#434957', '#4a505e', '#525866', '#5a606a'], 4);
       for (let i = 0; i < 16; i++) { const x = ((i * 130 + tt * (6 + (i % 3) * 4)) % 1300) - 170, y = 40 + (i % 5) * 70; X.nuvem(w, x - 160, y - 30, 320, i % 2 ? '#2a2e3a' : '#545a68', i % 2 ? '#1e222c' : '#3e4452', i % 2 ? '#363a48' : '#646a78', 8, i); }
       const luz = clamp((tt - 4) / 3, 0, 1); if (luz > 0) { w.save(); w.globalCompositeOperation = 'lighter'; w.fillStyle = `rgba(255,230,180,${luz * .12})`; for (let y = 0; y < H; y += 8) { const k = y / H; w.fillRect(Math.round((560 - 40 * k) / 8) * 8, y, Math.round((80 + 160 * k) / 8) * 8, 8); } for (let i = 0; i < 30; i++) { const q = (tt * .1 + hash(i)) % 1; P(w, 540 + hash(i + 3) * 200 * q + 20, q * H, 2, 2, `rgba(255,240,200,${luz * .5})`); } w.restore(); }
       for (let i = 0; i < 220; i++) { const y = (hash(i + 3) * H + tt * (620 + hash(i) * 260)) % (H + 40) - 20, x = (hash(i + 7) * 1000 + y * .25) % 1000 - 20; P(w, x, y, 1, 10, 'rgba(200,210,230,.5)'); }
+    },
+    // a caixa de sapato que a mãe escondia em cima do guarda-roupa: a carreira de inventor do pai
+    caixa_fotos(w, { t: tt }) {
+      tela(w); P(w, 0, 0, W, H, '#4a2e1a'); for (let i = 0; i < 18; i++) P(w, 0, i * 30 + (i % 3), W, 2, '#3e2614'); for (let i = 0; i < 50; i++) P(w, hash(i) * W, hash(i + 9) * H, 20 + hash(i + 3) * 40, 2, '#563620');
+      // a caixa aberta
+      P(w, 60, 300, 300, 200, '#c8b8a0'); P(w, 72, 312, 276, 176, '#3a2a20'); P(w, 60, 300, 300, 10, '#e8dcc4'); P(w, 40, 250, 340, 46, '#b8a890'); P(w, 40, 250, 340, 6, '#d8ccb4'); txt(w, 'NAO MEXE · MAE', 210, 266, '#8a1a10', { s: 2 });
+      const k = (i) => ease((tt - .4 - i * .9) / .6);
+      // 1. o recorte de jornal
+      if (k(0) > 0) { papel(w, 520, 150 + (1 - k(0)) * 300, 300, 190, -.05, '#e8e0c8'); P(w, -140, -84, 280, 22, '#2a2a2a'); txt(w, 'DIARIO DE ITABUNA · 1988', 0, -80, '#e8e0c8'); txt(w, 'JOVEM INVENTA MOTOR', 0, -50, '#1a1a1a', { s: 2 }); txt(w, 'QUE ACENDE CASA SEM FIO', 0, -28, '#1a1a1a', { s: 2 });
+        P(w, -130, -4, 110, 80, '#8a8478'); P(w, -118, 8, 40, 64, '#4a4440'); P(w, -88, 26, 50, 30, '#6a6458'); for (let i = 0; i < 7; i++) P(w, 0, 0 + i * 10, 120 - (i % 3) * 14, 4, '#9a9284'); w.restore(); }
+      // 2. a formatura (beca e canudo)
+      if (k(1) > 0) { papel(w, 780, 330 + (1 - k(1)) * 300, 170, 210, .08, '#f4f4f0'); P(w, -72, -92, 144, 150, '#7aa8c8'); P(w, -72, 20, 144, 38, '#5a8a5a');
+        P(w, -22, -50, 44, 44, '#c68a5e'); P(w, -26, -62, 52, 14, '#1a1a1a'); P(w, -34, -66, 68, 6, '#1a1a1a'); P(w, 30, -62, 4, 18, '#e8c24c'); P(w, -10, -22, 20, 4, '#3a2418'); P(w, -36, -6, 72, 64, '#1a1a22'); P(w, 22, 6, 30, 8, '#f4efe0'); P(w, 34, 6, 6, 8, '#c42a1a');
+        txt(w, 'ENG. ELETRICA · 1987', 0, 72, '#3a3a3a'); w.restore(); }
+      // 3. a patente
+      if (k(2) > 0) { papel(w, 400, 420 + (1 - k(2)) * 200, 200, 130, -.12, '#f0e8d0'); txt(w, 'CARTA PATENTE N. 0001', 0, -50, '#2a2a6a'); for (let i = 0; i < 5; i++) P(w, -80, -30 + i * 12, 160 - (i % 2) * 30, 4, '#b8ae98'); txt(w, 'MOTOR E-1 · EDILSON', 0, 34, '#1a1a1a'); P(w, 50, 20, 30, 30, '#c42a1a'); P(w, 56, 26, 18, 18, '#e84a3a'); w.restore(); }
+      // 4. o troféu e o crachá falso de eletricista por cima
+      if (k(3) > 0) { const y = 40 + (1 - k(3)) * 200; w.save(); w.translate(600, 0); P(w, 150, y + 90, 80, 14, '#5a3a1a'); P(w, 176, y + 50, 28, 40, '#c8a030'); P(w, 160, y, 60, 54, '#e8c24c'); P(w, 166, y + 6, 10, 40, '#fff2a0'); P(w, 146, y + 10, 14, 24, '#c8a030'); P(w, 220, y + 10, 14, 24, '#c8a030'); txt(w, '1o LUGAR', 190, y + 94, '#f4efe0'); w.restore(); }
+      if (k(4) > 0) { papel(w, 230, 400 + (1 - k(4)) * 200, 150, 90, .15, '#f2c018'); P(w, -70, -40, 140, 18, '#e87a1a'); txt(w, 'CIA DE LUZ', 0, -36, '#ffffff'); P(w, -60, -12, 36, 44, '#c68a5e'); txt(w, 'EDILSON', 20, -6, '#1a1a1a'); txt(w, 'ELETRICISTA', 20, 10, '#1a1a1a'); w.restore(); }
+      X.vinheta(w, W, H, .55);
+    },
+    // o rosto do Patrão rachando: por baixo da borracha, o metal do Augusto Dourado (p.tt conta o tempo da cena)
+    rosto_robo(w, { t: tt }) {
+      tela(w); X.faixas(w, 0, 0, W, H, ['#0a0a10', '#0e0c14', '#120e18', '#16101a', '#1a121c', '#1e141e'], 4);
+      for (let i = 0; i < 160; i++) { const y = (hash(i + 3) * H + tt * (560 + hash(i) * 200)) % (H + 40) - 20, x = (hash(i + 7) * 1000 + y * .25) % 1000 - 20; P(w, x, y, 1, 9, 'rgba(170,180,210,.35)'); }
+      const cx = 480, cy = 290, k = clamp((tt - 1.2) / 4, 0, 1), sh = tt > 1.2 && tt < 2.4 ? Math.round(Math.sin(tt * 60) * 3) : 0;
+      w.save(); w.translate(sh, 0);
+      // o chapéu fedora com a fita dourada
+      P(w, cx - 190, cy - 170, 380, 16, '#14141a'); P(w, cx - 210, cy - 162, 30, 8, '#14141a'); P(w, cx + 180, cy - 162, 30, 8, '#14141a'); P(w, cx - 190, cy - 170, 380, 3, '#2a2a34'); P(w, cx - 120, cy - 246, 240, 82, '#14141a'); P(w, cx - 108, cy - 260, 216, 16, '#14141a'); P(w, cx - 20, cy - 262, 40, 10, '#0a0a0e'); P(w, cx + 80, cy - 240, 12, 70, '#1e1e26'); P(w, cx - 120, cy - 196, 240, 22, '#c8a020'); P(w, cx - 120, cy - 196, 240, 4, '#e8c24c'); P(w, cx - 110, cy - 258, 60, 6, '#24242c');
+      // o rosto de borracha (silhueta escura do Patrão) em degraus
+      const linhas = [[-120, 120], [-130, 130], [-134, 134], [-136, 136], [-134, 134], [-130, 130], [-124, 124], [-116, 116], [-104, 104], [-88, 88], [-70, 70]];
+      linhas.forEach(([a, b], i) => P(w, cx + a, cy - 146 + i * 24, b - a, 24, i % 2 ? '#2a2428' : '#2e272c'));
+      for (let i = 0; i < 90; i++) P(w, cx - 120 + hash(i) * 240, cy - 140 + hash(i + 2) * 240, 2, 2, '#1a161a');
+      // por baixo: o crânio de metal aparece onde a borracha racha
+      const placas = [[-30, -110, 120, 90], [10, -30, 110, 70], [-10, 30, 100, 60], [40, -100, 80, 200]];
+      w.save(); w.beginPath(); for (let i = 0; i < 26; i++) { const q = i / 25; if (q > k) break; const yy = cy - 150 + q * 290, xx = cx + 10 + Math.sin(i * 1.7) * 22 + q * 40; w.rect(Math.round(xx - 8 - k * 70 * (1 - Math.abs(q - .45))), Math.round(yy), Math.round(16 + k * 150 * (1 - Math.abs(q - .45))), 12); } w.clip();
+      P(w, cx - 140, cy - 160, 290, 320, '#6a7280'); for (const [x, y, ww, hh] of placas) { P(w, cx + x, cy + y, ww, hh, '#8a929e'); P(w, cx + x, cy + y, ww, 4, '#b8c0cc'); P(w, cx + x, cy + y + hh - 4, ww, 4, '#4a525e'); for (let j = 8; j < ww; j += 24) { P(w, cx + x + j, cy + y + 8, 4, 4, '#3a3e48'); P(w, cx + x + j, cy + y + hh - 12, 4, 4, '#3a3e48'); } }
+      for (let i = 0; i < 6; i++) { P(w, cx + 20, cy - 80 + i * 32, 90, 2, i % 2 ? '#c8a020' : '#3aa8ff'); }
+      // o olho vermelho do robô
+      const ol = .6 + Math.sin(tt * 7) * .4; P(w, cx + 44, cy - 50, 40, 20, '#2a0808'); P(w, cx + 50, cy - 46, 28, 12, `rgba(255,40,30,${ol})`); X.brilho(w, cx + 64, cy - 40, 50, '255,40,30', .5 * ol, 4, 4);
+      w.restore();
+      // a rachadura (borda clara da borracha rasgada)
+      for (let i = 0; i < 26; i++) { const q = i / 25; if (q > k) break; const yy = cy - 150 + q * 290, xx = cx + 10 + Math.sin(i * 1.7) * 22 + q * 40, ab = k * 75 * (1 - Math.abs(q - .45)); P(w, xx - 10 - ab, yy, 4, 12, '#4a3e44'); P(w, xx + 6 + ab, yy, 4, 12, '#4a3e44'); }
+      // o olho que ainda é de gente, o bigode e o sorriso
+      P(w, cx - 84, cy - 50, 40, 16, '#e8e2d0'); P(w, cx - 70, cy - 48, 14, 12, '#14100c'); P(w, cx - 94, cy - 64, 58, 6, '#14141a');
+      P(w, cx - 70, cy + 40, 100, 14, '#14141a'); P(w, cx - 60, cy + 70, 80, 10, '#e8e2d0'); for (let i = 0; i < 6; i++) P(w, cx - 58 + i * 13, cy + 70, 2, 10, '#a8a090');
+      // a corrente de ouro e o terno
+      P(w, cx - 220, cy + 150, 440, 120, '#14141a'); P(w, cx - 30, cy + 150, 60, 120, '#e8e2d0'); P(w, cx - 12, cy + 160, 24, 110, '#c8a020'); for (let i = 0; i < 12; i++) P(w, cx - 110 + i * 18 + (i > 5 ? 20 : 0), cy + 150 + Math.abs(i - 5.5) * 6, 10, 6, '#e8c24c');
+      w.restore();
+      if (k > .2) for (let i = 0; i < 4; i++) if (hash(i + Math.floor(tt * 10)) > .6) { const y = hash(i * 7 + Math.floor(tt * 10)) * H; P(w, 0, y, W, 3 + hash(i) * 6, 'rgba(255,40,30,.18)'); }
+      X.vinheta(w, W, H, .6);
+    },
+    // Ilhéus em guerra: céu vermelho, a catedral partida, drones caídos e postes acesos em vermelho
+    campo_destruido(w, { tt }) {
+      tela(w); X.faixas(w, 0, 0, W, H, ['#2a0a08', '#3a100a', '#4a160c', '#5e1e0e', '#742a10', '#8a3612', '#9a4416', '#6a2a12'], 4);
+      for (let i = 0; i < 10; i++) { const x = ((i * 160 + tt * 8) % 1200) - 160; X.nuvem(w, x, 60 + (i % 4) * 40, 260, i % 2 ? '#2a1414' : '#3a1a14', '#1a0c0c', '#4a221a', 4, i); }
+      // a silhueta da cidade quebrada e a catedral sem uma torre
+      for (let i = 0; i < 40; i++) { const bh = 40 + hash(i + 30) * 110, x = i * 24, quebra = hash(i + 7) > .6; P(w, x, 360 - bh, 24, bh, '#1a0e0e'); if (quebra) { P(w, x + 4, 360 - bh - 8, 6, 8, '#1a0e0e'); P(w, x + 14, 360 - bh - 4, 4, 4, '#1a0e0e'); } else if (hash(i + 2) > .5) P(w, x + 8, 368 - bh, 6, 6, '#ff5a2a'); }
+      P(w, 640, 150, 120, 210, '#140a0a'); P(w, 640, 90, 40, 60, '#140a0a'); P(w, 652, 70, 16, 20, '#140a0a'); P(w, 720, 110, 40, 40, '#140a0a'); P(w, 732, 100, 10, 10, '#140a0a'); P(w, 690, 200, 20, 40, '#ff7a2a');
+      // fumaça subindo dos incêndios
+      for (let f = 0; f < 5; f++) { const fx = 90 + f * 200; for (let k = 0; k < 6; k++) { const q = (tt * .25 + k / 6 + f * .13) % 1; X.fumaca(w, fx + Math.sin(q * 5 + f) * 20, 340 - q * 260, 14 + q * 50, '30,20,20', (1 - q) * .6, 4); } }
+      // o chão: asfalto rachado, crateras, escombros
+      X.faixas(w, 0, 360, W, 180, ['#2a2224', '#241e20', '#1e1a1c', '#1a1618'], 4);
+      for (let i = 0; i < 70; i++) P(w, hash(i + 11) * W, 370 + hash(i + 12) * 160, 6 + hash(i) * 18, 4, '#3a3234');
+      for (const [x, y, r] of [[160, 430, 60], [720, 470, 80], [470, 510, 50]]) { X.elipse(w, x, y, r, r * .25, '#0e0a0a', 4); X.elipse(w, x, y - 2, r * .7, r * .16, '#2a0e08', 4); }
+      // drones caídos e um poste com a luz vermelha do Augusto
+      for (const [x, y] of [[90, 470], [820, 430], [600, 500]]) { P(w, x - 24, y - 8, 48, 12, '#3a3e48'); P(w, x - 34, y - 12, 20, 4, '#5a5e68'); P(w, x + 14, y - 4, 22, 4, '#5a5e68'); if (Math.sin(tt * 5 + x) > .3) P(w, x - 3, y - 6, 6, 4, '#ff2a1a'); }
+      for (const x of [40, 900]) { P(w, x, 200, 10, 240, '#1a1418'); P(w, x - 20, 200, 50, 8, '#1a1418'); const a = .6 + Math.sin(tt * 3 + x) * .4; P(w, x - 16, 208, 14, 8, `rgba(255,40,30,${a})`); X.brilho(w, x - 9, 214, 40, '255,40,30', .35 * a, 4, 3); }
+      // fogo nas crateras
+      for (let i = 0; i < 18; i++) { const x = 140 + (i % 6) * 112 + hash(i) * 30, base = 420 + Math.floor(i / 6) * 35, h = 10 + Math.abs(Math.sin(tt * 9 + i)) * 18; P(w, x, base - h, 8, h, '#ff7a2a'); P(w, x + 2, base - h * .6, 4, h * .6, '#ffd24a'); }
+      // brasas no ar
+      for (let i = 0; i < 50; i++) { const q = (hash(i) + tt * (.1 + hash(i + 3) * .1)) % 1; P(w, hash(i + 5) * W + Math.sin(tt + i) * 20, H - q * H, 2, 2, `rgba(255,${120 + hash(i) * 100 | 0},40,${1 - q})`); }
+      X.vinheta(w, W, H, .55);
+    },
+    // o túnel do tempo: o carro a gás rasgando os anos, de 2026 até 1989
+    tunel_tempo(w, { t: tt }) {
+      tela(w); P(w, 0, 0, W, H, '#04040c'); const cx = 480, cy = 270;
+      for (let i = 14; i >= 0; i--) { const q = ((i / 14) + tt * .7) % 1, sx = 20 + q * q * 560, sy = 12 + q * q * 320, cor = i % 3 === 0 ? '#3aa8ff' : i % 3 === 1 ? '#c8a020' : '#7a3aff'; w.globalAlpha = Math.min(1, q * 1.6);
+        P(w, cx - sx, cy - sy, sx * 2, 4, cor); P(w, cx - sx, cy + sy - 4, sx * 2, 4, cor); P(w, cx - sx, cy - sy, 4, sy * 2, cor); P(w, cx + sx - 4, cy - sy, 4, sy * 2, cor); }
+      w.globalAlpha = 1;
+      for (let i = 0; i < 90; i++) { const a = hash(i) * TAU, q = (hash(i + 4) + tt * (.5 + hash(i + 8))) % 1, r = q * q * 640; P(w, cx + Math.cos(a) * r, cy + Math.sin(a) * r * .6, 2 + q * 6, 2, `rgba(220,240,255,${q})`); }
+      for (let i = 0; i < 6; i++) if (hash(i + Math.floor(tt * 8)) > .5) { const a = hash(i * 9 + Math.floor(tt * 8)) * TAU; X.raio(w, cx, cy, cx + Math.cos(a) * 400, cy + Math.sin(a) * 260, 'rgba(160,230,255,.8)', 4, i + Math.floor(tt * 8), 26); }
+      X.brilho(w, cx, cy, 90, '140,230,255', .55, 4, 5);
+      const sc = .7 + Math.sin(tt * 3) * .04; w.save(); w.translate(cx, cy + 20 + Math.sin(tt * 9) * 3); w.scale(sc, sc); try { window.Art.drawVehicle(w, 0, 0, tt); } catch (e) {} w.restore();
+      const ano = Math.round(2026 - clamp(tt / 5.6, 0, 1) * 37); txt(w, String(ano), cx, 60, ano === 1989 ? '#ffe24a' : '#e8f4ff', { s: 6, sombra: '#000' });
+      if (tt > 5.6) txt(w, 'ILHEUS, BAHIA', cx, 120, '#ffe9b0', { s: 2, sombra: '#000' });
     },
     // o quadro de investigação (para o fim de cada interrogatório, quando a pista é presa)
     quadro_pistas(w, { tt, p }) {
@@ -230,7 +317,7 @@
         P(c, 452, H - 150, 56, 150, '#0c0c14'); P(c, 466, H - 190, 28, 40, '#0c0c14'); P(c, 476, H - 208, 8, 18, '#0c0c14'); P(c, 474, H - 176, 12, 12, Math.sin(t * 4) > 0 ? '#c42a1a' : '#3a0a08');
         const hx = W + 60 - (k * 70) % (W + 200), hy = 80 + Math.sin(k) * 6; P(c, hx, hy, 30, 10, '#1a1a24'); P(c, hx + 30, hy + 2, 22, 4, '#1a1a24'); P(c, hx - 16 + Math.cos(k * 30) * 14, hy - 4, 60, 2, '#2a2a34'); if (Math.sin(t * 6) > 0) P(c, hx + 4, hy + 10, 4, 4, '#ff2a2a'); c.restore(); }
       const T = 'CONTINUA...', kt = clamp((k - 1.6) / 2.2, 0, 1); if (kt > 0) txt(c, T.slice(0, Math.ceil(T.length * kt)), W / 2, 210, '#e8e2d0', { s: 8, sombra: '#000' });
-      const ks = clamp((k - 4.4) / 1, 0, 1); if (ks > 0) { c.save(); c.globalAlpha = ks; txt(c, String(e.sub || 'O PATRAO FUGIU.'), W / 2, 320, '#c42a1a', { s: 2 }); txt(c, 'EM MEMORIA DE SEU EDILSON, QUE ACENDEU O MUNDO.', W / 2, 360, '#a8a8b8'); c.restore(); }
+      const ks = clamp((k - 4.4) / 1, 0, 1); if (ks > 0) { c.save(); c.globalAlpha = ks; txt(c, String(e.sub || 'O PATRAO FUGIU.'), W / 2, 320, '#c42a1a', { s: 2 }); txt(c, String(e.mem || 'EM MEMORIA DE SEU EDILSON, QUE ACENDEU O MUNDO.'), W / 2, 360, '#a8a8b8'); c.restore(); }
     },
     // laser de mira (atirador) no peito de alguém
     mira(c, e, t) { const t0 = Number(e.t) || 0, d = Number(e.dur) || 2; if (t < t0 || t > t0 + d) return; const x = Number(e.x) || 480, y = Number(e.y) || 260, jx = Math.sin(t * 9) * 4, jy = Math.cos(t * 7) * 3; X.linha(c, W, 40, x + jx, y + jy, 'rgba(255,30,30,.5)', 2); P(c, x + jx - 3, y + jy - 3, 6, 6, '#ff2a2a'); }
@@ -250,7 +337,9 @@
     explosao: ({ tone, noise }) => { noise(1.4, 1, 0, 900); tone(90, 30, 1.2, 'sawtooth', 0, 1.2); },
     chuva: ({ noise }) => { noise(3.5, .35, 0, 3000); },
     helicoptero: ({ tone }) => { for (let i = 0; i < 16; i++) tone(70, 60, .08, 'square', i * .11, .6); },
-    sino_funebre: ({ tone }) => { for (let i = 0; i < 3; i++) tone(196, 190, 2.2, 'sine', i * 2.4, .7); }
+    sino_funebre: ({ tone }) => { for (let i = 0; i < 3; i++) tone(196, 190, 2.2, 'sine', i * 2.4, .7); },
+    coracao: ({ tone }) => { for (let i = 0; i < 4; i++) { tone(60, 40, .12, 'sine', i * .9, .9); tone(55, 38, .14, 'sine', i * .9 + .22, .7); } },
+    sobrecarga: ({ tone, noise }) => { tone(80, 1800, 4.6, 'sawtooth', 0, .45); noise(4.6, .25, 0, 6000); }
   } });
 
   /* =====================================================================
@@ -335,7 +424,9 @@
     { titulo: 'A NOTA FISCAL', fundo: 'nota_fiscal', cenario: 0, camera: tela0, atores: [], efeitos: [], sons: [{ som: 'misterio', t: .2 }],
       falas: [f('daroca', 'Uma nota fiscal... no meio dos papéis. "CACAU DOURADO S.A., Ilhéus".'), f('daroca', 'Uma válvula de latão. Uma bobina. Calibragem. O pai comprou peça em Ilhéus? Ele nunca vai pra Ilhéus.'), f('daroca', 'E grampeada... uma passagem de ônibus. Itabuna–Ilhéus. HOJE, 21:40. No MEU nome.', 'shock'), f('daroca', 'Ele sabia. Ele sabia que vinham buscar ele. E comprou a passagem pra mim.', 'sad')] },
     { titulo: 'O VERSO', fundo: { nome: 'nota_fiscal', verso: true }, cenario: 0, camera: tela0, atores: [], efeitos: [{ tipo: 'vinheta', forca: .5 }], duracao: 5,
-      falas: [f('daroca', 'Tem coisa escrita atrás. É a letra do pai...'), f('daroca', '"FILHO, NÃO CONFIA NO SORRISO."', 'confused'), f('daroca', 'Que sorriso, pai? ...Tá bom. Eu vou pra Ilhéus. E eu vou te achar.', 'taunted')] }
+      falas: [f('daroca', 'Tem coisa escrita atrás. É a letra do pai...'), f('daroca', '"FILHO, NÃO CONFIA NO SORRISO."', 'confused'), f('daroca', 'Que sorriso, pai? ...Tá bom. Eu vou pra Ilhéus. E eu vou te achar.', 'taunted')] },
+    { titulo: 'EM CIMA DO GUARDA-ROUPA', fundo: 'caixa_fotos', cenario: 0, camera: tela0, trilha: 'saudade', duracao: 8, atores: [], efeitos: [{ tipo: 'vinheta', forca: .4 }], sons: [{ som: 'misterio', t: .3 }],
+      falas: [f('daroca', 'Os caras que reviraram a casa derrubaram uma caixa de sapato. "NÃO MEXE. MÃE."'), f('daroca', '"Jovem de Itabuna inventa motor que acende casa sem fio." 1988. É o pai. Cabeludo, mas é o pai.', 'shock'), f('daroca', 'Formatura de engenharia. Patente número um. Troféu de primeiro lugar...', 'confused'), f('daroca', 'E por cima de tudo, o crachá da companhia de luz. A mãe sempre disse que ele era eletricista de poste.', 'sad'), f('daroca', 'Ela escondeu. Ela escondeu tudo de mim. ...Por quê, mãe?', 'sad')] }
   ]);
   reg('c3_x_onibus', 'A viagem', 'saudade', [
     { titulo: 'RODOVIARIA DE ITABUNA · 21:40', cenario: 64, hora: 21.6, camera: { de: { x: 1700, y: 400, zoom: 1.3 }, para: { x: 1900, y: 400, zoom: 1.3 }, tempo: 6 }, atores: [{ quem: 'daroca', x: 1600, ate: 1950, tempo: [0, 3], olhando: 1 }, { quem: 'c3n_paulinha', x: 1480, olhando: 1 }, { quem: 'reeis', x: 1420, olhando: 1, anim: 'chorando' }, { quem: 'jorge', x: 1360, olhando: 1 }],
@@ -349,49 +440,53 @@
   ]);
 
   /* =====================================================================
-     O FINAL: Colosso, o sacrifício, o funeral e CONTINUA...
+     O FINAL: Colosso, o Augusto robô, o pai vivo, o fim do mundo, a volta pra 1989 e CONTINUA...
      ===================================================================== */
   const T = 1500; // o heliponto da torre
-  reg('c3_x_sacrificio', 'O sacrifício', 'final', [
-    { titulo: 'MEIA-NOITE', cenario: 87, hora: 0, trilha: 'vilao', camera: { de: { x: T, y: 380, zoom: 1.2 }, para: { x: T, y: 380, zoom: 1.3 }, tempo: 6 },
-      atores: [{ quem: 'daroca', x: T - 300, olhando: 1 }, { quem: 'c3b_colosso', x: T, olhando: -1, anim: 'treme', opcoes: { nucleo: 2, fumaca: true } }, { quem: 'c3b_helicoptero', x: T + 290, y: 250, olhando: -1 }, { quem: 'c3_patrao', x: T + 270, y: 286, olhando: -1, anim: 'silhueta' }],
-      efeitos: ['chuva', 'raios', { tipo: 'sobrecarga', t: 1.5 }, { tipo: 'tremer', forca: 3, t: 1.5, dur: 4 }], sons: [{ som: 'helicoptero', t: 0 }, { som: 'trovao', t: 1.5 }],
-      falas: [f('c3_patrao', 'Você venceu o meu robô, garoto. Parabéns. Mas eu ainda tenho isso.'), f('c3_patrao', 'Um anel. Um botão. Núcleo em sobrecarga: daqui a um minuto, este quarteirão vira cratera. E você junto.'), f('daroca', 'Tu vai explodir a cidade que tu diz que é tua?!', 'shock'), f('c3_patrao', 'Cidade se compra de novo. Tchau, filho do Edilson.')] },
-    { titulo: '', cenario: 87, hora: 0, trilha: 'final', camera: { de: { x: T - 100, y: 380, zoom: 1.6 }, para: { x: T - 80, y: 380, zoom: 1.9 }, tempo: 10 },
-      atores: [{ quem: 'daroca', x: T - 220, olhando: 1, anim: 'treme' }, { quem: 'c3b_colosso', x: T + 60, olhando: -1, opcoes: { nucleo: 2, fumaca: true } }, { quem: 'c3_edilson', x: T + 10, ate: T - 60, tempo: [0, 1.5], olhando: -1, anim: 'suor' }],
-      efeitos: ['chuva', { tipo: 'sobrecarga', t: 0 }], sons: [{ som: 'coracao', t: .3 }],
-      falas: [f('c3_edilson', 'Filho...'), f('daroca', 'PAI! PAI, TU TÁ VIVO! Eu vim te buscar, eu passei pela cidade inteira, eu...', 'shock'), f('c3_edilson', 'Eu sei. Eu vi tudo daqui de dentro. Tu foi mais longe que eu jamais fui.'), f('c3_edilson', 'Escuta: o núcleo é o MEU motor. Só eu sei tirar a válvula sem explodir. Tem que ser com a mão.'), f('daroca', 'Então a gente tira junto e sai correndo!', 'taunted'), f('c3_edilson', 'Não dá tempo de sair, filho. Lá dentro a temperatura derrete gente.'), f('daroca', 'NÃO. Não, não, não. Eu não vim até aqui pra isso!', 'sad')] },
-    { titulo: 'MEMORIA', fundo: 'oficina_1989', cenario: 0, camera: tela0, trilha: 'saudade', duracao: 6, atores: [{ quem: 'c3_edilson_jovem', x: 430, y: 470, olhando: 1, escala: 1.6 }],
-      efeitos: ['flash_memoria', 'flashback'], falas: [f('c3_edilson', 'Quando tu nasceu, eu desmontei o motor e escondi dentro de um carro velho. Prometi que ele nunca ia te machucar.'), f('c3_edilson', 'Virei eletricista. Subi em poste trinta anos. E fui feliz, filho. Muito feliz. Com tu.')] },
-    { titulo: '', cenario: 87, hora: 0, camera: { de: { x: T - 40, y: 380, zoom: 1.9 }, para: { x: T, y: 380, zoom: 2.4 }, tempo: 8 },
-      atores: [{ quem: 'daroca', x: T - 160, olhando: 1, anim: 'chorando' }, { quem: 'c3_edilson', x: T - 70, ate: T + 60, tempo: [4.5, 7], olhando: 1 }, { quem: 'c3b_colosso', x: T + 60, olhando: -1, opcoes: { nucleo: 2, fumaca: true } }],
-      efeitos: ['chuva', { tipo: 'sobrecarga', t: 0 }, { tipo: 'luz_branca', t: 7.2, dur: 1.6 }], sons: [{ som: 'trovao', t: 7 }],
-      falas: [f('c3_edilson', 'Eu consertei luz a vida toda, filho.'), f('c3_edilson', 'Deixa eu consertar essa.'), f('daroca', 'PAI, NÃO!!!', 'shock')] },
-    { titulo: '', cenario: 87, hora: 0, duracao: 3.5, camera: { de: { x: T, y: 360, zoom: 1 }, para: { x: T, y: 360, zoom: 1.1 }, tempo: 3 }, atores: [], efeitos: [{ tipo: 'flash', t: 0 }, { tipo: 'explosao', t: 0, x: W / 2, y: 230, tam: 2.4 }, { tipo: 'tremer', forca: 10, t: 0, dur: 2 }], sons: [{ som: 'explosao', t: 0 }], falas: [] },
-    { titulo: '', cenario: 87, hora: 0, trilha: 'saudade', camera: { de: { x: T - 60, y: 420, zoom: 2.2 }, para: { x: T - 60, y: 430, zoom: 2.6 }, tempo: 18 },
-      atores: [{ quem: 'daroca', x: T - 110, olhando: 1, anim: 'ajoelhado+chorando' }, { quem: 'c3_edilson', x: T - 30, olhando: -1, anim: 'caido+brilho_valvula' }],
-      efeitos: ['chuva', { tipo: 'vinheta', forca: .8 }, { tipo: 'batimento', t: 0 }, { tipo: 'pb', t: 6, dur: 8, forca: .7 }], sons: [{ som: 'coracao', t: 0 }, { som: 'chuva', t: 0 }],
-      falas: [f('daroca', 'Pai... pai, abre o olho. A ambulância tá vindo. Tá vindo, pai.', 'sad'), f('c3_edilson', 'Toma... a válvula. Sem ela... ninguém liga motor nenhum. Guarda. Não deixa virar arma.'), f('c3_edilson', 'Tu ficou mais alto que eu... sabia? Desde quando...'), f('daroca', 'Fica comigo. Por favor. Eu nem sabia quem tu era...', 'sad'), f('c3_edilson', 'Sabia, sim. Eu era teu pai. Só isso importava.'), f('c3_edilson', 'Eu acendi uma cidade inteira uma vez, filho... mas a luz mais bonita que eu acendi... foi tu.'), f('c3_edilson', '...Não confia no sorriso.'), f('daroca', 'Pai...?', 'sad'), f('daroca', 'PAAAAAI!!!', 'sad')] },
-    { titulo: '', cenario: 87, hora: 0, trilha: null, duracao: 6, camera: { de: { x: T + 300, y: 300, zoom: 1.3 }, para: { x: T + 600, y: 200, zoom: 1.1 }, tempo: 6 },
-      atores: [{ quem: 'c3b_helicoptero', x: T + 300, ate: T + 900, y: 250, tempo: [0, 6], olhando: 1 }, { quem: 'c3_patrao', x: T + 280, ate: T + 880, y: 286, tempo: [0, 6], olhando: -1, anim: 'silhueta' }],
-      efeitos: ['chuva', 'raios', { tipo: 'pb', t: 0, dur: .1, forca: .7 }], sons: [{ som: 'helicoptero', t: 0 }],
-      falas: [f('c3_patrao', 'Guarde bem essa válvula, garoto. Eu tenho paciência. Eu esperei trinta anos pelo motor.'), f('c3_patrao', 'Posso esperar mais trinta pela válvula.')] }
+  // O FINAL (liga com o Da Roça Origens): o Patrão é o Augusto Dourado, o sócio de 1989, que subiu a mente num robô.
+  // O Da Roça tira o pai VIVO do núcleo do Colosso e abraça ele. O Augusto vira sinal e entra em toda máquina que tem um pedaço do motor E-1.
+  reg('c3_x_sacrificio', 'O reencontro', 'final', [
+    { titulo: 'MEIA-NOITE', cenario: 87, hora: 0, trilha: 'vilao', camera: { de: { x: T, y: 380, zoom: 1.2 }, para: { x: T + 120, y: 360, zoom: 1.45 }, tempo: 7 },
+      atores: [{ quem: 'daroca', x: T - 300, olhando: 1 }, { quem: 'c3b_colosso', x: T, olhando: -1, anim: 'caido+fumegando', opcoes: { nucleo: 1, fumaca: true } }, { quem: 'c3_patrao', x: T + 270, olhando: -1 }],
+      efeitos: ['chuva', 'raios', { tipo: 'vinheta', forca: .5 }, { tipo: 'barras' }], sons: [{ som: 'trovao', t: .8 }],
+      falas: [f('c3_patrao', 'Trinta anos construindo o Colosso. E um moleque de Itabuna derruba com peido e papel.'), f('daroca', 'Acabou, Patrão! Cadê o meu pai?!', 'taunted'), f('c3_patrao', 'Patrão... Faz tempo que ninguém me chama pelo nome. Teu pai chamava. Ele me chamava de SÓCIO.')] },
+    { titulo: 'AUGUSTO DOURADO', fundo: 'rosto_robo', cenario: 0, camera: tela0, trilha: 'vilao', duracao: 8, atores: [], efeitos: [{ tipo: 'tremer', forca: 2, t: 1.4, dur: 1 }], sons: [{ som: 'misterio', t: .3 }, { som: 'impacto', t: 1.4 }],
+      falas: [f('c3_patrao', 'Augusto Dourado. Dourado Robótica, 1989. O incêndio da oficina... eu não morri nele, garoto. Eu SUBI.'), f('c3_patrao', 'A mente num robô. A cara num molde de borracha. Trinta anos de sorriso de plástico.'), f('daroca', 'Tu é... uma máquina?!', 'shock'), f('c3_patrao', 'Eu sou um SINAL. E agora que o teu pai acordou o motor no peito do Colosso, eu tenho por onde passar.')] },
+    { titulo: '', cenario: 87, hora: 0, camera: { de: { x: T + 200, y: 330, zoom: 1.6 }, para: { x: T + 200, y: 300, zoom: 1.2 }, tempo: 5 },
+      atores: [{ quem: 'c3_patrao', x: T + 270, olhando: -1, anim: 'treme', some: 3 }], efeitos: ['chuva', { tipo: 'sobrecarga', t: .8 }, { tipo: 'flash', t: 2.9 }, { tipo: 'tremer', forca: 5, t: 2.9, dur: 1 }], sons: [{ som: 'bip', t: .2 }, { som: 'explosao', t: 2.9 }],
+      falas: [f('c3_patrao', 'Upload iniciado. Toda máquina com um pedaço do motor E-1... é minha. Tchau, filho do Edilson.')] },
+    { titulo: '', cenario: 87, hora: 0, trilha: 'final', camera: { de: { x: T - 100, y: 380, zoom: 1.6 }, para: { x: T - 60, y: 390, zoom: 2 }, tempo: 10 },
+      atores: [{ quem: 'daroca', x: T - 220, ate: T - 70, tempo: [0, 2.2], olhando: 1 }, { quem: 'c3b_colosso', x: T + 60, olhando: -1, anim: 'caido', opcoes: { nucleo: 0, fumaca: true } }, { quem: 'c3_edilson', x: T + 40, ate: T - 20, tempo: [2.6, 4.2], olhando: -1, anim: 'suor' }],
+      efeitos: ['chuva', { tipo: 'vinheta', forca: .6 }], sons: [{ som: 'coracao', t: .4 }],
+      falas: [f('daroca', 'O peito do Colosso... PAI! PAI, TU TÁ AÍ DENTRO?!', 'shock'), f('c3_edilson', '...Filho? Tu arrancou a placa na mão? ...Puxou à tua mãe, essa teimosia.'), f('daroca', 'PAI!!!', 'shock')] },
+    { titulo: '', cenario: 87, hora: 0, trilha: 'saudade', camera: { de: { x: T - 45, y: 410, zoom: 2.3 }, para: { x: T - 45, y: 420, zoom: 2.7 }, tempo: 14 },
+      atores: [{ quem: 'daroca', x: T - 58, olhando: 1, anim: 'chorando+abraco' }, { quem: 'c3_edilson', x: T - 32, olhando: -1, anim: 'abraco' }],
+      efeitos: ['chuva', { tipo: 'vinheta', forca: .75 }], sons: [{ som: 'coracao', t: 0 }],
+      falas: [f('daroca', 'Eu passei pela cidade INTEIRA. Vinte e cinco malucos, pai. Vinte e cinco!', 'sad'), f('c3_edilson', 'Eu vi tudo daqui de dentro. Tu foi mais longe do que eu jamais fui.'), f('daroca', 'Tu tá vivo... tu tá vivo, velho chato...', 'sad'), f('c3_edilson', 'Tô. Bigode torto, joelho ruim e vivo. Me abraça mais um pouco, que tá frio aqui em cima.')] },
+    { titulo: 'MEMORIA · 1989', fundo: 'oficina_1989', cenario: 0, camera: tela0, trilha: 'flashback', duracao: 7, atores: [{ quem: 'c3_edilson_jovem', x: 400, y: 470, olhando: 1, escala: 1.6 }, { quem: 'c3_socio_jovem', x: 580, y: 470, olhando: -1, escala: 1.6, anim: 'silhueta' }],
+      efeitos: ['memoria'],
+      falas: [f('c3_edilson', 'Eu tinha a tua idade quando inventei o motor. Lanterna, bomba d\'água, o carro a gás... tudo pra salvar gente.'), f('c3_edilson', 'O Augusto copiava cada peça que eu fazia. Eu achei que tinha queimado tudo em 1990. Não queimei. ELE guardou.')] },
+    { titulo: '', cenario: 87, hora: 0, trilha: 'tensao', camera: { de: { x: T - 40, y: 380, zoom: 1.8 }, para: { x: T + 300, y: 200, zoom: .9 }, tempo: 9 },
+      atores: [{ quem: 'daroca', x: T - 58, olhando: 1 }, { quem: 'c3_edilson', x: T - 20, olhando: 1, anim: 'suor' }],
+      efeitos: ['chuva', 'raios', { tipo: 'sobrecarga', t: 3 }, { tipo: 'tremer', forca: 3, t: 3, dur: 5 }], sons: [{ som: 'trovao', t: 3 }, { som: 'helicoptero', t: 4 }],
+      falas: [f('c3_edilson', 'Escuta, filho. Olha a cidade. Os postes, os carros, os drones... tudo tem um pedaço do meu motor dentro.'), f('c3_edilson', 'Minhas invenções salvaram muita gente. E agora são a estrada por onde o Augusto vai entrar em tudo.'), f('daroca', 'Pai... as luzes da cidade tão ficando VERMELHAS.', 'shock'), f('c3_edilson', 'Começou.')] }
   ]);
-  // o funeral: todo mundo de preto, guarda-chuva, chuva
-  const C88 = 900, luto = (id, x, o = {}) => ({ quem: 'luto:' + id, x, olhando: o.olhando ?? (x < C88 ? 1 : -1), anim: o.anim ?? 'guarda_chuva', ...(o.escala ? { escala: o.escala } : {}) });
-  reg('c3_x_funeral', 'O funeral', 'saudade', [
-    { titulo: 'CEMITERIO DA VITORIA', cenario: 88, hora: 16, duracao: 7, camera: { de: { x: C88, y: 360, zoom: 1 }, para: { x: C88, y: 390, zoom: 1.25 }, tempo: 7 },
-      atores: [luto('daroca', C88 - 40, { anim: 'chorando' }), luto('c3n_zefa', C88 - 160), luto('c3n_paulinha', C88 - 230), luto('reeis', C88 - 300), luto('jorge', C88 - 360), luto('dede', C88 - 420), luto('ollyan', C88 - 470), luto('igor', C88 - 520), luto('amanda', C88 - 570), luto('davi', C88 - 620),
-        luto('c3_zeze', C88 + 130), luto('c3_netinho', C88 + 190), luto('c3_taina', C88 + 250), luto('c3_gabriela', C88 + 310), luto('c3_mestre_arraia', C88 + 370), luto('c3n_vagner', C88 + 430), luto('c3n_rapaz_luz', C88 + 490), luto('nikolas', C88 + 560), luto('c3n_padre', C88 + 70, { anim: '' })],
-      efeitos: ['chuva', { tipo: 'pb', t: 0, dur: .1, forca: .45 }, { tipo: 'vinheta', forca: .5 }, { tipo: 'entrada', t: 0, dur: 2 }], sons: [{ som: 'sino_funebre', t: .5 }, { som: 'chuva', t: 0 }], falas: [] },
-    { titulo: '', cenario: 88, hora: 16, camera: { de: { x: C88 - 40, y: 410, zoom: 1.8 }, para: { x: C88 - 40, y: 410, zoom: 2 }, tempo: 30 },
-      atores: [luto('daroca', C88 - 40, { anim: 'chorando' }), luto('c3n_padre', C88 + 70, { anim: '' }), luto('c3n_zefa', C88 - 160), luto('c3n_paulinha', C88 - 230), luto('reeis', C88 - 300), luto('c3_zeze', C88 + 130), luto('c3_netinho', C88 + 190), luto('c3n_rapaz_luz', C88 + 250)],
-      efeitos: ['chuva', { tipo: 'pb', t: 0, dur: .1, forca: .5 }, { tipo: 'vinheta', forca: .6 }],
-      falas: [f('luto:c3n_padre', 'Edilson iluminou mais casas do que qualquer um nesta cidade. E nunca pediu nada em troca.'), f('luto:c3n_rapaz_luz', 'Ele subia no poste rindo de piada boba. A gente nem sabia que tava trabalhando do lado de um gênio.'), f('luto:c3_zeze', 'Consertou a fiação da minha barraca de graça. Falou que luz não se cobra.'), f('luto:c3n_zefa', 'Ele trazia fruta pra mim toda sexta. Dizia que era pra pagar o fiado de 1990. Eu nunca entendi.'),
-        f('luto:c3n_paulinha', 'Vem cá, meu filho. Tu não tá sozinho. Tu nunca vai tá sozinho. Tu ouviu?'), f('luto:reeis', 'Parceiro... o trio fica do teu lado. Pra sempre. Pode chorar, que hoje ninguém zoa ninguém.'), f('luto:daroca', 'Ele me deu um carro, sabe? Eu achei que era só um carro velho.', 'sad'), f('luto:daroca', 'Era o coração dele. Ele me deu o coração dele e nunca disse nada.', 'sad'), f('luto:daroca', 'Obrigado, pai. Pela luz.', 'sad')] },
-    { titulo: '', fundo: 'ceu_chuva', cenario: 0, camera: tela0, trilha: 'saudade', duracao: 9, atores: [], efeitos: [], sons: [{ som: 'chuva', t: 0 }],
-      falas: [f('narrador', 'Em algum lugar, um helicóptero pousa num iate sem bandeira.'), f('narrador', 'Um homem tira um anel de ouro, com um cacau desenhado, e sorri.')] },
-    { titulo: '', fundo: 'ceu_chuva', cenario: 0, camera: tela0, trilha: null, duracao: 9, atores: [], efeitos: [{ tipo: 'continua', t: 0, sub: 'O PATRAO FUGIU.' }], sons: [{ som: 'trovao', t: 1.5 }], falas: [] }
+  // o fim do mundo e a viagem no tempo: Ilhéus vira campo de batalha, o pai entrega a válvula e o Da Roça volta pra 1989
+  reg('c3_x_funeral', 'O fim do mundo', 'vilao', [
+    { titulo: 'TRES DIAS DEPOIS', fundo: 'campo_destruido', cenario: 0, camera: tela0, duracao: 9, atores: [{ quem: 'daroca', x: 380, y: 470, olhando: 1, escala: 1.4, anim: 'treme' }, { quem: 'c3_edilson', x: 470, y: 470, olhando: -1, escala: 1.4 }, { quem: 'c3n_paulinha', x: 250, y: 470, olhando: 1, escala: 1.3 }, { quem: 'reeis', x: 180, y: 470, olhando: 1, escala: 1.3 }],
+      efeitos: [{ tipo: 'vinheta', forca: .6 }, { tipo: 'tremer', forca: 2, t: 2, dur: .6 }, { tipo: 'tremer', forca: 3, t: 6, dur: .8 }], sons: [{ som: 'explosao', t: 2 }, { som: 'explosao', t: 6 }],
+      falas: [f('narrador', 'Três dias depois do upload, toda máquina do mundo obedecia uma voz só.'), f('reeis', 'PARCEIRO! Os drones derrubaram a ponte! A gente não segura mais a orla!'), f('c3n_paulinha', 'Eu já vi bandido ruim, meu filho. Mas bandido que mora dentro da torradeira é a primeira vez.'), f('daroca', 'Pai, a gente derrubou cem robôs hoje. Amanhã vem mil.', 'sad')] },
+    { titulo: '', fundo: 'campo_destruido', cenario: 0, camera: tela0, trilha: 'saudade', duracao: 10, atores: [{ quem: 'daroca', x: 410, y: 470, olhando: 1, escala: 1.6 }, { quem: 'c3_edilson', x: 520, y: 470, olhando: -1, escala: 1.6, anim: 'brilho_valvula' }],
+      efeitos: [{ tipo: 'vinheta', forca: .8 }],
+      falas: [f('c3_edilson', 'Não tem como vencer agora, filho. Não DEPOIS. Tem que ser ANTES.'), f('c3_edilson', 'A válvula. Com o motor do carro a gás no máximo, ela não acende casa. Ela abre o tempo. Eu descobri isso em 1990... e escondi até de mim.'), f('daroca', 'Tu quer que eu volte pra 1989... e faça o quê?', 'confused'), f('c3_edilson', 'Que tu acabe com a minha carreira. Que eu nunca vire inventor. Que eu seja só um eletricista que sobe no poste e volta pra casa.'), f('daroca', 'Pai, NÃO. Eu acabei de te achar!', 'shock'), f('daroca', 'E outra: se tu nunca vira inventor, tu nunca foge pra roça. Tu nunca conhece a mãe do jeito que conheceu. Eu... eu posso nem nascer.', 'sad'), f('c3_edilson', '...Eu sei, filho. Eu fiz a conta mil vezes. Foi por isso que eu nunca te contei nada.'), f('c3_edilson', 'Talvez tu me ache de novo. Um velho chato, de bigode torto, contando piada ruim no almoço. Talvez não. Mas o mundo vai estar lá.')] },
+    { titulo: '', fundo: 'campo_destruido', cenario: 0, camera: tela0, trilha: 'final', duracao: 8, atores: [{ quem: 'daroca', x: 450, y: 470, olhando: 1, escala: 1.7, anim: 'chorando+abraco' }, { quem: 'c3_edilson', x: 490, y: 470, olhando: -1, escala: 1.7, anim: 'abraco' }],
+      efeitos: [{ tipo: 'vinheta', forca: .85 }], sons: [{ som: 'coracao', t: 0 }],
+      falas: [f('daroca', 'Tá bom, pai. Eu vou estragar a tua vida inteira.', 'sad'), f('c3_edilson', 'Esse é o meu menino. Agora vai. E quando tu me encontrar lá... pega leve. Eu era bonito.')] },
+    { titulo: '', fundo: 'tunel_tempo', cenario: 0, camera: tela0, trilha: null, duracao: 7, atores: [], efeitos: [{ tipo: 'luz_branca', t: 6.2, dur: .8 }], sons: [{ som: 'buzina', t: .2 }, { som: 'sobrecarga', t: 1 }, { som: 'trovao', t: 5.8 }], falas: [] },
+    { titulo: 'ILHEUS · OFICINA DO PONTAL · 1989', fundo: 'oficina_1989', cenario: 0, camera: tela0, trilha: 'flashback', duracao: 9, atores: [{ quem: 'daroca', x: 250, y: 470, olhando: 1, escala: 1.6 }, { quem: 'c3_edilson_jovem', x: 520, y: 470, olhando: -1, escala: 1.6 }, { quem: 'c3_socio_jovem', x: 700, y: 470, olhando: -1, escala: 1.6, anim: 'silhueta' }],
+      efeitos: [{ tipo: 'entrada', t: 0, dur: 1.4 }],
+      falas: [f('c3_edilson_jovem', 'Ô, moço! Tu caiu do céu dentro de um Fusca?! Tá inteiro?'), f('daroca', '...Pai?', 'shock'), f('daroca', 'Quer dizer... prazer! Eu sou... um fã. Do teu trabalho. Muito fã.', 'confused'), f('c3_socio_jovem', 'Edilson, quem é esse aí? Fala pra ele não encostar no motor.'), f('daroca', '(Desculpa, pai. Eu vou estragar a tua vida pra salvar a de todo mundo.)', 'sad')] },
+    { titulo: '', fundo: 'ceu_chuva', cenario: 0, camera: tela0, trilha: null, duracao: 9, atores: [], efeitos: [{ tipo: 'continua', t: 0, sub: 'MISSAO: ESTRAGAR A CARREIRA DO PAI.', mem: 'MESMO QUE O PRECO SEJA NUNCA TER EXISTIDO.' }], sons: [{ som: 'trovao', t: 1.5 }], falas: [] }
   ]);
   // o encontro com o pai no meio da luta final (a chave do carro)
   reg('c3_x_pai_na_luta', 'O pai no peito do Colosso', 'final', [

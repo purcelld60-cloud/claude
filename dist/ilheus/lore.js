@@ -7,7 +7,9 @@
    - pista falsa no meio (o Coronel Cacau parece o chefe, mas é laranja: a jaula guarda um boneco);
    - o aliado infiltrado (o Inspetor Lauro ajuda o jogo inteiro e trai no iate);
    - a cidade alegre de fachada vai mostrando o que esconde (a camada da Firma sobe de nível com a história);
-   - final amargo: o pai se sacrifica, o culpado foge e a história CONTINUA.
+   - final que vira o jogo: o Patrão é o Augusto Dourado (o sócio de 1989, com a mente num robô). O pai volta VIVO,
+     mas o Augusto vira sinal e entra em toda máquina com o motor E-1. Ilhéus vira campo de batalha e o Da Roça
+     volta pra 1989 pra estragar a carreira do pai (liga com o Da Roça Origens e a campanha seguinte). CONTINUA.
    Personagens da Campanha 1 e 2 entram de crossover: Dona Zefa, Tia Paulinha (a mãe do Reeis), Reeis, Jorge,
    Dedé, Ollyan, Nikolas Arroganti, Igor, Amanda, Davi Costa e o Seu Vagner da pescaria. */
 (() => {
@@ -173,8 +175,8 @@
     p85: { cena: 85, x: 2300, icone: 'coleira', titulo: 'A coleira', texto: 'Uma coleira desmontada: dentro, um motorzinho do tamanho de uma moeda, instável. Uma antena recebe um sinal de um ANEL.' },
     p86: { cena: 86, x: 1800, icone: 'planta', titulo: 'O projeto do Colosso', texto: 'O projeto do Colosso: no peito, um espaço do tamanho do motor do teu carro. E uma cadeira presa com algemas: "OPERADOR".' },
     p84: { cena: 84, x: 2200, icone: 'foto', titulo: 'A filha do Lauro', texto: 'No camarote do iate, uma foto do Lauro com a filha, rasgada e colada de novo. Ele estava preso como todos os outros.' },
-    p87: { cena: 87, x: 1200, icone: 'mascara', titulo: 'A máscara', texto: 'No heliponto, caída na chuva: a cabeça do Cacauzinho. O sorriso que te seguiu a cidade inteira. Por dentro, cheiro de perfume caro.' },
-    p88: { cena: 88, x: 1500, icone: 'valvula', titulo: 'A válvula', texto: 'O pai deixou na tua mão: a válvula de latão. O coração do motor. A única coisa que o Patrão ainda não tem.' }
+    p87: { cena: 87, x: 1200, icone: 'mascara', titulo: 'A máscara', texto: 'No heliponto, caída na chuva: a cabeça do Cacauzinho. O sorriso que te seguiu a cidade inteira. Por dentro, fio, solda e uma plaquinha: DOURADO ROBÓTICA · 1989.' },
+    p88: { cena: 88, x: 1500, icone: 'valvula', titulo: 'A válvula', texto: 'O pai deixou na tua mão: a válvula de latão. O coração do motor. Com o carro a gás no máximo, ela não acende casa: ela abre o tempo.' }
   };
 
   /* =====================================================================
@@ -298,10 +300,10 @@
     { id: 'c3n_morador', nome: 'Seu Tião da Fábrica', cena: 85, x: 400, spec: gente(45, { build: 'slim', top: '#6a6a5a', topKind: 'tee', hat: { kind: 'cap', color: '#3a3a3a' }, beard: '#d8d4cc' }), falas: [['c3n_morador', 'Trabalhei nessa fábrica quarenta anos. Chocolate Esperança. A Firma comprou, fechou e cavou um buraco no porão. De noite sai luz verde de lá.']] },
     // Iate
     { id: 'c3n_dj', nome: 'DJ Cacauzinho', cena: 84, x: 600, spec: gente(46, { top: '#1a1a1e', topKind: 'hoodie', inner: '#e8c24c', shades: true, item: 'pad' }), falas: [['c3n_dj', 'Tum-tss-tum-tss! Festa do Patrão, mano! Ele nunca desce pra festa. Fica lá em cima, olhando. Dizem que ele nunca tira a máscara.']] },
-    // Cemitério (o funeral)
-    { id: 'c3n_padre', nome: 'Padre Anselmo', cena: 88, x: 1700, spec: gente(48, { build: 'normal', top: '#1a1a1e', topKind: 'robe', robeDots: '#1a1a1e', skirt: '#1a1a1e', hair: { style: 'bald', color: '#d8d4cc' }, glasses: '#2a2a2a', item: 'book' }), falas: [['c3n_padre', 'Edilson iluminou mais casas do que qualquer um nesta cidade. E nunca pediu nada em troca.']] },
-    { id: 'c3n_coveiro', nome: 'Seu Joaquim Coveiro', cena: 88, x: 400, spec: gente(49, { build: 'strong', top: '#3a3a32', topKind: 'overall', inner: '#5a5a4a', pants: '#3a3a32', hat: { kind: 'straw', color: '#5a4a2a' } }), falas: [['c3n_coveiro', 'Trinta anos cavando aqui. Nunca vi tanta gente num enterro. Gente de Itabuna, de Ilhéus, de Conquista... Esse homem era amado.']] },
-    { id: 'c3n_rapaz_luz', nome: 'Lucas da Companhia de Luz', cena: 88, x: 2200, spec: gente(50, { top: '#e87a1a', topKind: 'tee', hat: { kind: 'capacete_obra', color: '#f2c018' }, pants: '#3a4a62' }), falas: [['c3n_rapaz_luz', 'Eu trabalhava com o seu Edilson nos postes. Ele me ensinou tudo. Nunca imaginei... um gênio daqueles, subindo em poste com a gente, rindo de piada boba.']] }
+    // Cemitério: o túmulo VAZIO do Augusto Dourado (o incêndio de 1990 foi fingido)
+    { id: 'c3n_padre', nome: 'Padre Anselmo', cena: 88, x: 1700, spec: gente(48, { build: 'normal', top: '#1a1a1e', topKind: 'robe', robeDots: '#1a1a1e', skirt: '#1a1a1e', hair: { style: 'bald', color: '#d8d4cc' }, glasses: '#2a2a2a', item: 'book' }), falas: [['c3n_padre', 'Esse túmulo de mármore é do Augusto Dourado. Morreu no incêndio da oficina, em 1990. Rezei a missa dele... e o caixão veio fechado.']] },
+    { id: 'c3n_coveiro', nome: 'Seu Joaquim Coveiro', cena: 88, x: 400, spec: gente(49, { build: 'strong', top: '#3a3a32', topKind: 'overall', inner: '#5a5a4a', pants: '#3a3a32', hat: { kind: 'straw', color: '#5a4a2a' } }), falas: [['c3n_coveiro', 'Trinta anos cavando aqui. A cova do Dourado fui eu que fechei. Caixão leve demais, menino. Leve que nem caixa de sapato vazia.']] },
+    { id: 'c3n_rapaz_luz', nome: 'Lucas da Companhia de Luz', cena: 88, x: 2200, spec: gente(50, { top: '#e87a1a', topKind: 'tee', hat: { kind: 'capacete_obra', color: '#f2c018' }, pants: '#3a4a62' }), falas: [['c3n_rapaz_luz', 'Os postes da cidade piscaram VERMELHO a noite toda. O seu Edilson mandou desligar tudo na chave geral. Tá vivo, graças a Deus... mas com cara de quem viu o fim do mundo.']] }
   ];
   for (const n of NPCS) if (n.spec) reg(n.id, { name: n.nome, ...n.spec }, n.papel || 'morador');
   const NOMES = {}; for (const n of NPCS) NOMES[n.id] = n.nome;
