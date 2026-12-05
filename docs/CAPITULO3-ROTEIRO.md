@@ -111,6 +111,9 @@ O final foi reescrito em 2026-12-05 a pedido da Andrea. Não tem mais sacrifíci
 7. Túnel do tempo (`tunel_tempo`), chegada à Oficina do Pontal em 1989, encontro com o Edilson jovem e o Augusto em silhueta.
 8. CONTINUA: "MISSÃO: ESTRAGAR A CARREIRA DO PAI." A campanha seguinte começa nessa oficina.
 
+No começo do capítulo, a cena da caixa (`caixa_fotos`) mostra a carreira que a mãe escondia dizendo que o pai era eletricista de poste.
+O preço da viagem: se o pai nunca vira inventor, o Da Roça pode nunca nascer. O jogo inteiro termina aí.
+
 As cutscenes são `c3_x_sacrificio` (o reencontro) e `c3_x_funeral` (o fim do mundo e a viagem). Os ids antigos ficaram para não quebrar saves e o fluxo do `jogo.js`.
 Depois do fim, o Cemitério da Vitória mostra o túmulo **vazio** do Augusto Dourado: o incêndio de 1990 foi fingido.
 

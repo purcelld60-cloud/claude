@@ -151,6 +151,26 @@
       const luz = clamp((tt - 4) / 3, 0, 1); if (luz > 0) { w.save(); w.globalCompositeOperation = 'lighter'; w.fillStyle = `rgba(255,230,180,${luz * .12})`; for (let y = 0; y < H; y += 8) { const k = y / H; w.fillRect(Math.round((560 - 40 * k) / 8) * 8, y, Math.round((80 + 160 * k) / 8) * 8, 8); } for (let i = 0; i < 30; i++) { const q = (tt * .1 + hash(i)) % 1; P(w, 540 + hash(i + 3) * 200 * q + 20, q * H, 2, 2, `rgba(255,240,200,${luz * .5})`); } w.restore(); }
       for (let i = 0; i < 220; i++) { const y = (hash(i + 3) * H + tt * (620 + hash(i) * 260)) % (H + 40) - 20, x = (hash(i + 7) * 1000 + y * .25) % 1000 - 20; P(w, x, y, 1, 10, 'rgba(200,210,230,.5)'); }
     },
+    // a caixa de sapato que a mãe escondia em cima do guarda-roupa: a carreira de inventor do pai
+    caixa_fotos(w, { t: tt }) {
+      tela(w); P(w, 0, 0, W, H, '#4a2e1a'); for (let i = 0; i < 18; i++) P(w, 0, i * 30 + (i % 3), W, 2, '#3e2614'); for (let i = 0; i < 50; i++) P(w, hash(i) * W, hash(i + 9) * H, 20 + hash(i + 3) * 40, 2, '#563620');
+      // a caixa aberta
+      P(w, 60, 300, 300, 200, '#c8b8a0'); P(w, 72, 312, 276, 176, '#3a2a20'); P(w, 60, 300, 300, 10, '#e8dcc4'); P(w, 40, 250, 340, 46, '#b8a890'); P(w, 40, 250, 340, 6, '#d8ccb4'); txt(w, 'NAO MEXE · MAE', 210, 266, '#8a1a10', { s: 2 });
+      const k = (i) => ease((tt - .4 - i * .9) / .6);
+      // 1. o recorte de jornal
+      if (k(0) > 0) { papel(w, 520, 150 + (1 - k(0)) * 300, 300, 190, -.05, '#e8e0c8'); P(w, -140, -84, 280, 22, '#2a2a2a'); txt(w, 'DIARIO DE ITABUNA · 1988', 0, -80, '#e8e0c8'); txt(w, 'JOVEM INVENTA MOTOR', 0, -50, '#1a1a1a', { s: 2 }); txt(w, 'QUE ACENDE CASA SEM FIO', 0, -28, '#1a1a1a', { s: 2 });
+        P(w, -130, -4, 110, 80, '#8a8478'); P(w, -118, 8, 40, 64, '#4a4440'); P(w, -88, 26, 50, 30, '#6a6458'); for (let i = 0; i < 7; i++) P(w, 0, 0 + i * 10, 120 - (i % 3) * 14, 4, '#9a9284'); w.restore(); }
+      // 2. a formatura (beca e canudo)
+      if (k(1) > 0) { papel(w, 780, 330 + (1 - k(1)) * 300, 170, 210, .08, '#f4f4f0'); P(w, -72, -92, 144, 150, '#7aa8c8'); P(w, -72, 20, 144, 38, '#5a8a5a');
+        P(w, -22, -50, 44, 44, '#c68a5e'); P(w, -26, -62, 52, 14, '#1a1a1a'); P(w, -34, -66, 68, 6, '#1a1a1a'); P(w, 30, -62, 4, 18, '#e8c24c'); P(w, -10, -22, 20, 4, '#3a2418'); P(w, -36, -6, 72, 64, '#1a1a22'); P(w, 22, 6, 30, 8, '#f4efe0'); P(w, 34, 6, 6, 8, '#c42a1a');
+        txt(w, 'ENG. ELETRICA · 1987', 0, 72, '#3a3a3a'); w.restore(); }
+      // 3. a patente
+      if (k(2) > 0) { papel(w, 400, 420 + (1 - k(2)) * 200, 200, 130, -.12, '#f0e8d0'); txt(w, 'CARTA PATENTE N. 0001', 0, -50, '#2a2a6a'); for (let i = 0; i < 5; i++) P(w, -80, -30 + i * 12, 160 - (i % 2) * 30, 4, '#b8ae98'); txt(w, 'MOTOR E-1 · EDILSON', 0, 34, '#1a1a1a'); P(w, 50, 20, 30, 30, '#c42a1a'); P(w, 56, 26, 18, 18, '#e84a3a'); w.restore(); }
+      // 4. o troféu e o crachá falso de eletricista por cima
+      if (k(3) > 0) { const y = 40 + (1 - k(3)) * 200; w.save(); w.translate(600, 0); P(w, 150, y + 90, 80, 14, '#5a3a1a'); P(w, 176, y + 50, 28, 40, '#c8a030'); P(w, 160, y, 60, 54, '#e8c24c'); P(w, 166, y + 6, 10, 40, '#fff2a0'); P(w, 146, y + 10, 14, 24, '#c8a030'); P(w, 220, y + 10, 14, 24, '#c8a030'); txt(w, '1o LUGAR', 190, y + 94, '#f4efe0'); w.restore(); }
+      if (k(4) > 0) { papel(w, 230, 400 + (1 - k(4)) * 200, 150, 90, .15, '#f2c018'); P(w, -70, -40, 140, 18, '#e87a1a'); txt(w, 'CIA DE LUZ', 0, -36, '#ffffff'); P(w, -60, -12, 36, 44, '#c68a5e'); txt(w, 'EDILSON', 20, -6, '#1a1a1a'); txt(w, 'ELETRICISTA', 20, 10, '#1a1a1a'); w.restore(); }
+      X.vinheta(w, W, H, .55);
+    },
     // o rosto do Patrão rachando: por baixo da borracha, o metal do Augusto Dourado (p.tt conta o tempo da cena)
     rosto_robo(w, { t: tt }) {
       tela(w); X.faixas(w, 0, 0, W, H, ['#0a0a10', '#0e0c14', '#120e18', '#16101a', '#1a121c', '#1e141e'], 4);
@@ -404,7 +424,9 @@
     { titulo: 'A NOTA FISCAL', fundo: 'nota_fiscal', cenario: 0, camera: tela0, atores: [], efeitos: [], sons: [{ som: 'misterio', t: .2 }],
       falas: [f('daroca', 'Uma nota fiscal... no meio dos papéis. "CACAU DOURADO S.A., Ilhéus".'), f('daroca', 'Uma válvula de latão. Uma bobina. Calibragem. O pai comprou peça em Ilhéus? Ele nunca vai pra Ilhéus.'), f('daroca', 'E grampeada... uma passagem de ônibus. Itabuna–Ilhéus. HOJE, 21:40. No MEU nome.', 'shock'), f('daroca', 'Ele sabia. Ele sabia que vinham buscar ele. E comprou a passagem pra mim.', 'sad')] },
     { titulo: 'O VERSO', fundo: { nome: 'nota_fiscal', verso: true }, cenario: 0, camera: tela0, atores: [], efeitos: [{ tipo: 'vinheta', forca: .5 }], duracao: 5,
-      falas: [f('daroca', 'Tem coisa escrita atrás. É a letra do pai...'), f('daroca', '"FILHO, NÃO CONFIA NO SORRISO."', 'confused'), f('daroca', 'Que sorriso, pai? ...Tá bom. Eu vou pra Ilhéus. E eu vou te achar.', 'taunted')] }
+      falas: [f('daroca', 'Tem coisa escrita atrás. É a letra do pai...'), f('daroca', '"FILHO, NÃO CONFIA NO SORRISO."', 'confused'), f('daroca', 'Que sorriso, pai? ...Tá bom. Eu vou pra Ilhéus. E eu vou te achar.', 'taunted')] },
+    { titulo: 'EM CIMA DO GUARDA-ROUPA', fundo: 'caixa_fotos', cenario: 0, camera: tela0, trilha: 'saudade', duracao: 8, atores: [], efeitos: [{ tipo: 'vinheta', forca: .4 }], sons: [{ som: 'misterio', t: .3 }],
+      falas: [f('daroca', 'Os caras que reviraram a casa derrubaram uma caixa de sapato. "NÃO MEXE. MÃE."'), f('daroca', '"Jovem de Itabuna inventa motor que acende casa sem fio." 1988. É o pai. Cabeludo, mas é o pai.', 'shock'), f('daroca', 'Formatura de engenharia. Patente número um. Troféu de primeiro lugar...', 'confused'), f('daroca', 'E por cima de tudo, o crachá da companhia de luz. A mãe sempre disse que ele era eletricista de poste.', 'sad'), f('daroca', 'Ela escondeu. Ela escondeu tudo de mim. ...Por quê, mãe?', 'sad')] }
   ]);
   reg('c3_x_onibus', 'A viagem', 'saudade', [
     { titulo: 'RODOVIARIA DE ITABUNA · 21:40', cenario: 64, hora: 21.6, camera: { de: { x: 1700, y: 400, zoom: 1.3 }, para: { x: 1900, y: 400, zoom: 1.3 }, tempo: 6 }, atores: [{ quem: 'daroca', x: 1600, ate: 1950, tempo: [0, 3], olhando: 1 }, { quem: 'c3n_paulinha', x: 1480, olhando: 1 }, { quem: 'reeis', x: 1420, olhando: 1, anim: 'chorando' }, { quem: 'jorge', x: 1360, olhando: 1 }],
@@ -456,7 +478,7 @@
       falas: [f('narrador', 'Três dias depois do upload, toda máquina do mundo obedecia uma voz só.'), f('reeis', 'PARCEIRO! Os drones derrubaram a ponte! A gente não segura mais a orla!'), f('c3n_paulinha', 'Eu já vi bandido ruim, meu filho. Mas bandido que mora dentro da torradeira é a primeira vez.'), f('daroca', 'Pai, a gente derrubou cem robôs hoje. Amanhã vem mil.', 'sad')] },
     { titulo: '', fundo: 'campo_destruido', cenario: 0, camera: tela0, trilha: 'saudade', duracao: 10, atores: [{ quem: 'daroca', x: 410, y: 470, olhando: 1, escala: 1.6 }, { quem: 'c3_edilson', x: 520, y: 470, olhando: -1, escala: 1.6, anim: 'brilho_valvula' }],
       efeitos: [{ tipo: 'vinheta', forca: .8 }],
-      falas: [f('c3_edilson', 'Não tem como vencer agora, filho. Não DEPOIS. Tem que ser ANTES.'), f('c3_edilson', 'A válvula. Com o motor do carro a gás no máximo, ela não acende casa. Ela abre o tempo. Eu descobri isso em 1990... e escondi até de mim.'), f('daroca', 'Tu quer que eu volte pra 1989... e faça o quê?', 'confused'), f('c3_edilson', 'Que tu acabe com a minha carreira. Que eu nunca vire inventor. Que eu seja só um eletricista que sobe no poste e volta pra casa.'), f('daroca', 'Pai, NÃO. Eu acabei de te achar!', 'shock'), f('c3_edilson', 'E vai me achar de novo. Um velho chato, de bigode torto, contando piada ruim no almoço. Só que sem o fim do mundo junto.')] },
+      falas: [f('c3_edilson', 'Não tem como vencer agora, filho. Não DEPOIS. Tem que ser ANTES.'), f('c3_edilson', 'A válvula. Com o motor do carro a gás no máximo, ela não acende casa. Ela abre o tempo. Eu descobri isso em 1990... e escondi até de mim.'), f('daroca', 'Tu quer que eu volte pra 1989... e faça o quê?', 'confused'), f('c3_edilson', 'Que tu acabe com a minha carreira. Que eu nunca vire inventor. Que eu seja só um eletricista que sobe no poste e volta pra casa.'), f('daroca', 'Pai, NÃO. Eu acabei de te achar!', 'shock'), f('daroca', 'E outra: se tu nunca vira inventor, tu nunca foge pra roça. Tu nunca conhece a mãe do jeito que conheceu. Eu... eu posso nem nascer.', 'sad'), f('c3_edilson', '...Eu sei, filho. Eu fiz a conta mil vezes. Foi por isso que eu nunca te contei nada.'), f('c3_edilson', 'Talvez tu me ache de novo. Um velho chato, de bigode torto, contando piada ruim no almoço. Talvez não. Mas o mundo vai estar lá.')] },
     { titulo: '', fundo: 'campo_destruido', cenario: 0, camera: tela0, trilha: 'final', duracao: 8, atores: [{ quem: 'daroca', x: 450, y: 470, olhando: 1, escala: 1.7, anim: 'chorando+abraco' }, { quem: 'c3_edilson', x: 490, y: 470, olhando: -1, escala: 1.7, anim: 'abraco' }],
       efeitos: [{ tipo: 'vinheta', forca: .85 }], sons: [{ som: 'coracao', t: 0 }],
       falas: [f('daroca', 'Tá bom, pai. Eu vou estragar a tua vida inteira.', 'sad'), f('c3_edilson', 'Esse é o meu menino. Agora vai. E quando tu me encontrar lá... pega leve. Eu era bonito.')] },
@@ -464,7 +486,7 @@
     { titulo: 'ILHEUS · OFICINA DO PONTAL · 1989', fundo: 'oficina_1989', cenario: 0, camera: tela0, trilha: 'flashback', duracao: 9, atores: [{ quem: 'daroca', x: 250, y: 470, olhando: 1, escala: 1.6 }, { quem: 'c3_edilson_jovem', x: 520, y: 470, olhando: -1, escala: 1.6 }, { quem: 'c3_socio_jovem', x: 700, y: 470, olhando: -1, escala: 1.6, anim: 'silhueta' }],
       efeitos: [{ tipo: 'entrada', t: 0, dur: 1.4 }],
       falas: [f('c3_edilson_jovem', 'Ô, moço! Tu caiu do céu dentro de um Fusca?! Tá inteiro?'), f('daroca', '...Pai?', 'shock'), f('daroca', 'Quer dizer... prazer! Eu sou... um fã. Do teu trabalho. Muito fã.', 'confused'), f('c3_socio_jovem', 'Edilson, quem é esse aí? Fala pra ele não encostar no motor.'), f('daroca', '(Desculpa, pai. Eu vou estragar a tua vida pra salvar a de todo mundo.)', 'sad')] },
-    { titulo: '', fundo: 'ceu_chuva', cenario: 0, camera: tela0, trilha: null, duracao: 9, atores: [], efeitos: [{ tipo: 'continua', t: 0, sub: 'MISSAO: ESTRAGAR A CARREIRA DO PAI.', mem: 'O SEU EDILSON ESTA VIVO. O FUTURO, AINDA NAO.' }], sons: [{ som: 'trovao', t: 1.5 }], falas: [] }
+    { titulo: '', fundo: 'ceu_chuva', cenario: 0, camera: tela0, trilha: null, duracao: 9, atores: [], efeitos: [{ tipo: 'continua', t: 0, sub: 'MISSAO: ESTRAGAR A CARREIRA DO PAI.', mem: 'MESMO QUE O PRECO SEJA NUNCA TER EXISTIDO.' }], sons: [{ som: 'trovao', t: 1.5 }], falas: [] }
   ]);
   // o encontro com o pai no meio da luta final (a chave do carro)
   reg('c3_x_pai_na_luta', 'O pai no peito do Colosso', 'final', [

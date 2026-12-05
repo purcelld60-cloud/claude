@@ -324,7 +324,8 @@
     const f = fase; f.vencido = true; f.arena = false; f.B.morto = .001; f.projs.length = 0; limparAtaques(f); f.nuvens.length = 0; f.minions.forEach((e) => { e.morto = .001; }); delete S.flags.cp;
     if (!S.vencidos.includes(f.slug)) S.vencidos.push(f.slug); ganharXP(300 + S.vencidos.length * 40, 'c3-chefe-' + f.slug, f.B.x, f.B.y - 120); musica(null);
     setTimeout(() => {
-      if (f.K.final) { tocar('c3_x_sacrificio', () => tocar('c3_x_funeral', () => { S.flags.zerou = 1; ganharPista('p87'); ganharPista('p88'); S.etapa = ROTA.length - 1; irPara(88, 900); salvar(); telaFim(); })); return; }
+      if (f.K.final) { const fim = () => { S.flags.zerou = 1; ganharPista('p87'); ganharPista('p88'); S.etapa = ROTA.length - 1; irPara(88, 900); salvar(); telaFim(); }; // o ato final jogável (Edilson no campo de batalha, Da Roça em 1989) entra por window.IlheusAtoFinal, se existir
+        tocar('c3_x_sacrificio', () => { const AF = window.IlheusAtoFinal; if (AF && typeof AF.iniciar === 'function') { try { AF.iniciar({ tocar, fim, salvar, irPara, S }); return; } catch (e) { console.warn('[ilheus] ato final', e); } } tocar('c3_x_funeral', fim); }); return; }
       tocar(window.IlheusCinema?.conf?.(f.slug), () => { ganharPista('p' + f.r.cena); if (f.slug === 'coronel') S.flags.boneco = 1; proximaEtapa(); });
     }, 1000);
   }
