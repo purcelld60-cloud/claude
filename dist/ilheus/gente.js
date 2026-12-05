@@ -12,7 +12,7 @@
   const R = (c, x, y, w, h, col) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), Math.ceil(w), Math.ceil(h)); };
   const OUT = '#1c1a1e', TAU = Math.PI * 2;
   const limb = (c, pts, w, col) => { for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1])) + 1; for (let k = 0; k <= n; k++) { const u = k / n; R(c, a[0] + (b[0] - a[0]) * u - w / 2, a[1] + (b[1] - a[1]) * u - w / 2, w, w, col); } } };
-  const ell = (c, x, y, rx, ry, col) => { c.fillStyle = col; c.beginPath(); c.ellipse(Math.round(x), Math.round(y), Math.max(.5, rx), Math.max(.5, ry), 0, 0, TAU); c.fill(); };
+  const ell = (c, x, y, rx, ry, col) => { c.fillStyle = col; c.beginPath(); const X = Math.round(x), Y = Math.round(y); rx = Math.max(.5, rx); ry = Math.max(.5, ry); for (let j = -Math.ceil(ry); j < ry; j++) { const v = (j + .5) / ry; if (v * v > 1) continue; const hw = Math.round(rx * Math.sqrt(1 - v * v)); if (hw > 0) c.rect(X - hw, Y + j, hw * 2, 1); } c.fill(); }; // elipse em degrau (pixel)
 
   /* ---------- gente da história ---------- */
   const PELE = [['#f0c9af', '#c3977f'], ['#e0ae88', '#b0805e'], ['#c68a5e', '#9a6644'], ['#a8704a', '#7c5034'], ['#7c4f35', '#55362a'], ['#5a3826', '#3c2418']];
@@ -83,7 +83,7 @@
     R(c, 28, -24, 6, 5, OUT); R(c, 29, -23, 4, 3, o.attack ? '#ff2a2a' : '#ffd24a'); R(c, -6, -30, 12, 8, '#2a3a4a'); R(c, -4, -28, 8, 4, '#5ae8f8'); }
   function tubarao(c, o) { const t = Number(o.frame) || 0, corpo = met(o, '#7a8a9a'), barriga = met(o, '#e8e8e2'), b = Math.sin(t * 3) * 2, boca = o.attack ? 6 : 1;
     for (let k = 0; k < 10; k++) R(c, -50 + k * 10 + Math.sin(t * 6 + k) * 2, -2, 8, 3, 'rgba(255,255,255,.6)');
-    R(c, -40, -26 + b, 70, 22, OUT); R(c, -39, -25 + b, 68, 20, corpo); R(c, -36, -12 + b, 60, 7, barriga); c.fillStyle = OUT; c.beginPath(); c.moveTo(-10, -26 + b); c.lineTo(0, -46 + b); c.lineTo(8, -26 + b); c.fill(); R(c, -2, -38 + b, 4, 10, corpo);
+    R(c, -40, -26 + b, 70, 22, OUT); R(c, -39, -25 + b, 68, 20, corpo); R(c, -36, -12 + b, 60, 7, barriga); c.fillStyle = OUT; window.IlheusPx.poli(c, [[-10, -26 + b], [0, -46 + b], [8, -26 + b]], null, 1); R(c, -2, -38 + b, 4, 10, corpo);
     R(c, -54, -34 + b, 14, 30, OUT); R(c, -52, -32 + b, 10, 26, corpo); for (let k = 0; k < 4; k++) R(c, 10 + k * 5, -18 + b, 1, 5, '#3a4a5a');
     R(c, 24, -14 + b, 10, 3 + boca, '#2a0a0a'); for (let k = 0; k < 4; k++) { R(c, 24 + k * 3, -14 + b, 2, 2, '#ffffff'); R(c, 24 + k * 3, -12 + b + boca, 2, 2, '#ffffff'); } R(c, 20, -22 + b, 4, 3, o.attack ? '#ff2a2a' : '#1a1a1a');
     R(c, -20, -6 + b, 40, 6, '#e8433a'); R(c, -20, -6 + b, 40, 2, '#ff8a6a'); for (let k = 0; k < 3; k++) R(c, -30 - k * 6, -4 + b, 5, 3, '#ffaa3a'); // o jet por baixo
@@ -123,7 +123,7 @@
     // cabeça com o visor e a antena; a boca é uma grade
     R(c, -20, -146, 40, 28, OUT); R(c, -18, -144, 36, 24, corpo); R(c, -14, -138, 28, 8, '#14161c'); R(c, -12 + Math.sin(t * 1.5) * 8 + 8, -136, 8, 4, o.attack ? '#ff2a2a' : '#ff6a2a'); for (let k = 0; k < 5; k++) R(c, -10 + k * 5, -126, 3, 4, '#2a2e34');
     R(c, -2, -160, 4, 14, OUT); R(c, -4, -164, 8, 6, Math.sin(t * 4) > 0 ? '#ff2a2a' : '#5a1a1a'); R(c, -30, -118, 60, 2, 'rgba(255,255,255,.12)');
-    if (o.fumaca) for (let i = 0; i < 6; i++) { const q = (t * .4 + i / 6) % 1; c.fillStyle = `rgba(60,60,60,${(1 - q) * .6})`; c.beginPath(); c.arc(Math.sin(i * 2 + t) * 20, -120 - q * 80, 6 + q * 14, 0, TAU); c.fill(); }
+    if (o.fumaca) for (let i = 0; i < 6; i++) { const q = (t * .4 + i / 6) % 1; const r = 6 + q * 14; ell(c, Math.sin(i * 2 + t) * 20, -120 - q * 80, r, r * .9, `rgba(60,60,60,${(1 - q) * .6})`); }
   }
   function helicoptero(c, o) { const t = Number(o.frame) || 0; R(c, -40, -20, 70, 26, OUT); R(c, -38, -18, 66, 22, '#14141a'); R(c, 10, -16, 18, 12, '#2a3a4a'); R(c, 12, -14, 6, 4, 'rgba(255,255,255,.2)'); R(c, -80, -12, 44, 6, '#14141a'); R(c, -84, -22, 6, 16, '#14141a');
     R(c, -60 + Math.cos(t * 30) * 50, -30, 120, 2, 'rgba(160,160,170,.6)'); R(c, -2, -28, 4, 8, '#2a2a2a'); R(c, -30, 6, 50, 2, '#2a2a2a'); R(c, -24, 2, 2, 6, '#2a2a2a'); R(c, 12, 2, 2, 6, '#2a2a2a'); if (Math.sin(t * 5) > 0) R(c, 26, -6, 3, 3, '#ff2a2a'); R(c, -20, -10, 22, 3, '#c8a020'); }
@@ -146,11 +146,11 @@
     c.save(); c.imageSmoothingEnabled = false; if (Number.isFinite(o.opacity)) c.globalAlpha *= o.opacity; c.drawImage(img, Math.round(x - 110 * sc), Math.round(y - 200 * sc), 220 * sc, 240 * sc); c.restore();
   }
   // guarda-chuva preto por cima de quem está no funeral
-  function guardaChuva(c, x, y, sc = 1, t = 0) { const yy = y - 92 * sc, w = 30 * sc; R(c, x - 1, yy, 2, 40 * sc, '#1a1a1a'); c.fillStyle = '#0e0e12'; c.beginPath(); c.moveTo(x - w, yy + 6 * sc); c.quadraticCurveTo(x, yy - 16 * sc, x + w, yy + 6 * sc); c.fill(); for (let k = -w; k < w; k += 3) if (Math.sin(t * 9 + k) > .8) R(c, x + k, yy + 7 * sc, 1, 4, 'rgba(180,200,230,.6)'); }
+  function guardaChuva(c, x, y, sc = 1, t = 0) { const yy = y - 92 * sc, w = 30 * sc; R(c, x - 1, yy, 2, 40 * sc, '#1a1a1a'); { const u = Math.max(1, Math.round(sc)); for (let k = -w; k < w; k += u) { const q = k / w, top = yy + 6 * sc - (1 - q * q) * 11 * sc; R(c, x + k, top, u, yy + 6 * sc - top + u, Math.abs(Math.round(k / (w / 3))) % 2 ? '#0e0e12' : '#16161c'); } R(c, x - w, yy + 6 * sc, 2 * w, u, '#22222a'); R(c, x - u, yy - 7 * sc, 2 * u, 3 * u, '#2a2a30'); } for (let k = -w; k < w; k += 3) if (Math.sin(t * 9 + k) > .8) R(c, x + k, yy + 7 * sc, 1, 4, 'rgba(180,200,230,.6)'); }
 
   /* ---------- coleira-bomba: pisca cada vez mais rápido quando o Patrão aperta o botão ---------- */
   function coleira(c, x, y, sc, t, urg = 0) { const yy = y - 42 * sc, w = 18 * sc; R(c, x - w / 2, yy - 2 * sc, w, 4 * sc, '#1a1a1e'); R(c, x - w / 2, yy - 2 * sc, w, 1 * sc, '#4a4a52'); R(c, x - 3 * sc, yy - 4 * sc, 6 * sc, 7 * sc, '#2a2a30');
-    const vel = 3 + urg * 25, on = Math.sin(t * vel) > 0; R(c, x - 1.5 * sc, yy - 2.5 * sc, 3 * sc, 3 * sc, on ? '#ff2a2a' : '#5a1010'); if (on && urg > .3) { c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = `rgba(255,40,40,${.25 * urg})`; c.beginPath(); c.arc(x, yy, 12 * sc, 0, TAU); c.fill(); c.restore(); } }
+    const vel = 3 + urg * 25, on = Math.sin(t * vel) > 0; R(c, x - 1.5 * sc, yy - 2.5 * sc, 3 * sc, 3 * sc, on ? '#ff2a2a' : '#5a1010'); if (on && urg > .3) { c.save(); c.globalCompositeOperation = 'lighter'; ell(c, x, yy, 12 * sc, 12 * sc, `rgba(255,40,40,${.18 * urg})`); ell(c, x, yy, 6 * sc, 6 * sc, `rgba(255,80,60,${.25 * urg})`); c.restore(); } }
 
   const baseDraw = window.Art.drawCharacter;
   window.Art.drawCharacter = function (c, type, x, y, o = {}) {

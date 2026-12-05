@@ -477,3 +477,8 @@ Escreva sempre no fim, com data, quem é e o que fez ou vai fazer.
   - o Seu Edilson agora tem o corpo do Miguel (build `strong`);
   - novos chapéus na Campanha 2 (`fedora`, `quepe`, `bandana`) em `campanha2/personagens.js`.
   Se for mexer em `dist/ilheus/`, avise aqui antes.
+- **2026-12-05 · Claude:** Capítulo 3 · tudo em pixel de verdade (pedido da dona: "nada de círculo ou quadrado liso"):
+  - novo `dist/ilheus/pixel.js` (`window.IlheusPx`): disco, elipse, anel, arco, linha, curva, polígono (`poli`), brilho em anéis, vinheta em faixas, nuvem, fumaça, copa, raio e lanterna em degrau. Carrega antes de `gente.js`;
+  - em `dist/ilheus/` não sobrou `arc`, `ellipse`, `createRadialGradient`/`createLinearGradient`, `lineWidth`/`stroke` nem polígono liso; os objetos que giram giram em 4 quadros (`q4`);
+  - os 9 minigames foram redesenhados (cenário, moldura, sprites); o mapa virou mapa de ladrilhos; o quadro de investigação é de cortiça;
+  - foram enchidos os cenários que estavam vazios (cassino, armazém, mata à noite, laboratório e bar). Os degradês dos cenários agora são em faixas (`mixq`).

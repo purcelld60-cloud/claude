@@ -12,13 +12,17 @@
   'use strict';
   if (window.IlheusLugaresA || !window.CampanhaCenarios?.arte || !window.HdMaps?.kit) return;
   const CC = window.CampanhaCenarios, A = CC.arte, HK = window.HdMaps.kit;
-  const { R, ell, mk, hash, cl, mix, limb, sky, haze, tile, vis, night, shadeHex, pick, lightAdd, lampGlow, dither } = A;
+  const { R, mk, hash, cl, mix, limb, sky, haze, tile, vis, night, shadeHex, pick, lightAdd, lampGlow, dither } = A;
+
+  // pixel de verdade: elipse em degrau, degradê em faixas (com pontilhado na troca) no lugar do liso
+  const ell = (c, x, y, rx, ry, col) => { c.fillStyle = col; c.beginPath(); const X0 = Math.round(x), Y0 = Math.round(y); rx = Math.max(.5, rx); ry = Math.max(.5, ry); for (let j = -Math.ceil(ry); j < ry; j++) { const v = (j + .5) / ry; if (v * v > 1) continue; const hw = Math.round(rx * Math.sqrt(1 - v * v)); if (hw > 0) c.rect(X0 - hw, Y0 + j, hw * 2, 1); } c.fill(); };
+  const mixq = (a, b, k) => mix(a, b, Math.round(Math.max(0, Math.min(1, k)) * 7) / 7);
   const css = HK.css, TAU = Math.PI * 2, LW = 482, LH = 270;
   const px = (c, s, x, y, col, o) => window.CampanhaCamadas?.kit?.pxText?.(c, s, x, y, col, o);
   const sw = (t, i, k = 1) => Math.sin(t * 1.3 + i * 1.7) * k + Math.sin(t * 2.9 + i) * k * .35;
   const IC = () => window.IlheusCenarios || {};
   const indoor = (k) => (s) => mix(s.amb, [1, 1, 1], k);
-  const vg = (c, x, y, w, h, a, b) => A.vgrad(c, x, y, w, h, a, b);
+  const vg = (c, x, y, w, h, a, b) => { const n = Math.max(1, Math.min(7, Math.floor(h / 4))); for (let i = 0; i < n; i++) { const y0 = y + Math.round(h * i / n), y1 = y + Math.round(h * (i + 1) / n); A.vgrad(c, x, y0, w, y1 - y0, A.lerpC ? A.lerpC(a, b, i / Math.max(1, n - 1)) : a, A.lerpC ? A.lerpC(a, b, i / Math.max(1, n - 1)) : a); } };
   const txt = (c, s, x, y, col, size = 7, al = 'center') => { c.font = `${size}px Pixel, monospace`; c.textAlign = al; c.textBaseline = 'middle'; c.fillStyle = col; c.fillText(s, Math.round(x), Math.round(y)); };
 
   /* =====================================================================
@@ -28,7 +32,7 @@
   // água animada: faixas de cor, brilho que corre e espuma; y0..y1 em pixels de arte, par = parallax
   K.agua = (c, s, t, camL, y0, y1, o = {}) => {
     const nt = night(s), top = o.top || [.24, .56, .66], bot = o.bot || [.12, .36, .5], par = o.par ?? .2;
-    for (let y = y0; y < y1; y++) { const k = (y - y0) / Math.max(1, y1 - y0); R(c, 0, y, LW, 1, css(mix(mix(top, bot, k), [.04, .08, .16], nt * .7))); }
+    for (let y = y0; y < y1; y++) { const k = (y - y0) / Math.max(1, y1 - y0); R(c, 0, y, LW, 1, css(mixq(mix(top, bot, k), [.04, .08, .16], nt * .7))); }
     const step = o.calmo ? 9 : 6;
     for (let y = y0 + 2; y < y1; y += 3) { const k = (y - y0) / (y1 - y0), sp = 6 + k * 30, len = 3 + k * 9;
       for (let i = 0; i < 26; i++) { const x = ((hash(i * 7 + y) * 560 - camL * par * (.5 + k) + t * sp * (hash(i + y) > .5 ? 1 : -1)) % 560 + 560) % 560 - 40;
@@ -76,7 +80,7 @@
   K.conteiner = (c, x, y, w, h, col, seed = 0, rotulo = '') => { R(c, x - 1, y - 1, w + 2, h + 2, '#1a1a1e'); R(c, x, y, w, h, col); for (let k = 2; k < w - 1; k += 3) R(c, x + k, y + 1, 1, h - 2, shadeHex(col, .78)); R(c, x, y, w, 1, shadeHex(col, 1.25)); R(c, x + w - 6, y + 2, 1, h - 4, '#c8c8c0'); R(c, x + w - 9, y + 2, 1, h - 4, '#c8c8c0'); if (rotulo) { R(c, x + 4, y + h / 2 - 3, rotulo.length * 4 + 4, 7, '#f2efe6'); px(c, rotulo, x + 6 + rotulo.length * 2, y + h / 2 - 2, shadeHex(col, .6), { s: 1 }); } };
   // fogo/fogueira animada
   K.fogo = (c, x, y, t, s = 1) => { for (let i = 0; i < 10; i++) { const q = (t * 2.2 + i / 10) % 1, xx = x + Math.sin(i * 2.1 + t * 7) * 3 * s * (1 - q), yy = y - q * 14 * s, w = (4 - q * 3) * s; R(c, xx - w / 2, yy, w, w, q < .3 ? '#fff2a0' : q < .6 ? '#ffa23a' : '#d8402a'); } };
-  K.fumaca = (c, x, y, t, n = 6, cor = '150,150,150', s = 1) => { for (let i = 0; i < n; i++) { const q = (t * .25 + i / n) % 1; c.fillStyle = `rgba(${cor},${(1 - q) * .45})`; const r = (3 + q * 9) * s; c.beginPath(); c.arc(x + Math.sin(t + i) * 4 + q * 14, y - q * 50 * s, r, 0, TAU); c.fill(); } };
+  K.fumaca = (c, x, y, t, n = 6, cor = '150,150,150', s = 1) => { for (let i = 0; i < n; i++) { const q = (t * .25 + i / n) % 1; const r = (3 + q * 9) * s; window.IlheusPx.elipse(c, x + Math.sin(t + i) * 4 + q * 14, y - q * 50 * s, r, r * .9, `rgba(${cor},${(1 - q) * .45})`, 1); } };
   // papel voando (casa revirada, rua)
   K.papeis = (c, t, camL, n, x0, x1, seed = 0) => { for (let i = 0; i < n; i++) { const wx = x0 + hash(i + seed) * (x1 - x0), sx = wx - camL; if (!vis(sx, 20)) continue; const q = (t * (.2 + hash(i + 5) * .2) + hash(i + 9)) % 1, voa = hash(i + 3) > .6;
     const y = voa ? 140 + Math.sin(q * TAU) * 30 + q * 60 : 214 + hash(i + 4) * 6, x = sx + (voa ? Math.sin(t * 1.3 + i) * 18 : 0), rot = voa ? Math.sin(t * 3 + i) : 0;
@@ -106,9 +110,9 @@
     // portas/vãos entre os cômodos
     for (const x of [230, 450, 670]) { R(c, x - 14, 70, 28, 134, '#3a2818'); R(c, x - 12, 72, 24, 132, '#1e140c'); R(c, x - 12, 72, 24, 4, '#2a1c12'); }
     // chão de taco/cimento queimado vermelho
-    for (let y = 204; y < 220; y++) R(c, 0, y, W, 1, css(mix([.56, .24, .18], [.42, .16, .12], (y - 204) / 16)));
+    for (let y = 204; y < 220; y++) R(c, 0, y, W, 1, css(mixq([.56, .24, .18], [.42, .16, .12], (y - 204) / 16)));
     for (let x = 0; x < W; x += 24) R(c, x, 204, 1, 16, '#5a1e14'); R(c, 0, 204, W, 1, '#8a3a2a');
-    for (let y = 220; y < LH; y++) R(c, 0, y, W, 1, css(mix([.5, .2, .15], [.24, .1, .08], (y - 220) / 50))); for (let x = 0; x < W; x += 30) R(c, x + (x % 60 ? 15 : 0), 220, 1, 50, 'rgba(0,0,0,.18)');
+    for (let y = 220; y < LH; y++) R(c, 0, y, W, 1, css(mixq([.5, .2, .15], [.24, .1, .08], (y - 220) / 50))); for (let x = 0; x < W; x += 30) R(c, x + (x % 60 ? 15 : 0), 220, 1, 50, 'rgba(0,0,0,.18)');
     // SALA: sofá rasgado, TV caída, estante derrubada, quadro torto da família
     { const x = 30; R(c, x, 176, 74, 28, '#2a1a10'); R(c, x + 2, 178, 70, 24, '#7a3a2a'); R(c, x + 2, 178, 70, 4, '#9a4a36'); for (let k = 0; k < 4; k++) R(c, x + 10 + k * 16, 186, 6, 2, '#e8d8b8'); R(c, x + 20, 184, 10, 6, '#f2e8d0'); limb(c, [[x + 40, 182], [x + 52, 196]], 1, '#3a1a10'); // espuma saindo do rasgo
       R(c, x + 100, 196, 34, 8, '#1a1a1e'); R(c, x + 100, 196, 34, 2, '#3a3a40'); limb(c, [[x + 104, 194], [x + 124, 186]], 1, '#9a9a96'); // TV de cara no chão
@@ -144,7 +148,7 @@
     for (const lx of [120, 360, 560, 780]) { const sx = lx - camL; if (!vis(sx, 40)) continue; const a = Math.sin(t * 1.6 + lx) * .22, ex = sx + Math.sin(a) * 30, ey = 24 + Math.cos(a) * 30; limb(c, [[sx, 24], [ex, ey]], 1, '#2a2a2a'); R(c, ex - 3, ey, 6, 5, '#f2e8b0'); R(c, ex - 1, ey + 5, 2, 2, '#fff8d0'); }
     // poeira no feixe de luz da janela
     for (let i = 0; i < 26; i++) { const x = 180 - camL + 20 + hash(i) * 120 + Math.sin(t * .6 + i) * 6, y = 90 + ((hash(i + 1) * 120 + t * 4) % 120); R(c, x, y, 1, 1, 'rgba(255,240,200,.45)'); }
-    c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = 'rgba(255,220,160,.07)'; c.beginPath(); c.moveTo(172 - camL, 82); c.lineTo(212 - camL, 82); c.lineTo(330 - camL, 220); c.lineTo(250 - camL, 220); c.fill(); c.restore();
+    c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = 'rgba(255,220,160,.07)'; window.IlheusPx.poli(c, [[172 - camL, 82], [212 - camL, 82], [330 - camL, 220], [250 - camL, 220]], null, 1); c.restore();
     K.papeis(c, t, camL, 60, 0, CASA.W, 3);
     // a nota fiscal brilhando perto da porta (pista)
     { const sx = CASA.NOTA - camL; if (vis(sx) && !window.Ilheus?.pegou?.('nota')) { const g = .5 + Math.sin(t * 4) * .5; R(c, sx - 5, 212, 10, 6, '#f6f2e0'); R(c, sx - 4, 213, 6, 1, '#7a7a76'); R(c, sx - 4, 215, 8, 1, '#7a7a76'); c.globalAlpha = g * .6; R(c, sx - 7, 210, 14, 10, '#ffe24a'); c.globalAlpha = 1; } }
@@ -175,7 +179,7 @@
     R(c, W - 160, 128, 120, 84, '#c8702a'); R(c, W - 158, 130, 116, 30, '#f2e8c8'); txt(c, ilheus ? 'PASTEL DO PORTO' : 'CAFE DA RODO', W - 100, 122, '#ffffff', 6); R(c, W - 160, 118, 120, 10, '#8a3a1a'); for (let k = 0; k < 8; k++) R(c, W - 150 + k * 13, 136, 8, 10, pick(['#e8c24c', '#c8702a', '#f2efe6'], k));
     // plataformas de embarque: chão de concreto com faixa amarela, depois o asfalto
     R(c, 0, 212, W, 8, '#a8a49a'); R(c, 0, 212, W, 1, '#d8d4c8'); for (let x = 0; x < W; x += 6) R(c, x, 216, 3, 2, '#e8c24c');
-    for (let y = 220; y < LH; y++) R(c, 0, y, W, 1, css(mix([.36, .36, .38], [.22, .22, .24], (y - 220) / 50))); for (let x = 0; x < W; x += 40) R(c, x, 244, 20, 2, '#d8d4c8');
+    for (let y = 220; y < LH; y++) R(c, 0, y, W, 1, css(mixq([.36, .36, .38], [.22, .22, .24], (y - 220) / 50))); for (let x = 0; x < W; x += 40) R(c, x, 244, 20, 2, '#d8d4c8');
     for (let x = 40; x < W; x += 220) { R(c, x, 222, 2, 18, '#e8e2d2'); px(c, String(1 + Math.floor(x / 220)), x + 8, 226, '#e8e2d2', { s: 1 }); }
     if (ilheus) { for (let x = 60; x < W; x += 300) { R(c, x, 60, 3, 32, '#8a6a48'); } }
     return cv;
@@ -217,7 +221,7 @@
   function buildCri() { const W = CRI.W, [cv, c] = mk(W, LH);
     // muro da orla da baía e o calçadão
     for (let y = 196; y < 204; y++) R(c, 0, y, W, 1, '#c8c0a8'); R(c, 0, 196, W, 1, '#e8e0c8'); for (let x = 0; x < W; x += 12) R(c, x, 197, 1, 7, '#a8a08a');
-    A.pedraPortuguesa(c, W, 204); for (let y = 220; y < LH; y++) R(c, 0, y, W, 1, css(mix([.86, .78, .6], [.74, .64, .46], (y - 220) / 50)));
+    A.pedraPortuguesa(c, W, 204); for (let y = 220; y < LH; y++) R(c, 0, y, W, 1, css(mixq([.86, .78, .6], [.74, .64, .46], (y - 220) / 50)));
     for (let i = 0; i < W / 2; i++) R(c, hash(i) * W, 222 + hash(i + 1) * 46, 1, 1, pick(['#c8b48a', '#f2e8c8', '#a8946a'], i));
     // o Cristo sobre o pedestal de pedra, de braços abertos para a baía
     { const x = CRI.CRISTO; ell(c, x, 200, 40, 10, '#7a7a70'); R(c, x - 26, 150, 52, 50, '#9a968a'); R(c, x - 26, 150, 52, 3, '#c8c4b8'); for (let k = 0; k < 6; k++) R(c, x - 24 + k * 9, 156, 7, 40, shadeHex('#9a968a', .92 + (k % 2) * .1)); R(c, x - 30, 146, 60, 6, '#b8b4a8');
@@ -260,8 +264,8 @@
     return cv; }
   function buildPon() { const W = PON.W, [cv, c] = mk(W, LH);
     // tabuleiro da ponte: guarda-corpo, faixas, mureta de concreto
-    for (let y = 204; y < 220; y++) R(c, 0, y, W, 1, css(mix([.52, .52, .54], [.42, .42, .44], (y - 204) / 16)));
-    for (let y = 220; y < LH; y++) R(c, 0, y, W, 1, css(mix([.34, .34, .36], [.22, .22, .24], (y - 220) / 50))); for (let x = 0; x < W; x += 34) R(c, x, 240, 18, 2, '#f2efe6'); R(c, 0, 262, W, 2, '#e8c24c');
+    for (let y = 204; y < 220; y++) R(c, 0, y, W, 1, css(mixq([.52, .52, .54], [.42, .42, .44], (y - 204) / 16)));
+    for (let y = 220; y < LH; y++) R(c, 0, y, W, 1, css(mixq([.34, .34, .36], [.22, .22, .24], (y - 220) / 50))); for (let x = 0; x < W; x += 34) R(c, x, 240, 18, 2, '#f2efe6'); R(c, 0, 262, W, 2, '#e8c24c');
     for (let x = 0; x < W; x += 3) R(c, x, 188, 1, 16, '#c8c8c4'); R(c, 0, 186, W, 3, '#e8e8e4'); R(c, 0, 202, W, 2, '#9a9a96');
     for (let x = 0; x < W; x += 60) { R(c, x, 180, 3, 24, '#9a9a96'); R(c, x - 6, 178, 15, 3, '#5a5a56'); R(c, x - 5, 177, 4, 2, '#f2e8b0'); R(c, x + 4, 177, 4, 2, '#f2e8b0'); }
     // o mastro central e os estais em leque
@@ -294,7 +298,7 @@
   let barMid = null;
   function buildBar() { const W = BAR.W, [cv, c] = mk(W, LH);
     for (let y = 0; y < 30; y++) R(c, 0, y, W, 1, y % 5 ? '#e8e0c8' : '#c8c0a8');
-    for (let y = 30; y < 204; y++) R(c, 0, y, W, 1, css(mix([.94, .86, .52], [.86, .72, .36], (y - 30) / 174)));
+    for (let y = 30; y < 204; y++) R(c, 0, y, W, 1, css(mixq([.94, .86, .52], [.86, .72, .36], (y - 30) / 174)));
     for (let i = 0; i < W * 3; i++) R(c, hash(i) * W, 30 + hash(i + 2) * 170, 1, 1, 'rgba(120,80,20,.08)');
     A.azulejo(c, 0, 150, W, 54, '#2c6ab8', '#f2efe6'); R(c, 0, 148, W, 3, '#1d4a8a');
     // piso xadrez
@@ -309,6 +313,11 @@
     for (let k = 0; k < 7; k++) { const x = 30 + k * 180; if (x > BAR.BALCAO - 20 && x < BAR.BALCAO + 270) continue; R(c, x, 70, 30, 40, '#5a3a20'); R(c, x + 2, 72, 26, 36, pick(['#c8a878', '#8ab0c0', '#d8b8a0'], k)); ell(c, x + 15, 84, 5, 6, '#7a5a3a'); R(c, x + 8, 92, 14, 14, '#3a3a3e'); }
     { const x = BAR.FUNDO; R(c, x, 100, 50, 104, '#3a2414'); R(c, x + 3, 103, 44, 101, '#6a1a1a'); R(c, x + 3, 103, 44, 4, '#8a2a2a'); R(c, x + 38, 150, 4, 4, '#e8c24c'); R(c, x - 4, 86, 58, 12, '#1a1a1a'); txt(c, 'PRIVADO', x + 25, 92, '#ff4a3a', 6); }
     txt(c, 'BAR VESUBIO', 160, 44, '#7a2a1a', 12);
+    // lambri listrado, plantas, cartazes do bar e a janela para a praça
+    for (let x = 0; x < W; x += 12) R(c, x, 30, 2, 118, 'rgba(160,110,40,.12)');
+    for (let k = 0; k < 6; k++) { const x = 140 + k * 200; if (x > BAR.BALCAO - 40 && x < BAR.BALCAO + 280) continue; R(c, x, 40, 34, 22, '#f2efe6'); R(c, x + 2, 42, 30, 8, pick(['#c43c3a', '#2c6ab8', '#3c8a3a'], k)); R(c, x + 4, 52, 26, 2, '#6a6a6a'); R(c, x + 4, 56, 18, 2, '#6a6a6a'); }
+    for (let k = 0; k < 5; k++) { const x = 100 + k * 260; R(c, x, 186, 14, 18, '#a8502a'); R(c, x, 186, 14, 3, '#c8703a'); for (let q = 0; q < 7; q++) limb(c, [[x + 7, 186], [x + 7 + (q - 3) * 4, 168 + Math.abs(q - 3) * 3]], 2, q % 2 ? '#2e6a2a' : '#4a8a3a'); }
+    { const x = 900; R(c, x, 60, 90, 70, '#5a3a20'); R(c, x + 4, 64, 82, 62, '#8ac8e8'); R(c, x + 4, 100, 82, 26, '#c8b8a0'); for (let q = 0; q < 4; q++) R(c, x + 8 + q * 20, 86 - q * 4, 14, 14 + q * 4, pick(['#e8d8c0', '#f2c2a0', '#c8e0c0'], q)); R(c, x + 43, 64, 4, 62, '#5a3a20'); R(c, x + 4, 93, 82, 3, '#5a3a20'); }
     return cv; }
   function bar(c, s, t, camL) {
     if (!barMid) barMid = buildBar(); c.drawImage(barMid, camL, 0, LW, LH, 0, 0, LW, LH);
@@ -331,7 +340,7 @@
   const RJA = { W: 2400, CASA: 900 };
   let rjaMid = null;
   function buildRja() { const W = RJA.W, [cv, c] = mk(W, LH);
-    for (let y = 204; y < 220; y++) R(c, 0, y, W, 1, css(mix([.72, .7, .64], [.62, .6, .54], (y - 204) / 16))); R(c, 0, 204, W, 1, '#e8e2d2');
+    for (let y = 204; y < 220; y++) R(c, 0, y, W, 1, css(mixq([.72, .7, .64], [.62, .6, .54], (y - 204) / 16))); R(c, 0, 204, W, 1, '#e8e2d2');
     for (let y = 220; y < LH; y += 4) for (let x = ((y - 220) / 4) % 2 * 3; x < W; x += 6) { R(c, x, y, 5, 3, pick(['#7a7064', '#8a8074', '#6a6054'], x * 7 + y)); R(c, x, y, 5, 1, '#9a9084'); }
     const cores = ['#e8a0a0', '#a8d0e8', '#f2e2a0', '#b8e0b0', '#e8b8e0', '#f2c8a0', '#c8e0f2', '#f2a878'];
     let x = 0, i = 0; while (x < W) { const w = 70 + hash(i + 300) * 50; if (x + w > RJA.CASA - 10 && x < RJA.CASA + 190) { x = RJA.CASA + 190; continue; } K.sobrado(c, x, w, 70 + hash(i + 301) * 40, cores[i % cores.length], i + 300, { letreiro: i % 3 === 1 ? ['LIVRARIA GABRIELA', 'SORVETE DE CACAU', 'CASA DO CORDEL', 'ARTESANATO', 'BARBEARIA'][i % 5] : '' }); x += w + 4; i++; }
@@ -364,7 +373,7 @@
   const MER = { W: 2400, MERCADO: 1100 };
   let merMid = null;
   function buildMer() { const W = MER.W, [cv, c] = mk(W, LH);
-    for (let y = 206; y < LH; y++) R(c, 0, y, W, 1, css(mix([.58, .54, .48], [.36, .32, .28], (y - 206) / 64))); for (let i = 0; i < W; i++) R(c, hash(i) * W, 210 + hash(i + 1) * 58, 2, 1, pick(['#4a4038', '#6a6058', '#7a3a2a', '#3c6a2a'], i));
+    for (let y = 206; y < LH; y++) R(c, 0, y, W, 1, css(mixq([.58, .54, .48], [.36, .32, .28], (y - 206) / 64))); for (let i = 0; i < W; i++) R(c, hash(i) * W, 210 + hash(i + 1) * 58, 2, 1, pick(['#4a4038', '#6a6058', '#7a3a2a', '#3c6a2a'], i));
     // o mercado municipal: fachada art déco amarela com relógio
     { const x = MER.MERCADO; R(c, x - 2, 70, 264, 142, '#3a2a1a'); R(c, x, 72, 260, 140, '#f2d890'); R(c, x, 72, 260, 8, '#fff2c0'); R(c, x + 100, 40, 60, 34, '#f2d890'); R(c, x + 100, 40, 60, 4, '#fff2c0'); ell(c, x + 130, 56, 10, 10, '#3a2a1a'); ell(c, x + 130, 56, 8, 8, '#f2efe6'); R(c, x + 129, 50, 1, 6, '#1a1a1a'); R(c, x + 130, 56, 5, 1, '#1a1a1a');
       txt(c, 'MERCADO MUNICIPAL', x + 130, 88, '#7a3a1a', 9); for (let k = 0; k < 5; k++) { const ax = x + 16 + k * 50; R(c, ax, 110, 36, 102, '#5a3a24'); ell(c, ax + 18, 110, 18, 12, '#5a3a24'); R(c, ax + 3, 112, 30, 100, '#2a1a10'); ell(c, ax + 18, 112, 15, 10, '#2a1a10'); } }
@@ -399,8 +408,8 @@
       R(c, x + 1300, 64, 160, 58, '#e8e2d2'); for (let k = 0; k < 8; k++) R(c, x + 1310 + k * 18, 74, 12, 8, '#2a3a4a'); R(c, x + 1340, 40, 40, 26, '#e8e2d2'); R(c, x + 1356, 22, 8, 20, '#c43c3a');
       const cores = ['#c43c3a', '#2c6ab8', '#3c8a3a', '#e8833a', '#e8c24c', '#7a3a8a', '#5a6a7a']; for (let r = 0; r < 3; r++) for (let k = 0; k < 24; k++) K.conteiner(c, x + 40 + k * 52, 104 - r * 16, 50, 16, cores[(k * 3 + r) % cores.length], k); }
     // o cais: concreto com defensas de pneu e cabeços de amarração
-    for (let y = 180; y < 204; y++) R(c, 0, y, W, 1, css(mix([.62, .62, .6], [.5, .5, .48], (y - 180) / 24))); for (let x = 0; x < W; x += 90) { ell(c, x + 20, 190, 6, 6, '#1a1a1a'); ell(c, x + 20, 190, 3, 3, '#3a3a3a'); R(c, x + 60, 176, 8, 6, '#2a2a2a'); }
-    for (let y = 204; y < LH; y++) R(c, 0, y, W, 1, css(mix([.56, .56, .54], [.34, .34, .32], (y - 204) / 66))); for (let x = 0; x < W; x += 3) if (hash(x) > .7) R(c, x, 206 + hash(x + 1) * 60, 2, 1, '#3a3a38'); R(c, 0, 230, W, 2, '#e8c24c');
+    for (let y = 180; y < 204; y++) R(c, 0, y, W, 1, css(mixq([.62, .62, .6], [.5, .5, .48], (y - 180) / 24))); for (let x = 0; x < W; x += 90) { ell(c, x + 20, 190, 6, 6, '#1a1a1a'); ell(c, x + 20, 190, 3, 3, '#3a3a3a'); R(c, x + 60, 176, 8, 6, '#2a2a2a'); }
+    for (let y = 204; y < LH; y++) R(c, 0, y, W, 1, css(mixq([.56, .56, .54], [.34, .34, .32], (y - 204) / 66))); for (let x = 0; x < W; x += 3) if (hash(x) > .7) R(c, x, 206 + hash(x + 1) * 60, 2, 1, '#3a3a38'); R(c, 0, 230, W, 2, '#e8c24c');
     for (let x = 0; x < W; x += 2) R(c, x, 256, 2, 1, (x / 2) % 2 ? '#5a5a58' : '#7a7a78'); // trilho
     return cv; }
   function porto(c, s, t, camL) {
@@ -427,7 +436,7 @@
   const ARM = { W: 1800, MESA: 1300 };
   let armMid = null;
   function buildArm() { const W = ARM.W, [cv, c] = mk(W, LH);
-    for (let y = 0; y < 204; y++) R(c, 0, y, W, 1, css(mix([.2, .22, .26], [.3, .3, .32], y / 204)));
+    for (let y = 0; y < 204; y++) R(c, 0, y, W, 1, css(mixq([.2, .22, .26], [.3, .3, .32], y / 204)));
     for (let x = 0; x < W; x += 6) R(c, x, 30, 3, 174, 'rgba(255,255,255,.025)'); // chapa ondulada
     for (let x = 0; x < W; x += 140) { R(c, x, 0, 8, 204, '#4a4e54'); R(c, x, 0, 2, 204, '#6a7076'); for (let y = 10; y < 200; y += 24) { limb(c, [[x + 8, y], [x + 70, y + 24]], 1, '#3a3e44'); limb(c, [[x + 140, y], [x + 78, y + 24]], 1, '#3a3e44'); } }
     R(c, 0, 0, W, 14, '#2a2e34'); for (let x = 0; x < W; x += 80) R(c, x + 20, 14, 40, 6, '#5a5e64'); // claraboias
@@ -436,7 +445,14 @@
     // a mesa da Firma: mapa de Ilhéus, dinheiro, rádio e uma lâmpada só
     { const x = ARM.MESA; R(c, x, 180, 110, 6, '#5a3a20'); R(c, x + 6, 186, 4, 24, '#3a2414'); R(c, x + 100, 186, 4, 24, '#3a2414'); R(c, x + 10, 172, 54, 8, '#e8dcb0'); for (let k = 0; k < 6; k++) R(c, x + 14 + k * 8, 174, 4, 4, pick(['#c43c3a', '#2c6ab8'], k)); R(c, x + 70, 174, 16, 6, '#3c8a3a'); R(c, x + 72, 170, 16, 6, '#4a9a4a'); R(c, x + 90, 168, 10, 12, '#2a2a2a'); R(c, x + 94, 160, 1, 8, '#9a9a96');
       for (let k = 0; k < 4; k++) { R(c, x - 20 + k * 40, 192, 12, 2, '#3a2a1a'); R(c, x - 18 + k * 40, 194, 2, 16, '#3a2a1a'); } }
-    for (let y = 204; y < LH; y++) R(c, 0, y, W, 1, css(mix([.34, .34, .34], [.18, .18, .18], (y - 204) / 66))); for (let i = 0; i < 40; i++) ell(c, hash(i) * W, 230 + hash(i + 1) * 30, 10 + hash(i + 2) * 20, 2, 'rgba(10,10,10,.35)');
+    for (let y = 204; y < LH; y++) R(c, 0, y, W, 1, css(mixq([.34, .34, .34], [.18, .18, .18], (y - 204) / 66))); for (let i = 0; i < 40; i++) ell(c, hash(i) * W, 230 + hash(i + 1) * 30, 10 + hash(i + 2) * 20, 2, 'rgba(10,10,10,.35)');
+    // sacas de cacau empilhadas, paletes, tambores, a empilhadeira e as faixas de segurança no chão
+    for (let k = 0; k < 9; k++) { const x = 60 + k * 200 + (k % 2) * 30; if (Math.abs(x - ARM.MESA) < 180) continue; R(c, x, 196, 48, 8, '#6a4a2a'); for (let q = 0; q < 48; q += 8) R(c, x + q, 196, 6, 8, '#8a6a3a');
+      for (let r = 0; r < 3; r++) for (let q = 0; q < 3 - r; q++) { const sx = x + 2 + q * 15 + r * 7, sy = 184 - r * 12; R(c, sx, sy, 14, 12, '#a88a5a'); R(c, sx, sy, 14, 2, '#c8a878'); R(c, sx + 3, sy + 4, 8, 4, '#5a3a1a'); R(c, sx + 5, sy + 5, 4, 2, '#e8b030'); R(c, sx + 13, sy + 2, 1, 10, '#7a5a3a'); } }
+    for (let k = 0; k < 6; k++) { const x = 160 + k * 290; if (Math.abs(x - ARM.MESA) < 140) continue; for (let q = 0; q < 2; q++) { R(c, x + q * 14, 186, 12, 18, '#2c5a8a'); R(c, x + q * 14, 188, 12, 2, '#5a8ab8'); R(c, x + q * 14, 196, 12, 2, '#1a3a5a'); R(c, x + q * 14 + 4, 186, 4, 2, '#1a1a1e'); } }
+    { const x = 560; R(c, x, 170, 40, 26, '#e8b030'); R(c, x, 170, 40, 3, '#f8d060'); R(c, x + 4, 150, 24, 20, '#2a2a2e'); R(c, x + 6, 152, 20, 14, '#5a7a8a'); R(c, x + 40, 130, 4, 72, '#3a3a3e'); R(c, x + 44, 192, 22, 4, '#8a8a92'); R(c, x + 4, 196, 12, 12, '#1a1a1e'); R(c, x + 26, 196, 12, 12, '#1a1a1e'); R(c, x + 8, 200, 4, 4, '#5a5a60'); R(c, x + 30, 200, 4, 4, '#5a5a60'); }
+    for (let x = 0; x < W; x += 24) { R(c, x, 206, 12, 3, '#c8a020'); R(c, x + 12, 206, 12, 3, '#1a1a1e'); }
+    for (let k = 0; k < 4; k++) { const x = 300 + k * 420; R(c, x, 60, 90, 22, '#1e2024'); txt(c, ['A FIRMA', 'PROIBIDO', 'SETOR 7', 'SILENCIO'][k], x + 45, 71, '#c8a020', 8); }
     return cv; }
   function armazem(c, s, t, camL) {
     if (!armMid) armMid = buildArm(); c.drawImage(armMid, camL, 0, LW, LH, 0, 0, LW, LH);
@@ -446,7 +462,7 @@
     // ratos, poças pingando do teto, fumaça de cigarro sobre a mesa
     for (let i = 0; i < 3; i++) { const wx = ((t * 30 + i * 500) % (ARM.W + 100)) - 50, sx = wx - camL; if (vis(sx)) { R(c, sx, 216, 6, 3, '#4a4a4e'); R(c, sx + 6, 215, 2, 2, '#4a4a4e'); R(c, sx - 4, 217, 4, 1, '#c8a0a0'); } }
     for (let i = 0; i < 5; i++) { const sx = 200 + i * 340 - camL, q = (t * 1.2 + i * .37) % 1; if (vis(sx)) { R(c, sx, 20 + q * 196, 1, 3, 'rgba(160,190,220,.6)'); if (q > .95) { R(c, sx - 3, 217, 2, 1, '#a0b8d0'); R(c, sx + 2, 217, 2, 1, '#a0b8d0'); } } }
-    { const sx = ARM.MESA + 50 - camL; if (vis(sx, 60)) { K.fumaca(c, sx, 168, t, 5, '200,200,200', .5); c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = 'rgba(255,220,140,.08)'; c.beginPath(); c.moveTo(sx - 4, 60); c.lineTo(sx + 4, 60); c.lineTo(sx + 70, 200); c.lineTo(sx - 70, 200); c.fill(); c.restore(); R(c, sx - 1, 14, 2, 44, '#2a2a2a'); R(c, sx - 6, 58, 12, 4, '#3a3a3e'); } }
+    { const sx = ARM.MESA + 50 - camL; if (vis(sx, 60)) { K.fumaca(c, sx, 168, t, 5, '200,200,200', .5); c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = 'rgba(255,220,140,.08)'; window.IlheusPx.poli(c, [[sx - 4, 60], [sx + 4, 60], [sx + 70, 200], [sx - 70, 200]], null, 1); c.restore(); R(c, sx - 1, 14, 2, 44, '#2a2a2a'); R(c, sx - 6, 58, 12, 4, '#3a3a3e'); } }
   }
   function armLights(g, s, t, camL) { for (let k = 0; k < 6; k++) { const sx = 140 + k * 300 - camL; if (vis(sx, 120) && !(k === 2 && Math.sin(t * 17) * Math.sin(t * 3.1) > .3)) lightAdd(sx, 46, .7, 110); } const mx = ARM.MESA + 50 - camL; if (vis(mx, 100)) lightAdd(mx, 60, .8, 90); }
   registrar({ id: 72, key: 'armazem-porto', nome: 'Armazém do Porto', lugar: 'O galpão da Firma, à noite', width: ARM.W * 2, draw: armazem, lights: armLights, amb: indoor(.35), noite: true, plat: K.PLAT.metal,
@@ -463,8 +479,8 @@
     for (let i = 0; i < 160; i++) { const x = hash(i + 7) * W, y = 150 + hash(i + 8) * 50; ell(c, x, y, 3 + hash(i) * 4, 2 + hash(i + 1) * 2, pick(['#3f6a2a', '#5a8a3a', '#2f5a24'], i)); }
     { const x = FAR.FAROL; R(c, x - 14, 40, 28, 84, '#f2f2ee'); for (let k = 0; k < 4; k++) R(c, x - 14, 48 + k * 20, 28, 8, '#c43c3a'); R(c, x - 14, 40, 4, 84, '#ffffff'); R(c, x + 10, 40, 4, 84, '#c8c8c4'); R(c, x - 18, 34, 36, 6, '#2a2a2e'); R(c, x - 10, 18, 20, 16, '#3a4a5a'); R(c, x - 8, 20, 16, 12, '#f2e8b0'); R(c, x - 12, 12, 24, 6, '#2a2a2e'); R(c, x - 2, 6, 4, 6, '#2a2a2e');
       R(c, x - 40, 110, 30, 24, '#f2efe6'); R(c, x - 42, 104, 34, 6, '#c8583a'); R(c, x - 30, 120, 8, 14, '#5a3a24'); }
-    for (let y = 204; y < 220; y++) R(c, 0, y, W, 1, css(mix([.56, .5, .4], [.46, .4, .32], (y - 204) / 16)));
-    for (let y = 220; y < LH; y++) R(c, 0, y, W, 1, css(mix([.42, .36, .28], [.24, .2, .16], (y - 220) / 50))); for (let i = 0; i < W / 3; i++) ell(c, hash(i) * W, 224 + hash(i + 1) * 40, 2 + hash(i + 2) * 3, 1 + hash(i + 3), pick(['#6a6058', '#8a8074', '#5a5048'], i));
+    for (let y = 204; y < 220; y++) R(c, 0, y, W, 1, css(mixq([.56, .5, .4], [.46, .4, .32], (y - 204) / 16)));
+    for (let y = 220; y < LH; y++) R(c, 0, y, W, 1, css(mixq([.42, .36, .28], [.24, .2, .16], (y - 220) / 50))); for (let i = 0; i < W / 3; i++) ell(c, hash(i) * W, 224 + hash(i + 1) * 40, 2 + hash(i + 2) * 3, 1 + hash(i + 3), pick(['#6a6058', '#8a8074', '#5a5048'], i));
     for (let x = 0; x < W; x += 40) { R(c, x, 196, 2, 10, '#6a4a2a'); } for (let x = 0; x < W; x += 2) R(c, x, 198 + Math.round(Math.sin(x / 20)), 2, 1, '#8a6a48'); // cerquinha de corda
     return cv; }
   function farol(c, s, t, camL) {
@@ -475,7 +491,7 @@
     for (let i = 0; i < 6; i++) { const sx = ((i * 180 - camL * .35) % 1080 + 1080) % 1080 - 60; ell(c, sx, 190, 30, 12, '#4a4a46'); ell(c, sx - 6, 186, 20, 8, '#6a6a64'); const q = (t * .5 + i * .23) % 1; if (q < .35) { const k = q / .35; for (let j = 0; j < 10; j++) R(c, sx - 20 + j * 4, 184 - Math.sin(k * Math.PI) * (10 + hash(j) * 20), 2, 2, `rgba(255,255,255,${1 - k})`); } }
     c.drawImage(farMid, camL, 0, LW, LH, 0, 0, LW, LH);
     // o facho do farol girando (aparece mais à noite e no fim da tarde)
-    { const sx = FAR.FAROL - camL; if (vis(sx, 300)) { const a = (t * .9) % TAU, d = Math.cos(a), al = .12 + nt * .3; c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = `rgba(255,240,180,${al * Math.abs(d)})`; c.beginPath(); c.moveTo(sx, 26); c.lineTo(sx + d * 300, 10); c.lineTo(sx + d * 300, 44); c.fill(); c.restore(); if (Math.abs(d) > .9) R(c, sx - 8, 20, 16, 12, '#ffffff'); } }
+    { const sx = FAR.FAROL - camL; if (vis(sx, 300)) { const a = (t * .9) % TAU, d = Math.cos(a), al = .12 + nt * .3; c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = `rgba(255,240,180,${al * Math.abs(d)})`; window.IlheusPx.poli(c, [[sx, 26], [sx + d * 300, 10], [sx + d * 300, 44]], null, 1); c.restore(); if (Math.abs(d) > .9) R(c, sx - 8, 20, 16, 12, '#ffffff'); } }
     for (let i = 0; i < 4; i++) { const sx = 300 + i * 500 - camL + Math.sin(t * .5 + i) * 10; if (vis(sx)) for (let k = 0; k < 3; k++) { const fy = 120 + k * 8 + Math.sin(t * 3 + i + k) * 3; R(c, sx + k * 9, fy, 3, 1, '#2a2a2a'); } } // urubus planando
     K.gaivotas(c, t, 6, 40, 73);
     if (nt > .3) for (let k = 0; k < 18; k++) { const x = (hash(k + 30) * LW + Math.sin(t + k) * 10), y = 150 + hash(k + 31) * 60; if (Math.sin(t * 3 + k * 2) > .4) R(c, x, y, 1, 1, '#d8ff8a'); }
@@ -495,7 +511,7 @@
     for (let k = 0; k < 6; k++) { const x = 60 + k * 400, w = 220; R(c, x, 120, w, 70, '#f2f2ee'); R(c, x, 120, w, 4, '#ffffff'); R(c, x + 10, 130, w - 20, 34, '#8ac8e0'); A.reflexo?.(c, x + 10, 130, w - 20, 34); R(c, x - 10, 114, w + 20, 6, '#d8d4c8'); R(c, x + 30, 92, 120, 28, '#f2f2ee'); R(c, x + 36, 98, 108, 16, '#8ac8e0'); R(c, x + 24, 88, 132, 4, '#d8d4c8');
       R(c, x, 190, w, 12, '#2a8ac8'); R(c, x, 190, w, 2, '#8ae0f8'); R(c, x - 4, 188, w + 8, 2, '#e8e2d2'); px(c, ['VILA CARAMELO', 'MANSAO DO DOLAR', 'CASA SECRETA', 'VILLA CACAU', 'RECANTO GOLD', 'SOLAR DO MAR'][k], x + w / 2, 84, '#c8a020', { s: 1 }); }
     for (let y = 202; y < 220; y++) R(c, 0, y, W, 1, '#e8dcb8'); R(c, 0, 202, W, 1, '#fff2d0');
-    for (let y = 220; y < LH; y++) R(c, 0, y, W, 1, css(mix([.92, .84, .64], [.82, .72, .52], (y - 220) / 50))); for (let i = 0; i < W / 2; i++) R(c, hash(i) * W, 222 + hash(i + 1) * 46, 1, 1, pick(['#c8b48a', '#fff2d8', '#a8946a'], i));
+    for (let y = 220; y < LH; y++) R(c, 0, y, W, 1, css(mixq([.92, .84, .64], [.82, .72, .52], (y - 220) / 50))); for (let i = 0; i < W / 2; i++) R(c, hash(i) * W, 222 + hash(i + 1) * 46, 1, 1, pick(['#c8b48a', '#fff2d8', '#a8946a'], i));
     return cv; }
   function milionarios(c, s, t, camL) {
     if (!milMid) milMid = buildMil();
@@ -524,7 +540,7 @@
     for (let i = 0; i < 30; i++) { const x = hash(i + 9) * T, y = 84 + hash(i + 10) * 20; R(c, x, y, 5, 4, pick(['#f2efe6', '#f2e2a0', '#e8a0a0', '#a8d0e8'], i)); R(c, x - 1, y - 1, 7, 1, '#b8583a'); }
     return cv; }
   function buildOli() { const W = OLI.W, [cv, c] = mk(W, LH);
-    for (let y = 196; y < LH; y++) R(c, 0, y, W, 1, css(mix([.9, .82, .62], [.7, .6, .42], (y - 196) / 74))); for (let i = 0; i < W; i++) R(c, hash(i) * W, 198 + hash(i + 1) * 70, 1, 1, pick(['#c8b48a', '#fff2d8', '#a8946a', '#8a7a5a'], i));
+    for (let y = 196; y < LH; y++) R(c, 0, y, W, 1, css(mixq([.9, .82, .62], [.7, .6, .42], (y - 196) / 74))); for (let i = 0; i < W; i++) R(c, hash(i) * W, 198 + hash(i + 1) * 70, 1, 1, pick(['#c8b48a', '#fff2d8', '#a8946a', '#8a7a5a'], i));
     for (let i = 0; i < 12; i++) { const x = 100 + i * 200 + hash(i) * 60; A.rocha(c, x, 200, 14 + hash(i + 1) * 16, 8 + hash(i + 2) * 6, i); }
     for (let i = 0; i < 5; i++) { const x = 300 + i * 480; R(c, x, 170, 50, 30, '#8a6a48'); R(c, x - 6, 160, 62, 12, '#c8b070'); for (let k = 0; k < 62; k += 3) R(c, x - 6 + k, 170, 2, 3 + (k % 2), '#a8904a'); px(c, ['BARRACA DO SURF', 'CABANA TUPI', 'AGUA DE COCO', 'MOQUECA', 'LUAU'][i], x + 25, 178, '#3a2a1a', { s: 1 }); }
     return cv; }
