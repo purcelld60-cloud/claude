@@ -122,9 +122,6 @@
     // solda: arco azul piscando e faíscas que caem quicando
     const sx = 372 - camL; if (sx > -40 && sx < 520) { const on = Math.floor(t * 9) % 6 !== 0; if (on) { glow(c, sx, 152, 30, '#8ad0ff', .55); R(c, sx - 1, 151, 3, 3, '#ffffff'); }
       for (let k = 0; k < 10; k++) { const u = ((t * 1.4 + hash(k)) % 1), vx = (hash(k + 4) - .5) * 60, x = sx + vx * u, y = 152 + u * u * 70 - u * 20; if (y > 218) continue; R(c, x, y, 1, 1, k % 3 ? '#ffd23a' : '#ffffff'); glow(c, x, y, 3, '#ffb040', .4 * (1 - u)); } }
-    // o gato culpado na prateleira lá de cima, rabo balançando e piscando
-    const gx = 1000 - camL; if (gx > -30 && gx < 510) { const y = 142; ell(c, gx, y, 9, 5, '#2a2420'); ell(c, gx + 8, y - 5, 5, 4, '#2a2420'); R(c, gx + 5, y - 10, 2, 3, '#2a2420'); R(c, gx + 10, y - 10, 2, 3, '#2a2420'); if (Math.sin(t * .7) < .93) { R(c, gx + 7, y - 6, 1, 1, '#e8d24a'); R(c, gx + 10, y - 6, 1, 1, '#e8d24a'); }
-      for (let k = 0; k < 6; k++) R(c, gx - 9 - k * 2, y + 1 + Math.sin(t * 2.5 - k * .5) * k * .8, 2, 2, '#2a2420'); }
     // notinhas de música saindo do rádio
     const rx = 990 - camL; if (rx > -20 && rx < 500) for (let k = 0; k < 3; k++) { const u = (t * .3 + k / 3) % 1; c.globalAlpha = 1 - u; R(c, rx + u * 14 + Math.sin(t * 3 + k) * 2, 146 - u * 26, 2, 2, '#ffd27a'); R(c, rx + 2 + u * 14 + Math.sin(t * 3 + k) * 2, 140 - u * 26, 1, 6, '#ffd27a'); c.globalAlpha = 1; }
     // ventilador de chão girando no canto do café
@@ -133,6 +130,233 @@
     for (const x of OF.LAMP) { const sx2 = x - camL; if (sx2 < -60 || sx2 > 540) continue; c.globalAlpha = .12; ell(c, sx2, 236, 30, 4, '#fff2c0'); c.globalAlpha = 1; }
     window.LugaresFundos?.oficinaAnim?.(c, t, camL, n);
   }
+  const GATO_X = 2000, GATO_PRATELEIRA = 290;
+  const GATO_SUSTO = .32, GATO_IMPULSO = .19, GATO_SALTO = .67, GATO_POUSO = .14;
+  let gatoOficina = null;
+
+  function reiniciarGato() {
+    gatoOficina = { fase: 'quieto', t: 0, x: GATO_X, y: GATO_PRATELEIRA, lado: 1, atentoAoSalto: false };
+  }
+
+  function atualizarGato(dt, jogador, saltou, veiculo) {
+    const g = gatoOficina;
+    if (!g || g.fase === 'fora') return;
+    g.t += dt;
+    if (g.fase === 'quieto') {
+      if (veiculo || jogador.ground || jogador.vy >= 0) g.atentoAoSalto = false;
+      if (saltou) g.atentoAoSalto = true;
+      if (!g.atentoAoSalto || Math.abs(jogador.x - GATO_X) > 112
+        || Math.abs(jogador.y - 40 - GATO_PRATELEIRA) > 72) return;
+      g.fase = 'susto';
+      g.t = 0;
+      g.lado = jogador.x > GATO_X ? -1 : 1;
+      g.destino = GATO_X + g.lado * 228;
+      return;
+    }
+    if (g.fase === 'susto' && g.t >= GATO_SUSTO) {
+      g.fase = 'impulso';
+      g.t -= GATO_SUSTO;
+    }
+    if (g.fase === 'impulso' && g.t >= GATO_IMPULSO) {
+      g.fase = 'salto';
+      g.t -= GATO_IMPULSO;
+    }
+    if (g.fase === 'salto') {
+      const u = Math.min(1, g.t / GATO_SALTO);
+      g.x = GATO_X + (g.destino - GATO_X) * u;
+      g.y = GATO_PRATELEIRA - 176 * u + (FLOOR - GATO_PRATELEIRA + 176) * u * u;
+      if (u < 1) return;
+      g.fase = 'pouso';
+      g.t -= GATO_SALTO;
+    }
+    if (g.fase === 'pouso') {
+      g.x = g.destino + g.lado * (g.t / GATO_POUSO) * 18;
+      if (g.t < GATO_POUSO) return;
+      g.fase = 'fuga';
+      g.t -= GATO_POUSO;
+    }
+    if (g.fase === 'fuga') {
+      g.x = g.destino + g.lado * (18 + 390 * g.t - 32 * (1 - Math.exp(-9 * g.t)));
+      if (g.x < -56 || g.x > LUGARES[40].largura + 56) g.fase = 'fora';
+    }
+  }
+
+  // Os pontos são relativos às patas. O galope alterna apoio, extensão e recolhimento.
+  const POSES_GATO = {
+    quieto:   { dorso: [-15, -15, -12], barriga: [-4, -5, -5], cabeca: [9, -13],  patas: [-9, -4, 6, 10], altura: [0, 1, 0, 0] },
+    susto:    { dorso: [-18, -23, -17], barriga: [-8, -13, -9], cabeca: [10, -15], patas: [-11, -6, 7, 11], altura: [0, 1, 0, 0] },
+    impulso:  { dorso: [-13, -12, -11], barriga: [-4, -5, -4], cabeca: [11, -10], patas: [-10, -6, 10, 13], altura: [0, 0, 0, 1] },
+    decolou:  { dorso: [-12, -13, -16], barriga: [-6, -7, -9], cabeca: [14, -17], patas: [-16, -12, 13, 17], altura: [0, 3, 7, 6] },
+    encolheu: { dorso: [-17, -18, -15], barriga: [-9, -11, -8], cabeca: [12, -15], patas: [-10, -6, 8, 11],  altura: [5, 8, 4, 6] },
+    alcance:  { dorso: [-18, -16, -15], barriga: [-10, -9, -8], cabeca: [13, -13], patas: [-15, -11, 14, 18], altura: [6, 8, 2, 1] },
+    pouso:    { dorso: [-12, -11, -10], barriga: [-4, -4, -4], cabeca: [13, -9],  patas: [-11, -7, 13, 16], altura: [2, 1, 0, 0] },
+    apoio:    { dorso: [-14, -13, -13], barriga: [-6, -6, -5], cabeca: [13, -13], patas: [-11, -7, 5, 10], altura: [4, 2, 0, 0] },
+    alongado: { dorso: [-14, -14, -14], barriga: [-6, -7, -6], cabeca: [15, -14], patas: [-17, -14, 13, 17], altura: [2, 4, 1, 4] },
+    juntas:   { dorso: [-16, -18, -15], barriga: [-9, -10, -7], cabeca: [12, -14], patas: [-6, -2, 7, 3], altura: [4, 2, 4, 3] },
+    arranque: { dorso: [-14, -13, -15], barriga: [-6, -6, -7], cabeca: [14, -15], patas: [-12, -9, 8, 13], altura: [0, 0, 6, 4] }
+  };
+  const GALOPE_GATO = ['apoio', 'juntas', 'arranque', 'alongado'];
+  const PELO_GATO = { contorno: '#1c1b25', sombra: '#30313c', base: '#444552', luz: '#686978', reflexo: '#8b8291' };
+
+  function tracoGato(c, ax, ay, bx, by, espessura, cor) {
+    const n = Math.max(1, Math.ceil(Math.max(Math.abs(ax - bx), Math.abs(ay - by))));
+    for (let i = 0; i <= n; i++) {
+      const u = i / n;
+      R(c, ax + (bx - ax) * u, ay + (by - ay) * u, espessura, espessura, cor);
+    }
+  }
+
+  function raboGato(c, y, fase, t) {
+    const erguido = fase === 'susto' || fase === 'impulso';
+    const parado = fase === 'quieto';
+    const oscilacao = Math.sin(t * (parado ? 3 : 24)) * (parado ? 3 : 1.7);
+    let px = -10, py = y;
+    for (let i = 1; i <= 16; i++) {
+      const u = i / 16;
+      const x = -10 - u * (erguido ? 14 : 21) + u ** 4 * (erguido ? 4 : 1);
+      const yPonta = y + u * (erguido ? -18 : parado ? 3 : -4) + u * u * (erguido ? -8 : -6) + oscilacao * u;
+      const espessura = erguido ? (i < 13 ? 5 : 3) : (i < 11 ? 4 : 2);
+      tracoGato(c, px, py, x, yPonta, espessura, PELO_GATO.contorno);
+      tracoGato(c, px + 1, py + 1, x + 1, yPonta + 1, espessura - 1, PELO_GATO.sombra);
+      px = x;
+      py = yPonta;
+    }
+  }
+
+  function pataGato(c, i, p) {
+    const longe = i === 0 || i === 2;
+    const x = i < 2 ? -8 : 7;
+    const y = i < 2 ? p.barriga[0] - 4 : p.barriga[2] - 3;
+    const px = p.patas[i], py = -p.altura[i] - 2;
+    const joelho = x + (px - x) * .36 + (i < 2 ? 2 : -1);
+    const meioY = (py + y) / 2;
+    tracoGato(c, x - 2, y, joelho - 2, meioY, 5, PELO_GATO.contorno);
+    tracoGato(c, joelho - 2, meioY, px - 2, py, 4, PELO_GATO.contorno);
+    tracoGato(c, x - 1, y, joelho - 1, meioY, 3, longe ? PELO_GATO.sombra : PELO_GATO.base);
+    tracoGato(c, joelho - 1, meioY, px - 1, py, 2, longe ? PELO_GATO.sombra : PELO_GATO.base);
+    R(c, px - 2, py, 5, 2, PELO_GATO.contorno);
+    R(c, px - 1, py, 3, 1, longe ? PELO_GATO.sombra : PELO_GATO.luz);
+  }
+
+  function cabecaGato(c, p, fase, t) {
+    const [x, y] = p.cabeca;
+    const susto = fase === 'susto';
+    const orelhaBaixa = fase === 'impulso' || fase === 'pouso';
+    const piscou = fase === 'quieto' && t % 4.6 > 4.42;
+    const { contorno, sombra, base, luz, reflexo } = PELO_GATO;
+    c.save();
+    c.translate(x, y);
+    R(c, -6, -6, 13, 10, contorno);
+    R(c, -4, -7, 10, 12, contorno);
+    R(c, -5, -5, 11, 8, base);
+    R(c, -4, -6, 8, 2, luz);
+    R(c, -4, 2, 9, 2, sombra);
+    for (const ox of [-6, 2]) {
+      const ponta = orelhaBaixa ? -2 : 0;
+      const topo = susto ? -14 : orelhaBaixa ? -9 : -12;
+      R(c, ox + ponta, topo, 2, 5, contorno);
+      R(c, ox + ponta + 1, topo + 2, 3, 5, contorno);
+      R(c, ox + 1, -8, 5, 4, base);
+      R(c, ox + 1, topo + 3, 2, 3, '#9a7181');
+    }
+    R(c, 2, 0, 6, 4, contorno);
+    R(c, 2, 0, 5, 3, '#82737a');
+    R(c, 6, 0, 2, 1, '#d09a9b');
+    R(c, 5, 2, 2, 1, contorno);
+    if (piscou) {
+      R(c, -3, -2, 3, 1, contorno);
+      R(c, 3, -2, 2, 1, contorno);
+    } else {
+      const olhos = susto ? 4 : 3;
+      R(c, -4, -4, 4, olhos, '#ebbe63');
+      R(c, 2, -4, 3, olhos, '#f1cd7d');
+      R(c, -2, -4, 1, olhos, contorno);
+      R(c, 3, -4, 1, olhos, contorno);
+      R(c, -3, -4, 1, 1, '#fff0bb');
+    }
+    tracoGato(c, 5, 1, 10, -1, 1, reflexo);
+    tracoGato(c, 6, 2, 11, 3, 1, luz);
+    c.restore();
+  }
+
+  function spriteGato(c, x, y, lado, pose, fase, t) {
+    const p = POSES_GATO[pose];
+    const { contorno, sombra, base, luz, reflexo } = PELO_GATO;
+    c.save();
+    c.translate(Math.round(x), Math.round(y));
+    c.scale(2 * lado, 2);
+    raboGato(c, p.dorso[0] + 5, fase, t);
+    pataGato(c, 0, p);
+    pataGato(c, 2, p);
+    for (let x = -13; x <= 12; x++) {
+      const i = x < 0 ? 0 : 1;
+      const u = i === 0 ? (x + 13) / 13 : x / 12;
+      const arredonda = Math.max(0, Math.abs(x - .5) - 8) * .6;
+      const topo = Math.round(p.dorso[i] + (p.dorso[i + 1] - p.dorso[i]) * u + arredonda);
+      const fundo = Math.round(p.barriga[i] + (p.barriga[i + 1] - p.barriga[i]) * u - arredonda);
+      R(c, x, topo, 1, fundo - topo, contorno);
+      if (x < -12 || x > 10) continue;
+      R(c, x, topo + 1, 1, fundo - topo - 2, base);
+      R(c, x, topo + 1, 1, 2, luz);
+      R(c, x, fundo - 3, 1, 2, sombra);
+      if (x % 5 === 0 && x < 4) R(c, x, topo + 2, 2, 1, reflexo);
+      if (fase === 'susto' && x >= -9 && x < 3 && x % 3 === 0) R(c, x, topo - 2, 1, 3, luz);
+    }
+    pataGato(c, 1, p);
+    pataGato(c, 3, p);
+    cabecaGato(c, p, fase, t);
+    c.restore();
+  }
+
+  function poeiraGato(c, x, y, idade, lado, forca) {
+    if (idade < 0 || idade > .26) return;
+    const u = idade / .26;
+    c.save();
+    c.globalAlpha = (1 - u) * .74;
+    for (let i = 0; i < 7; i++) {
+      const px = x - lado * (3 + i * 2 + u * (16 + i * 4) * forca);
+      const py = y - 2 - Math.sin(u * Math.PI * .74) * (3 + i % 4 * 3) * forca;
+      R(c, px, py, 2 + i % 3 * 2, 2 + i % 2 * 2, i % 3 ? '#b6a690' : '#e5c7a1');
+    }
+    c.restore();
+  }
+
+  function desenharGato(c, tempo, camera) {
+    const g = gatoOficina;
+    if (!g || g.fase === 'fora' || g.x < camera - 90 || g.x > camera + c.canvas.width + 90) return;
+    const { fase, t, lado, destino } = g;
+    let x = g.x, y = g.y, pose = fase, direcao = lado;
+    if (fase === 'quieto') direcao = 1;
+    if (fase === 'susto') {
+      direcao = -lado;
+      // O primeiro recuo é seco e rápido. Depois, as quatro patas firmam na prateleira.
+      x += lado * Math.round(Math.sin(Math.min(1, t / .2) * Math.PI) * 6);
+      if (t < .07) pose = 'quieto';
+    }
+    if (fase === 'impulso') x -= lado * 5 * Math.sin(t / GATO_IMPULSO * Math.PI);
+    if (fase === 'salto') {
+      pose = t < .18 ? 'decolou' : t < .43 ? 'encolheu' : 'alcance';
+      poeiraGato(c, GATO_X, GATO_PRATELEIRA, t, lado, .7);
+    }
+    if (fase === 'pouso') poeiraGato(c, destino, FLOOR, t, lado, 1.15);
+    if (fase === 'fuga') {
+      const ciclo = t * 7.5;
+      const passo = ciclo % 1;
+      pose = GALOPE_GATO[Math.floor(passo * GALOPE_GATO.length)];
+      y -= Math.sin(passo * Math.PI) * 9;
+      const idade = passo / 7.5;
+      poeiraGato(c, x - lado * (22 + idade * 330), FLOOR, idade + .06, lado, .7);
+      poeiraGato(c, destino, FLOOR, t + GATO_POUSO, lado, 1.15);
+    }
+    const chao = ['quieto', 'susto', 'impulso'].includes(fase) ? GATO_PRATELEIRA : FLOOR;
+    const distancia = Math.max(0, chao - g.y);
+    c.save();
+    c.globalAlpha = .38 - Math.min(.27, distancia / 650);
+    ell(c, x + 1, chao - 1, 21 + distancia * .035, 3, '#201c26');
+    c.restore();
+    spriteGato(c, x, y, direcao, pose, fase, fase === 'quieto' ? tempo : t);
+  }
+
   function oficinaText(c, cam) { c.save(); c.translate(-Math.round(cam), 0); c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '9px Pixel, monospace'; c.fillStyle = '#ffffff'; c.fillText('GASOLINA? NÃO! GÁS!', 1794, 190); c.font = '8px Pixel, monospace'; c.fillStyle = '#f2e2b8'; c.fillText('OFICINA DO LUCAS · DESDE 1998', 1794, 290); c.fillStyle = '#c43c3a'; c.fillText('NOVEMBRO', 1934, 200); c.fillStyle = '#ffe9a8'; c.fillText('CAFÉ DO MECÂNICO', 2160, 340); c.fillStyle = '#e8e2d0'; c.font = '7px Pixel, monospace'; for (const x of [1212, 1260, 1308]) c.fillText('ÓLEO', x, 395); c.restore(); }
 
   /* ---------------- 41 · LANCHONETE DO ZITO ---------------- */
@@ -338,6 +562,6 @@
   window.LugaresC1 = Object.freeze({
     ids: Object.keys(LUGARES).map(Number), tem: (n) => !!LUGARES[Number(n)], nome: (n) => LUGARES[Number(n)]?.nome || '', sub: (n) => LUGARES[Number(n)]?.sub || '',
     largura: (n) => LUGARES[Number(n)]?.largura || 0, plataformas: (n) => (LUGARES[Number(n)]?.plataformas || []).map((p) => p.slice()), porta: (n) => LUGARES[Number(n)]?.porta ?? null,
-    npcs: Object.freeze({ ...NPCS }), ehNpc: (id) => !!NPCS[id], falar, coletar, desenhar, objetivo, alvo, plataforma
+    npcs: Object.freeze({ ...NPCS }), ehNpc: (id) => !!NPCS[id], falar, coletar, desenhar, objetivo, alvo, plataforma, reiniciarGato, atualizarGato, desenharGato
   });
 })();
