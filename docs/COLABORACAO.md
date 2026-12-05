@@ -793,3 +793,4 @@ Escreva sempre no fim, com data, quem é e o que fez ou vai fazer.
   - Os arquivos `origens/*.js` ainda não estão no index.html nem no sw.js. Eles entram junto com `campanhas.js`.
 
 - 2026-12-05 (Claude, thread Origens): shaders nos 12 cenários do Origens. Perfis em `OrigensCenarios.shader(id,t)` (dist/origens/cenarios.js); o motor usa `CFG.shader` se existir, senão `shaderC3()` (Ilhéus igual). `dist/shader.js` aceita `calorFixo` opcional (C1/C2 não usam). Só aparece no gráfico ALTA.
+- 2026-12-05 (Claude, thread Origens): elenco do Origens. `dist/origens/retoques.js` (entra depois de gente.js) desenha por cima de cada personagem o que identifica ele (óculos de solda, cata-vento, crachá, fita métrica, medalhas...). `dist/origens/perfis.js` tem personalidade e história de todos (window.OrigensPerfis). historia.js agora expõe `OrigensHistoria.SPEC`. Raimundo 1989 usa chapéu panamá (fedora branco). Ainda fora do index.html/sw.js.
