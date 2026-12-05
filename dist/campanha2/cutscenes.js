@@ -448,7 +448,7 @@
   })();
   const gancho = {
     quadro(s, sc, shot) {
-      musica.quadro(); if (!sc?.raw || !/^c2_/.test(sc.id)) return;
+      musica.quadro(); if (!sc?.raw || !/^c[23]_/.test(sc.id)) return;
       if (shot.scene === 14 || shot.scene === 16) { const quer = !!shot.raw?.engarrafamento; try { if (window.CampanhaCamadas?.engarrafado?.(shot.scene) !== quer) window.CampanhaCamadas?.engarrafamento?.(shot.scene, quer); } catch (e) {} } // nada de buzinaço no meio da cena
       let quer = sc.raw.trilha ?? null; for (const sh of sc.shots) { if (sh.index > shot.index) break; if (sh.raw && Object.prototype.hasOwnProperty.call(sh.raw, 'trilha')) quer = sh.raw.trilha; }
       if (window.GameMusic?.isPlaying?.()) quer = null; musica.tocar(quer);
@@ -474,5 +474,5 @@
     gal.querySelector('.x').addEventListener('click', () => { gal.hidden = true; window.__somCutscene = false; musica.parar(); });
     gal.hidden = false;
   }
-  window.CampanhaCutscenes = Object.freeze({ galeria, aberta, ordem: () => ORDEM.slice(), musica: { tocar: musica.tocar, parar: musica.parar, lista: musica.lista }, efeitos: () => Object.keys(efeitos), fundos: () => Object.keys(fundos), anims: () => Object.keys(anims) });
+  window.CampanhaCutscenes = Object.freeze({ galeria, aberta, ordem: () => ORDEM.slice(), musica: { tocar: musica.tocar, parar: musica.parar, lista: musica.lista, registrar: (id, def) => { if (id && def?.comp && !TRILHAS[id]) TRILHAS[id] = def; return !!TRILHAS[id]; } }, efeitos: () => Object.keys(efeitos), fundos: () => Object.keys(fundos), anims: () => Object.keys(anims) });
 })();

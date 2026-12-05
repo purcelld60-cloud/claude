@@ -1,0 +1,115 @@
+{
+ "id": "c3_vilao_coronel",
+ "titulo": "Vilão · Coronel Cacau",
+ "balao": true,
+ "trilha": "coronel",
+ "cenas": [
+  {
+   "titulo": "A CACAUZILLA",
+   "cenario": "fazenda",
+   "hora": 8.5,
+   "camera": {
+    "de": {
+     "x": 4900,
+     "y": 420,
+     "zoom": 1.2
+    },
+    "para": {
+     "x": 5100,
+     "y": 420,
+     "zoom": 1.5
+    },
+    "tempo": 6
+   },
+   "atores": [
+    {
+     "quem": "daroca",
+     "x": 4560,
+     "olhando": 1
+    },
+    {
+     "quem": "c3_coronel",
+     "x": 4900,
+     "olhando": -1,
+     "escala": 1.4
+    },
+    {
+     "quem": "c3i_capanga",
+     "x": 4990,
+     "olhando": -1
+    },
+    {
+     "quem": "c3i_capanga2",
+     "x": 4810,
+     "olhando": -1
+    },
+    {
+     "quem": "c3_edilson_preso",
+     "x": 5200,
+     "y": 300,
+     "olhando": -1,
+     "emocao": "sad"
+    }
+   ],
+   "falas": [
+    {
+     "quem": "c3_coronel",
+     "texto": "Ora, ora... o filho do inventor! Teu pai é teimoso, menino. Não quer me ensinar o motor a gás."
+    },
+    {
+     "quem": "c3_edilson_preso",
+     "texto": "FILHO?! Sai daqui, é perigoso!",
+     "emocao": "shock"
+    },
+    {
+     "quem": "daroca",
+     "texto": "PAI! Aguenta aí! Eu vou te tirar dessa jaula!",
+     "emocao": "taunted"
+    },
+    {
+     "quem": "c3_coronel",
+     "texto": "Com esse motor, a Cacauzilla trabalha dia e noite. Ilhéus inteira vai comer o MEU chocolate!"
+    },
+    {
+     "quem": "daroca",
+     "texto": "Coronel... o senhor mexeu com o carro do meu pai. E com o meu pai. Isso foi um erro.",
+     "emocao": "taunted"
+    }
+   ]
+  },
+  {
+   "titulo": "A CACAUZILLA",
+   "fundo": "preto",
+   "duracao": 3.6,
+   "camera": {
+    "de": {
+     "x": 480,
+     "y": 270,
+     "zoom": 1
+    },
+    "para": {
+     "x": 480,
+     "y": 270,
+     "zoom": 1.15
+    },
+    "tempo": 5
+   },
+   "efeitos": [
+    {
+     "tipo": "vs",
+     "vilao": "c3_coronel",
+     "nome": "CORONEL CACAU",
+     "titulo": "O DONO DE TUDO (ELE ACHA)",
+     "t": 0,
+     "dur": 3.5
+    }
+   ],
+   "sons": [
+    {
+     "som": "vs",
+     "t": 0
+    }
+   ]
+  }
+ ]
+}

@@ -147,6 +147,8 @@
     if (H.kind === 'capback') { r(c, -13, -66, 28, 9, OUT); r(c, -12, -65, 26, 7, H.color); r(c, -20, -60, 10, 3, OUT); r(c, -19, -60, 8, 2, H.color); r(c, 2, -64, 6, 2, '#ffffff66'); }
     if (H.kind === 'helmet') { oval(c, 0, -57, 17, 13, OUT, 2); oval(c, 0, -58, 16, 12, H.color, 2); r(c, -16, -55, 7, 13, H.color); r(c, -9, -64, 14, 2, '#ffffff55'); r(c, 6, -59, 12, 3, H.visor); r(c, -2, -66, 6, 2, '#f2f2f2'); }
     if (H.kind === 'straw') { r(c, -20, -59, 42, 4, '#5a4a2a'); r(c, -19, -60, 40, 3, H.color); r(c, -12, -70, 25, 11, '#5a4a2a'); r(c, -11, -69, 23, 10, H.color); r(c, -11, -62, 23, 2, '#8a5a3a'); for (let i = 0; i < 6; i++) r(c, -9 + i * 4, -68, 1, 6, '#c4a050'); }
+    if (H.kind === 'turbante') { oval(c, 1, -63, 16, 10, OUT, 2); oval(c, 1, -64, 15, 9, H.color, 2); r(c, -12, -64, 26, 2, H.band || '#e8c24c'); r(c, -8, -70, 20, 2, H.band || '#e8c24c'); r(c, -4, -73, 10, 3, H.color); r(c, -2, -68, 6, 2, '#ffffff88'); } // turbante de baiana (Capítulo 3 · Ilhéus)
+    if (H.kind === 'capacete_obra') { oval(c, 0, -60, 16, 10, OUT, 2); oval(c, 0, -61, 15, 9, H.color, 2); r(c, -18, -58, 38, 3, OUT); r(c, -17, -58, 36, 2, H.color); r(c, -2, -70, 4, 10, shadeHex(H.color, 1.2)); }
     if (H.kind === 'rancher') { r(c, -22, -59, 46, 4, OUT); r(c, -21, -59, 44, 3, H.color); r(c, -12, -71, 25, 13, OUT); r(c, -11, -70, 23, 12, H.color); r(c, -4, -71, 8, 2, shadeHex(H.color, .7)); r(c, -11, -62, 23, 2, H.band); }
   }
 

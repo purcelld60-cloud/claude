@@ -18,19 +18,21 @@
     <div class="me-pagina" data-pg="jogar">
       <div class="me-camp me-c1"><b>CAMPANHA 1 · ITABUNA</b><small>A missão do bolo de sapo</small><div class="me-bts"></div></div>
       <div class="me-camp me-c2"><b>CAMPANHA 2 · VITÓRIA DA CONQUISTA</b><small class="me-c2-info"></small><div class="me-bts ranch-mode-entries"></div></div>
+      <div class="me-camp me-c3"><b>CAPÍTULO 3 · ILHÉUS</b><small class="me-c3-info"></small><div class="me-bts ranch-mode-entries"></div></div>
       <button type="button" class="me-mais" aria-expanded="false">＋ MAIS MODOS</button>
       <div class="me-extra ranch-mode-entries" hidden></div>
     </div>
     <div class="me-pagina" data-pg="multi"><div class="me-lista ranch-mode-entries"></div></div>
     <button type="button" class="me-voltar">◀ VOLTAR</button></div>`;
   tela.appendChild(painel);
-  const $ = (s) => painel.querySelector(s), c1 = $('.me-c1 .me-bts'), c2 = $('.me-c2 .me-bts'), extra = $('.me-extra'), multiLista = $('.me-lista');
+  const $ = (s) => painel.querySelector(s), c1 = $('.me-c1 .me-bts'), c2 = $('.me-c2 .me-bts'), c3 = $('.me-c3 .me-bts'), extra = $('.me-extra'), multiLista = $('.me-lista');
 
   // para onde vai cada botão que os outros arquivos põem na tela inicial
   function destino(b) {
     if (b === jogar || b === multi || b.id === 'adventureInfoBtn') return menu;
     if (b.id === 'startBtn' || b.id === 'continueBtn') return c1;
     if (b.hasAttribute('data-open-campanha2')) return c2;
+    if (b.hasAttribute('data-open-ilheus')) return c3;
     if (b.hasAttribute('data-open-arena') || b.hasAttribute('data-open-tv')) return multiLista;
     if (b.id === 'partyEntryBtn') return null; // a Festa (party) saiu do jogo
     return extra; // dupla online, terreiro dos chefes, fliperama, cutscenes (dev) e o que vier
@@ -55,7 +57,8 @@
   function travaC2() {
     const ok = !!window.Campanha2?.liberada?.(), b = c2.querySelector('[data-open-campanha2]');
     $('.me-c2-info').textContent = ok ? 'Um ano depois · a busca pelo Jorge' : '🔒 Termine a Campanha 1 para liberar';
-    painel.querySelector('.me-c2').classList.toggle('travada', !ok); if (b) { b.disabled = !ok; b.setAttribute('aria-disabled', String(!ok)); const sm = b.querySelector('small'); if (sm) sm.textContent = ok ? 'Um ano depois · a busca pelo Jorge' : 'Termine a Campanha 1'; }
+    painel.querySelector('.me-c2').classList.toggle('travada', !ok);
+    { const ok3 = !!window.Ilheus?.liberada?.(), b3 = c3.querySelector('[data-open-ilheus]'); $('.me-c3-info').textContent = ok3 ? 'O resgate do Seu Edilson' : '🔒 Termine a Campanha 1 para liberar'; painel.querySelector('.me-c3').classList.toggle('travada', !ok3); if (b3) { b3.disabled = !ok3; b3.setAttribute('aria-disabled', String(!ok3)); } } if (b) { b.disabled = !ok; b.setAttribute('aria-disabled', String(!ok)); const sm = b.querySelector('small'); if (sm) sm.textContent = ok ? 'Um ano depois · a busca pelo Jorge' : 'Termine a Campanha 1'; }
   }
   function abrir(pg) {
     arrumar(); travaC2(); painel.hidden = false; painel.dataset.pg = pg;

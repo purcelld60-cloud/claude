@@ -149,7 +149,7 @@ void main(){
       gl.uniform1f(loc.relief, s.arena === 'menu' ? 0 : (outdoor ? .32 : .22) * (k && k.moon ? .55 : 1));
       const fog = k ? k.s.bot : [.8, .85, .9];
       gl.uniform3f(loc.fogCol, fog[0], fog[1], fog[2]); gl.uniform1f(loc.fogY, .56); gl.uniform1f(loc.fogAmt, outdoor ? .1 + (wx.rain || 0) * .2 + (wx.snow || 0) * .25 : 0);
-      const wa = outdoor && WATER[scene]; gl.uniform3f(loc.water, wa ? 1 : 0, wa ? wa[0] : 0, wa ? wa[1] : 0);
+      const wa0 = outdoor && WATER[scene], wa = typeof wa0 === 'function' ? (() => { try { return wa0(Number(s.camera) || 0); } catch (e) { return null; } })() : wa0; gl.uniform3f(loc.water, wa ? 1 : 0, wa ? wa[0] : 0, wa ? wa[1] : 0);
       const midday = k && !k.moon ? Math.max(0, k.up - .55) * 2.2 : 0; gl.uniform1f(loc.heat, outdoor && HOT[scene] ? HOT[scene] * midday * (1 - (wx.rain || 0)) : 0);
       gl.uniform1f(loc.night, night); gl.uniform1f(loc.wet, wx.rain || 0); gl.uniform1f(loc.dof, outdoor ? .35 : 0);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -185,5 +185,5 @@ void main(){
   // contexto 2D da camada dos itens (só existe no quadro em que o shader foi aplicado)
   function items() { if (!itemsCtx || !gl || performance.now() - lastApply > 50 || itemsCv.style.display === 'none') return null; itemsUsed = true; return itemsCtx; }
   let canGL = null; // testado uma vez só: criar contexto WebGL a cada pergunta estoura o limite do navegador
-  window.Shader = Object.freeze({ apply, items, hide, supported: () => { if (broken) return false; if (gl) return true; if (canGL === null) { try { const t = document.createElement('canvas'), x = t.getContext('webgl'); canGL = !!x; x?.getExtension?.('WEBGL_lose_context')?.loseContext?.(); } catch (e) { canGL = false; } } return canGL; } });
+  window.Shader = Object.freeze({ apply, items, hide, agua: (scene, v) => { if (Number(scene) >= 12) WATER[Number(scene)] = v; }, calor: (scene, k) => { if (Number(scene) >= 12) HOT[Number(scene)] = +k || 0; }, supported: () => { if (broken) return false; if (gl) return true; if (canGL === null) { try { const t = document.createElement('canvas'), x = t.getContext('webgl'); canGL = !!x; x?.getExtension?.('WEBGL_lose_context')?.loseContext?.(); } catch (e) { canGL = false; } } return canGL; } });
 })();

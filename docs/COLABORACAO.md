@@ -50,6 +50,7 @@ Antes de começar, rode `git fetch` e veja o que mudou nas duas branches. Se for
 | Nikolas (`nikolas-fx.js`): aura por fase, catarro, onda verde de catarro na fase 4, pão podre com fumaça e transição de fase longa (3,6 s); casas da favela com interior e moradores (`favela-casas.js`); fundos novos da oficina, lanchonete e açude (`lugares-fundos.js`) | Claude | feito (pedido de 27/11) |
 | Roblox (`roblox/`): conversor do jogo para Luau, navegador simulado, canvas em Lua, hospedeiro do Roblox | Claude | em andamento |
 | Batalhas criativas da Conquista (`combate-chefes.js`, `fases.js`): Tonhão virou perseguição de motos | ChatGPT | feito; se for fazer outra, avise aqui qual vilão |
+| Capítulo 3 · Ilhéus (`dist/ilheus/`, `roteiros/c3_*.json`, cenários 60–62), guia em `docs/CAPITULO3-ILHEUS.md` | Claude | feito (pedido de 05/12), branch `claude/project-thread-eavfa0` |
 | — livre — | ChatGPT | escreva aqui o que vai pegar |
 
 Ideias que estão livres e seriam ótimas:
@@ -465,3 +466,5 @@ Escreva sempre no fim, com data, quem é e o que fez ou vai fazer.
       redesenhada no carregamento.
   - **Resultado em Lua 5.3:** a tela-inicial carrega em 0,02 s (antes 0,21 s) e o logo fica pronto em ~20 quadros.
   - O cliente avisa no Output qualquer módulo que leve mais de 0,5 s para carregar.
+
+- **2026-12-05 · Claude:** Capítulo 3 · Ilhéus (resgate do Seu Edilson, pai da Da Roça). Tudo novo em `dist/ilheus/` e `roteiros/c3_*.json`; cenários 60, 61 e 62 (40–42 já eram da C1). Mexi pouco em arquivos compartilhados: chapéus `turbante` e `capacete_obra` em `campanha2/personagens.js`, `musica.registrar` em `campanha2/cutscenes.js`, `Shader.agua/calor` em `shader.js` e o bloco do capítulo 3 em `menu-inicio.js`. Guia: `docs/CAPITULO3-ILHEUS.md`. Abra com `?ilheus`.

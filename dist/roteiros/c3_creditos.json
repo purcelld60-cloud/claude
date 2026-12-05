@@ -1,0 +1,163 @@
+{
+ "id": "c3_creditos",
+ "titulo": "Créditos · Capítulo 3",
+ "balao": true,
+ "trilha": "final",
+ "cenas": [
+  {
+   "titulo": "ILHÉUS · FIM DE TARDE",
+   "cenario": "orla",
+   "hora": 17.7,
+   "duracao": 7,
+   "camera": {
+    "de": {
+     "x": 1200,
+     "y": 300,
+     "zoom": 1
+    },
+    "para": {
+     "x": 2400,
+     "y": 300,
+     "zoom": 1
+    },
+    "tempo": 6.8
+   },
+   "atores": [
+    {
+     "quem": "carro",
+     "x": 900,
+     "y": 300,
+     "ate": 2700,
+     "tempo": [
+      0.4,
+      6.6
+     ],
+     "anim": "voando"
+    }
+   ],
+   "efeitos": [
+    {
+     "tipo": "letreiro",
+     "texto": "DE VOLTA PRA CASA",
+     "sub": "PAI E FILHO, NO CARRO A GÁS",
+     "t": 0.6,
+     "dur": 5
+    }
+   ],
+   "sons": [
+    {
+     "som": "whoosh",
+     "t": 0.6
+    }
+   ]
+  },
+  {
+   "fundo": "preto",
+   "camera": {
+    "de": {
+     "x": 480,
+     "y": 270,
+     "zoom": 1
+    },
+    "para": {
+     "x": 480,
+     "y": 270,
+     "zoom": 1.15
+    },
+    "tempo": 5
+   },
+   "duracao": 3.2,
+   "efeitos": [
+    {
+     "tipo": "cartao",
+     "texto": "SEU EDILSON",
+     "sub": "O PAI · O INVENTOR DO CARRO A GÁS",
+     "t": 0.2,
+     "dur": 2.9
+    }
+   ]
+  },
+  {
+   "fundo": "preto",
+   "camera": {
+    "de": {
+     "x": 480,
+     "y": 270,
+     "zoom": 1
+    },
+    "para": {
+     "x": 480,
+     "y": 270,
+     "zoom": 1.15
+    },
+    "tempo": 5
+   },
+   "duracao": 3.2,
+   "efeitos": [
+    {
+     "tipo": "cartao",
+     "texto": "DONA ZEZÉ · NETINHO · TAINÁ",
+     "sub": "OS AMIGOS DE ILHÉUS",
+     "t": 0.2,
+     "dur": 2.9
+    }
+   ]
+  },
+  {
+   "fundo": "preto",
+   "camera": {
+    "de": {
+     "x": 480,
+     "y": 270,
+     "zoom": 1
+    },
+    "para": {
+     "x": 480,
+     "y": 270,
+     "zoom": 1.15
+    },
+    "tempo": 5
+   },
+   "duracao": 3.2,
+   "efeitos": [
+    {
+     "tipo": "cartao",
+     "texto": "CORONEL CACAU",
+     "sub": "DONA TRUFA · CARANGUEJO-REI · OS CAPANGAS",
+     "t": 0.2,
+     "dur": 2.9
+    }
+   ]
+  },
+  {
+   "fundo": "preto",
+   "camera": {
+    "de": {
+     "x": 480,
+     "y": 270,
+     "zoom": 1
+    },
+    "para": {
+     "x": 480,
+     "y": 270,
+     "zoom": 1.15
+    },
+    "tempo": 5
+   },
+   "duracao": 5,
+   "efeitos": [
+    {
+     "tipo": "fim",
+     "t": 0,
+     "sub": "O PAI VOLTOU PRA CASA."
+    }
+   ],
+   "sons": [
+    {
+     "som": "sino",
+     "t": 1
+    }
+   ]
+  }
+ ]
+}

@@ -35,6 +35,15 @@
   "c2_derrota_fred.json",
   "c2_centro.json",
   "c2_final.json",
-  "c2_creditos.json"
+  "c2_creditos.json",
+  "c3_abertura.json",
+  "c3_chegada.json",
+  "c3_vilao_caranguejo.json",
+  "c3_derrota_caranguejo.json",
+  "c3_vilao_trufa.json",
+  "c3_derrota_trufa.json",
+  "c3_vilao_coronel.json",
+  "c3_resgate.json",
+  "c3_creditos.json"
  ]
 }
