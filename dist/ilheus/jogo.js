@@ -467,7 +467,7 @@
     const m = E.MARCAS.find((q) => q.cena === cenaId && !S.marcas.includes(cenaId)); if (m) E.marca(c, m.x, FLOOR - 70, t, Math.abs(P.x - m.x) < 220);
     const k = E.CARTAS.find((q) => q.cena === cenaId && !S.cartas.includes(cenaId));
     if (k && !fase?.arena) { if (!sumiuPanama.has(cenaId)) { const d = Math.abs(P.x - k.x); if (d < 280) { sumiuPanama.add(cenaId); panamaT = { x: k.x, t: 0 }; sfx('misterio'); aviso('QUEM ERA AQUELE HOMEM DE CHAPÉU?'); }
-        else safe(() => window.Art.drawCharacter(c, 'c3n_panama', k.x, FLOOR, { frame: t * .3, facing: P.x < k.x ? -1 : 1, grounded: true })); }
+        else if (!(() => { const o = window.__c3Onibus; return o && o.id === cenaId && performance.now() - o.t < 300 && Math.abs(o.x + 90 - k.x) < 190; })()) safe(() => window.Art.drawCharacter(c, 'c3n_panama', k.x, FLOOR, { frame: t * .3, facing: P.x < k.x ? -1 : 1, grounded: true })); }
       else { E.brilho(c, k.x, FLOOR - 12, '#e8a020', t, 10); E.carta(c, k.x, FLOOR, t); } }
     if (panamaT && panamaT.t < 1.4) { panamaT.t += 1 / 60; const q = panamaT.t / 1.4; c.globalAlpha = Math.max(0, 1 - q * 1.6); safe(() => window.Art.drawCharacter(c, 'c3n_panama', panamaT.x, FLOOR, { frame: 0, facing: -1, grounded: true })); c.globalAlpha = 1;
       for (let i = 0; i < 22; i++) { const a = Math.sin(i * 12.9898) * 43758.5453, h = a - Math.floor(a), d = q * (20 + h * 60); c.globalAlpha = (1 - q) * .7; R(panamaT.x + Math.cos(h * TAU) * d - 3, FLOOR - 50 + Math.sin(h * TAU) * d * .7 - q * 30, 6, 6, i % 3 ? '#d8d0b8' : '#efe6c8'); } c.globalAlpha = 1; }
@@ -777,9 +777,9 @@
   const PRAIA3 = new Set([60, 66, 74, 75, 80]);
   function shaderC3() { const r = R0(), h = r.cena === cenaId ? r.hora : (ROTA.find((q) => q.cena === cenaId)?.hora ?? 12), fl = nivelFirma(), noite = h >= 19 || h < 5.5, sombrio = noite || cenaId === 88 || (fl >= 3 && h >= 17), ar = !!fase?.arena;
     const vida = P.max ? P.hp / P.max : 1, perigo = ar && vida < .3 ? .4 + Math.sin(t * 6) * .2 : 0;
-    return { calor: PRAIA3.has(cenaId) && !noite ? 1.2 : 0, fx: { bloom: sombrio ? .32 : .12, split: sombrio ? .42 : .3, sombra: sombrio ? [.9, .86, 1.16] : [.9, .97, 1.12], luz: sombrio ? [1.1, .96, .86] : [1.07, 1.01, .9], lampadas: noite ? 1 : 0, grao: cenaId === 88 ? .05 : fl >= 3 ? .035 : .012, ca: (fl >= 3 ? .5 : 0) + (ar ? .4 : 0) + perigo } }; }
-  function corDoLugar(r) { const h = r ? r.hora : 12, sombrio = h >= 19.5 || h < 5.5 || cenaId === 88 || (safe(nivelFirma, 0) >= 3 && h >= 17);
-    const f = sombrio ? 'saturate(1.65) contrast(1.04)' : 'saturate(1.5) contrast(1.06) brightness(1.05)'; const tl = box?.querySelector('.tela'); if (f !== filtroAtual && tl) { filtroAtual = f; tl.style.filter = f; } }
+    const ag = window.__c3Agua; return { agua: ag && ag.id === cenaId ? [ag.y[0] / 270, Math.min(ag.y[1] + 6, 216) / 270] : null, calor: PRAIA3.has(cenaId) && !noite ? 1.2 : 0, fx: { bloom: sombrio ? .32 : .12, split: sombrio ? .42 : .3, sombra: sombrio ? [.9, .86, 1.16] : [.9, .97, 1.12], luz: sombrio ? [1.1, .96, .86] : [1.07, 1.01, .9], lampadas: noite ? 1 : 0, grao: cenaId === 88 ? .05 : fl >= 3 ? .035 : .012, ca: (fl >= 3 ? .5 : 0) + (ar ? .4 : 0) + perigo } }; }
+  function corDoLugar(r) { const claro = cenaId === 79 ? ' brightness(1.32)' : cenaId === 87 || cenaId === 72 || cenaId === 86 ? ' brightness(1.18)' : '', h = r ? r.hora : 12, sombrio = h >= 19.5 || h < 5.5 || cenaId === 88 || (safe(nivelFirma, 0) >= 3 && h >= 17);
+    const f = (sombrio ? 'saturate(1.65) contrast(1.04)' : 'saturate(1.5) contrast(1.06) brightness(1.05)') + claro; const tl = box?.querySelector('.tela'); if (f !== filtroAtual && tl) { filtroAtual = f; tl.style.filter = f; } }
   // o mapa grande no estilo das campanhas 1 e 2 (Mapa3D); o mapa antigo de ladrilhos fica de reserva
   let mapaRpg = false;
   function abrirMapaRpg() { const M = window.IlheusMapaRPG; if (!M) return false; keys.clear();

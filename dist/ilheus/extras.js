@@ -162,18 +162,19 @@
     // a foto da turista: a rodoviária, o Da Roça no canto e o homem de chapéu lá atrás. A lupa chega.
     foto_polaroid(w, { tt }) {
       tela(w); P(w, 0, 0, W, H, '#3a2a1a'); for (let i = 0; i < 16; i++) P(w, 0, i * 34, W, 3, '#33240f');
-      w.save(); w.translate(480, 270); w.rotate(-.03); P(w, -230 + 8, -200 + 10, 460, 400, 'rgba(0,0,0,.45)'); P(w, -230, -200, 460, 400, '#f6f4ec');
-      P(w, -206, -178, 412, 300, '#a8c8d8'); P(w, -206, -178, 412, 90, '#c8dce4'); P(w, -206, 30, 412, 92, '#9a9088'); for (let i = 0; i < 9; i++) P(w, -206 + i * 48, -88, 40, 118, i % 2 ? '#d8b878' : '#e8c888');
-      P(w, -206, -100, 412, 14, '#c43a2a'); txt(w, 'RODOVIARIA DE ILHEUS', 0, -97, '#ffffff');
-      // o ônibus e o Da Roça
-      P(w, -190, -30, 160, 70, '#2c6ab8'); for (let i = 0; i < 5; i++) P(w, -184 + i * 30, -22, 24, 20, '#a8d8f0'); P(w, -170, 36, 20, 12, '#1a1a1e'); P(w, -70, 36, 20, 12, '#1a1a1e');
-      P(w, -10, 10, 14, 34, '#e8833a'); P(w, -10, -4, 14, 14, '#7c4f35'); P(w, -12, -8, 18, 6, '#1c1410'); P(w, -8, 44, 4, 16, '#3a4a62'); P(w, -2, 44, 4, 16, '#3a4a62');
-      // o homem de chapéu, pequenininho, no fundo
-      const hx = 150, hy = 0; P(w, hx - 4, hy + 6, 8, 18, '#e8e0c8'); P(w, hx - 3, hy, 6, 6, '#8a5a3c'); P(w, hx - 8, hy - 2, 16, 3, '#efe6c8'); P(w, hx - 4, hy - 6, 8, 4, '#efe6c8'); P(w, hx - 4, hy - 4, 8, 1, '#3a2a1a'); P(w, hx - 3, hy + 24, 2, 10, '#d8d0b8'); P(w, hx + 1, hy + 24, 2, 10, '#d8d0b8');
-      txt(w, 'ilheus, 3a semana', 0, 140, '#5a5a6a', { s: 2 }); w.restore();
-      // a lupa (quadrada, de lata) chegando no homem
-      const k = ease((tt - 1.2) / 1.6), lx = 760 - (760 - 628) * k, ly = 440 - (440 - 266) * k; if (tt > 1) { for (let r = 0; r < 3; r++) P(w, lx - 46 - r * 2, ly - 46 - r * 2, 92 + r * 4, 92 + r * 4, r === 2 ? '#2a2a30' : '#5a5a62'); P(w, lx - 44, ly - 44, 88, 88, 'rgba(220,240,255,.35)'); P(w, lx + 40, ly + 40, 14, 40, '#5a3a1a'); P(w, lx + 44, ly + 44, 8, 34, '#7a5a2a');
-        if (k >= 1) { const z = 3, hx2 = lx, hy2 = ly; w.save(); w.beginPath(); w.rect(lx - 44, ly - 44, 88, 88); w.clip(); P(w, lx - 44, ly - 44, 88, 88, '#b8c8d0'); P(w, hx2 - 4 * z, hy2 + 6 * z - 20, 8 * z, 18 * z, '#e8e0c8'); P(w, hx2 - 3 * z, hy2 - 20, 6 * z, 6 * z, '#8a5a3c'); P(w, hx2 - 8 * z, hy2 - 2 * z - 20, 16 * z, 3 * z, '#efe6c8'); P(w, hx2 - 4 * z, hy2 - 6 * z - 20, 8 * z, 4 * z, '#efe6c8'); P(w, hx2 - 4 * z, hy2 - 4 * z - 20, 8 * z, z, '#3a2a1a'); P(w, hx2 - 2 * z, hy2 + 3 * z - 20, 4 * z, z, '#d8d4cc'); P(w, hx2 + z, hy2 - 18, 2 * z, z, '#1a1a1e'); w.restore(); } }
+      const foto = () => { w.save(); w.translate(480, 270); w.rotate(-.03); P(w, -230 + 8, -200 + 10, 460, 400, 'rgba(0,0,0,.45)'); P(w, -230, -200, 460, 400, '#f6f4ec');
+        P(w, -206, -178, 412, 300, '#a8c8d8'); P(w, -206, -178, 412, 90, '#c8dce4'); P(w, -206, 30, 412, 92, '#9a9088'); for (let i = 0; i < 9; i++) P(w, -206 + i * 48, -88, 40, 118, i % 2 ? '#d8b878' : '#e8c888');
+        P(w, -206, -100, 412, 14, '#c43a2a'); txt(w, 'RODOVIARIA DE ILHEUS', 0, -97, '#ffffff');
+        P(w, -190, -30, 160, 70, '#2c6ab8'); for (let i = 0; i < 5; i++) P(w, -184 + i * 30, -22, 24, 20, '#a8d8f0'); P(w, -170, 36, 20, 12, '#1a1a1e'); P(w, -70, 36, 20, 12, '#1a1a1e');
+        P(w, -10, 10, 14, 34, '#e8833a'); P(w, -10, -4, 14, 14, '#7c4f35'); P(w, -12, -8, 18, 6, '#1c1410'); P(w, -8, 44, 4, 16, '#3a4a62'); P(w, -2, 44, 4, 16, '#3a4a62');
+        const hx = 150, hy = 0; P(w, hx - 4, hy + 6, 8, 18, '#e8e0c8'); P(w, hx - 3, hy, 6, 6, '#8a5a3c'); P(w, hx - 2, hy + 3, 4, 1, '#d8d4cc'); P(w, hx - 1, hy + 1, 1, 1, '#1a1a1e'); P(w, hx + 1, hy + 1, 1, 1, '#1a1a1e'); P(w, hx - 8, hy - 2, 16, 3, '#efe6c8'); P(w, hx - 4, hy - 6, 8, 4, '#efe6c8'); P(w, hx - 4, hy - 4, 8, 1, '#3a2a1a'); P(w, hx - 3, hy + 24, 2, 10, '#d8d0b8'); P(w, hx + 1, hy + 24, 2, 10, '#d8d0b8');
+        txt(w, 'ilheus, 3a semana', 0, 140, '#5a5a6a', { s: 2 }); w.restore(); };
+      foto();
+      // a lupa (quadrada, de lata) passeia pela foto ampliando o que passa por baixo, até parar no homem de chapéu
+      if (tt > .3) { const k = ease((tt - .3) / 1.8), lx = Math.round(330 + (630 - 330) * k), ly = Math.round(150 + (268 - 150) * k - Math.sin(k * Math.PI) * 40), z = 2.6;
+        for (let r = 0; r < 3; r++) P(w, lx - 46 - r * 2, ly - 46 - r * 2, 92 + r * 4, 92 + r * 4, r === 2 ? '#2a2a30' : '#5a5a62');
+        w.save(); w.beginPath(); w.rect(lx - 44, ly - 44, 88, 88); w.clip(); w.translate(lx, ly); w.scale(z, z); w.translate(-lx, -ly); foto(); w.restore();
+        P(w, lx - 44, ly - 44, 88, 4, 'rgba(255,255,255,.35)'); P(w, lx - 44, ly - 40, 4, 30, 'rgba(255,255,255,.25)'); P(w, lx + 40, ly + 40, 14, 40, '#5a3a1a'); P(w, lx + 44, ly + 44, 8, 34, '#7a5a2a'); }
     },
     // a primeira página do jornal: a manchete que ninguém publicava
     jornal(w, { tt }) {

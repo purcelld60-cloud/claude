@@ -93,7 +93,7 @@
     const ponto = Math.min(W - 120, 640), ciclo = 18, u = t % ciclo; let bx, aberto = false, sobem = -1;
     if (u < 4) bx = ponto - 260 + 260 * (1 - Math.pow(1 - u / 4, 2)); else if (u < 11) { bx = ponto; aberto = u > 4.6 && u < 10.4; sobem = (u - 4.6) / 5.8; } else bx = ponto + Math.pow((u - 11) / 7, 2) * 500;
     const sx = ponto - camL; if (vis(sx, 40)) { R(c, sx + 46, 176, 2, 36, '#3a3e44'); R(c, sx + 42, 172, 10, 6, '#2c6ab8'); txt(c, 'BUS', sx + 47, 175, '#ffffff', 4); }
-    const bsx = bx - camL; if (vis(bsx, 50)) onibus(c, bsx, 207, aberto, t);
+    const bsx = bx - camL; window.__c3Onibus = { id: curId, x: bx * 2, t: performance.now() }; if (vis(bsx, 50)) onibus(c, bsx, 207, aberto, t);
     if (sobem >= 0 && sobem < 1) for (let q = 0; q < 3; q++) { const k = Math.min(1, Math.max(0, sobem * 3 - q)); if (k >= 1) continue; const px = ponto + 70 + q * 12 - k * (36 + q * 12), psx = px - camL; if (vis(psx, 10)) passante(c, psx, 212, ['turista', 'trab', 'vend'][q], q + 11, t, -1, false); }
     else if (u > 11 || u < 4) for (let q = 0; q < 3; q++) { const psx = ponto + 70 + q * 12 - camL; if (vis(psx, 10)) passante(c, psx, 212, ['turista', 'trab', 'vend'][q], q + 11, t, -1, true); } }
   function fotos(c, t, camL, W) { // turistas parados tirando foto (o flash pisca)
@@ -103,7 +103,7 @@
     const id = curId, s = curS || {}, n = night(s), hx = heroi(), agora = performance.now() / 1000;
     if (!RUA.has(id) && !NATUREZA.has(id) && !SOMBRIO.has(id)) return;
     // ondas e brilho na água (onde o cenário tem mar, rio ou lagoa)
-    const ag = acharAgua(c, id); if (ag && ag[1] - ag[0] > 4) ondas(c, t, camL, ag);
+    const ag = acharAgua(c, id); window.__c3Agua = ag && ag[1] - ag[0] > 4 ? { id, y: ag } : null; if (ag && ag[1] - ag[0] > 4) ondas(c, t, camL, ag);
     // pássaros no céu (fogem rápido quando o herói pula perto? não: só voam) e borboletas na natureza
     for (let k = 0; k < 4; k++) { const x = ((t * (14 + k * 3) + k * 140 - camL * .2) % (LW + 60) + LW + 60) % (LW + 60) - 30, y = 40 + k * 14 + Math.sin(t + k) * 4, f = Math.floor(t * 6 + k) % 2; R(c, x - 3, y - f, 3, 1, n > .5 ? '#c8c8d8' : '#2a2a2a'); R(c, x + 1, y - f, 3, 1, n > .5 ? '#c8c8d8' : '#2a2a2a'); R(c, x, y, 1, 1, n > .5 ? '#c8c8d8' : '#2a2a2a'); }
     if (NATUREZA.has(id) && n < .5) for (let k = 0; k < 6; k++) { const x = ((hash(k + id) * W + Math.sin(t * .7 + k) * 40) - camL), y = 180 + Math.sin(t * 1.3 + k * 2) * 14, f = Math.floor(t * 10 + k) % 2; if (vis(x, 4)) { R(c, x - 2, y, 2, 2 - f, pick(['#ff6ab8', '#ffe24a', '#5ae8f8'], k)); R(c, x + 1, y, 2, 2 - f, pick(['#ff6ab8', '#ffe24a', '#5ae8f8'], k)); R(c, x, y, 1, 2, '#2a2a2a'); } }
@@ -117,7 +117,9 @@
     // outdoors que trocam de anúncio (as réguas viram uma a uma) e postes que acendem à noite com mariposas
     cada(camL, W, 640, 330, (sx, i) => outdoor(c, sx, t, i), .95, 60);
     cada(camL, W, 210, 95, (sx, i) => { R(c, sx, 168, 2, 46, '#3a3e44'); R(c, sx - 1, 212, 4, 2, '#3a3e44'); R(c, sx - 6, 166, 9, 2, '#3a3e44'); R(c, sx - 7, 168, 6, 2, n > .3 ? '#fff2b0' : '#c8c8b0');
-      if (n > .3) { c.fillStyle = 'rgba(255,240,170,.10)'; for (let q = 0; q < 5; q++) c.fillRect(sx - 9 - q * 2, 170 + q * 9, 10 + q * 4, 9); for (let q = 0; q < 3; q++) R(c, sx - 4 + Math.round(Math.sin(t * 7 + q * 2) * 5), 172 + Math.round(Math.cos(t * 5 + q) * 4), 1, 1, '#f2efe6'); } });
+      if (n > .3) { c.fillStyle = 'rgba(255,240,170,.10)'; for (let q = 0; q < 5; q++) c.fillRect(sx - 9 - q * 2, 170 + q * 9, 10 + q * 4, 9); for (let q = 0; q < 3; q++) R(c, sx - 4 + Math.round(Math.sin(t * 7 + q * 2) * 5), 172 + Math.round(Math.cos(t * 5 + q) * 4), 1, 1, '#f2efe6');
+        // a poça de luz do poste no chão (degraus, mais forte no meio), tremendo de leve
+        const fl = .9 + Math.sin(t * 13 + i) * .05; [[30, 213, .07], [46, 215, .07], [40, 217, .07], [26, 219, .06], [22, 214, .08], [30, 216, .08], [16, 216, .08]].forEach(([w, y, a]) => { c.fillStyle = `rgba(255,226,150,${a * fl * Math.min(1, (n - .3) * 3)})`; c.fillRect(sx - 4 - w / 2, y, w, 2); }); } });
     // lixeiras: o Da Roça passa correndo e ela balança, a tampa pula e cai um papel
     cada(camL, W, 260, 150, (sx, i, wx) => { let r = reacao.get(id * 1e5 + i); if (Math.abs(hx - wx) < 10) { if (!r || agora - r > 2.5) reacao.set(id * 1e5 + i, r = agora); } const k = r ? agora - r : 9, bal = k < .6 ? Math.round(Math.sin(k * 30) * 2 * (1 - k / .6)) : 0, cor = pick(['#3c8a3a', '#2c6ab8', '#e8833a'], i);
       R(c, sx - 4 + bal, 202, 8, 12, cor); for (let q = 0; q < 3; q++) R(c, sx - 3 + q * 3 + bal, 204, 1, 8, shadeHex(cor, .75)); const tampa = k < .5 ? -Math.round(Math.sin(k / .5 * Math.PI) * 6) : 0; R(c, sx - 5 + bal * 2, 200 + tampa, 10, 2, shadeHex(cor, 1.25));
