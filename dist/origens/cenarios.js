@@ -1036,5 +1036,25 @@
       else if (tipo === 'folhas') { for (let q = 0; q < 8; q++) { ell(c, x + q * 14, base - 30 - hash(q + i) * 40 + Math.sin(t + q) * 2, 16, 8, '#08140a'); } }
       c.restore(); } }
 
-  window.OrigensCenarios = Object.freeze({ ids: scenes.slice(), frente, largura: W * 2 });
+
+  /* ---------- shader por cenário (qualidade ALTA): o motor chama OrigensCenarios.shader(id, t) ---------- */
+  const SHADER = {
+    111: { outdoor: true, calor: .8, fx: { bloom: .1, split: .22, sombra: [.92, .96, 1.1], luz: [1.08, 1.02, .9], grao: .008 } },
+    112: { outdoor: false, fx: { bloom: .2, split: .25, sombra: [.94, .94, 1.08], luz: [1.1, 1.02, .88], grao: .01 } },
+    90: { outdoor: false, fx: { bloom: .22, split: .3, sombra: [.9, .92, 1.12], luz: [1.12, 1.0, .84], grao: .012 } },
+    108: { outdoor: false, fx: { bloom: .3, split: .4, sombra: [.86, .9, 1.2], luz: [1.06, .98, .9], lampadas: .8, grao: .02 } },
+    110: { outdoor: false, fx: { bloom: .3, split: .35, sombra: [.92, .86, 1.1], luz: [1.16, .96, .8], grao: .015 } },
+    91: { outdoor: true, fx: { bloom: .42, split: .45, sombra: [.86, .86, 1.2], luz: [1.14, .94, 1.02], lampadas: 1, grao: .018, ca: .1 } },
+    92: { outdoor: true, calor: 1.3, fx: { bloom: .14, split: .3, sombra: [.92, .9, 1.1], luz: [1.12, 1.0, .82], grao: .012 } },
+    93: { outdoor: true, fx: { bloom: .48, split: .42, sombra: [.86, .9, 1.22], luz: [1.12, 1.0, .86], lampadas: 1, grao: .015, ca: .12 } },
+    109: { outdoor: true, fx: { bloom: .25, split: .45, sombra: [.84, .88, 1.24], luz: [1.0, 1.0, 1.04], grao: .025 } },
+    94: { outdoor: false, fx: { bloom: .28, split: .4, sombra: [.88, 1.02, 1.06], luz: [1.02, 1.06, 1.0], lampadas: .6, grao: .03, ca: .1 } },
+    95: { outdoor: true, agua: [152 / 270, 198 / 270], fx: { bloom: .2, split: .32, sombra: [.9, .9, 1.14], luz: [1.14, .98, .86], grao: .01 } },
+    96: { outdoor: false, fx: { bloom: .3, split: .32, sombra: [.9, .94, 1.12], luz: [1.12, 1.0, .82], lampadas: .5, grao: .018, ca: .08 } },
+    97: { outdoor: true, fx: { bloom: .34, split: .42, sombra: [.86, .9, 1.22], luz: [1.04, 1.02, .96], lampadas: .8, grao: .015 } },
+    98: { outdoor: false, fx: { bloom: .55, split: .45, sombra: [.86, 1.06, 1.02], luz: [.98, 1.1, 1.0], lampadas: 1, grao: .035, ca: .22 } },
+    99: { outdoor: false, calorFixo: 1.6, fx: { bloom: .62, split: .38, sombra: [.9, .82, .92], luz: [1.18, .96, .78], lampadas: 1, grao: .03, ca: .18 } },
+  };
+  function shaderDe(id, t, fallback) { const p = SHADER[id]; if (!p) return fallback ? { outdoor: true, ...fallback() } : { outdoor: true }; const o = { outdoor: p.outdoor, agua: p.agua || null, calor: p.calor || 0, fx: { ...p.fx } }; if (p.calorFixo != null) o.calorFixo = p.calorFixo + Math.sin(t * 2.3) * .3; if (id === 94 && ((t % 7) < .12 || ((t % 7) > .22 && (t % 7) < .3))) o.fx.bloom = .9; if (id === 93) o.fx.bloom += Math.max(0, Math.sin(t * 2.6)) * .12; return o; }
+  window.OrigensCenarios = Object.freeze({ ids: scenes.slice(), frente, largura: W * 2, shader: shaderDe });
 })();

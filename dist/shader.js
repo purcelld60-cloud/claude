@@ -165,7 +165,7 @@ void main(){
       const fog = k ? k.s.bot : [.8, .85, .9];
       gl.uniform3f(loc.fogCol, fog[0], fog[1], fog[2]); gl.uniform1f(loc.fogY, .56); gl.uniform1f(loc.fogAmt, outdoor ? .1 + (wx.rain || 0) * .2 + (wx.snow || 0) * .25 : 0);
       const wa0 = outdoor && (s.agua !== undefined ? s.agua : WATER[scene]), wa = typeof wa0 === 'function' ? (() => { try { return wa0(Number(s.camera) || 0); } catch (e) { return null; } })() : wa0; gl.uniform3f(loc.water, wa ? 1 : 0, wa ? wa[0] : 0, wa ? wa[1] : 0);
-      const midday = k && !k.moon ? Math.max(0, k.up - .55) * 2.2 : 0; gl.uniform1f(loc.heat, outdoor && (s.calor ?? HOT[scene]) ? (s.calor ?? HOT[scene]) * midday * (1 - (wx.rain || 0)) : 0);
+      const midday = k && !k.moon ? Math.max(0, k.up - .55) * 2.2 : 0; gl.uniform1f(loc.heat, s.calorFixo != null ? +s.calorFixo || 0 : outdoor && (s.calor ?? HOT[scene]) ? (s.calor ?? HOT[scene]) * midday * (1 - (wx.rain || 0)) : 0); // calorFixo: ondulação mesmo sem sol (o incêndio do Origens)
       gl.uniform1f(loc.night, night); gl.uniform1f(loc.wet, wx.rain || 0); gl.uniform1f(loc.dof, outdoor ? .35 : 0);
       const fx = s.fx || {}; gl.uniform1f(loc.bloom, fx.bloom || 0); gl.uniform1f(loc.split, fx.split || 0); const st = fx.sombra || [1, 1, 1], ht = fx.luz || [1, 1, 1]; gl.uniform3f(loc.shTint, st[0], st[1], st[2]); gl.uniform3f(loc.hiTint, ht[0], ht[1], ht[2]); gl.uniform1f(loc.grain, fx.grao || 0); gl.uniform1f(loc.ca, fx.ca || 0); gl.uniform1f(loc.lamps, fx.lampadas || 0);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);

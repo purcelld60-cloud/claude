@@ -880,7 +880,7 @@
     else { const A = fase.A; cam += (clamp(clamp(P.x - W / 2, A[0] - 40, A[1] - W + 40), 0, largura() - W) - cam) * Math.min(1, dt * 5); }
     safe(() => window.Interact?.update?.(dt, { scene: cenaId, camera: cam, time: t, player: P, shots, enemies: [], minions: [] }));
     c.save(); desenharMundo(); c.restore();
-    const comShader = window.Graphics?.isShader?.() && safe(() => window.Shader?.apply?.(cv, { scene: cenaId, camera: cam, time: t, outdoor: true, ...shaderC3() }), false), c0 = c;
+    const comShader = window.Graphics?.isShader?.() && safe(() => window.Shader?.apply?.(cv, { scene: cenaId, camera: cam, time: t, ...(CFG.shader ? CFG.shader(cenaId, t, shaderC3) : { outdoor: true, ...shaderC3() }) }), false), c0 = c;
     if (comShader) { const ic = safe(() => window.Shader?.items?.(), null); if (ic) { c = ic; c.imageSmoothingEnabled = false; } }
     try { if (dlg) desenharDlg(); desenharHud(); if (banner) desenharBanner(dt);
       if (fadeT > 0) { c.fillStyle = `rgba(0,0,0,${Math.min(1, fadeT * 1.4)})`; c.fillRect(0, 0, W, H); } } finally { c = c0; }

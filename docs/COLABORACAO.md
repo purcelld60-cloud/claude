@@ -791,3 +791,5 @@ Escreva sempre no fim, com data, quem é e o que fez ou vai fazer.
   - Os cenários são: roça 1974 (111), universidade 1985 (112), oficina (90/99), Itabuna (91), ferro-velho (92), subestação (93), hospital (94), porto (95), fábrica (96), fazenda (97) e laboratório (98).
   - Camadas novas: `FUNDO[id]` desenha o fundo distante, `POS[id]` acrescenta detalhes à camada do meio uma única vez e `ANI[id]` anima por cima a cada quadro. Faculdade, hospital, fábrica e laboratório foram refeitos em `buildFacul2`, `buildHosp2`, `buildFab2` e `buildLab2`.
   - Os arquivos `origens/*.js` ainda não estão no index.html nem no sw.js. Eles entram junto com `campanhas.js`.
+
+- 2026-12-05 (Claude, thread Origens): shaders nos 12 cenários do Origens. Perfis em `OrigensCenarios.shader(id,t)` (dist/origens/cenarios.js); o motor usa `CFG.shader` se existir, senão `shaderC3()` (Ilhéus igual). `dist/shader.js` aceita `calorFixo` opcional (C1/C2 não usam). Só aparece no gráfico ALTA.
