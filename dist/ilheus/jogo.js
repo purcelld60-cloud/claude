@@ -496,7 +496,7 @@
       proximaEtapa(); }
   }
   /* ---------- BICOS e MISTÉRIOS (dados em extras.js) ---------- */
-  const EXT3 = () => (ILH && window.IlheusExtras) || null, XB = () => EXT3()?.BICOS || [];
+  const EXT3 = () => (ILH ? window.IlheusExtras : CFG.extras?.()) || null, XB = () => EXT3()?.BICOS || [];
   const sumiuPanama = new Set();
   const bicoPronto = (b) => (b.itens || []).every((it) => S.itens.includes(b.id + ':' + it.cena));
   function falarBico(n) { const E = EXT3(); if (!E) return false; S.bicos = S.bicos || {};
@@ -525,7 +525,7 @@
       conversa([['daroca', p.k.carta + '. O homem de chapéu deixou cair... ou deixou de propósito.', 'confused'], ['daroca', p.k.verso, 'confused']], () => { aviso(`O HOMEM DO PANAMÁ ${S.cartas.length}/${E.CARTAS.length}`); salvar();
         if (S.cartas.length === E.CARTAS.length) tocar('c3_x_panama', () => { P.max += 25; P.hp = P.max; ganharXP(600, 'c3-misterio-panama', P.x, P.y - 90); aviso('MISTÉRIO RESOLVIDO: O HOMEM DO PANAMÁ · VIDA MÁXIMA +25'); salvar(); conselho(); }); }); }
   }
-  function conselho() { const E = EXT3(); if (S.flags.conselho || S.marcas.length < E.MARCAS.length || S.cartas.length < E.CARTAS.length) return; S.flags.conselho = 1; salvar(); setTimeout(() => tocar('c3_x_conselho'), 900); }
+  function conselho() { const E = EXT3(); if (!E?.MARCAS.length || S.flags.conselho || S.marcas.length < E.MARCAS.length || S.cartas.length < E.CARTAS.length) return; S.flags.conselho = 1; salvar(); setTimeout(() => tocar('c3_x_conselho'), 900); }
   function desenharExtras() { const E = EXT3(); if (!E) return;
     for (const b of XB()) if (S.bicos?.[b.id] === 1) for (const it of b.itens || []) if (it.cena === cenaId && !S.itens.includes(b.id + ':' + it.cena)) { E.brilho(c, it.x, FLOOR - 12, '#5ac8ff', t, 12); E.item(c, it.tipo, it.x, FLOOR, t); }
     const m = E.MARCAS.find((q) => q.cena === cenaId && !S.marcas.includes(cenaId)); if (m) E.marca(c, m.x, FLOOR - 70, t, Math.abs(P.x - m.x) < 220);
@@ -541,7 +541,7 @@
     const li = XB().map((b) => { const st = S.bicos[b.id] || 0, nm = L.NPCS.find((n) => n.id === b.quem)?.nome || ''; const tot = (b.itens || []).length, n = (b.itens || []).filter((it) => S.itens.includes(b.id + ':' + it.cena)).length;
       return `<li>${st === 2 ? '✔' : st === 1 ? '▶' : '·'} <b>${b.nome}</b> — ${st === 0 ? 'fale com ' + nm : st === 2 ? 'concluído' : b.dica + (tot > 1 ? ` (${n}/${tot})` : '')}</li>`; }).join('');
     const feitos = XB().filter((b) => S.bicos[b.id] === 2).length;
-    return `<p><b>Bicos (missões secundárias):</b> ${feitos}/${XB().length}</p><ul class="c3-bicos">${li}</ul><p><b>Mistério · A Rota da Luz:</b> marcas de engrenagem com raio riscadas pela cidade (${S.marcas.length}/${E.MARCAS.length})</p><p><b>Mistério · O Homem do Panamá:</b> um senhor de chapéu aparece de longe e some, deixando cartas (${S.cartas.length}/${E.CARTAS.length})</p>`; }
+    return `<p><b>Bicos (missões secundárias):</b> ${feitos}/${XB().length}</p><ul class="c3-bicos">${li}</ul>` + (!E.MARCAS.length ? '' : `<p><b>Mistério · A Rota da Luz:</b> marcas de engrenagem com raio riscadas pela cidade (${S.marcas.length}/${E.MARCAS.length})</p><p><b>Mistério · O Homem do Panamá:</b> um senhor de chapéu aparece de longe e some, deixando cartas (${S.cartas.length}/${E.CARTAS.length})</p>`); }
   function falarCom(n) { if (falarBico(n)) return;
     const fal = n.falas.map(([q, tx, em]) => [q, tx, em]), id = n.id;
     const depois = () => { S.flags['falou_' + id] = 1;
