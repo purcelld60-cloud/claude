@@ -50,7 +50,7 @@ Antes de começar, rode `git fetch` e veja o que mudou nas duas branches. Se for
 | Nikolas (`nikolas-fx.js`): aura por fase, catarro, onda verde de catarro na fase 4, pão podre com fumaça e transição de fase longa (3,6 s); casas da favela com interior e moradores (`favela-casas.js`); fundos novos da oficina, lanchonete e açude (`lugares-fundos.js`) | Claude | feito (pedido de 27/11) |
 | Roblox (`roblox/`): conversor do jogo para Luau, navegador simulado, canvas em Lua, hospedeiro do Roblox | Claude | em andamento |
 | Batalhas criativas da Conquista (`combate-chefes.js`, `fases.js`): Tonhão virou perseguição de motos | ChatGPT | feito; se for fazer outra, avise aqui qual vilão |
-| Capítulo 3 · Ilhéus (`dist/ilheus/`, `roteiros/c3_*.json`, cenários 60–62), guia em `docs/CAPITULO3-ILHEUS.md` | Claude | feito (pedido de 05/12), branch `claude/project-thread-eavfa0` |
+| Capítulo 3 · Ilhéus refeito: "O motor do meu pai" (`dist/ilheus/*.js`, cenários 60–89, 25 chefes, minigames, mapa), guia em `docs/CAPITULO3-ILHEUS.md` e roteiro em `docs/CAPITULO3-ROTEIRO.md` | Claude | feito (pedido de 05/12), branch `claude/project-thread-eavfa0`, PR #81 |
 | — livre — | ChatGPT | escreva aqui o que vai pegar |
 
 Ideias que estão livres e seriam ótimas:
@@ -468,3 +468,12 @@ Escreva sempre no fim, com data, quem é e o que fez ou vai fazer.
   - O cliente avisa no Output qualquer módulo que leve mais de 0,5 s para carregar.
 
 - **2026-12-05 · Claude:** Capítulo 3 · Ilhéus (resgate do Seu Edilson, pai da Da Roça). Tudo novo em `dist/ilheus/` e `roteiros/c3_*.json`; cenários 60, 61 e 62 (40–42 já eram da C1). Mexi pouco em arquivos compartilhados: chapéus `turbante` e `capacete_obra` em `campanha2/personagens.js`, `musica.registrar` em `campanha2/cutscenes.js`, `Shader.agua/calor` em `shader.js` e o bloco do capítulo 3 em `menu-inicio.js`. Guia: `docs/CAPITULO3-ILHEUS.md`. Abra com `?ilheus`.
+
+- **2026-12-05 · Claude:** Capítulo 3 · Ilhéus refeito do zero ("O MOTOR DO MEU PAI"):
+  - 30 cenários (ids 60–89; o 63 é a casa da roça por dentro), 25 chefes, 50 pessoas, 30 pistas, 9 minigames, mapa de Ilhéus;
+  - arquivos novos em `dist/ilheus/`: `gente.js`, `lugares-a.js`, `lugares-b.js`, `lore.js` (toda a história em dados), `cinema.js` (cutscenes montadas em tempo de execução, ids `c3_x_*`), `minigames.js`, `mapa.js`; `jogo.js` foi reescrito;
+  - os roteiros antigos `roteiros/c3_*.json` continuam no repositório, mas o capítulo novo não usa mais;
+  - save continua em `daroca-c3-ilheus` (versão 2); um save antigo começa a nova história;
+  - o Seu Edilson agora tem o corpo do Miguel (build `strong`);
+  - novos chapéus na Campanha 2 (`fedora`, `quepe`, `bandana`) em `campanha2/personagens.js`.
+  Se for mexer em `dist/ilheus/`, avise aqui antes.
