@@ -96,21 +96,23 @@ Variações:
 | 23 | Laboratório | Doutor Ferrugem | o Colosso só liga com o motor original, "tu trouxe ele" |
 | 24 | Iate | Inspetor Lauro | a traição: "te ajudei pra te trazer até ele" |
 | 25 | Torre Cacau Dourado | COLOSSO | o pai está no peito do robô |
-| — | Cemitério da Vitória | — | o funeral |
+| — | Cemitério da Vitória | — | o túmulo vazio do Augusto (depois do fim) |
 
-## O final
+## O final (liga com o Da Roça Origens)
 
-1. O Colosso cai, mas o Patrão aperta o anel e o núcleo sobrecarrega. A explosão levaria o quarteirão inteiro.
-2. Edilson sai de dentro do robô. Só ele sabe tirar a válvula com a mão.
-3. Num flashback, ele conta que escondeu o motor no carro quando o filho nasceu.
-4. "Eu consertei luz a vida toda, filho. Deixa eu consertar essa." Ele entra no núcleo e vem a luz branca.
-5. Na chuva, ele entrega a válvula: "a luz mais bonita que eu acendi foi tu... não confia no sorriso." Ele morre.
-6. O Patrão foge de helicóptero: "eu esperei trinta anos pelo motor; posso esperar mais trinta pela válvula."
-7. **Funeral** no Cemitério da Vitória, com todo mundo de preto, de guarda-chuva, na chuva:
-   - a Dona Zefa, a Tia Paulinha, o Reeis, o Jorge, o Dedé, o Ollyan, o Igor, a Amanda, o Davi e o Nikolas;
-   - a Zezé, o Netinho, a Tainá, a Gabriela, o Mestre Arraia, o Seu Vagner e o colega da companhia de luz;
-   - o padre.
-8. O céu chovendo. Um anel de ouro e um sorriso. **CONTINUA...**
+O final foi reescrito em 2026-12-05 a pedido da Andrea. Não tem mais sacrifício nem funeral.
+
+1. O Colosso cai. O Patrão racha a cara: é o **Augusto Dourado**, o sócio de 1989, com a mente num corpo de robô (fundo `rosto_robo`).
+2. O Augusto vira sinal e sobe para toda máquina que tem um pedaço do motor E-1.
+3. O Da Roça arranca a placa do peito do Colosso e tira o pai **vivo**. Os dois se abraçam.
+4. O Edilson avisa: as invenções dele são a estrada do Augusto, e o mundo vai acabar.
+5. Três dias depois, Ilhéus vira campo de batalha (fundo `campo_destruido`, com Reeis e Tia Paulinha).
+6. O pai explica que a válvula, com o carro a gás no máximo, abre o tempo. A missão é voltar para 1989 e estragar a carreira dele, para ele nunca virar inventor.
+7. Túnel do tempo (`tunel_tempo`), chegada à Oficina do Pontal em 1989, encontro com o Edilson jovem e o Augusto em silhueta.
+8. CONTINUA: "MISSÃO: ESTRAGAR A CARREIRA DO PAI." A campanha seguinte começa nessa oficina.
+
+As cutscenes são `c3_x_sacrificio` (o reencontro) e `c3_x_funeral` (o fim do mundo e a viagem). Os ids antigos ficaram para não quebrar saves e o fluxo do `jogo.js`.
+Depois do fim, o Cemitério da Vitória mostra o túmulo **vazio** do Augusto Dourado: o incêndio de 1990 foi fingido.
 
 ## Crossover com as campanhas 1 e 2
 
