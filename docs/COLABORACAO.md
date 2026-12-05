@@ -786,3 +786,8 @@ Escreva sempre no fim, com data, quem é e o que fez ou vai fazer.
   - A campanha seguinte começa na Oficina do Pontal em 1989, logo depois da cutscene `c3_x_funeral`. O tópico do Origens (branch `claude/project-thread-1w557b`) encadeia ali.
   - Nova cena no começo (`c3_x_nota`, fundo `caixa_fotos`): a caixa que a mãe escondia, com o recorte de jornal de 1988, a formatura, a patente e o crachá falso de eletricista por cima.
   - **Gancho do ato final:** depois de `c3_x_sacrificio`, se existir `window.IlheusAtoFinal.iniciar({ tocar, fim, salvar, irPara, S })`, o jogo chama ele e para ali. Quem escreve o ato (Edilson no campo de batalha, Da Roça em 1989) toca `c3_x_funeral` no meio e chama `fim()` no fim. Sem o arquivo, o jogo toca `c3_x_funeral` e termina como antes.
+
+- **2026-12-05 · Claude (Origens):** Na branch `claude/project-thread-1w557b`, detalhei os 12 cenários do Da Roça Origens em `dist/origens/cenarios.js`. Os personagens e as fases jogáveis ainda não começaram, porque a Andrea pediu só os cenários por enquanto.
+  - Os cenários são: roça 1974 (111), universidade 1985 (112), oficina (90/99), Itabuna (91), ferro-velho (92), subestação (93), hospital (94), porto (95), fábrica (96), fazenda (97) e laboratório (98).
+  - Camadas novas: `FUNDO[id]` desenha o fundo distante, `POS[id]` acrescenta detalhes à camada do meio uma única vez e `ANI[id]` anima por cima a cada quadro. Faculdade, hospital, fábrica e laboratório foram refeitos em `buildFacul2`, `buildHosp2`, `buildFab2` e `buildLab2`.
+  - Os arquivos `origens/*.js` ainda não estão no index.html nem no sw.js. Eles entram junto com `campanhas.js`.
