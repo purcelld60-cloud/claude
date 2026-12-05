@@ -71,6 +71,7 @@
     c.save(); c.imageSmoothingEnabled = false; c.translate(Math.round(x), Math.round(y)); const sc = (o.scale || 1) * (type === 'c3_caranguejo_rei' ? 3.2 : 1.4); c.scale((o.facing < 0 ? -1 : 1) * sc, sc);
     if (Number.isFinite(o.opacity)) c.globalAlpha *= o.opacity; try { f(c, o); } finally { c.restore(); }
   };
-  try { window.Roteiro?.estender?.({ nomes: { ...NOMES, c3_edilson: 'Seu Edilson', c3_edilson_preso: 'Seu Edilson', c3_zeze: 'Dona Zezé', c3_netinho: 'Netinho', c3_taina: 'Tainá', c3_coronel: 'Coronel Cacau', c3_trufa: 'Dona Trufa', c3i_capanga: 'Capanga', c3i_ambulante: 'Ambulante', c3i_operario: 'Operário' } }); } catch (e) {}
-  window.IlheusPersonagens = Object.freeze({ criaturas: Object.keys(CRIATURAS), nomes: NOMES });
+  const TODOS = { ...NOMES, c3_edilson: 'Seu Edilson', c3_edilson_preso: 'Seu Edilson', c3_zeze: 'Dona Zezé', c3_netinho: 'Netinho', c3_taina: 'Tainá', c3_coronel: 'Coronel Cacau', c3_trufa: 'Dona Trufa', c3i_capanga: 'Capanga', c3i_ambulante: 'Ambulante', c3i_operario: 'Operário' };
+  try { window.Roteiro?.estender?.({ nomes: TODOS }); } catch (e) {}
+  window.IlheusPersonagens = Object.freeze({ criaturas: Object.keys(CRIATURAS), nomes: TODOS });
 })();

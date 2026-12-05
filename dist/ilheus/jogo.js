@@ -24,7 +24,7 @@
   safe(() => MUS()?.registrar?.('coronel', { bpm: 128, timbre: 'square', arp: null, riff: true, vol: .65, bat: 'k.hsk.hs', comp: [
     [AC('A2 C3 E3'), 'A1', ['A4', 0, 'C5', 'A4', 'E5', 0, 'D5', 'C5']], [AC('F2 A2 C3'), 'F1', ['C5', 0, 'A4', 'F4', 'A4', 0, 'C5', 0]],
     [AC('G2 B2 D3'), 'G1', ['B4', 0, 'D5', 'G5', 'F5', 0, 'D5', 'B4']], [AC('E2 G#2 B2'), 'E1', ['G#4', 0, 'B4', 'E5', 'D5', 'C5', 'B4', 'G#4']]] }));
-  safe(() => window.Roteiro?.estender?.({ cenarios: { orla: 60, orla_ilheus: 60, centro_ilheus: 61, centro_historico: 61, fazenda: 62, fazenda_cacau: 62 } }));
+  safe(() => window.Roteiro?.estender?.({ nomes: window.IlheusPersonagens?.nomes || {}, cenarios: { orla: 60, orla_ilheus: 60, centro_ilheus: 61, centro_historico: 61, fazenda: 62, fazenda_cacau: 62 } }));
 
   /* ---------- liberação e save ---------- */
   const liberada = () => /[?&](ilheus|campanha2)\b/.test(location.search) || !!window.DAROCA_DEV || !!safe(() => window.Campanha2?.liberada?.(), false);
