@@ -47,7 +47,7 @@
   const nivelFirma = () => { if (!S) return 0; const r = ROTA.find((q) => q.cena === cenaId); const ate = R0().firma; return r && ROTA.indexOf(r) < S.etapa ? Math.max(r.firma, Math.min(ate, 3)) : r ? r.firma : ate; };
 
   /* ---------- estado ---------- */
-  const P = { x: 200, y: FLOOR, vx: 0, vy: 0, ground: true, facing: 1, hp: 100, max: 100, gas: 100, attack: 0, attackType: 'paper', inv: 0, dash: 0, cd: { papel: 0, peido: 0, dash: 0, poder: 0 }, lento: 0, anim: 0, raiz: 0, semPoder: 0, escudo: 0, giro: 0 };
+  const P = { papers: 30, attackDuration: .24, dashDir: 1, x: 200, y: FLOOR, vx: 0, vy: 0, ground: true, facing: 1, hp: 100, max: 100, gas: 100, attack: 0, attackType: 'paper', inv: 0, dash: 0, cd: { papel: 0, peido: 0, dash: 0, poder: 0 }, lento: 0, anim: 0, raiz: 0, semPoder: 0, escudo: 0, giro: 0 };
   let dlgFim = 0, aberto = false, cenaId = 63, cam = 0, t = 0, last = 0, raf = 0, keys = new Set(), aperta = new Set(), pausado = false, som = true, cut = null, dlg = null, banner = null, fase = null, tremor = 0, morto = false, perto = null, fadeT = 0, avisos = [], fps = 60, flashT = 0;
   let modo = null; // null | { tipo:'mini', jogo, fim } | { tipo:'mapa', cursor } | { tipo:'quadro', i }
   let box = null, cv = null, c = null, toque = false, hazard = null, cartaz = null;
@@ -109,7 +109,7 @@
 
   /* ---------- XP, nível e DADOS da campanha 1 (o mesmo sistema: Progression; os pontos de atributo valem aqui) ---------- */
   const FORTE = 1.35, FORTE_CHEFE = 1.25, DANO_INIMIGO = 1.2; // inimigos de Ilhéus mais fortes que os da roça
-  const BON0 = { maxHP: 100, damageMultiplier: 1, gasRegen: 16 };
+  const BON0 = { maxHP: 100, maxGas: 100, damageMultiplier: 1, moveSpeed: 280, dashCooldown: 1.1, projectileTier: 0, gasRegen: 16, airGasRegen: 6 };
   const BON = () => { const b = safe(() => window.Progression?.bonuses?.(), null); return b ? { ...BON0, ...b } : BON0; };
   const SAVE1 = 'da-roca-adventure-v1', xpTxt = [];
   function carregarProgressao() { try { const sv = JSON.parse(localStorage.getItem(SAVE1) || 'null'), cur = window.Progression?.getState?.(); const melhor = [sv?.progression, S?.progressao].filter(Boolean).sort((a, b) => (b.totalXP || 0) - (a.totalXP || 0))[0];
@@ -124,7 +124,7 @@
   addEventListener('progression-change', (e) => { if (aberto && e.detail?.reason === 'spend') { vidaMaxima(); salvarProgressao(); } });
   /* ----- dano ----- */
   function danoInimigo(e, n) { if (e.morto) return; n = Math.round(n * BON().damageMultiplier); if (e.st.ia === 'escudo' && e.est !== 'prepara' && e.stun <= 0 && Math.sign(P.x - e.x) === e.dir && n < 40) { e.hit = .12; vfx.push({ tipo: 'bloqueio', x: e.x + e.dir * 16, y: e.y - 40, t: 0, vida: .25 }); return; }
-    e.hp -= n; e.hit = .32; e.vx += (e.x < P.x ? -1 : 1) * 60; if (e.hp <= 0) { e.morto = .001; sfx('plim'); ganharXP(10 + Math.round((e.max || 60) / 12), null, e.x, (e.y || FLOOR) - 70); if (Math.random() < .2 && fase) fase.curas.push({ x: e.x, pego: false, solta: true }); } }
+    e.hp -= n; e.hit = .32; e.vx += (e.x < P.x ? -1 : 1) * 60; if (e.hp <= 0) { e.morto = .001; P.papers = Math.min(30, P.papers + 4); P.gas = Math.min(BON().maxGas, P.gas + 8); sfx('plim'); ganharXP(10 + Math.round((e.max || 60) / 12), null, e.x, (e.y || FLOOR) - 70); if (Math.random() < .2 && fase) fase.curas.push({ x: e.x, pego: false, solta: true }); } }
   function danoChefe(n, tipo) { const f = fase; if (!f?.K || f.vencido) return; const B = f.B; if (!f.arena && !B.fugindo) return; if (B.oculto) return;
     if (B.escudo) { vfx.push({ tipo: 'bloqueio', x: B.x, y: B.y - B.alto / 2, t: 0, vida: .3 }); if (Math.random() < .3) aviso(f.slug === 'contador' ? 'O COFRE PROTEGE ELE! ABRA O COFRE!' : f.slug === 'turbina' ? 'ESCUDO DE DRONE! HACKEIE O TERMINAL!' : 'ELE TÁ PROTEGIDO! DERRUBE OS CAPANGAS!'); return; }
     const vul = B.st === 'recupera' || B.stun > 0; n = Math.round(n * BON().damageMultiplier * (vul ? 1 : .5) * (f.K.final && !vul ? .6 : 1)); B.hp -= n; B.hit = .3; B.ultimoDano = t;
@@ -334,10 +334,36 @@
   /* =====================================================================
      o herói: movimento, golpes e poderes
      ===================================================================== */
-  function pular() { if (P.ground && !cut && !dlg && P.raiz <= 0) { P.vy = -440; P.ground = false; sfx('passos'); } }
-  function papel() { if (P.cd.papel > 0 || cut || dlg) return; P.cd.papel = .28; P.attack = .28; P.attackType = 'paper'; shots.push({ tipo: 'papel', x: P.x + P.facing * 26, y: P.y - 40, vx: P.facing * 640, vy: -30, vida: .9, dano: 28 }); }
-  function peido() { if (P.cd.peido > 0 || P.gas < 30 || cut || dlg) return; P.cd.peido = .6; P.gas -= 30; P.attack = .4; P.attackType = 'fart'; vfx.push({ tipo: 'gas', x: P.x - P.facing * 10, y: P.y - 20, t: 0, vida: .7 }); areaDano(P.x, 120, 55); sfx('whoosh'); }
-  function dash() { if (P.cd.dash > 0 || P.gas < 15 || cut || dlg || P.raiz > 0) return; P.cd.dash = .5; P.gas -= 15; P.dash = .22; P.vx = P.facing * 760; P.jaBateu = new Set(); sfx('whoosh'); }
+  function pular() { if (P.ground && !cut && !dlg && P.raiz <= 0) { P.vy = -365; P.ground = false; sfx('passos'); } }
+  /* ---------- OS GOLPES DO DA ROÇA: cópia EXATA do capítulo 1 (game.js: paperAttack, fartAttack, dash, pulo com voo de gás) ----------
+     Os números, recargas, combos e alcances são os mesmos. O progresso do capítulo 1 (q.trained, q.almiro, q.miqueias, q.mota e a arma) vem do save dele. */
+  const C1 = { q: { trained: true, almiro: true, miqueias: true, mota: true }, weapon: 0 };
+  function lerC1() { const d = safe(() => JSON.parse(localStorage.getItem(SAVE1) || 'null'), null); if (d?.q) C1.q = { ...C1.q, ...d.q }; if (d) C1.weapon = Number(d.weapon) || 0; }
+  let comboStep = 0, comboWindow = 0, ammoTimer = 0; const afterimages = [];
+  function papel() {
+    if (P.cd.papel > 0 || cut || dlg) return; if (P.papers <= 0) { if (!P.avisoPapel) { aviso('O PAPEL RECARREGA SOZINHO. USE O COMBO DE GÁS ENQUANTO ESPERA!'); P.avisoPapel = 1.5; } return; }
+    const weapon = C1.weapon, q = C1.q; P.cd.papel = weapon === 2 ? .31 : .23; P.papers--; tremor = Math.max(tremor, 1.2); P.attack = .24; P.attackType = 'paper'; P.attackDuration = .24;
+    const tier = q.miqueias ? Math.max(1, BON().projectileTier || 0) : 0, element = tier >= 2 ? 'electric' : tier === 1 ? 'fire' : null, damage = (q.trained ? 28 : 18) + (weapon === 1 ? 14 : weapon === 2 ? 22 : 0);
+    const f = fase, bossAlvo = f?.K && (f.arena || f.B.fugindo) && !f.vencido ? { x: f.B.x, y: f.B.y - f.B.alto / 2, alvo: true } : null;
+    const alvo = bossAlvo || alvosVivos().filter((e) => Math.sign(e.x - P.x) === P.facing && Math.abs(e.x - P.x) < 650).sort((a, b) => Math.abs(a.x - P.x) - Math.abs(b.x - P.x)).map((e) => ({ x: e.x, y: (e.y || FLOOR) - 30 }))[0];
+    const aim = alvo && Math.sign(alvo.x - P.x) === P.facing ? clamp(Math.atan2(alvo.y - (P.y - 32), Math.abs(alvo.x - P.x)), -.85, .85) : 0;
+    for (const spread of weapon === 2 ? [-.11, 0, .11] : [0]) { const v = weapon ? 680 : 600; shots.push({ tipo: 'papel', c1: { type: element ? 'papaia' : weapon === 2 ? 'case' : weapon === 1 ? 'ruler' : 'paper', element, owner: 'player' }, x: P.x + P.facing * 28, y: P.y - 32, vx: P.facing * Math.cos(aim + spread) * v, vy: Math.sin(aim + spread) * v, vida: 1.5, dano: damage, reto: true }); }
+    safe(() => window.CampaignVfx?.emit?.('cast', { x: P.x + P.facing * 26, y: P.y - 32, dir: P.facing, element })); sfx('whoosh'); }
+  function peido() {
+    if (P.cd.peido > 0 || cut || dlg) return; const q = C1.q, chain = q.almiro && comboWindow > 0; comboStep = chain ? Math.min(3, comboStep + 1) : 1; const cost = comboStep === 3 ? 20 : comboStep === 2 ? 17 : 20;
+    if (P.gas < cost) { if (!P.avisoGas) { aviso('SEU GÁS PRECISA RECARREGAR. ESPERE NO CHÃO!'); P.avisoGas = 1.5; } return; }
+    P.gas -= cost; P.cd.peido = q.almiro ? (comboStep === 3 ? 1.5 : .24) : .9; comboWindow = q.almiro && comboStep < 3 ? .85 : 0; P.attack = .36; P.attackType = 'fart'; P.attackDuration = .36; tremor = Math.max(tremor, comboStep === 3 ? 9 : 4);
+    const radius = comboStep === 3 ? 165 : comboStep === 2 ? 130 : 100; safe(() => window.Golpes?.gas?.(P.x, P.y, radius, comboStep, P.facing)); safe(() => window.CampaignVfx?.emit?.('gas', { x: P.x + P.facing * 9, y: P.y - 23, dir: P.facing, stage: comboStep, radius }));
+    if (!window.Golpes) vfx.push({ tipo: 'gas', x: P.x - P.facing * 10, y: P.y - 20, t: 0, vida: .7 });
+    const damage = Math.round((q.trained ? 55 : 34) * (comboStep === 3 ? 1.8 : comboStep === 2 ? 1.25 : 1));
+    for (const e of alvosVivos()) if (Math.abs(e.x - P.x) < radius && Math.abs((e.y || FLOOR) - P.y) < 150) danoInimigo(e, damage);
+    { const f = fase; if (f?.K && (f.arena || f.B.fugindo) && !f.vencido && Math.abs(f.B.x - P.x) < radius + f.B.larg / 2 && Math.abs(f.B.y - P.y) < 180) danoChefe(damage); }
+    if (fase) fase.projs = fase.projs.filter((a) => Math.abs(a.x - P.x) >= radius); // o peido apaga os tiros inimigos dentro do raio, igual no capítulo 1
+    if (comboStep > 1) xpTxt.push({ x: P.x, y: P.y - 85, s: comboStep === 3 ? 'COMBO 3! PEIDÃO SUPREMO!' : 'COMBO 2!', t: 0 }); sfx('whoosh'); }
+  function dash() {
+    if (cut || dlg || P.raiz > 0) return; const q = C1.q; if (!q.mota && !q.trained) { aviso('VENÇA O FUTEBOL DO MOTA PARA APRENDER O DASH!'); return; } if (P.cd.dash > 0) return;
+    const dir = keys.has('left') ? -1 : keys.has('right') ? 1 : P.facing; safe(() => window.CampaignVfx?.emit?.('dash', { x: P.x, y: P.y - 3, dir }));
+    P.dash = .2; P.dashDir = dir; P.cd.dash = BON().dashCooldown || 1.1; P.facing = dir; P.vx = dir * 600; P.inv = Math.max(P.inv, .18); P.jaBateu = new Set(); sfx('whoosh'); }
   const alvosVivos = () => fase ? fase.inimigos.concat(fase.minions).filter((e) => !e.morto) : [];
   function chefeAlcance(x, r) { const f = fase; return f?.K && (f.arena || f.B.fugindo) && !f.vencido && Math.abs(f.B.x - x) < r + f.B.larg / 2 && Math.abs(f.B.y - P.y) < 160; }
   function areaDano(x, r, n) { for (const e of alvosVivos()) if (Math.abs(e.x - x) < r && Math.abs((e.y || FLOOR) - P.y) < 120) danoInimigo(e, n); if (chefeAlcance(x, r)) danoChefe(n); }
@@ -361,17 +387,22 @@
   function fisica(dt) {
     const d = D(), lim = [30, largura() - 30], dir = P.raiz > 0 ? 0 : (keys.has('right') ? 1 : 0) - (keys.has('left') ? 1 : 0);
     P.lento = Math.max(0, P.lento - dt); P.raiz = Math.max(0, P.raiz - dt); P.semPoder = Math.max(0, P.semPoder - dt); P.escudo = Math.max(0, P.escudo - dt); P.giro = Math.max(0, P.giro - dt);
-    if (P.dash > 0) { P.dash -= dt; P.vy = Math.min(P.vy, 0) * .5; for (const e of alvosVivos()) if (!P.jaBateu.has(e) && Math.abs(e.x - P.x) < 34) { P.jaBateu.add(e); danoInimigo(e, 20); } }
-    else { const alvo = dir * 280 * (P.lento > 0 ? .5 : 1), ac = dir ? (P.ground ? 1800 : 1150) : (P.ground ? 2200 : 950); P.vx += clamp(alvo - P.vx, -ac * dt, ac * dt); if (dir) P.facing = dir; }
-    P.vy += GRAV * dt * (keys.has('jump') && P.vy < 0 ? .78 : 1.15); const prevY = P.y; P.x = clamp(P.x + P.vx * dt, lim[0], lim[1]); P.y += P.vy * dt; P.ground = false;
+    safe(() => window.CampaignVfx?.update?.(dt)); safe(() => window.Golpes?.atualizar?.(dt));
+    if (keys.has('paper')) papel(); if (keys.has('fart')) peido(); P.avisoPapel = Math.max(0, (P.avisoPapel || 0) - dt); P.avisoGas = Math.max(0, (P.avisoGas || 0) - dt);
+    comboWindow = Math.max(0, comboWindow - dt); if (!comboWindow) comboStep = 0; ammoTimer += dt; if (ammoTimer > 1.1) { ammoTimer = 0; P.papers = Math.min(30, P.papers + 1); }
+    for (const a of afterimages) a.life -= dt; for (let i = afterimages.length - 1; i >= 0; i--) if (afterimages[i].life <= 0) afterimages.splice(i, 1);
+    if (P.dash > 0) { P.vx = P.dashDir * 600; afterimages.push({ x: P.x, y: P.y, facing: P.facing, life: .2 }); for (const e of alvosVivos()) if (!P.jaBateu.has(e) && Math.abs(e.x - P.x) < 30 && Math.abs((e.y || FLOOR) - P.y) < 52) { P.jaBateu.add(e); danoInimigo(e, 30); } P.dash = Math.max(0, P.dash - dt); if (P.dash === 0) P.vx = clamp(P.vx, -BON().moveSpeed, BON().moveSpeed); }
+    else { const alvo = dir * BON().moveSpeed * (P.lento > 0 ? .5 : 1), ac = dir ? (P.ground ? 1800 : 1150) : (P.ground ? 2200 : 950); P.vx += clamp(alvo - P.vx, -ac * dt, ac * dt); if (dir) P.facing = dir; }
+    if (keys.has('jump') && !P.ground && P.gas > 0) { if (P.vy > -235) P.vy = Math.max(-235, P.vy - 1050 * dt); P.gas = Math.max(0, P.gas - 17 * dt); if (Math.random() < .35) vfx.push({ tipo: 'faisca', x: P.x, y: P.y + 3, t: 0, vida: .25, cor: '#bed970' }); }
+    P.vy += 850 * dt; const prevY = P.y; P.x = clamp(P.x + P.vx * dt, lim[0], lim[1]); P.y += P.vy * dt; P.ground = false;
     if (P.vy >= 0) { for (const [px2, py, pw] of (d.plataformas || []).concat(fase?.plats || [])) if (P.x > px2 - 6 && P.x < px2 + pw + 6 && prevY <= py + 2 && P.y >= py) { P.y = py; P.vy = 0; P.ground = true; } if (P.y >= FLOOR) { P.y = FLOOR; P.vy = 0; P.ground = true; } }
     if (Math.abs(P.vx) > 8 && P.ground) P.anim += dt * 9 * Math.abs(P.vx) / 280;
-    P.inv = Math.max(0, P.inv - dt); P.attack = Math.max(0, P.attack - dt); for (const k in P.cd) P.cd[k] = Math.max(0, P.cd[k] - dt); P.gas = Math.min(100, P.gas + dt * 12 * (BON().gasRegen / 16));
+    P.inv = Math.max(0, P.inv - dt); P.attack = Math.max(0, P.attack - dt); for (const k in P.cd) P.cd[k] = Math.max(0, P.cd[k] - dt); if (!keys.has('jump')) P.gas = Math.min(BON().maxGas, P.gas + dt * (P.ground ? (BON().gasRegen || 16) : (BON().airGasRegen || 6)));
     const f = fase;
     for (const s of shots) { s.vida -= dt; s.t = (s.t || 0) + dt;
       if (s.tipo === 'chinelo') { if (s.t > .5) { const a = Math.sign(P.x - s.x); s.vx += a * 2400 * dt; s.vx = clamp(s.vx, -700, 700); if (Math.abs(P.x - s.x) < 20 && s.t > .7) s.vida = 0; } s.y += ((P.y - 44) - s.y) * dt * 3; s.x += s.vx * dt; s.rot = (s.rot || 0) + dt * 20;
         for (const e of alvosVivos()) if (!s.bateu.has(e) && Math.abs(e.x - s.x) < 26 && s.y > e.y - e.st.alto && s.y < e.y + 6) { s.bateu.add(e); danoInimigo(e, s.dano); } if (f && !s.bateu.has(f.B) && chefeAlcance(s.x, 10) && s.y > f.B.y - f.B.alto - 10 && s.y < f.B.y + 10) { s.bateu.add(f.B); danoChefe(s.dano); } continue; }
-      s.x += s.vx * dt; s.vy += (s.tipo === 'rede' ? 400 : 120) * dt; s.y += s.vy * dt; if (s.y > FLOOR - 4) s.vida = 0; if (!f) continue;
+      s.x += s.vx * dt; if (!s.reto) s.vy += (s.tipo === 'rede' ? 400 : 120) * dt; s.y += s.vy * dt; if (s.y > FLOOR - 4) s.vida = 0; if (!f) continue;
       for (const e of alvosVivos()) if (s.vida > 0 && Math.abs(e.x - s.x) < (e.st.larg || 22) && s.y > (e.y || FLOOR) - (e.st.alto || 60) && s.y < (e.y || FLOOR) + 6) { danoInimigo(e, s.dano); if (s.tipo === 'rede') e.stun = 3; s.vida = 0; }
       if (f.K && s.vida > 0 && (f.arena || f.B.fugindo) && !f.vencido && !f.B.oculto && Math.abs(f.B.x - s.x) < f.B.larg * .7 && s.y > f.B.y - f.B.alto - 10 && s.y < f.B.y + 10) { danoChefe(s.dano); if (s.tipo === 'rede' && !f.B.escudo) { f.B.stun = .9; if (f.B.st === 'corre') { f.B.st = 'recupera'; f.B.tt = 1; } } s.vida = 0; } }
     for (let i = shots.length - 1; i >= 0; i--) if (shots[i].vida <= 0) shots.splice(i, 1);
@@ -663,14 +694,18 @@
     desenharHazard();
     for (const v of vfx) if (v.tipo !== 'carro') desenharVfx(v);
     // o herói
-    if (!(P.inv > 0 && Math.floor(t * 16) % 2) && !morto) { const at = P.attack, dur = P.attackType === 'paper' ? .28 : .4; c.save(); if (P.giro > 0) { c.translate(P.x, P.y - 30); c.scale(Math.cos(P.giro * 40), 1); c.translate(-P.x, -(P.y - 30)); }
+    // rastro do dash e o gás do peido, com os mesmos desenhos do capítulo 1 (CampaignVfx e Golpes)
+    for (const a of afterimages) { c.globalAlpha = a.life * 1.6; safe(() => window.Art.drawCharacter(c, 'daroca', a.x, a.y, { frame: t, facing: a.facing, grounded: true })); } c.globalAlpha = 1;
+    safe(() => window.CampaignVfx?.draw?.(c, t, 'back')); safe(() => { window.Golpes?.chao?.(FLOOR + 6); window.Golpes?.desenharGas?.(c, t); });
+    if (!(P.inv > 0 && Math.floor(t * 16) % 2) && !morto) { const at = P.attack, dur = P.attackDuration || .24; c.save(); if (P.giro > 0) { c.translate(P.x, P.y - 30); c.scale(Math.cos(P.giro * 40), 1); c.translate(-P.x, -(P.y - 30)); }
       window.Art.drawCharacter(c, 'daroca', P.x, P.y, { frame: Math.abs(P.vx) > 8 ? P.anim / 9 : t, speed: Math.abs(P.vx), facing: P.facing, moving: Math.abs(P.vx) > 8 && P.ground, grounded: P.ground, vy: P.vy, attack: at > 0, attackType: P.attackType, attackProgress: 1 - at / dur, attackObject: 'paper', dash: P.dash > 0 }); c.restore();
       if (P.escudo > 0) { c.save(); const ex = P.x + P.facing * 8; c.globalAlpha = .55 + Math.sin(t * 10) * .15; X.elipse(c, ex, P.y - 36, 30, 44, '#8a5a1a', 4); X.elipse(c, ex, P.y - 36, 26, 40, '#e8b030', 4); X.elipse(c, ex - 4, P.y - 44, 14, 20, '#f8d060', 4); c.globalAlpha = 1; for (let k = -2; k <= 2; k++) R(ex + k * 9 - 1, P.y - 72, 2, 72, 'rgba(138,90,26,.7)'); c.restore(); }
       if (P.raiz > 0) for (let k = -14; k <= 14; k += 7) R(P.x + k, P.y - 20, 3, 20, '#e8e8f2'); }
-    for (const s of shots) { if (s.tipo === 'papel') { R(s.x - 5, s.y - 5, 10, 10, '#c8c8c0'); R(s.x - 4, s.y - 4, 8, 8, '#f6f6ee'); }
+    for (const s of shots) { if (s.tipo === 'papel') { if (!safe(() => window.CampaignVfx?.drawProjectile?.(c, { x: s.x, y: s.y, vx: s.vx, vy: s.vy, life: s.vida, ...s.c1 }, t), false)) { R(s.x - 5, s.y - 5, 10, 10, '#c8c8c0'); R(s.x - 4, s.y - 4, 8, 8, '#f6f6ee'); } }
       else if (s.tipo === 'chinelo') { c.save(); c.translate(s.x, s.y); c.rotate(q4(s.rot)); R(-12, -5, 24, 10, '#ff6ab8'); R(-10, -3, 20, 6, '#ff9ad0'); R(-2, -5, 3, 10, '#2a6ab8'); c.restore(); }
       else { const r = 16; X.anel(c, s.x, s.y, r, 2, '#d8f2ff', 2); for (let k = -r + 4; k < r; k += 6) { R(s.x + k, s.y - r + 4, 2, 2 * r - 8, 'rgba(216,242,255,.8)'); R(s.x - r + 4, s.y + k, 2 * r - 8, 2, 'rgba(216,242,255,.8)'); } } }
     for (const v of vfx) if (v.tipo === 'carro') desenharVfx(v);
+    safe(() => window.CampaignVfx?.draw?.(c, t, 'front'));
     safe(() => window.Interact?.drawFront?.(c, o)); safe(() => window.CampanhaPlantas?.drawFront?.(c, o)); safe(() => window.CampanhaCamadas?.primeiroPlano?.(c, o));
     if (perto && !dlg && !modo) { const w = (perto.rotulo.length * 4 + 14) * 2, x = perto.x - w / 2, y = FLOOR - 150; R(x, y, w, 22, '#1c1408'); R(x + 2, y + 2, w - 4, 18, '#4a3420'); px(c, (toque ? '' : '[E] ') + perto.rotulo, perto.x, y + 6, '#ffe9b0', { s: 2 }); }
     c.restore();
@@ -714,7 +749,7 @@
   function hudProprio() {
     R(14, 12, 236, 44, '#1c1408cc'); R(16, 14, 232, 40, '#3a2818cc'); px(c, 'DA ROCA', 24, 19, '#ffe9b0', { s: 2, align: 'left' });
     R(24, 32, 150, 9, '#1a0e0a'); R(25, 33, 148 * clamp(P.hp / P.max, 0, 1), 7, P.hp < 30 ? (Math.sin(t * 10) > 0 ? '#ff5a4a' : '#c42a1a') : '#e8433a'); R(25, 33, 148 * clamp(P.hp / P.max, 0, 1), 2, '#ff9a8a');
-    R(24, 44, 150, 6, '#1a0e0a'); R(25, 45, 148 * P.gas / 100, 4, '#8ad05a'); px(c, Math.ceil(P.hp) + '', 182, 33, '#ffffff', { s: 2, align: 'left' });
+    R(24, 44, 150, 6, '#1a0e0a'); R(25, 45, 148 * clamp(P.gas / BON().maxGas, 0, 1), 4, '#8ad05a'); px(c, Math.ceil(P.hp) + '', 182, 33, '#ffffff', { s: 2, align: 'left' });
     const id = S.poderes[S.poder % Math.max(1, S.poderes.length)]; R(258, 12, 48, 44, '#1c1408cc'); R(260, 14, 44, 40, '#3a2818cc');
     if (id) { icone(id, 271, 21, 2); const cd = P.semPoder > 0 ? 1 : P.cd.poder / PODERES[id].recarga; if (cd > 0) R(260, 14, 44, 40 * cd, P.semPoder > 0 ? 'rgba(120,0,0,.6)' : 'rgba(0,0,0,.6)'); px(c, toque ? 'PODER' : 'U', 282, 46, cd > 0 ? '#8a7a6a' : PODERES[id].cor, { s: 1 }); if (S.poderes.length > 1) px(c, toque ? '' : 'I TROCA', 282, 58, '#c8b898'); }
     else px(c, '?', 282, 28, '#7a6a5a', { s: 3 });
@@ -862,6 +897,7 @@
     if (dlg) { if (down && ['interact', 'jump', 'paper'].includes(id)) avancarDlg(); return; } if (banner && down) { if (banner.t > .8) banner.t = Math.max(banner.t, banner.vida - .3); return; }
     if (id === 'left' || id === 'right') { if (down) keys.add(id); else keys.delete(id); return; }
     if (id === 'jump') { if (down) { keys.add('jump'); pular(); } else keys.delete('jump'); return; }
+    if (id === 'paper' || id === 'fart') { if (down) keys.add(id); else keys.delete(id); }
     if (!down) return;
     if (id === 'paper') papel(); if (id === 'fart') peido(); if (id === 'dash') dash(); if (id === 'poder1') usarPoder(); if (id === 'poder2') trocarPoder(); if (id === 'interact') usar();
   }
@@ -950,8 +986,8 @@
   const pôr = (id, v) => { const e = document.getElementById(id); if (e && e.textContent !== v) e.textContent = v; };
   function topoAtualizar() {
     if (!topo || !S) return; const h = clamp(Math.ceil(P.hp / (P.max || 100) * 5), 0, 5);
-    pôr('hpValue', ('♥ '.repeat(h) + '♡ '.repeat(5 - h)).trim()); pôr('paperValue', '∞');
-    const pct = Math.floor(clamp(P.gas / 100, 0, 1) * 100); pôr('gasPercent', pct + '%'); const gf = document.getElementById('gasFill'); if (gf && gf.style.width !== pct + '%') gf.style.width = pct + '%';
+    pôr('hpValue', ('♥ '.repeat(h) + '♡ '.repeat(5 - h)).trim()); pôr('paperValue', String(P.papers));
+    const pct = Math.floor(clamp(P.gas / BON().maxGas, 0, 1) * 100); pôr('gasPercent', pct + '%'); const gf = document.getElementById('gasFill'); if (gf && gf.style.width !== pct + '%') gf.style.width = pct + '%';
     pôr('stageName', (R0().nome || 'ILHÉUS').toUpperCase());
     const pi = box.querySelector('.obj i'); const txt = `PISTAS ${S.pistas.length}/30`; if (pi && pi.textContent !== txt) pi.textContent = txt;
   }
@@ -961,7 +997,7 @@
   /* ---------- abrir e fechar ---------- */
   function abrir(o = {}) {
     if (!box) montar(); if (o.novo) safe(() => localStorage.removeItem(KEY)); const antigo = !o.novo && carregar(); S = antigo || novoSave(); fase = null; morto = false; pausado = false; cut = null; dlg = null; banner = null; modo = null; keys.clear(); curasPegas.clear(); box.querySelector('.pausa')?.remove();
-    aberto = true; box.hidden = false; P.max = S.max || 100; P.hp = S.hp || P.max; P.gas = 100; carregarProgressao(); P.hp = Math.min(P.max, S.hp || P.max); window.__somCutscene = som;
+    aberto = true; box.hidden = false; P.max = S.max || 100; P.hp = S.hp || P.max; P.gas = 100; P.papers = 30; lerC1(); comboStep = 0; comboWindow = 0; safe(() => window.CampaignVfx?.reset?.()); carregarProgressao(); P.hp = Math.min(P.max, S.hp || P.max); window.__somCutscene = som;
     window.dispatchEvent(new CustomEvent('controls-capture', { detail: { active: true } }));
     if (!antigo || (S.etapa === 0 && !S.flags.abertura)) { S.flags.abertura = 1; irPara(63, 1640); objetivoNovo(R0().obj); tocar('c3_x_abertura', () => { P.x = 420; objetivoNovo(R0().obj); salvar(); }); }
     else { const cp = S.flags.cp; irPara(cp && cp.etapa === S.etapa ? ROTA[cp.etapa].cena : S.cena, cp && cp.etapa === S.etapa ? cp.x : S.x); objetivoNovo(R0().obj || 'Passeie por Ilhéus.'); hudVisivel(true); if (R0().especial === 'onibus' && noPalco()) entrarEtapa(); }
@@ -994,5 +1030,5 @@
     nivelFirma, heroiX: () => P.x, pegou: (id) => !!S?.flags?.['pegou_' + id],
     estado: () => ({ etapa: S?.etapa, nome: S && R0().nome, cena: cenaId, x: Math.round(P.x), hp: Math.round(P.hp), poderes: S?.poderes?.slice() || [], pistas: S?.pistas?.length || 0, vencidos: S?.vencidos?.slice() || [], cutscene: cut?.id || null, dialogo: !!dlg, modo: modo?.tipo || null, banner: banner && +banner.t.toFixed(2), perto: perto?.rotulo || null, arena: !!fase?.arena, chefe: fase?.K ? { slug: fase.slug, hp: fase.B.hp, barra: fase.B.barra, st: fase.B.st, escudo: fase.B.escudo } : null, inimigos: fase ? fase.inimigos.length : 0, fps: Math.round(fps) }),
     // testes
-    _ir: (id, x) => irPara(id, x), _etapa: (i) => { S.etapa = i; irPara(ROTA[i].cena, 200); objetivoNovo(ROTA[i].obj); }, _pos: (x) => { P.x = x; }, _hp: (n) => { P.hp = n; }, _bater: (n) => danoChefe(n), _pular: pularCut, _usar: usar, _poder: ganharPoder, _acao: acao, _mini: (id) => abrirMini(id, () => {}), _modo: (m) => { modo = m; }, _golpe: (g) => { if (fase?.arena) { fase.B.st = 'anda'; fase.B.tt = 0; const K = fase.K; K.__g = K.golpes; K.golpes = [[g]]; iniciarGolpe(fase); K.golpes = K.__g; } }, _limpar: () => { dlg = null; modo = null; if (cut) pularCut(); }, _arena: () => fase?.A, _save: () => S, _tocar: (id) => tocar(id) });
+    _ir: (id, x) => irPara(id, x), _etapa: (i) => { S.etapa = i; irPara(ROTA[i].cena, 200); objetivoNovo(ROTA[i].obj); }, _pos: (x) => { P.x = x; }, _hp: (n) => { P.hp = n; }, _bater: (n) => danoChefe(n), _pular: pularCut, _usar: usar, _poder: ganharPoder, _acao: acao, _mini: (id) => abrirMini(id, () => {}), _modo: (m) => { modo = m; }, _golpe: (g) => { if (fase?.arena) { fase.B.st = 'anda'; fase.B.tt = 0; const K = fase.K; K.__g = K.golpes; K.golpes = [[g]]; iniciarGolpe(fase); K.golpes = K.__g; } }, _limpar: () => { dlg = null; modo = null; if (cut) pularCut(); }, _arena: () => fase?.A, _P: () => ({ papers: P.papers, cd: { ...P.cd }, keys: [...keys], gas: P.gas }), _save: () => S, _tocar: (id) => tocar(id) });
 })();
