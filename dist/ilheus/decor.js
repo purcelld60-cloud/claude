@@ -37,7 +37,102 @@
   };
 
   /* ---------- faixa da frente (paralaxe 1.3) ---------- */
+  /* ---------- VIDA: gente passando (turistas, trabalhadores, vendedores), ondas, outdoors que trocam, postes acesos,
+     lixeiras e pombos que reagem ao Da Roça. Roda em todo cenário aberto, logo antes da faixa da frente. ---------- */
+  let curId = 0, curS = null; const reacao = new Map(), aguaY = {};
+  const RUA = new Set([60, 61, 64, 65, 66, 67, 69, 70, 71, 73, 74, 75, 80, 81, 89]), NATUREZA = new Set([62, 76, 77, 78, 79]), SOMBRIO = new Set([85, 87, 88]);
+  const heroi = () => (window.Ilheus?.heroiX?.() || -9999) / 2;
+  const PELE = ['#f2c8a0', '#d8a070', '#a8683a', '#7a4a2a', '#5a341c'], CAMISA = ['#ff5a8a', '#3ac8e8', '#ffd23a', '#5ad86a', '#ff8a3a', '#a86ae8', '#f2f2ee', '#e8433a'];
+  function passante(c, x, y, tipo, seed, t, dir, parado) { // ~22 px de altura, pernas em 4 quadros, braços balançando
+    const f = parado ? 0 : Math.floor(t * 8 + seed) % 4, pa = [0, 1, 0, -1][f], pele = pick(PELE, seed), cam = pick(CAMISA, seed + 3), calca = tipo === 'turista' ? pick(['#e8d8a8', '#3a6ab8', '#f2f2ee'], seed) : tipo === 'trab' ? '#3a4a6a' : '#5a4a3a';
+    const b = parado ? 0 : Math.abs(pa) ? 0 : 1; R(c, x - 5, y, 11, 2, 'rgba(0,0,0,.2)');
+    R(c, x - 3 + pa, y - 7, 2, 7, calca); R(c, x + 1 - pa, y - 7, 2, 7, shadeHex(calca, .8)); R(c, x - 3 + pa, y - 1, 3, 1, '#2a2a2a'); R(c, x + 1 - pa, y - 1, 3, 1, '#2a2a2a');
+    if (tipo === 'turista') { R(c, x - 3, y - 9, 6, 3, calca); }
+    R(c, x - 4, y - 15 - b, 8, 8, cam); R(c, x - 4, y - 15 - b, 8, 1, shadeHex(cam, 1.25)); R(c, x + (dir > 0 ? -4 : 3), y - 14 - b, 1, 7, shadeHex(cam, .75));
+    const br = parado ? (Math.floor(t * 4) % 2 ? -3 : 0) : pa * 2; R(c, x - 5, y - 14 - b + Math.max(0, -br), 2, 6, pele); R(c, x + 4, y - 14 - b + Math.max(0, br), 2, 6, pele); if (parado) R(c, x + 4, y - 19, 2, 5, pele); // acenando
+    R(c, x - 3, y - 21 - b, 6, 6, pele); R(c, x + (dir > 0 ? 1 : -2), y - 19 - b, 1, 1, '#1a1a1a'); R(c, x - 3, y - 22 - b, 6, 2, pick(['#2a1a10', '#5a3a1a', '#e8c24c', '#1a1a1a'], seed + 1));
+    if (tipo === 'turista') { R(c, x - 5, y - 23 - b, 10, 2, pick(['#f2e2a8', '#ff8ac8', '#3ac8e8'], seed)); R(c, x - 3, y - 25 - b, 6, 2, pick(['#f2e2a8', '#ff8ac8', '#3ac8e8'], seed)); R(c, x + dir * 3, y - 13 - b, 3, 3, '#2a2a2e'); R(c, x + dir * 3 + 1, y - 12 - b, 1, 1, '#8ac8ff'); }
+    else if (tipo === 'trab') { R(c, x - 4, y - 24 - b, 8, 3, '#ff8a1a'); R(c, x - 5, y - 22 - b, 10, 1, '#ff8a1a'); R(c, x - 4, y - 12 - b, 8, 1, '#e8ff3a'); if (seed % 2) { R(c, x + dir * 6, y - 14 - b, 1, 14, '#8a6a3a'); R(c, x + dir * 6 - 2, y - 2, 5, 2, '#9aa0a6'); } else { R(c, x - 6 + dir * 5, y - 18 - b, 12, 4, '#a8784a'); R(c, x - 6 + dir * 5, y - 18 - b, 12, 1, '#c8986a'); } }
+    else { R(c, x - 7, y - 26 - b, 14, 3, '#a8784a'); for (let q = 0; q < 4; q++) R(c, x - 6 + q * 3, y - 28 - b, 2, 2, pick(['#e8b030', '#ff6a3a', '#f2efe6'], q + seed)); if (seed % 3 === 0) { R(c, x - dir * 14 - 6, y - 10, 12, 8, '#3ac8e8'); R(c, x - dir * 14 - 6, y - 10, 12, 2, '#f2f2ee'); R(c, x - dir * 14 - 5, y - 2, 2, 2, '#2a2a2a'); R(c, x - dir * 14 + 3, y - 2, 2, 2, '#2a2a2a'); } } }
+  function acharAgua(c, id) { // procura uma faixa de água (azul) no cenário já desenhado, uma vez por cenário
+    if (aguaY[id] !== undefined) return aguaY[id]; let y0 = null;
+    try { const d = c.getImageData(0, 130, LW, 80).data, cont = new Array(80).fill(0); for (let y = 0; y < 80; y++) for (let x = 4; x < LW; x += 12) { const i = (y * LW + x) * 4, r = d[i], g = d[i + 1], b = d[i + 2]; if (b > r + 35 && b > g - 10 && b > 90 && r < 95 && r + g + b < 430) cont[y]++; }
+      let melhor = 0; for (let y = 0; y < 80; y++) if (cont[y] > 22 && cont[y] >= melhor * .9) { if (y0 === null) y0 = y; melhor = Math.max(melhor, cont[y]); } if (y0 !== null) { let y1 = y0; while (y1 < 79 && cont[y1 + 1] > 22) y1++; aguaY[id] = [130 + y0, 130 + y1]; return aguaY[id]; } } catch (e) {}
+    aguaY[id] = null; return null; }
+  function ondas(c, t, camL, faixa) { const [y0, y1] = faixa, n = night(curS || {});
+    for (let y = y0 + 2; y < y1; y += 5) { const k = (y - y0) / Math.max(1, y1 - y0), passo = 18 + Math.round(k * 22), vel = 6 + k * 10, off = ((t * vel + camL * (.3 + k * .6)) % passo + passo) % passo;
+      for (let x = -passo + off + ((y * 7) % passo); x < LW; x += passo) { const w = 3 + Math.round(k * 5), sob = Math.sin(t * 2 + x * .05 + y) > .2 ? 0 : 1; R(c, x, y - sob, w, 1, n > .4 ? 'rgba(160,190,255,.35)' : 'rgba(255,255,255,.55)'); R(c, x + 1, y + 1 - sob, w - 2, 1, 'rgba(255,255,255,.2)'); } }
+    for (let k = 0; k < 14; k++) { const x = (hash(k * 3 + Math.floor(t * 1.5)) * LW) | 0, y = y0 + 2 + ((hash(k * 7 + Math.floor(t * 1.5)) * (y1 - y0 - 2)) | 0); if (Math.sin(t * 9 + k) > .5) { R(c, x, y, 1, 1, '#ffffff'); R(c, x - 1, y, 3, 1, 'rgba(255,255,255,.5)'); } } }
+  function outdoor(c, sx, t, i) { const ads = [['CACAU', '#c43c3a', '#ffe24a'], ['ACARAJE', '#ff8a1a', '#fff6dc'], ['PRAIA', '#3ac8e8', '#ffffff'], ['SORRIA', '#e8b030', '#3a1a0a'], ['FORRO', '#a86ae8', '#ffe24a']];
+    const ciclo = 5, fase = (t + i * 1.7) % ciclo, a = Math.floor((t + i * 1.7) / ciclo) + i, virando = fase > ciclo - .5, ad = ads[a % ads.length], nx = ads[(a + 1) % ads.length];
+    R(c, sx + 22, 150, 3, 64, '#4a4e54'); R(c, sx + 18, 212, 11, 2, '#3a3e44'); R(c, sx - 2, 118, 52, 34, '#2a2a2e');
+    for (let q = 0; q < 8; q++) { const cur = virando && q < Math.floor((fase - (ciclo - .5)) / .5 * 8) ? nx : ad; R(c, sx + q * 6, 120, 6, 30, cur[1]); R(c, sx + q * 6, 120, 1, 30, shadeHex(cur[1], .75)); }
+    if (!virando) txt(c, ad[0], sx + 24, 135, ad[2], 7); const n = night(curS || {}); if (n > .3) for (let q = 0; q < 3; q++) { R(c, sx + 6 + q * 16, 116, 4, 2, '#fff2b0'); c.fillStyle = 'rgba(255,240,170,.12)'; c.fillRect(sx + 4 + q * 16, 118, 8, 32); } }
+  const PRAIA = new Set([60, 66, 74, 75, 80]), RUAS = new Set([61, 64, 65, 67, 69, 70, 71, 81, 89]);
+  function carro(c, x, y, cor, dir, t, i) { const b = Math.floor(t * 10 + i) % 2; R(c, x - 14, y, 28, 2, 'rgba(0,0,0,.25)'); R(c, x - 13, y - 8, 26, 7, cor); R(c, x - 13, y - 8, 26, 1, shadeHex(cor, 1.3)); R(c, x - 7 + dir * 1, y - 13, 15, 5, cor); R(c, x - 6 + dir, y - 12, 6, 3, '#9fd0e8'); R(c, x + 1 + dir, y - 12, 6, 3, '#9fd0e8');
+    for (const wx of [-8, 7]) { R(c, x + wx - 3, y - 3, 6, 4, '#1c1c1c'); R(c, x + wx - 1, y - 2 + b, 2, 1, '#8a8e94'); } R(c, x + dir * 12, y - 6, 2, 2, '#fff2b0'); R(c, x - dir * 13, y - 6, 1, 2, '#e8433a'); }
+  function onibus(c, x, y, aberto, t) { R(c, x - 40, y, 80, 2, 'rgba(0,0,0,.25)'); R(c, x - 39, y - 26, 78, 24, '#3c8a5a'); R(c, x - 39, y - 26, 78, 2, '#5ab07a'); R(c, x - 39, y - 10, 78, 3, '#ffd23a');
+    for (let q = 0; q < 6; q++) { R(c, x - 34 + q * 11, y - 22, 9, 8, '#9fd0e8'); R(c, x - 34 + q * 11, y - 22, 9, 1, '#d8f0ff'); if ((q + Math.floor(t)) % 3 === 0) R(c, x - 31 + q * 11, y - 19, 3, 4, pick(PELE, q)); }
+    R(c, x + 30, y - 23, 7, 21, aberto ? '#1c2a30' : '#9fd0e8'); R(c, x + 30, y - 23, 1, 21, '#2a5a3a'); for (const wx of [-26, 24]) { R(c, x + wx - 5, y - 5, 10, 6, '#1c1c1c'); R(c, x + wx - 2, y - 3, 4, 2, '#8a8e94'); } R(c, x + 37, y - 24, 2, 4, '#1c1c1c'); R(c, x - 36, y - 30, 30, 4, '#1c1c1c'); txt(c, 'ILHEUS', x - 21, y - 28, '#ffd23a', 4); }
+  function ceu(c, t, camL, n) { // céu mais vivo: cirros finos, avião com rastro de tempos em tempos, helicóptero da Firma às vezes
+    if (n < .6) for (let k = 0; k < 5; k++) { const x = ((hash(k * 9) * 900 - camL * .05 + t * 2) % 560 + 560) % 560 - 40, y = 18 + k * 9; for (let q = 0; q < 6; q++) R(c, x + q * 7, y + (q % 2), 6 - (q % 3), 1, 'rgba(255,255,255,.35)'); }
+    const ciclo = 22, u = (t % ciclo) / ciclo; if (u < .55) { const k = u / .55, x = -30 + k * (LW + 60), y = 34 - k * 10; for (let q = 1; q < 40; q++) { c.fillStyle = `rgba(255,255,255,${.5 * (1 - q / 40)})`; c.fillRect(Math.round(x - q * 3), Math.round(y + q * .25), 3, 1); }
+      R(c, x - 6, y, 12, 2, n > .5 ? '#c8c8d8' : '#f2f4f6'); R(c, x - 2, y - 1, 4, 1, '#f2f4f6'); R(c, x - 1, y + 2, 4, 1, '#c8ccd0'); R(c, x - 6, y - 2, 2, 2, '#3c6aa8'); if (Math.floor(t * 3) % 2) R(c, x + 1, y + 1, 1, 1, '#ff3a3a'); } }
+  function barcos(c, t, camL, ag) { const [y0, y1] = ag, alt = y1 - y0; if (alt < 6) return;
+    for (let k = 0; k < 3; k++) { const vel = 4 + k * 3, dir = k % 2 ? -1 : 1, base = hash(k * 31 + curId) * 900, x = ((base + dir * t * vel - camL * .35) % 620 + 620) % 620 - 70, y = y0 + 3 + Math.round(alt * (.25 + k * .25)), bal = Math.round(Math.sin(t * 2 + k) * 1);
+      if (k === 0) { R(c, x - 14, y + bal, 28, 4, '#f6f6f0'); R(c, x - 12, y + 4 + bal, 24, 1, '#2a3a5a'); R(c, x - 8, y - 4 + bal, 16, 4, '#f2f2ee'); R(c, x - 6, y - 3 + bal, 10, 2, '#2a4a6a'); R(c, x - 4, y - 7 + bal, 6, 3, '#e8e8e0'); R(c, x - dir * 16, y + 3 + bal, 6, 1, 'rgba(255,255,255,.6)'); }
+      else if (k === 1) { R(c, x - 6, y + 2 + bal, 12, 3, '#a8643a'); R(c, x, y - 12 + bal, 1, 14, '#5a3820'); for (let q = 0; q < 10; q++) R(c, x + 1, y - 11 + q + bal, Math.max(1, 8 - q * .7), 1, '#f6f6f0'); }
+      else { R(c, x - 8, y + 1 + bal, 16, 3, '#c43c3a'); R(c, x - 4, y - 3 + bal, 6, 4, '#f2f2ee'); R(c, x + 4, y - 6 + bal, 1, 7, '#5a3820'); } } }
+  function praia(c, t, camL, W) { // guarda-sóis, gente tomando sol e o ambulante do picolé andando
+    cada(camL, W, 70, 20, (sx, i) => { const cor = pick(['#ff4a6a', '#3ac8e8', '#ffd23a', '#5ad86a', '#ff8a3a'], i); R(c, sx, 194, 1, 18, '#f2efe6'); for (let q = 0; q < 7; q++) R(c, sx - 10 + q * 3, 192 - (q < 3 ? q : 6 - q) - 1, 3, 3 + (q < 3 ? q : 6 - q), q % 2 ? cor : '#f6f6f0'); R(c, sx - 10, 196, 21, 1, shadeHex(cor, .7));
+      if (i % 2) { R(c, sx + 4, 209, 14, 3, pick(['#3a6ab8', '#ff6ab8', '#f2e2a8'], i)); R(c, sx + 5, 207, 10, 2, pick(PELE, i)); R(c, sx + 15, 206, 3, 3, pick(PELE, i)); } }, 1, 20);
+    for (let k = 0; k < 2; k++) { const W2 = W, wx = ((hash(k + 77) * W2 + (k ? -1 : 1) * t * 12) % W2 + W2) % W2, sx = wx - camL; if (!vis(sx, 20)) continue; passante(c, sx, 213, 'vend', 3 + k * 3, t, k ? -1 : 1, false);
+      R(c, sx + (k ? 8 : -20), 200, 12, 10, '#f2f2ee'); R(c, sx + (k ? 8 : -20), 200, 12, 3, '#3ac8e8'); txt(c, 'PICOLE', sx + (k ? 14 : -14), 206, '#c43c3a', 4); } }
+  function transito(c, t, camL, W, hx) { // carros na pista de trás e o ônibus que para, espera o povo entrar e sai
+    for (let k = 0; k < 4; k++) { const dir = k % 2 ? -1 : 1, vel = 40 + k * 9, wx = ((hash(k * 5 + curId) * W + dir * t * vel) % W + W) % W, sx = wx - camL; if (vis(sx, 20)) carro(c, sx, 205 - (k % 2), pick(['#e8433a', '#3c6ab8', '#f2f2ee', '#ffd23a', '#2a2a2a', '#5ad86a'], k + curId), dir, t, k); }
+    const ponto = Math.min(W - 120, 640), ciclo = 18, u = t % ciclo; let bx, aberto = false, sobem = -1;
+    if (u < 4) bx = ponto - 260 + 260 * (1 - Math.pow(1 - u / 4, 2)); else if (u < 11) { bx = ponto; aberto = u > 4.6 && u < 10.4; sobem = (u - 4.6) / 5.8; } else bx = ponto + Math.pow((u - 11) / 7, 2) * 500;
+    const sx = ponto - camL; if (vis(sx, 40)) { R(c, sx + 46, 176, 2, 36, '#3a3e44'); R(c, sx + 42, 172, 10, 6, '#2c6ab8'); txt(c, 'BUS', sx + 47, 175, '#ffffff', 4); }
+    const bsx = bx - camL; if (vis(bsx, 50)) onibus(c, bsx, 207, aberto, t);
+    if (sobem >= 0 && sobem < 1) for (let q = 0; q < 3; q++) { const k = Math.min(1, Math.max(0, sobem * 3 - q)); if (k >= 1) continue; const px = ponto + 70 + q * 12 - k * (36 + q * 12), psx = px - camL; if (vis(psx, 10)) passante(c, psx, 212, ['turista', 'trab', 'vend'][q], q + 11, t, -1, false); }
+    else if (u > 11 || u < 4) for (let q = 0; q < 3; q++) { const psx = ponto + 70 + q * 12 - camL; if (vis(psx, 10)) passante(c, psx, 212, ['turista', 'trab', 'vend'][q], q + 11, t, -1, true); } }
+  function fotos(c, t, camL, W) { // turistas parados tirando foto (o flash pisca)
+    cada(camL, W, 480, 260, (sx, i) => { passante(c, sx, 212, 'turista', i * 3 + 1, t, i % 2 ? 1 : -1, false && 0); const d = i % 2 ? 1 : -1; R(c, sx + d * 5, 196, 4, 3, '#2a2a2e'); R(c, sx + d * 5 + 1, 197, 2, 1, '#8ac8ff');
+      if ((t + i) % 3 < .12) { c.fillStyle = 'rgba(255,255,255,.75)'; c.fillRect(sx + d * 8 - 3, 193, 7, 8); R(c, sx + d * 8 - 6, 197, 13, 1, '#ffffff'); } }, 1, 20); }
+  function vida(c, t, camL, W) {
+    const id = curId, s = curS || {}, n = night(s), hx = heroi(), agora = performance.now() / 1000;
+    if (!RUA.has(id) && !NATUREZA.has(id) && !SOMBRIO.has(id)) return;
+    // ondas e brilho na água (onde o cenário tem mar, rio ou lagoa)
+    const ag = acharAgua(c, id); if (ag && ag[1] - ag[0] > 4) ondas(c, t, camL, ag);
+    // pássaros no céu (fogem rápido quando o herói pula perto? não: só voam) e borboletas na natureza
+    for (let k = 0; k < 4; k++) { const x = ((t * (14 + k * 3) + k * 140 - camL * .2) % (LW + 60) + LW + 60) % (LW + 60) - 30, y = 40 + k * 14 + Math.sin(t + k) * 4, f = Math.floor(t * 6 + k) % 2; R(c, x - 3, y - f, 3, 1, n > .5 ? '#c8c8d8' : '#2a2a2a'); R(c, x + 1, y - f, 3, 1, n > .5 ? '#c8c8d8' : '#2a2a2a'); R(c, x, y, 1, 1, n > .5 ? '#c8c8d8' : '#2a2a2a'); }
+    if (NATUREZA.has(id) && n < .5) for (let k = 0; k < 6; k++) { const x = ((hash(k + id) * W + Math.sin(t * .7 + k) * 40) - camL), y = 180 + Math.sin(t * 1.3 + k * 2) * 14, f = Math.floor(t * 10 + k) % 2; if (vis(x, 4)) { R(c, x - 2, y, 2, 2 - f, pick(['#ff6ab8', '#ffe24a', '#5ae8f8'], k)); R(c, x + 1, y, 2, 2 - f, pick(['#ff6ab8', '#ffe24a', '#5ae8f8'], k)); R(c, x, y, 1, 2, '#2a2a2a'); } }
+    if (NATUREZA.has(id) && n > .4) for (let k = 0; k < 18; k++) { const x = hash(k + id * 3) * LW + Math.sin(t + k) * 10, y = 150 + hash(k * 5) * 60 + Math.cos(t * 1.3 + k) * 6; if (Math.sin(t * 3 + k * 2) > 0) R(c, x, y, 1, 1, '#d8ff6a'); }
+    if (!SOMBRIO.has(id)) ceu(c, t, camL, n);
+    if (ag && ag[1] - ag[0] > 6 && !SOMBRIO.has(id)) barcos(c, t, camL, ag);
+    if (!RUA.has(id)) return;
+    if (PRAIA.has(id)) praia(c, t, camL, W);
+    if (RUAS.has(id)) transito(c, t, camL, W, hx);
+    if (n < .6) fotos(c, t, camL, W);
+    // outdoors que trocam de anúncio (as réguas viram uma a uma) e postes que acendem à noite com mariposas
+    cada(camL, W, 640, 330, (sx, i) => outdoor(c, sx, t, i), .95, 60);
+    cada(camL, W, 210, 95, (sx, i) => { R(c, sx, 168, 2, 46, '#3a3e44'); R(c, sx - 1, 212, 4, 2, '#3a3e44'); R(c, sx - 6, 166, 9, 2, '#3a3e44'); R(c, sx - 7, 168, 6, 2, n > .3 ? '#fff2b0' : '#c8c8b0');
+      if (n > .3) { c.fillStyle = 'rgba(255,240,170,.10)'; for (let q = 0; q < 5; q++) c.fillRect(sx - 9 - q * 2, 170 + q * 9, 10 + q * 4, 9); for (let q = 0; q < 3; q++) R(c, sx - 4 + Math.round(Math.sin(t * 7 + q * 2) * 5), 172 + Math.round(Math.cos(t * 5 + q) * 4), 1, 1, '#f2efe6'); } });
+    // lixeiras: o Da Roça passa correndo e ela balança, a tampa pula e cai um papel
+    cada(camL, W, 260, 150, (sx, i, wx) => { let r = reacao.get(id * 1e5 + i); if (Math.abs(hx - wx) < 10) { if (!r || agora - r > 2.5) reacao.set(id * 1e5 + i, r = agora); } const k = r ? agora - r : 9, bal = k < .6 ? Math.round(Math.sin(k * 30) * 2 * (1 - k / .6)) : 0, cor = pick(['#3c8a3a', '#2c6ab8', '#e8833a'], i);
+      R(c, sx - 4 + bal, 202, 8, 12, cor); for (let q = 0; q < 3; q++) R(c, sx - 3 + q * 3 + bal, 204, 1, 8, shadeHex(cor, .75)); const tampa = k < .5 ? -Math.round(Math.sin(k / .5 * Math.PI) * 6) : 0; R(c, sx - 5 + bal * 2, 200 + tampa, 10, 2, shadeHex(cor, 1.25));
+      if (k < 1.6) { const u = k / 1.6; R(c, sx + 2 + u * 14, 198 - Math.sin(u * Math.PI) * 14 + u * 14, 3, 2, '#f2efe6'); } });
+    // pombos no chão: saem voando quando o herói chega perto
+    cada(camL, W, 330, 40, (sx, i, wx) => { const key = id * 1e5 + 5e4 + i; let r = reacao.get(key); if (Math.abs(hx - wx) < 26) { if (!r || agora - r > 6) reacao.set(key, r = agora); } const k = r ? agora - r : 99;
+      for (let q = 0; q < 3; q++) { const bx = sx + q * 6, voo = k < 3 ? k * (30 + q * 8) : 0; if (k < 3) { const f = Math.floor(t * 12 + q) % 2; R(c, bx + voo * .6 - 2, 210 - voo - f, 3, 1, '#7a7a84'); R(c, bx + voo * .6 + 2, 210 - voo - f, 3, 1, '#7a7a84'); R(c, bx + voo * .6, 210 - voo, 2, 2, '#9a9aa4'); }
+        else { const bic = Math.floor(t * 3 + q) % 3 === 0 ? 1 : 0; R(c, bx, 209 + bic, 4, 3, '#8a8a94'); R(c, bx + 3, 207 + bic * 2, 2, 2, '#9a9aa4'); R(c, bx + 5, 208 + bic * 2, 1, 1, '#e8a03a'); } } });
+    // gente passando: turistas de câmera, trabalhadores de capacete, vendedores de tabuleiro e isopor. Quando o herói chega perto, param e acenam.
+    const qtd = n > .5 ? 4 : 10, tipos = ['turista', 'trab', 'vend'];
+    for (let i = 0; i < qtd; i++) { const dir = i % 2 ? 1 : -1, vel = 14 + (i % 4) * 4, base = hash(i * 13 + id) * W, wx0 = ((base + dir * t * vel) % W + W) % W, sx = wx0 - camL; if (!vis(sx, 12)) continue;
+      const perto = Math.abs(hx - wx0) < 22; passante(c, sx, 212 - (i % 3), tipos[(i + id) % 3], i + id * 7, t, perto ? (hx > wx0 ? 1 : -1) : dir, perto); }
+  }
   function frente(c, camL, W, tema, t) {
+    try { vida(c, t, camL, W); } catch (e) { if (!window.__vidaErro) { window.__vidaErro = 1; console.warn("[ilheus] vida", curId, e.message); } }
     const par = 1.3; R(c, 0, 262, LW, 8, 'rgba(0,0,0,.12)');
     cada(camL, W, 23, 7, (sx, i) => { const y = 270 - (i % 3) * 2, h = hash(i + 31);
       if (tema === 'capim') { P.tufo(c, sx, y, '#2a5f36', '#3f8045', 10 + h * 8); if (h > .7) P.flor(c, sx + 9, y, pick(['#e86a8a', '#ffe24a', '#f2efe6'], i)); if (h < .2) P.pedra(c, sx + 12, y + 2, 10, '#6a6a62'); }
@@ -198,6 +293,7 @@
   const SO_FRENTE = { 60: 'areia', 61: 'rua', 62: 'capim', 67: 'rua', 69: 'rua', 71: 'rua', 75: 'areia', 76: 'capim', 79: 'mangue', 80: 'areia' };
 
   window.IlheusDecor = function (c, s, t, camL, id) {
+    curId = id; curS = s;
     try { if (D[id]) D[id](c, s, t, camL, id); else if (SO_FRENTE[id]) frente(c, camL, larg(id), SO_FRENTE[id], t); } catch (e) { if (!window.__decorErro) { window.__decorErro = 1; console.warn('[ilheus] decor', id, e.message); } }
   };
 })();

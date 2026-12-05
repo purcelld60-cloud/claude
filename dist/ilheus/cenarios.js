@@ -394,7 +394,7 @@
   /* =====================================================================
      registro
      ===================================================================== */
-  const REG = CC.registrar, comFirma = (f, id) => (c, s, t, camL) => { f(c, s, t, camL); try { window.IlheusFirma?.(c, s, t, camL, id); } catch (e) {} };
+  const REG = CC.registrar, comFirma = (f, id) => (c, s, t, camL) => { f(c, s, t, camL); try { window.IlheusDecor?.(c, s, t, camL, id); } catch (e) {} try { window.IlheusFirma?.(c, s, t, camL, id); } catch (e) {} };
   REG({ id: 60, key: 'orla-ilheus', nome: 'Orla de Ilhéus', lugar: 'Avenida Soares Lopes: praia, calçadão de ondas, Catedral de São Sebastião', grupo: 'ilheus', width: ORLA.W * 2, draw: comFirma(orla, 60), lights: orlaLights, plat: PLAT.deck,
     interact: [['crate', 1300], ['crate', 1328, 1], ['ball', 2340], ['ball', 2420], ['bucket', 900], ['pot', 3500], ['pot', 3740], ['trash', 3200], ['trash', 4500], ['puddle', 1900, 70], ['lever', 3900, 'party'], ['cone', 4700], ['cone', 4760]] },
     { platforms: [[1600, 384, 150], [1790, 328, 140], [2700, 384, 150], [2900, 328, 140], [3100, 272, 140], [4300, 384, 150]], gaps: [] });
