@@ -11,7 +11,7 @@
   const reg = (id, spec, papel) => window.CampanhaPersonagens.registrar(id, spec, papel);
 
   /* ---------- gente ---------- */
-  const EDILSON = { name: 'Seu Edilson', skin: '#c68a5e', shade: '#9a6644', build: 'belly', top: '#3c7a5a', topKind: 'polo', sleeve: 'short', pattern: '#2f6a4a', pants: '#3a4a62', shoes: '#4a3424', hair: { style: 'bald', color: '#9a948a' }, mustache: '#a8a49c', glasses: '#2a2a2a', item: 'keys', pose: 'talk' };
+  const EDILSON = { name: 'Seu Edilson', skin: '#c68a5e', shade: '#9a6644', build: 'strong', top: '#3c7a5a', topKind: 'polo', sleeve: 'short', pattern: '#2f6a4a', pants: '#3a4a62', shoes: '#4a3424', hair: { style: 'bald', color: '#9a948a' }, mustache: '#a8a49c', glasses: '#2a2a2a', item: 'keys', pose: 'talk' };
   reg('c3_edilson', EDILSON, 'pai do Da Roça');
   reg('c3_edilson_preso', { ...EDILSON, name: 'Seu Edilson (preso)', item: undefined, pose: 'hips', mood: 'sad' }, 'pai do Da Roça');
   reg('c3_zeze', { name: 'Dona Zezé do Acarajé', skin: '#6a4430', shade: '#4a2e20', build: 'belly', h: .95, top: '#f6f2ea', topKind: 'robe', robeDots: '#e8e0d0', skirt: '#f6f2ea', hat: { kind: 'turbante', color: '#f6f2ea', band: '#e8b030' }, hair: { style: 'short', color: '#1c1410' }, chain: '#e8433a', earrings: '#e8c24c', pose: 'offer' }, 'aliada');

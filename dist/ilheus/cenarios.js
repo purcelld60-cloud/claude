@@ -390,14 +390,14 @@
   /* =====================================================================
      registro
      ===================================================================== */
-  const REG = CC.registrar;
-  REG({ id: 60, key: 'orla-ilheus', nome: 'Orla de Ilhéus', lugar: 'Avenida Soares Lopes: praia, calçadão de ondas, Catedral de São Sebastião', grupo: 'ilheus', width: ORLA.W * 2, draw: orla, lights: orlaLights, plat: PLAT.deck,
+  const REG = CC.registrar, comFirma = (f, id) => (c, s, t, camL) => { f(c, s, t, camL); try { window.IlheusFirma?.(c, s, t, camL, id); } catch (e) {} };
+  REG({ id: 60, key: 'orla-ilheus', nome: 'Orla de Ilhéus', lugar: 'Avenida Soares Lopes: praia, calçadão de ondas, Catedral de São Sebastião', grupo: 'ilheus', width: ORLA.W * 2, draw: comFirma(orla, 60), lights: orlaLights, plat: PLAT.deck,
     interact: [['crate', 1300], ['crate', 1328, 1], ['ball', 2340], ['ball', 2420], ['bucket', 900], ['pot', 3500], ['pot', 3740], ['trash', 3200], ['trash', 4500], ['puddle', 1900, 70], ['lever', 3900, 'party'], ['cone', 4700], ['cone', 4760]] },
     { platforms: [[1600, 384, 150], [1790, 328, 140], [2700, 384, 150], [2900, 328, 140], [3100, 272, 140], [4300, 384, 150]], gaps: [] });
-  REG({ id: 61, key: 'centro-ilheus', nome: 'Centro Histórico de Ilhéus', lugar: 'Sobrados coloridos, Teatro Municipal, Igreja de São Jorge e a fábrica do Coronel', grupo: 'ilheus', width: CENTRO.W * 2, draw: centro, lights: centroLights, plat: PLAT.sacada,
+  REG({ id: 61, key: 'centro-ilheus', nome: 'Centro Histórico de Ilhéus', lugar: 'Sobrados coloridos, Teatro Municipal, Igreja de São Jorge e a fábrica do Coronel', grupo: 'ilheus', width: CENTRO.W * 2, draw: comFirma(centro, 61), lights: centroLights, plat: PLAT.sacada,
     interact: [['crate', 1100], ['crate', 1128, 1], ['pot', 700], ['pot', 1900], ['trash', 2300], ['trash', 3300], ['barrel', 2700], ['lever', 1500, 'party'], ['puddle', 2100, 80], ['crate', 3700], ['crate', 3728, 1]] },
     { platforms: [[900, 384, 150], [1100, 328, 140], [2000, 384, 150], [2200, 328, 140], [2400, 272, 140], [3100, 384, 150]], gaps: [] });
-  REG({ id: 62, key: 'fazenda-cacau', nome: 'Fazenda de Cacau', lugar: 'Cabruca: cacaueiros na sombra da mata atlântica, barcaças e a Cacauzilla do Coronel', grupo: 'ilheus', width: FAZ.W * 2, draw: fazenda, lights: fazendaLights, plat: PLAT.tabua,
+  REG({ id: 62, key: 'fazenda-cacau', nome: 'Fazenda de Cacau', lugar: 'Cabruca: cacaueiros na sombra da mata atlântica, barcaças e a Cacauzilla do Coronel', grupo: 'ilheus', width: FAZ.W * 2, draw: comFirma(fazenda, 62), lights: fazendaLights, plat: PLAT.tabua,
     interact: [['crate', 900], ['crate', 928, 1], ['hay', 1300], ['bucket', 1900], ['barrel', 2500], ['barrel', 3500], ['grass', 600, 200], ['grass', 3900, 180], ['crate', 4100], ['puddle', 2700, 80], ['melon', 3200]] },
     { platforms: [[1520, 334, 360], [3000, 334, 360], [2300, 384, 150], [3900, 384, 150], [4080, 328, 140]], gaps: [] });
 
