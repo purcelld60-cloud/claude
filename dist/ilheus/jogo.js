@@ -693,6 +693,10 @@
   /* =====================================================================
      quadro
      ===================================================================== */
+  // cor de Ilhéus: tudo bem saturado (forte mas suave). Nos lugares alegres, cor viva e clara; nos sombrios (noite, chuva, a Firma por perto), só a saturação, sem clarear
+  let filtroAtual = '';
+  function corDoLugar(r) { const h = r ? r.hora : 12, sombrio = h >= 19.5 || h < 5.5 || cenaId === 88 || (safe(nivelFirma, 0) >= 3 && h >= 17);
+    const f = sombrio ? 'saturate(1.65) contrast(1.04)' : 'saturate(1.5) contrast(1.06) brightness(1.05)'; const tl = box?.querySelector('.tela'); if (f !== filtroAtual && tl) { filtroAtual = f; tl.style.filter = f; } }
   function quadro(now) {
     raf = requestAnimationFrame(quadro); if (!aberto) return;
     const dt = Math.min(.05, (now - (last || now)) / 1000); last = now; fps += ((dt > 0 ? 1 / dt : 60) - fps) * .05; MUS()?.quadro?.();
@@ -700,6 +704,7 @@
     if (pausado || morto) { aperta.clear(); return; }
     t += dt; tremor = Math.max(0, tremor - dt * 20); fadeT = Math.max(0, fadeT - dt * 1.6); flashT = Math.max(0, flashT - dt);
     const r = ROTA.find((q) => q.cena === cenaId); safe(() => window.DayTime?.force?.(r ? r.hora : 12));
+    corDoLugar(r);
     if (modo?.tipo === 'mini') { const j = modo.jogo; j.update(dt, { segura: segurando(), aperta }); aperta.clear(); c.save(); desenharMundo(); c.restore(); j.draw(c, t); if (j.fim) { const fim = modo.fim, res = j.fim; modo = null; hudVisivel(true); fim?.(res); } atualizarToque(); return; }
     if (modo?.tipo === 'mapa' || modo?.tipo === 'quadro') { atualizarMenuCanvas(); aperta.clear(); if (modo?.tipo === 'mapa') desenharMapa(); else if (modo) desenharQuadro(); atualizarToque(); return; }
     aperta.clear();
