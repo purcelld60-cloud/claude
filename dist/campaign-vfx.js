@@ -39,6 +39,7 @@
   }
  }
  function drawProjectile(c,s,t=0){
+  if(s&&s.dono&&window.GolpesChefes?.tiro?.(c,s,t))return true; // arte própria de cada chefe (golpes-chefes.js)
   if(!s||s.delay>0||!['paper','ruler','case','reeis','papaia','enemyBullet','slime','inkBlade','smoke','bituca','astral','confetti','word'].includes(s.type))return false;
   c.save();c.imageSmoothingEnabled=false;c.translate(Math.round(s.x),Math.round(s.y));const angle=Math.atan2(Number(s.vy)||0,Number(s.vx)||1),color=s.element==='electric'?'#a0ebf4':s.element==='fire'?'#f6b152':'#f5e2b2';
   if(['paper','ruler','case','reeis','papaia','enemyBullet'].includes(s.type)){
