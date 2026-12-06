@@ -19,7 +19,7 @@ targets:
     info:
       path: App/Info.plist
       properties:
-        CFBundleDisplayName: Da Roça
+        CFBundleDisplayName: Da Roça · Teste
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen:
@@ -36,7 +36,7 @@ targets:
           - UIInterfaceOrientationLandscapeRight
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.daroca.adventure
+        PRODUCT_BUNDLE_IDENTIFIER: com.daroca.adventure.testeacude
         PRODUCT_NAME: DaRoca
         MARKETING_VERSION: "3.14.3"
         CURRENT_PROJECT_VERSION: "1"
