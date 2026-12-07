@@ -10,7 +10,7 @@
   const mem = new WeakMap();
   const shotTrails = new WeakMap();
   const lite = () => !!window.Graphics?.isLite?.();
-  const color = (e) => COLORS[e.type] || '#ffe08b';
+  const color = (e) => (e.efeito && window.OrigensC1?.skin?.cor) || COLORS[e.type] || '#ffe08b';
   const headY = (e) => e.y - (e.type === 'giant' ? 205 : e.type === 'igor' ? 92 * (e.igorScale || 1) : e.type === 'nikolas' && e.phase >= 4 ? 230 : e.rage ? 130 : 100);
   function state(e) { let m = mem.get(e); if (!m) { m = { last: e.state, age: 0, ghosts: [], motes: [], rings: [], ghostT: 0, prevY: e.y, jitter: 0 }; mem.set(e, m); } return m; }
 
@@ -70,7 +70,7 @@
     const m = mem.get(e); if (!m) return;
     const col = color(e), full = !lite();
     // Ghost trail.
-    if (full && window.CharDetail?.original) for (const g of m.ghosts) { c.save(); c.globalAlpha = g.life / .22 * .28; window.CharDetail.original(c, e.type, g.x, g.y, { facing: g.face, frame: t, dash: true, moving: true, grounded: g.y >= FLOOR - 1, bossPhase: e.phase, scale: e.rage && e.type === 'marco' ? 1.4 : 1 }); c.restore(); }
+    if (full && window.CharDetail?.original) for (const g of m.ghosts) { c.save(); c.globalAlpha = g.life / .22 * .28; { const o = { facing: g.face, frame: t, dash: true, moving: true, grounded: g.y >= FLOOR - 1, bossPhase: e.phase, scale: e.rage && e.type === 'marco' ? 1.4 : 1 }; if (e.efeito && window.OrigensC1?.desenharChefe) window.OrigensC1.desenharChefe(c, g.x, g.y, o); else window.CharDetail.original(c, e.type, g.x, g.y, o); } c.restore(); }
     // Windup ground glow.
     if (e.state === 'windup') { const k = clamp(1 - (e.stateTimer || 0) / (e.windupDuration || 1), 0, 1), pulse = .5 + .5 * Math.sin(t * 20); c.save(); c.globalAlpha = .25 + .35 * k * pulse; c.fillStyle = col; const w = 26 + k * 22; for (let i = -w; i <= w; i += 3) { const h = Math.round(Math.sqrt(Math.max(0, 1 - (i / w) ** 2)) * 4); c.fillRect(Math.round(e.x + i), FLOOR - h, 3, h * 2); } c.restore(); }
     if (e.type === 'igor' && m.landed != null && m.landed < 1.1 && m.crackX != null) { const a = 1 - m.landed / 1.1; c.save(); c.globalAlpha = a; c.fillStyle = '#3a2a1e'; for (let i = 0; i < 9; i++) { const ang = Math.PI + (i / 8) * Math.PI, len = 26 + (i * 37 % 40); let x = m.crackX, y = FLOOR - 1; for (let k = 0; k < len; k += 4) { x += Math.cos(ang) * 4 + ((i * 13 + k) % 3 - 1); y = FLOOR - 1 + Math.sin(ang) * k * .08; c.fillRect(Math.round(x), Math.round(y), 3, 2); } } c.restore(); }
