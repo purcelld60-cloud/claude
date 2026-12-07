@@ -325,8 +325,8 @@
     const f = fase; if (!f) return; const A = f.A;
     atualizarInimigos(dt, f); atualizarChefe(dt, f);
     // entrar na arena
-    if (f.K && !f.arena && !f.vencido && P.x > A[0] + 100) { S.flags.cp = { etapa: S.etapa, x: A[0] - 80 }; salvar(); f.inimigos = f.inimigos.filter((e) => e.x > A[0]); f.B.fugindo = 0; f.B.x = Math.max(f.B.x, A[0] + 300); hazard = null; f.gates = []; f.cair = 0;
-      tocar(window.IlheusCinema?.vs?.(f.slug), () => { if (CFG.lutaC1?.tem?.(f.slug) && lutaC1(f)) return; f.arena = true; f.B.st = 'espera'; f.B.tt = 1; P.x = Math.max(P.x, A[0] + 120); musica(f.K.final ? 'vilao' : f.r.firma >= 2 ? 'firma' : 'coronel'); falaChefe(); if (f.K.tipo === 'duelo' && f.K.duelo === 'repente') duelo(f); if (f.K.tipo === 'horda') { f.B.abertoAte = 0; } if (f.K.tipo === 'escuro') aviso('AS LUZES VÃO APAGAR. SIGA O BRILHO DA ARMA!'); }); }
+    if (f.K && !f.arena && !f.vencido && !emLutaC1 && P.x > A[0] + 100) { S.flags.cp = { etapa: S.etapa, x: A[0] - 80 }; salvar(); f.inimigos = f.inimigos.filter((e) => e.x > A[0]); f.B.fugindo = 0; f.B.x = Math.max(f.B.x, A[0] + 300); hazard = null; f.gates = []; f.cair = 0;
+      tocar(window.IlheusCinema?.vs?.(f.slug), () => { if (LC1()?.tem?.(f.slug) && lutaC1(f)) return; f.arena = true; f.B.st = 'espera'; f.B.tt = 1; P.x = Math.max(P.x, A[0] + 120); musica(f.K.final ? 'vilao' : f.r.firma >= 2 ? 'firma' : 'coronel'); falaChefe(); if (f.K.tipo === 'duelo' && f.K.duelo === 'repente') duelo(f); if (f.K.tipo === 'horda') { f.B.abertoAte = 0; } if (f.K.tipo === 'escuro') aviso('AS LUZES VÃO APAGAR. SIGA O BRILHO DA ARMA!'); }); }
     if (f.arena && f.cb) foraDaLuta(dt, f); else if (f.arena) P.x = clamp(P.x, A[0] + 16, A[1] - 16); else foraT = 0;
     // curas (acarajé)
     for (const q of f.curas) if (!q.pego && Math.abs(P.x - q.x) < 30 && P.y > FLOOR - 70) { q.pego = true; curasPegas.add(f.r.cena + ':' + (q.id || q.x)); P.hp = Math.min(P.max, P.hp + 35); sfx('plim'); aviso('ACARAJÉ! +35 DE VIDA'); }
@@ -354,8 +354,9 @@
   /* LUTA COPIADA DA CAMPANHA 1 (CFG.lutaC1, ex.: OrigensC1): o motor da principal assume a tela, igual à Campanha 2 faz.
      Esta campanha pausa, devolve a barra de cima e os controles, e volta no fim com o resultado. */
   let emLutaC1 = false;
+  const LC1 = () => CFG.lutaC1 || (ILH ? window.IlheusC1 : null); // no Ilhéus os 25 chefes lutam no motor da C1 (ilheus/luta-c1.js)
   function lutaC1(f) {
-    const L = CFG.lutaC1; if (!L?.iniciar) return false;
+    const L = LC1(); if (!L?.iniciar) return false;
     aberto = false; cancelAnimationFrame(raf); keys.clear(); joyX = 0; safe(devolverTopo); box.hidden = true; musica(null); salvar();
     let ok = false; try { ok = !!L.iniciar({ slug: f.slug, nome: f.K.nome, hora: R0().hora, heroi: HEROI(), visual: VIS() }, (r) => voltarDaLutaC1(f, r)); } catch (e) { ok = false; console.warn('[motor] luta C1', e); }
     if (!ok) { aberto = true; box.hidden = false; window.dispatchEvent(new CustomEvent('controls-capture', { detail: { active: true } })); safe(controlesC1); last = 0; raf = requestAnimationFrame(quadro); return false; }
@@ -364,7 +365,7 @@
   function voltarDaLutaC1(f, r) {
     emLutaC1 = false; aberto = true; box.hidden = false; keys.clear(); joyX = 0; window.dispatchEvent(new CustomEvent('controls-capture', { detail: { active: true } })); safe(controlesC1); last = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(quadro);
     if (fase !== f) return;
-    if (r === 'venceu') { f.arena = true; P.hp = Math.max(P.hp, Math.round(P.max * .5)); vencer(); }
+    if (r === 'venceu') { f.arena = true; P.hp = Math.max(P.hp, Math.round(P.max * .5)); if (f.K.tipo === 'duelo' && f.K.duelo === 'repente') { aviso('ELE CAIU, MAS QUER O REPENTE! FECHA NA RIMA!'); duelo(f); } else vencer(); }
     else if (r === 'recuou') { P.x = f.A[0] - 80; aviso('VOCÊ SAIU DA ARENA. RESPIRA E VOLTA QUANDO QUISER.'); }
     else desmaiar();
   }
