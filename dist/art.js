@@ -967,6 +967,25 @@
     if(o.hit){c.save();c.globalAlpha*=.38;oval(c,0,-56,45,55,'#fff2d2',3);c.restore();}
     c.restore();
   }
+  // Jetpack do Edilson (Da Roça Origens): dois botijões de gás amarrados nas costas, manômetro, cano de cobre e bocal.
+  // Desenhada no lugar da mochila do Da Roça; o fogo e a fumaça saem PARA BAIXO quando ele voa (o avô do peido a gás).
+  function mochilaJato(c,frame,o){
+    const tr=Math.floor(frame*24)%3,ink=P.ink,cor=o.pobre?'#8a8a90':'#c0442c',luz=o.pobre?'#c8c8d0':'#ec7656',som=o.pobre?'#5a5a60':'#7c2418';
+    r(c,-12,-41,4,21,'#4a3020');r(c,-11,-40,2,19,'#6e4a2c');r(c,-12,-27,5,3,'#c8a040'); // alça de couro com fivela
+    r(c,-31,-44,8,26,ink);r(c,-30,-43,6,24,som);r(c,-29,-42,2,22,cor); // botijão de trás
+    r(c,-27,-47,15,30,ink);r(c,-26,-46,13,28,cor);r(c,-25,-45,3,26,luz);r(c,-16,-45,3,26,som); // botijão da frente
+    r(c,-26,-39,13,2,'#e2d4aa');r(c,-26,-27,13,2,'#e2d4aa');r(c,-26,-38,13,1,'#8a7a5a');r(c,-26,-26,13,1,'#8a7a5a'); // cintas
+    r(c,-23,-51,6,5,ink);r(c,-22,-50,4,4,'#9aa0a8');r(c,-24,-52,8,2,'#c8ccd2');r(c,-21,-53,2,2,'#e8c24c'); // registro
+    r(c,-14,-50,7,7,ink);r(c,-13,-49,5,5,'#f2efe0');r(c,-11,-48,1,2,'#c8302a');r(c,-11,-46,2,1,'#c8302a'); // manômetro
+    r(c,-13,-35,5,2,'#a85a2a');r(c,-13,-34,5,1,'#e0904a');r(c,-12,-30,4,2,'#a85a2a'); // cano de cobre
+    r(c,-30,-24,4,8,ink);r(c,-29,-23,2,6,'#a8aab0'); // aleta de lata
+    r(c,-25,-18,10,4,ink);r(c,-24,-17,8,2,'#5a5c62');r(c,-23,-15,6,3,ink);r(c,-22,-15,4,2,'#2a2c30'); // bocal
+    if(o.voo||o.jato||o.dash){
+      const L=o.jato?16:o.voo?12+tr*3:7,bx=o.dash?-28:-20,by=-12;
+      if(o.dash){r(c,bx-L,by-3,L,6,'#ff9a2a');r(c,bx-L+3,by-2,L-5,4,'#ffe08a');r(c,bx-4,by-1,4,2,'#ffffff');r(c,bx-L-4,by-1,4,2,'#e8502a');}
+      else{r(c,bx-4,by,8,L,'#e8502a');r(c,bx-3,by,6,L-3,'#ff9a2a');r(c,bx-2,by,4,Math.max(3,L-7),'#ffe08a');r(c,bx-1,by,2,3,'#ffffff');r(c,bx-5+tr,by+L-2,2,3,'#ff9a2a');r(c,bx+2-tr,by+L,2,2,'#e8502a');}
+    }
+  }
   function character(c,type,x,y,o={}) {
     if(type==='nikolas'&&Number(o.bossPhase)>=2){nikolasForm(c,x,y,o);return;}
     if(type==='amanda'){window.AmandaArt.drawCharacter(c,x,y,o);return;}
@@ -1003,10 +1022,11 @@
     oval(c,0,-1,air?11:type==='mota'?14:17,3,'#304333',2);
     if(type==='lucas')c.scale(.84,.78);
     if(type==='reeis'&&o.transformed)c.scale(1.9,1.75);
-    const skin=type==='reeis'?'#825033':type==='caleb'?'#f0c9af':type==='lucas'?'#efc9b0':type==='menezes'?'#b47d54':type==='marco'?'#f0cdb8':type==='mota'?'#f1ccb4':type==='nikolas'?'#e1b28a':type==='miqueias'?'#f0cbb5':type==='almiro'?'#b47b53':'#d6a071';
-    const shadow=type==='reeis'?'#51382c':type==='almiro'?'#8a573d':type==='caleb'||type==='miqueias'||type==='mota'||type==='marco'?'#c3977f':'#a86c4e';
+    let skin=type==='reeis'?'#825033':type==='caleb'?'#f0c9af':type==='lucas'?'#efc9b0':type==='menezes'?'#b47d54':type==='marco'?'#f0cdb8':type==='mota'?'#f1ccb4':type==='nikolas'?'#e1b28a':type==='miqueias'?'#f0cbb5':type==='almiro'?'#b47b53':'#d6a071';
+    let shadow=type==='reeis'?'#51382c':type==='almiro'?'#8a573d':type==='caleb'||type==='miqueias'||type==='mota'||type==='marco'?'#c3977f':'#a86c4e';
     // Visual escolhido no espelho da Bigodon (visual.js). Sem escolha, Da Roça fica como sempre.
     const LK=type==='daroca'&&o.look!==false?(o.look||window.DarocaLook?.get?.()||null):null,lion=LK?.costume==='jaglion',jeg=LK?.costume==='dajegue',cai=LK?.costume==='caipira',far=LK?.costume==='farda',gam=LK?.costume==='gamer',kig=lion||jeg;
+    if(LK?.skin){skin=LK.skin;shadow=LK.shade||shadow;} // Origens: o Edilson usa o mesmo corpo do Da Roça, com a pele, o cabelo e a roupa dele
     const rgb=(k=0)=>`hsl(${Math.round(((frame*110+k*70)%360+360)%360)},95%,62%)`; // RGB que passeia pelas cores (traje gamer)
     // Trajes ganhos em missões: Da Jegue (fantasia de burro), Caipira (festa junina) e Farda da escola
     const trajeLuz=lion?'#f3c766':jeg?'#aaa397':far?'#ffffff':cai?'#e2685a':gam?'#3a3f52':null;
@@ -1098,9 +1118,13 @@
           else if(hs==='moicano'){r(c,-12,-61,25,3,hairC);r(c,-3,-72,7,13,hairC);r(c,-1,-75,4,4,hairC);r(c,-2,-71,2,8,'rgba(255,255,255,.2)');}
           else if(hs==='raspado'){r(c,-11,-60,23,3,hairC);r(c,-9,-61,19,1,'rgba(0,0,0,.15)');}
           else if(hs==='comprido'){r(c,-13,-64,27,7,hairC);r(c,-14,-58,5,20,hairC);r(c,-11,-62,20,2,'rgba(255,255,255,.18)');}
-        }else if(hs==='comprido'){r(c,-14,-58,5,18,hairC);}else if(hs==='black'){r(c,-15,-60,5,10,hairC);r(c,11,-60,4,6,hairC);}}
+          else if(hs==='mullet'){r(c,-14,-66,28,9,P.ink);r(c,-13,-65,26,8,hairC);r(c,-10,-68,20,3,hairC);r(c,-16,-60,7,23,P.ink);r(c,-15,-59,5,22,hairC);r(c,-16,-39,4,3,hairC);r(c,-9,-66,9,2,'rgba(255,255,255,.2)');r(c,-14,-55,1,12,'rgba(255,255,255,.12)');r(c,10,-60,3,4,hairC);} // mullet anos 80 do Edilson
+        }else if(hs==='mullet'){r(c,-16,-59,7,22,P.ink);r(c,-15,-58,5,20,hairC);r(c,-16,-39,4,3,hairC);}else if(hs==='comprido'){r(c,-14,-58,5,18,hairC);}else if(hs==='black'){r(c,-15,-60,5,10,hairC);r(c,11,-60,4,6,hairC);}}
       r(c,-7,-54,3,4,'#72513b');r(c,1,-53,8,1,'#855b3d');r(c,5,-51,2,3,'#252f2b');r(c,3,-44,7,1,'#8e5e43');r(c,4,-43,5,1,'#e9b684');
       if(heroAnim==='idle'&&poseIndex===3){r(c,3,-52,6,4,skin);r(c,3,-50,6,1,'#4a3e30');}
+      if(LK?.bigode){r(c,2,-47,10,3,P.ink);r(c,3,-46,8,2,LK.bigode);r(c,2,-45,2,2,LK.bigode);r(c,10,-45,2,2,LK.bigode);}
+      if(LK?.oculos){const g=LK.oculos;r(c,-7,-53,9,1,g);r(c,2,-54,9,1,g);r(c,2,-49,9,1,g);r(c,2,-54,1,6,g);r(c,10,-54,1,6,g);r(c,3,-53,7,4,'rgba(190,225,255,.38)');r(c,4,-53,2,1,'rgba(255,255,255,.7)');}
+      if(LK?.goggles){r(c,-12,-61,24,3,'#2a2a2a');r(c,3,-64,8,6,P.ink);r(c,4,-63,6,4,LK.goggles);r(c,5,-63,2,1,'#ffffff');r(c,-6,-64,7,6,P.ink);r(c,-5,-63,5,4,LK.goggles);}
       // The straw hat is the hero's signature (padrão). O espelho da Bigodon troca o chapéu ou veste o Jaglion.
       c.save();c.translate(flight?-2:Math.round(-walk),flight?-3:Math.round(-Math.abs(walk)));
       if(hat==='palha'){r(c,-20,-61,41,5,'#6e5335');r(c,-19,-65,39,5,'#dbb969');r(c,-12,-76,27,13,'#a98045');r(c,-10,-76,23,10,'#dfb96a');r(c,-8,-78,19,3,'#f0ce7e');r(c,-11,-67,25,4,'#8a5a3b');r(c,-17,-64,34,2,'#f1cf7a');r(c,-5,-73,3,3,'#f5d68b');}
@@ -1151,7 +1175,7 @@
       if(jeg){ // rabo de burro: fino, caído, com tufo escuro
         const sw=Math.round(Math.sin(frame*3)*2),pts=[[-12,-22],[-16,-18],[-18,-11]];limb(c,pts,5,P.ink);limb(c,pts,2,'#7b746a');r(c,-22,-13+sw,7,9,P.ink);r(c,-21,-12+sw,5,7,'#3e352e');}
       c.save();c.translate(moving?Math.round(-walk*2):0,moving?Math.round(Math.abs(walk)*2):flight?-2:0);
-      if(gam){r(c,-17,-37,5,18,'#15171e');r(c,-20,-35,6,15,'#2c2f3b');r(c,-19,-33,3,7,'#4a4f60');r(c,-20,-27,6,1,rgb(4));}else{r(c,-17,-37,5,18,'#5f6041');r(c,-20,-35,6,15,'#8d814a');r(c,-19,-33,3,7,'#b1a262');}
+      if(LK?.jetpack)mochilaJato(c,frame,{voo:flight,dash:!!(o.dash||heroAnim==='dash'),jato:fart||!!o.jato,pobre:LK.jetpack==='lata'});else if(gam){r(c,-17,-37,5,18,'#15171e');r(c,-20,-35,6,15,'#2c2f3b');r(c,-19,-33,3,7,'#4a4f60');r(c,-20,-27,6,1,rgb(4));}else{r(c,-17,-37,5,18,'#5f6041');r(c,-20,-35,6,15,'#8d814a');r(c,-19,-33,3,7,'#b1a262');}
       c.restore();
       r(c,3,-36,5,3,'#f4cf81');r(c,-4,-20,8,3,'#b5814a');
       r(c,-9,-28,7,2,lion?'#b8802a':LK?.shirt?'rgba(0,0,0,.22)':'#bd7135');r(c,4,-30,6,2,lion?'#f6d68b':trajeLuz||LK?.shirtLight||'#f0ab59');r(c,-11,-21,23,4,'#6e5339');r(c,-2,-22,6,5,'#d7bb72');r(c,0,-21,2,3,'#6d573a');
@@ -1257,7 +1281,7 @@
       c.restore();
     }
     if(attackOn&&type==='daroca'&&attackType==='paper'){
-      if(progress<.5){const hx=frontHand[0],hy=frontHand[1];if(o.attackObject==='ruler'){r(c,hx-12,hy-4,25,7,'#725b43');r(c,hx-10,hy-3,21,4,'#e6b76a');for(let i=0;i<5;i++)r(c,hx-8+i*4,hy-1,1,2,'#7d663d');}else if(o.attackObject==='case'){r(c,hx-8,hy-5,17,11,'#29494e');r(c,hx-6,hy-3,13,7,'#6ab6b4');r(c,hx-5,hy-2,11,1,'#c2e6d0');}else if(o.attackObject==='papaia'){poly(c,[[hx-6,hy-4],[hx+2,hy-6],[hx+7,hy],[hx+3,hy+5],[hx-5,hy+3]],'#5c683a');poly(c,[[hx-4,hy-3],[hx+1,hy-4],[hx+5,hy],[hx+2,hy+3],[hx-4,hy+2]],o.attackElement==='electric'?'#b1e5e7':'#f2b260');r(c,hx+2,hy-7,5,2,'#75a04c');}else{r(c,hx-3,hy-5,7,7,'#725b43');r(c,hx-2,hy-5,5,5,'#efe0b3');r(c,hx-1,hy-4,2,2,'#fff0c7');}}
+      if(progress<.5){const hx=frontHand[0],hy=frontHand[1];if(o.attackObject==='ruler'){r(c,hx-12,hy-4,25,7,'#725b43');r(c,hx-10,hy-3,21,4,'#e6b76a');for(let i=0;i<5;i++)r(c,hx-8+i*4,hy-1,1,2,'#7d663d');}else if(o.attackObject==='chave'){r(c,hx-10,hy-3,16,6,P.ink);r(c,hx-9,hy-2,14,3,'#b8c0c8');r(c,hx-9,hy-2,14,1,'#e8eef2');r(c,hx+3,hy-7,7,5,P.ink);r(c,hx+3,hy+2,7,5,P.ink);r(c,hx+4,hy-6,5,3,'#9aa2aa');r(c,hx+4,hy+3,5,3,'#9aa2aa');r(c,hx-12,hy-4,5,8,P.ink);r(c,hx-11,hy-3,3,6,'#c8323a');}else if(o.attackObject==='case'){r(c,hx-8,hy-5,17,11,'#29494e');r(c,hx-6,hy-3,13,7,'#6ab6b4');r(c,hx-5,hy-2,11,1,'#c2e6d0');}else if(o.attackObject==='papaia'){poly(c,[[hx-6,hy-4],[hx+2,hy-6],[hx+7,hy],[hx+3,hy+5],[hx-5,hy+3]],'#5c683a');poly(c,[[hx-4,hy-3],[hx+1,hy-4],[hx+5,hy],[hx+2,hy+3],[hx-4,hy+2]],o.attackElement==='electric'?'#b1e5e7':'#f2b260');r(c,hx+2,hy-7,5,2,'#75a04c');}else{r(c,hx-3,hy-5,7,7,'#725b43');r(c,hx-2,hy-5,5,5,'#efe0b3');r(c,hx-1,hy-4,2,2,'#fff0c7');}}
       if(progress>.4&&progress<.7){r(c,29,-42,11,2,'#f0c786');r(c,35,-37,8,2,'#ebc07c');}
     }
     if(flight&&type==='daroca'){r(c,-22,-57,8,2,'#e5cb94');r(c,-29,-51,9,2,'#d1bd87');}
