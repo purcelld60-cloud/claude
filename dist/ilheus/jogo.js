@@ -618,6 +618,11 @@
   function teclasTexto() { const CS = window.ControlSettings, t = (id, pad) => safe(() => CS?.getLabel?.(id), '') || pad;
     return `${t('left', 'A')} / ${t('right', 'D')} andam · ${t('jump', 'ESPAÇO')} pula · ${t('interact', 'E')} fala e usa · ${t('paper', 'J')} papel · ${t('fart', 'K')} peido · ${t('dash', 'L')} dash · ${t('poder1', 'U')} usa o poder · ${t('poder2', 'I')} troca · ESC pausa`; }
   function opcoes() {
+    // as MESMAS opções da campanha 1 (hora do dia, clima, qualidade, som, volumes, controles e teclas, dificuldade)
+    if (window.RocaOpcoes?.abrir) { pausado = true; keys.clear(); box.querySelector('.pausa')?.remove();
+      window.RocaOpcoes.abrir({ titulo: CFG.nome || 'Ilhéus', depois: () => pausar(true), somLigado: () => som, som: () => { som = !som; window.__somCutscene = som; musica(som ? BASE_MUS : null); },
+        botoes: box.querySelector('.c3-c1-shell') ? () => { box.classList.add('editando'); window.CampanhaBotoes?.editar?.(box.querySelector('.tela'), () => { box.classList.remove('editando'); opcoes(); }); } : null });
+      return; }
     const GX = window.Graphics;
     painelHtml(`<h2>OPÇÕES</h2>${GX ? `<button type="button" data-a="qualidade">QUALIDADE: ${GX.label()}</button>` : ''}${noPC() ? '<button type="button" data-a="teclas">TROCAR TECLAS</button>' : box.querySelector('.c3-c1-shell') ? '<button type="button" data-a="botoes">MUDAR BOTÕES DE LUGAR</button>' : ''}<button type="button" data-a="voltar">◀ VOLTAR</button><p>${teclasTexto()}</p>`, (a) => {
       if (a === 'voltar') { pausar(true); return; } if (a === 'qualidade') { GX?.toggle?.(); sfx('plim'); opcoes(); return; }
@@ -878,7 +883,10 @@
   let filtroAtual = '';
   // shaders do capítulo 3: bloom, sombras frias/luzes quentes, halo das lâmpadas, calor na praia e, quando a Firma aperta, grão e aberração
   const PRAIA3 = new Set([60, 66, 74, 75, 80]);
-  function shaderC3() { const r = R0(), h = r.cena === cenaId ? r.hora : (ROTA.find((q) => q.cena === cenaId)?.hora ?? 12), fl = nivelFirma(), noite = h >= 19 || h < 5.5, sombrio = noite || cenaId === 88 || (fl >= 3 && h >= 17), ar = !!fase?.arena;
+  // HORA DO DIA das opções (igual à campanha 1 e à 2): AUTOMÁTICA segue a história; as outras fixam a hora
+  const HORAS_FIXAS = { manha: 8.2, tarde: 13.5, por: 17.7, noite: 22 };
+  function horaDaCena(h) { const m = safe(() => window.DayTime?.mode?.(), 'auto'); return HORAS_FIXAS[m] ?? h; }
+  function shaderC3() { const r = R0(), h = horaDaCena(r.cena === cenaId ? r.hora : (ROTA.find((q) => q.cena === cenaId)?.hora ?? 12)), fl = nivelFirma(), noite = h >= 19 || h < 5.5, sombrio = noite || cenaId === 88 || (fl >= 3 && h >= 17), ar = !!fase?.arena;
     const vida = P.max ? P.hp / P.max : 1, perigo = ar && vida < .3 ? .4 + Math.sin(t * 6) * .2 : 0;
     const ag = window.__c3Agua; return { agua: ag && ag.id === cenaId ? [ag.y[0] / 270, Math.min(ag.y[1] + 6, 216) / 270] : null, calor: PRAIA3.has(cenaId) && !noite ? 1.2 : 0, fx: { bloom: sombrio ? .32 : .12, split: sombrio ? .42 : .3, sombra: sombrio ? [.9, .86, 1.16] : [.9, .97, 1.12], luz: sombrio ? [1.1, .96, .86] : [1.07, 1.01, .9], lampadas: noite ? 1 : 0, grao: cenaId === 88 ? .05 : fl >= 3 ? .035 : .012, ca: (fl >= 3 ? .5 : 0) + (ar ? .4 : 0) + perigo } }; }
   function corDoLugar(r) { const claro = cenaId === 79 ? ' brightness(1.32)' : cenaId === 87 || cenaId === 72 || cenaId === 86 ? ' brightness(1.18)' : '', h = r ? r.hora : 12, sombrio = h >= 19.5 || h < 5.5 || cenaId === 88 || (safe(nivelFirma, 0) >= 3 && h >= 17);
@@ -895,7 +903,7 @@
     if (cut) { RT().update(cut.s, dt); if (cut.s.done) { const f = cut.depois; cut = null; safe(() => window.DayTime?.force?.(null)); hudVisivel(true); f?.(); } else { hudVisivel(false); c.save(); RT().draw(c, cut.s); c.restore(); aperta.clear(); return; } }
     if (pausado || morto) { aperta.clear(); return; }
     t += dt; tremor = Math.max(0, tremor - dt * 20); fadeT = Math.max(0, fadeT - dt * 1.6); flashT = Math.max(0, flashT - dt);
-    const r = ROTA.find((q) => q.cena === cenaId); safe(() => window.DayTime?.force?.(r ? r.hora : 12));
+    const r = ROTA.find((q) => q.cena === cenaId); safe(() => window.DayTime?.force?.(horaDaCena(r ? r.hora : 12)));
     corDoLugar(r);
     if (modo?.tipo === 'mini') { const j = modo.jogo; j.update(dt, { segura: segurando(), aperta }); aperta.clear(); c.save(); desenharMundo(); c.restore(); j.draw(c, t); if (j.fim) { const fim = modo.fim, res = j.fim; modo = null; hudVisivel(true); fim?.(res); } atualizarToque(); return; }
     if (modo?.tipo === 'mapa' || modo?.tipo === 'quadro') { atualizarMenuCanvas(); aperta.clear(); if (modo?.tipo === 'mapa') desenharMapa(); else if (modo) desenharQuadro(); atualizarToque(); return; }
@@ -943,7 +951,9 @@
 .c3j .toque .troca{right:2.5%;bottom:calc(13% + clamp(56px,9vw,82px) + clamp(44px,7vw,64px));width:clamp(34px,5vw,46px);height:clamp(34px,5vw,46px)}
 .c3j .toque .usar{right:3%;top:22%;width:auto;height:auto;border-radius:6px;padding:10px 14px;background:#4a3420ee}
 .c3j.dialogo .toque button:not(.usar),.c3j.cena .toque,.c3j.cena .obj,.c3j.minigame .obj{display:none}
-@media (pointer:fine){.c3j .toque{display:none}}`; document.head.appendChild(st); }
+@media (pointer:fine){.c3j .toque{display:none}}
+/* a pausa usa a placa da roça (a mesma da campanha 1 e da 2): a .placa vira só o miolo */
+html body .c3j .pausa .placa{background:none;border:0;box-shadow:none;padding:0;gap:0;max-width:none;width:100%;align-items:center}`; document.head.appendChild(st); safe(() => window.RocaOpcoes?.estiloPausa?.('.c3j')); }
   function montar() {
     css(); box = document.createElement('div'); box.className = 'c3j'; box.hidden = true;
     box.innerHTML = `<div class="tela"><canvas width="960" height="540"></canvas><div class="obj"><b>OBJETIVO</b><i></i><span></span></div><button type="button" class="menu" aria-label="Pausa">☰</button><button type="button" class="pular" hidden>PULAR CENA ▶▶</button>
@@ -973,12 +983,12 @@
   const DA_C1 = { up: 'jump', vehicle: 'poder1', bivolt: 'poder2' }, USADAS = new Set(['left', 'right', 'jump', 'paper', 'fart', 'dash', 'interact', 'poder1', 'poder2', 'down']);
   function acoesDaTecla(k) { let a = safe(() => window.ControlSettings?.getActionsForCode?.(k) || [], []); a = a.map((x) => DA_C1[x] || x).filter((x) => USADAS.has(x)); if (!a.length && TECLAS[k] && !window.ControlSettings) a = [TECLAS[k]];
     if (modo) { const CS = window.ControlSettings; if (CS ? CS.matches('up', k) : (k === 'ArrowUp' || k === 'KeyW')) return ['up']; if (CS ? CS.matches('down', k) : (k === 'ArrowDown' || k === 'KeyS')) return ['down']; } return a; }
-  function teclaDown(e) { if (!aberto || window.ControlSettingsUI?.isOpen?.()) return; toque = false; const k = e.code;
+  function teclaDown(e) { if (!aberto || window.ControlSettingsUI?.isOpen?.() || window.RocaOpcoes?.aberto?.()) return; toque = false; const k = e.code;
     if (k === 'Escape' || (window.ControlSettings ? window.ControlSettings.matches('pause', k) : k === 'KeyP')) { e.preventDefault(); e.stopImmediatePropagation(); if (cut) pularCut(); else if (dlg) { dlg.i = dlg.linhas.length - 1; dlg.typed = 999; avancarDlg(); } else if (modo && modo.tipo !== 'mini') modo = null; else if (!modo) pausar(!pausado); return; }
     if (box.querySelector('.pausa')) return; const a = acoesDaTecla(k); if (!a.length && !cut) return; e.preventDefault(); e.stopImmediatePropagation(); if (e.repeat) return;
     if (cut) { if (['Space', 'Enter', 'KeyE', 'KeyJ'].includes(k) || a.includes('interact') || a.includes('jump')) avancarCut(); return; }
     for (const x of a) acao(x, true); }
-  function teclaUp(e) { if (!aberto || window.ControlSettingsUI?.isOpen?.()) return; const a = acoesDaTecla(e.code); if (!a.length) return; e.preventDefault(); e.stopImmediatePropagation(); for (const x of a) acao(x, false); }
+  function teclaUp(e) { if (!aberto || window.ControlSettingsUI?.isOpen?.() || window.RocaOpcoes?.aberto?.()) return; const a = acoesDaTecla(e.code); if (!a.length) return; e.preventDefault(); e.stopImmediatePropagation(); for (const x of a) acao(x, false); }
   function hudVisivel(v) { box.classList.toggle('cena', !v); box.querySelector('.pular').hidden = v; }
   function atualizarToque() { const u = box.querySelector('.usar'); const quer = !modo && (!!(perto && !dlg) || !!dlg); if (u.hidden === quer) u.hidden = !quer; const txt = dlg ? 'CONTINUAR ▶' : perto ? (perto.tipo === 'sair' ? 'IR ▶' : perto.tipo === 'npc' ? 'FALAR' : 'USAR') : ''; if (u.textContent !== txt) u.textContent = txt; box.classList.toggle('dialogo', !!dlg); box.classList.toggle('minigame', !!modo); }
 
