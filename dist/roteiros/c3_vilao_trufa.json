@@ -1,0 +1,102 @@
+{
+ "id": "c3_vilao_trufa",
+ "titulo": "Vilão · Dona Trufa",
+ "balao": true,
+ "trilha": "vilao",
+ "cenas": [
+  {
+   "titulo": "CHOCOLATES CORONEL",
+   "cenario": "centro_ilheus",
+   "hora": 17.6,
+   "camera": {
+    "de": {
+     "x": 4080,
+     "y": 420,
+     "zoom": 1.4
+    },
+    "para": {
+     "x": 4140,
+     "y": 420,
+     "zoom": 1.7
+    },
+    "tempo": 5
+   },
+   "atores": [
+    {
+     "quem": "daroca",
+     "x": 3900,
+     "olhando": 1
+    },
+    {
+     "quem": "c3_trufa",
+     "x": 4200,
+     "olhando": -1,
+     "escala": 1.35
+    },
+    {
+     "quem": "c3i_operario",
+     "x": 4300,
+     "olhando": -1
+    },
+    {
+     "quem": "c3i_operario",
+     "x": 4380,
+     "olhando": -1
+    }
+   ],
+   "falas": [
+    {
+     "quem": "c3_trufa",
+     "texto": "Visitante SEM CRACHÁ! Na Chocolates Coronel ninguém entra sem agendamento!"
+    },
+    {
+     "quem": "daroca",
+     "texto": "Eu não vim visitar. Cadê meu pai?",
+     "emocao": "taunted"
+    },
+    {
+     "quem": "c3_trufa",
+     "texto": "O careca de bigodinho? O Coronel levou pra fazenda, rio acima. E você... vai virar recheio de bombom!"
+    },
+    {
+     "quem": "daroca",
+     "texto": "Eu sou mais pra pé de moleque. Duro de mastigar."
+    }
+   ]
+  },
+  {
+   "titulo": "CHOCOLATES CORONEL",
+   "fundo": "preto",
+   "duracao": 3.6,
+   "camera": {
+    "de": {
+     "x": 480,
+     "y": 270,
+     "zoom": 1
+    },
+    "para": {
+     "x": 480,
+     "y": 270,
+     "zoom": 1.15
+    },
+    "tempo": 5
+   },
+   "efeitos": [
+    {
+     "tipo": "vs",
+     "vilao": "c3_trufa",
+     "nome": "DONA TRUFA",
+     "titulo": "A GERENTE DA FÁBRICA",
+     "t": 0,
+     "dur": 3.5
+    }
+   ],
+   "sons": [
+    {
+     "som": "vs",
+     "t": 0
+    }
+   ]
+  }
+ ]
+}

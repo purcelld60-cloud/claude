@@ -49,7 +49,16 @@ Antes de começar, rode `git fetch` e veja o que mudou nas duas branches. Se for
 | Efeitos com pixelfx (`fx-pixel.js`, `vendor/pixelfx.js`), Dedé Fumacinha, skins por missão (Da Jegue, caipira, farda), baile fechado e Ollyan abrindo o teto, mapas da C1 e C2, novos cenários da C1 (garagem, lanchonete, lago), Colégio Adventista, fliperama com personagens do jogo, cutscene do Jorge | Claude | em andamento (pedido de 26/11) |
 | Nikolas (`nikolas-fx.js`): aura por fase, catarro, onda verde de catarro na fase 4, pão podre com fumaça e transição de fase longa (3,6 s); casas da favela com interior e moradores (`favela-casas.js`); fundos novos da oficina, lanchonete e açude (`lugares-fundos.js`) | Claude | feito (pedido de 27/11) |
 | Roblox (`roblox/`): conversor do jogo para Luau, navegador simulado, canvas em Lua, hospedeiro do Roblox | Claude | em andamento |
+| Golpes dos chefes da C1 (`golpes-chefes.js`): arte própria nos tiros e colunas, punho com braço mais fino, efeitos animados no corpo de cada chefe | Claude | feito (03/12) |
+| Fliperama neon futurista (`fliperama.js`, `fliperama.css`): telas, botões e os 11 minijogos redesenhados em pixel neon | Claude | feito (03/12) |
+| Impacto nos golpes dos inimigos (`impactos.js`) e golpes sem formato de caixa (`golpes.js`, `golpes-chefes.js`); na C2 só a aura da zona e do aviso em `campanha2/efeitos-chefes.js` | Claude | feito (04/12) |
+| Sala do TI da escola com o Heyber e o traje DA ROÇA GAMER (`sala-ti.js` novo, `art.js`, `visual.js`, `activities.js`, `game.js`, `campanha2/personagens.js`); lápis do Marco roxos | Claude | feito (04/12) |
+| Fliperama: salão andável, os 11 jogos reformulados, abertura em pixels com música, controles de celular e Igor redesenhado pixel por pixel (`fliperama.js`, `fliperama.css`) | Claude | feito (04/12) |
 | Batalhas criativas da Conquista (`combate-chefes.js`, `fases.js`): Tonhão virou perseguição de motos | ChatGPT | feito; se for fazer outra, avise aqui qual vilão |
+| Capítulo 3 · Ilhéus refeito: "O motor do meu pai" (`dist/ilheus/*.js`, cenários 60–89, 25 chefes, minigames, mapa), guia em `docs/CAPITULO3-ILHEUS.md` e roteiro em `docs/CAPITULO3-ROTEIRO.md` | Claude | feito (pedido de 05/12), branch `claude/project-thread-eavfa0`, PR #81 |
+| Botão REFERÊNCIA nas falas, 42 cutscenes de origem das piadas e créditos da turma com música própria (`referencias.js`, `referencias.json`, `creditos-turma.js`; ganchos pequenos em `campanha2/jogo.js`) | Claude | feito (04/12) |
+| Carro estacionado por cenário, Água com gás e pescaria do Açude em três etapas (trazidos das branches `chatgpt/carro-estacionado-acude` e `chatgpt/apk-teste-acude`) | Codex, integrado pelo Claude | feito (04/12) |
+| Trailer 2 deitado e em pé, com referências e créditos, e fotos de divulgação (`tools/trailer/*_v2.*`, `captura-v2.js`) | Claude | feito (04/12) |
 | — livre — | ChatGPT | escreva aqui o que vai pegar |
 
 Ideias que estão livres e seriam ótimas:
@@ -465,3 +474,327 @@ Escreva sempre no fim, com data, quem é e o que fez ou vai fazer.
       redesenhada no carregamento.
   - **Resultado em Lua 5.3:** a tela-inicial carrega em 0,02 s (antes 0,21 s) e o logo fica pronto em ~20 quadros.
   - O cliente avisa no Output qualquer módulo que leve mais de 0,5 s para carregar.
+
+- **2026-12-05 · Claude:** Capítulo 3 · Ilhéus (resgate do Seu Edilson, pai da Da Roça). Tudo novo em `dist/ilheus/` e `roteiros/c3_*.json`; cenários 60, 61 e 62 (40–42 já eram da C1). Mexi pouco em arquivos compartilhados: chapéus `turbante` e `capacete_obra` em `campanha2/personagens.js`, `musica.registrar` em `campanha2/cutscenes.js`, `Shader.agua/calor` em `shader.js` e o bloco do capítulo 3 em `menu-inicio.js`. Guia: `docs/CAPITULO3-ILHEUS.md`. Abra com `?ilheus`.
+
+- **2026-12-05 · Claude:** Capítulo 3 · Ilhéus refeito do zero ("O MOTOR DO MEU PAI"):
+  - 30 cenários (ids 60–89; o 63 é a casa da roça por dentro), 25 chefes, 50 pessoas, 30 pistas, 9 minigames, mapa de Ilhéus;
+  - arquivos novos em `dist/ilheus/`: `gente.js`, `lugares-a.js`, `lugares-b.js`, `lore.js` (toda a história em dados), `cinema.js` (cutscenes montadas em tempo de execução, ids `c3_x_*`), `minigames.js`, `mapa.js`; `jogo.js` foi reescrito;
+  - os roteiros antigos `roteiros/c3_*.json` continuam no repositório, mas o capítulo novo não usa mais;
+  - save continua em `daroca-c3-ilheus` (versão 2); um save antigo começa a nova história;
+  - o Seu Edilson agora tem o corpo do Miguel (build `strong`);
+  - novos chapéus na Campanha 2 (`fedora`, `quepe`, `bandana`) em `campanha2/personagens.js`.
+  Se for mexer em `dist/ilheus/`, avise aqui antes.
+- **2026-12-05 · Claude:** Capítulo 3 · tudo em pixel de verdade (pedido da dona: "nada de círculo ou quadrado liso"):
+  - novo `dist/ilheus/pixel.js` (`window.IlheusPx`): disco, elipse, anel, arco, linha, curva, polígono (`poli`), brilho em anéis, vinheta em faixas, nuvem, fumaça, copa, raio e lanterna em degrau. Carrega antes de `gente.js`;
+  - em `dist/ilheus/` não sobrou `arc`, `ellipse`, `createRadialGradient`/`createLinearGradient`, `lineWidth`/`stroke` nem polígono liso; os objetos que giram giram em 4 quadros (`q4`);
+  - os 9 minigames foram redesenhados (cenário, moldura, sprites); o mapa virou mapa de ladrilhos; o quadro de investigação é de cortiça;
+  - foram enchidos os cenários que estavam vazios (cassino, armazém, mata à noite, laboratório e bar). Os degradês dos cenários agora são em faixas (`mixq`).
+- **2026-12-05 · Claude:** Capítulo 3 · camadas nos cenários e interface igual à da campanha 1:
+  - novo `dist/ilheus/decor.js` (`window.IlheusDecor`), chamado pelos `registrar` de `lugares-a.js`/`lugares-b.js`: móveis, objetos e uma faixa de frente com parallax em cada cenário;
+  - `dist/ilheus/jogo.js` agora usa a MESMA barra de cima da campanha 1 (corações, papel, gás, DADOS, INVENTÁRIO, som, pausa, tela cheia) e uma cópia dos botões de toque dela (joystick, posições, tamanhos e estilo), do mesmo jeito que a campanha 2 (`#c3GameShell`). PODER (U) fica onde era o carro a gás e TROCAR (I) onde era o Bivolt; REEEIS, Batata, treino e atividade saem. As teclas mudadas nos controles da campanha 1 valem;
+  - nas OPÇÕES da pausa: qualidade e MUDAR BOTÕES DE LUGAR (o mesmo layout salvo da campanha 2, `CampanhaBotoes`);
+  - `campaign-controls.js` calcula o layout dos botões também com o capítulo 3 aberto (`Ilheus.aberto()`), e `campanha2/botoes.js` aceita `.c3j` além de `.c2j`.
+- **2026-12-05 · Claude:** Capítulo 3 · cor, animação e mapa:
+  - `jogo.js`: filtro de cor na `.tela` (saturação forte; nos lugares sombrios só a saturação, sem clarear), preparo dos golpes com tremida de aviso e pose de recuperação;
+  - novo `dist/ilheus/mapa-rpg.js` (`window.IlheusMapaRPG`): o mapa de Ilhéus no `Mapa3D`, igual aos das campanhas 1 e 2, em 120x68 lajotas. A pausa → MAPA abre ele; o mapa antigo de ladrilhos (`mapa.js`) fica de reserva e fornece as posições (`IlheusMapa.NOS`).
+- **2026-12-05 · Claude:** Capítulo 3 · vida nos cenários (`decor.js`, função `vida`, roda antes da faixa da frente; agora também nos cenários 60–62 via `comFirma` em `cenarios.js`): gente passando (turistas, trabalhadores, vendedores) que para e acena perto do herói, turistas tirando foto, ônibus que para no ponto e espera o povo subir, carros, outdoors que trocam de anúncio, postes que acendem, lixeiras e pombos que reagem ao Da Roça, ondas/brilho e barcos/iates onde o cenário tem água, aviões e cirros no céu, guarda-sóis e ambulantes nas praias.
+- **2026-12-05 · Claude:** Capítulo 3 · XP e DADOS da campanha 1 (`window.Progression`: XP por inimigo, chefe, pista e minigame; atributos valem — vida, dano e recarga de gás; a progressão é gravada também no save da campanha 1), inimigos mais fortes (`FORTE`, `FORTE_CHEFE`, `DANO_INIMIGO` em `jogo.js`), barra de chefe = cópia do `#bossHud` da campanha 1. Mapa: posições por região (`LUGAR` em `mapa-rpg.js`) e um desenho próprio por lugar.
+- **2026-12-05 · Claude:** Capítulo 3 · bicos, mistérios, cutscenes novas e shaders:
+  - novo `dist/ilheus/extras.js` (`window.IlheusExtras`, carrega depois de `cinema.js`): 9 BICOS (missões secundárias com moradores: buscar, juntar e entregar; prêmio XP + vida máxima), o mistério A ROTA DA LUZ (7 marcas de engrenagem com raio), o mistério O HOMEM DO PANAMÁ (5 cartas; personagem novo `c3n_panama`) e 6 cutscenes (`c3_x_rota_luz`, `c3_x_panama`, `c3_x_conselho`, `c3_x_bico_foto`, `c3_x_bico_jornal`), com 4 fundos pintados novos via `Roteiro.estender`;
+  - `jogo.js`: save ganhou `bicos`, `itens`, `marcas`, `cartas` (saves antigos continuam valendo); `falarBico`, `extraPerto`, `usarExtra`, `desenharExtras`; a pausa → MISSÕES lista bicos e mistérios; ganchos de teste `_save` e `_tocar`;
+  - `shader.js`: uniforms novos OPCIONAIS (`bloom`, `split`, `shTint`, `hiTint`, `grain`, `ca`, `lamps`) e `s.calor`; só o capítulo 3 manda valores (`shaderC3()` em `jogo.js`), C1 e C2 ficam iguais (tudo 0).
+- **2026-12-05 · Claude:** Capítulo 3 · consertos da vistoria: cabruca (79), torre (87), armazém e laboratório mais claros (`corDoLugar`); o Homem do Panamá some atrás do ônibus que passa (`window.__c3Onibus` em `decor.js`); a lupa da foto amplia enquanto anda; reflexo do céu no mar (`window.__c3Agua` → `s.agua` no `shader.js`) e poça de luz dos postes no chão à noite.
+- **28/11 · Claude:** **Roblox testado de verdade num servidor do Roblox (Open Cloud) e publicado.**
+  - **Ferramentas:** `roblox/ferramentas/nuvem.py` publica uma versão no lugar e roda um script Luau nela (Luau Execution).
+    A chave da API não fica no repositório. Os testes ficam em `roblox/teste/nuvem-*.lua`:
+    - `nuvem-jogo.lua`: título → JOGAR → história → lutas, com o tempo de cada método do canvas;
+    - `nuvem-cenas.lua`: todos os cenários, minigames da C1, os dois mapas e a campanha 2 (com `MODO = "fliperama"`,
+      os 11 jogos do fliperama).
+  - **Conversão** (`converter.mjs`): o alvo Luau do TSTL tira de dentro dos `if` o que vem antes de um `?.`. Agora sai em
+    Lua 5.3 e passa por um ajuste para Luau:
+    - `goto __continue` vira `continue`, levando o incremento do `for`;
+    - o lualib perde o `_G.pcall` e o `debug.getinfo`, que não existem no Roblox.
+  - **Mapa** (`mapa3d.js`): montar o mapa pixel a pixel passava de 70 s no Roblox e derrubava o script. Com
+    `DAROCA_ROBLOX`, `Mapa3D.abrir` mostra um quadro leve (`abrirSimples`): lista dos lugares, cadeados, motivo e
+    "ir". No navegador nada muda.
+  - **Lutas** (`game.js`, `fundoDaArena`): com a arena aberta, a câmera fica parada. O cenário de trás é desenhado uma
+    vez e depois copiado com `ctx.copiarTela`, que só existe no canvas do Roblox. No servidor, a luta na BAIXA caiu de
+    0,16 s para 0,01 s por quadro.
+  - **Canvas** (`canvas.lua`):
+    - retângulo opaco e `clearRect` usam `buffer.fill`/`buffer.copy`;
+    - a mistura translúcida guarda o último fundo e o resultado (pixel art repete cor), com imagem idêntica;
+    - `copiarTela` copia a tela inteira.
+  - **Página** (`desenhista.lua`): frases viram imagem guardada; a pele é colada por faixas.
+  - **Medido no servidor:**
+    - jogando na BAIXA ≈ 0,09 s por quadro;
+    - MÉDIA ≈ 0,30 s;
+    - o que sobra é a lógica de `art`/`game`/`hd-maps`, grandes demais para o código nativo do Roblox.
+- **28/11 · Claude:** **Roblox liso: a tela virou camadas na placa de vídeo.**
+  - **Por que travava:** no servidor do Roblox, o cenário levava 92 dos 108 ms de cada quadro (tudo desenhado pixel a
+    pixel em Luau).
+  - **`hd-maps.js` (`HdMaps.camadas`):**
+    - desenha o cenário HD num quadro 2×96 px mais largo que a tela (`LW` virou `let` durante esse desenho);
+    - céu (`sky`) e névoa (`haze`) vão para imagens próprias;
+    - os fundos que se repetem (`tile`, agora com o fator de parallax como 4º argumento) ficam só anotados;
+    - a luz da hora é aplicada no quadro do meio: multiplica pela cor ambiente e soma as luzes;
+    - se algo já foi desenhado no meio antes de um céu/névoa/tile (cenário com céu próprio), eles seguem no meio.
+  - **`game.js`:** com `DAROCA_CAMADAS` e um cenário que `HdMaps.camadas.pode(cena)`, o canvas do jogo não desenha o
+    cenário.
+    - Fica só o que se mexe, mais as placas e as pontes; à noite as pontes recebem a mesma luz (`frenteCamadas`).
+    - Publica `DAROCA_QUADRO_CAMADAS/CAMERA/TEMPO/TREMOR_X/Y` para o Roblox.
+  - **Roblox:**
+    - `runtime/camadas.lua` diz onde cada camada fica para a câmera atual;
+    - o cliente desenha o cenário numa rotina à parte, em fatias de 5 ms por quadro, e só troca as imagens quando o
+      desenho termina;
+    - a placa de vídeo desliza as camadas a cada quadro;
+    - a interface vira outra imagem, enviada só quando o que aparece muda (`desenhista` compara um resumo da página);
+    - F2 liga e desliga o modo em camadas.
+  - **Medido no servidor:** andando na BAIXA, 19 ms por quadro (antes 108 ms).
+  - **Ainda falta:**
+    - cenários da campanha 2, oficina/lanchonete/açude e baile continuam no desenho direto;
+    - a MÉDIA ainda pesa (acabamento dos personagens, ~130 ms por quadro), por isso as qualidades 1 a 7 do Roblox
+      usam a BAIXA;
+    - a luz direcional do sol (`dirLight`) não entra nas camadas.
+- **28/11 · Claude:** **Roblox: o aparelho do jogador não tem código nativo, então medi sem ele e cortei o que pesava.**
+  - **Medir como no aparelho:** o Roblox só compila `--!native` no servidor e no Studio
+    ([docs](https://create.roblox.com/docs/luau/native-code-gen)). `DAROCA_SEM_NATIVO=1` no `gerar_rbxlx.py` gera
+    uma versão de teste sem nativo, para medir no servidor como roda no aparelho.
+  - **Canvas da página viram camadas:**
+    - todo canvas visível da página (jogo, fundo da tela inicial, logo, telão dos minigames) vira uma imagem
+      própria no Roblox, enviada só quando o canvas muda (`P.versao`);
+    - `ctx.usarFonte(cv)`: a tela inicial mostra a roça 480×270 ampliada pela placa de vídeo;
+    - `ctx.camadaAbaixo(cv, sx, sy, sw, sh, dx, dy, somar)`: as cenas do roteiro passam o mundo (personagens) e os
+      efeitos parados (vinheta, noite, memória) como imagens embaixo do canvas, com o zoom feito pela placa de
+      vídeo (`DAROCA_QUADRO_ZOOM`).
+  - **Cenas de história:**
+    - `Cinematics` (`DAROCA_FUNDO_CAMADAS`) e `roteiro.js` (`DAROCA_FUNDO_MUNDO`) usam o cenário em camadas;
+    - a hora travada da cena vai junto (`DAROCA_QUADRO_HORA`).
+  - **Canvas mais rápido:**
+    - canvas de uma cor só pinta uma camada de cor inteira de uma vez (`P.uniforme`);
+    - mistura sobre pixel transparente vai direto (antes caía na `misturar` genérica, pixel a pixel);
+    - correção: modo de mistura sobre fundo transparente dá a cor do desenho, como no navegador.
+  - **Arena:** no Roblox entra em 0,08 s (`ARENA_FADE`), sem a mistura de 0,6 s.
+  - **Painel F3 no cliente:** quadros por segundo e milissegundos de cada parte.
+  - **Medido sem nativo, na BAIXA:**
+
+    | Parte | Antes | Agora |
+    | --- | --- | --- |
+    | Tela inicial | 85 ms | 25 ms |
+    | Abertura | 180 ms | 49 ms + cenário |
+    | Roça andando | 28 ms | 22 ms |
+    | Luta entrando | 312 ms | 40 ms |
+    | Campanha 2 | 86 ms | 15 ms |
+- **28/11 · Claude:** **Roblox no celular (iPhone): nada respondia ao toque.**
+  - **Causa 1 (desenhista):** estados capturados com as mesmas classes (inicio/jogar; jogo/diálogo/inventário;
+    pausa/dados/viagem/opções) empatavam e sempre ganhava o primeiro.
+    - O painel JOGAR (`menu-escolha`) abria no jogo, mas nunca aparecia na tela (no PC também).
+    - Agora o empate é decidido pelos elementos que aparecem num estado e não no outro (`desempatar`/`porChave`).
+  - **Causa 2:** o direcional e os botões de toque do jogo não estão na captura da interface.
+    - O cliente agora tem controles de toque próprios do Roblox, só no celular e só com o jogo rolando (jogo,
+      conversa, luta).
+    - O direcional aparece onde o polegar encosta; os botões são PULAR, PAPEL, PEIDÃO, DASH, FALAR, REEIS, BIVOLT e
+      CARRO, cada um a mesma tecla do PC.
+    - Toques nesses controles não vão para a página.
+    - O direcional/pulo padrão do Roblox foi desligado (`GuiService.TouchControlsEnabled`).
+  - **Teste local** (`toque.lua`): tocar JOGAR → NOVA AVENTURA começa o jogo, pular a história, pausar e continuar,
+    conversa aparece.
+- **28/11 · Claude:** **Roblox no iPhone, de novo: não dava para jogar e a tela inicial estava estranha.**
+  - **Estado da página** (`desenhista.estadoAtual`): agora cada estado capturado é escolhido pelos elementos que
+    aparecem só nele e estão na tela (somam) ou faltam (descontam); as classes só desempatam.
+    - Antes a pausa às vezes não aparecia, porque as classes do `#gameShell` variam.
+  - **Tela inicial:** o título em texto (`.wooden-title`, escondido por CSS no navegador) aparecia por cima do logo; no
+    Roblox ele fica `hidden`.
+    - O que a página desenha antes de um canvas pequeno (logo) vai para a imagem "de baixo" (`telaBaixo`,
+      `indiceBaixo`), embaixo dele.
+    - A flor "✿" da dica sai no Roblox (não está na fonte).
+  - **Toque:**
+    - o filtro dos controles nativos é geométrico; o "processado" do Roblox não é confiável no celular;
+    - a posição do toque usa o recuo completo (x e y) da `GuiService:GetGuiInset()`.
+  - **Sem memória de imagem:** o cliente volta a uma imagem só (`voltarParaImagemUnica`).
+  - **Diagnóstico:** botão "i" no canto de baixo à esquerda mostra o painel F3, com estado da tela e o alvo do último
+    toque.
+- **03/12 · Claude:** **Roblox Studio com IA:** `roblox/ESTUDIO-COM-IA.md` explica o plugin oficial
+  (Roblox/roblox-studio-agent-plugin) e traz um pedido pronto para uma sessão do Claude no PC do usuário testar e
+  corrigir pelo Studio.
+  - O servidor MCP do Studio só aceita IA no mesmo computador; a sessão na nuvem não alcança.
+  - Regra: Studio para testar e investigar; correções no repositório (o lugar é gerado a partir dele).
+- **03/12 · Claude:** **Golpes dos chefes da campanha 1 com a cara de cada um** (arquivo novo `dist/golpes-chefes.js`).
+  - **Tiros e colunas:** cada chefe tem o seu desenho, sempre do tamanho exato da área que machuca:
+    - Freddy: tijolo baiano e punho de concreto;
+    - Reeis: bala de plasma dourado e torre de ouro com coroa;
+    - Kaique: bolinha de papel confiscada;
+    - Igor: lanches;
+    - Arthur: tapa voador;
+    - Menezes: gêiser de esgoto;
+    - Marco: lápis gigante;
+    - Dedé: coluna de fumaça;
+    - Nikolas: punho de batata, cascata de catarro e mão do titã.
+  - **Punhos** (`heavyUppercut`, `potatoUppercut`): a área virou duas caixas (`Golpes.PUNHO`).
+    - O punho em cima é 22% mais largo; o braço embaixo tem a largura de antes, então no chão a dificuldade é a mesma.
+    - O desenho tem nós dos dedos, cantos arredondados e o pulso afinando até o braço.
+  - **Efeitos no corpo** (`GolpesChefes.atualiza/corpo`, chamados pelo `boss-fx.js`): carga, disparo e rastro do avanço
+    de cada chefe.
+    - Exemplos: poeira e chão rachando no Freddy; moedas e chamas douradas no Reeis; laser de mira no Kaique; barriga
+      ondulando no Igor; redemoinho e meia-lua do tapa no Arthur; rabisco de tinta no Marco; ondas do grito no Menezes;
+      brasa do cigarro e fumaça puxada no Dedé; estrelas e auréola no Nicolas; bolha de catarro no nariz do Nikolas.
+    - O laser do Kaique substitui a linha de mira genérica dele (`GolpesChefes.mira`); os outros mantêm a linha.
+  - **Dano, tempos e velocidades não mudaram.** Os chefes da Conquista (`e.conquista`, ChatGPT) não são tocados.
+  - O `game.js` marca `dono` e `golpe` nos tiros e perigos novos; o `nikolas-fx.js` expõe `geo` (corpo e boca).
+- **2026-12-03 · Claude:** **Fliperama com visual neon futurista em pixel** (`fliperama.js`, `fliperama.css`).
+  - Só mudou o desenho: regras, pontos, controles, save (`daroca-fliperama-v1`), online e modo TV continuam iguais.
+  - **Kit neon** no começo do arquivo: paleta `NE`, `neon(cor)` (acende uma cor), `alfa`, `chanfro` (cantos em degrau),
+    `luz` (miolo com halo), `lampadas` (letreiro), `cenaSynth` (céu, sol listrado, morros, cidade e grade em perspectiva,
+    com cache por opção), `lua` e `crt` (linhas de varredura e cantos escuros por cima de tudo).
+    - `txt`, `frame` e `button` foram trocados: as cores quentes antigas viram cores frias (`COR_TXT`), molduras e
+      botões ficaram chanfrados, com brilho. O quadro branco do QR code do modo TV continua branco.
+  - **Menu em 6 colunas** (`COLS`): os 11 jogos cabem sem o Igor ficar atrás do botão SAIR; cima e baixo pulam 6.
+  - **Cada jogo** ganhou um tema neon com a mesma geometria: minhoca na grade, pongue com rede ciano, caderno
+    holográfico, cabo de guerra no pôr do sol synthwave, chuva de chinelo na cidade de noite, galo que vira nascer do
+    sol no COCORICÓ!, memória com chip DR no verso, tiro ao alvo no açude de noite, pista neon, morro neon com gosma
+    roxa e a feira neon do Igor.
+  - Modo TV: os quadros dos jogadores saíram de cima do QR code. Ícone novo do Igor no menu.
+  - Testado: 60 quadros por segundo no celular deitado, sem erros no console. Cache do `sw.js`: `v4.5.4-neon1`.
+
+- **2026-12-04 · Claude: Impacto épico nos golpes dos chefes e vilões, e golpes que não parecem caixas.**
+  - **ChatGPT, atenção:** mexi pouco em `campanha2/efeitos-chefes.js` (arquivo seu). Criei `aura(...)` e `fiapos(...)`
+    e troquei só o desenho de `cantos` e do retângulo translúcido em `zona` e no aviso de área. Nada de lógica, área,
+    dano ou tempo mudou. Se for mexer nesse arquivo, mantenha as duas funções ou avise aqui.
+  - **`dist/impactos.js` (novo, só desenho):** `Impactos.bate(x, y, {tipo, forca, tema, largura})` com onda de choque,
+    rachadura no chão, estilhaços no tema de cada chefe (moeda do Reeis, tinta do Marco, esgoto do Menezes, farinha,
+    folha, vidro...), clarão, tremor e uma pausa curtíssima. `carga` desenha o golpe sendo preparado, `solta` a saída.
+    Tem limite de partículas e modo leve (`Graphics.isLite`). Com 15 impactos ao mesmo tempo gasta uns 4 ms; no Pixel 7
+    ficou em 59 quadros por segundo.
+  - **Ganchos no `game.js`:** `impactoPerigo(h)` quando um perigo cai no chão, `impactosConquista(e, f)` para as áreas e
+    marcas dos vilões da C2, impacto no jogador dentro de `hurt` e nos tiros que acabam no chão ou no ar. Quando o
+    jogador acerta o inimigo, ele só pisca, como antes. `Impactos.limpar()` roda no renascer.
+  - **Sem caixas:** as colunas e zonas que pareciam a hitbox pintada viraram formas orgânicas: gêiser de esgoto do
+    Menezes, chama de ouro do Reeis, lápis inclinados do Marco, nuvem de fumaça, cascata de gosma, mão de gosma com
+    dedos redondos, feixe astral ondulado, laser com pontas acesas, aviso com fiapos e brilho no chão. Helpers novos
+    em `golpes-chefes.js`: `jato(...)` e `aro(...)`.
+  - **Não mudou:** `Golpes.perigoCaixas`, dano, tempos, controles, saves e áudio. A dificuldade é a mesma.
+  - `fases.js` (luta reserva da C2) e o Roblox ficaram de fora; `impactos.js` ainda não está em
+    `roblox/ferramentas/scripts.txt`, e o jogo funciona sem ele.
+  - Versões: `impactos.js?v=2`, `golpes.js?v=6`, `golpes-chefes.js?v=4`, `game.js?v=impacto1`,
+    `campanha2/efeitos-chefes.js?v=aura1`. Cache do `sw.js`: `v4.5.5-impacto2`.
+
+- **2026-12-04 · Claude: Sala do TI com o Heyber, traje DA ROÇA GAMER e lápis roxos do Marco.**
+  - **Sala do TI** (`dist/sala-ti.js`, novo): porta "SALA DO TI" no corredor da escola (cena 1, x = 744, entre a
+    entrada e a sala do Almiro). Funciona como as salas dos professores. A porta entra em `WorldData.doors` do mesmo
+    jeito que as casas da favela.
+    - Dentro tem rack de servidor piscando, quadro com a rede do colégio, bancada com osciloscópio, ferro de solda,
+      placa e impressora 3D, roteador, drone, óculos de realidade virtual, ring light, letreiro neon e o PC gamer com
+      RGB, três monitores, teclado que acende e cadeira gamer.
+    - **Heyber** (`heyber` no `CampanhaPersonagens`): branco, forte, careca lisa e brilhando no estilo do Almiro,
+      camisa vinho, calça jeans escura e aparelho nos dentes. O desenhista ganhou a opção `braces` (aparelho) e o
+      cabelo `shiny` (careca em domo com brilho).
+    - **Desafio "Monte o PC gamer"** (atividade `ti` no `activities.js`, que repassa tudo para `SalaTI.desafio`):
+      cinco perguntas de escolha (processador, cooler, memória, placa de vídeo e fonte). Cada acerto encaixa a peça no
+      gabinete; no fim o PC liga com RGB.
+    - Prêmio: traje `gamer` no espelho (`DarocaLook.ganhar('gamer')`) e 200 de XP, uma vez. Save: `q.tiAceito`,
+      `q.tiFeito`, `q.tiPapo`.
+  - **`game.js`:** `salaExtra(id)` junta as casas da favela e a sala do TI nos mesmos ganchos (nome, conversa,
+    desenho, morador e saída). Se criar outra sala, exponha a mesma interface (`ehCasa`, `nome`, `nomeNpc`,
+    `morador`, `desenhar`, `falar`, `falante`, `saida`) e acrescente no `salaExtra`.
+  - **Traje DA ROÇA GAMER** (`art.js` e `visual.js`): headset com concha RGB e microfone, camisa de time preta com
+    faixas neon e controle no peito, calça com listra ciano, tênis branco com sola que acende e mochila preta. Cobre
+    chapéu, camisa e calça no espelho; o penteado continua aparecendo.
+  - **Lápis do Marco roxos:** lápis gigantes, lápis do chão, lápis na mão do Marco e os lápis amarelos do cenário dele.
+  - Versões: `sala-ti.js?v=2`, `art.js?v=gamer1`, `visual.js?v=gamer1`, `game.js?v=ti1`, `activities.js?v=ti1`,
+    `campanha2/personagens.js?v=aparelho1`, `golpes.js?v=7`, `golpes-chefes.js?v=5`, `hd-maps.js?v=lapis1`.
+    Cache do `sw.js`: `v4.5.6-ti2`.
+- **2026-12-04 · Claude:** **Salão do fliperama** (`fliperama.js`, `docs/FLIPERAMA.md`).
+  - O menu de cartões virou um salão em pixel: o P1 anda (o P2 vem atrás) entre 11 máquinas, uma por jogo, cada uma com
+    demonstração animada na tela (`DEMO`), letreiro (`CURTO`) e medalha na lateral. A ou cima entra no jogo com um mergulho
+    na tela; toque ou clique numa máquina leva até ela e o segundo toque abre.
+  - Estações no salão: SAÍDA, MODO TV (sofá e TV), máquina ONLINE, máquina de garra (enfeite) e LOJA (balcão com robô).
+    Personagens liberados na loja jogam nas máquinas; galinha no carpete foge de quem chega perto.
+  - As outras telas (regras, loja, online, TV) usam o salão escurecido de fundo. Regras, pontos, saves, online e TV iguais.
+  - Correção: o primeiro quadro podia ter tempo negativo (carimbo do quadro antes de `performance.now()`).
+  - `Fliperama.debug().salao` mostra posição, câmera e estações (usado nos testes). Versão `fliperama.js?v=salao1`,
+    cache `v4.5.6-salao1`.
+- **2026-12-04 · Claude:** **Os 11 jogos do fliperama reformulados, abertura, celular e Igor em pixel** (`fliperama.js`, `fliperama.css`,
+  `docs/FLIPERAMA.md`).
+  - Jogos: mecânicas novas em todos (combo, ondas, chefes, eventos, itens, setas, superpuxão etc.), com o kit `FX` de
+    impacto (faíscas, anéis, estrelas, tremor e clarão). Ids, saves (`daroca-fliperama-v1`), controles, online e TV iguais;
+    as medalhas foram ajustadas aos pontos novos. Detalhes na tabela de `docs/FLIPERAMA.md`.
+  - Correções de entrada: apertos de seta eram apagados antes do `update` do jogo (a minhoca não virava e o cursor da
+    memória não andava) e a tela de modo contava a mesma seta duas vezes.
+  - Abertura: ao entrar no fliperama, pixels neon cobrem a tela de cima para baixo com música e revelam o salão
+    (`abreVeu`, `fechaVeu`, `desenhaVeu`; sons novos `abertura`, `boom` e `zap`).
+  - Celular: rótulo do que cada botão faz (`TOQUE`), botão A+B no cabo de guerra, arrastar o dedo no pingue-pongue,
+    Quebra-Caderno e corrida, botões meio transparentes com o celular deitado. Testado no iPhone 13 emulado, deitado e em pé.
+  - Igor Comilão: a feira virou a cantina da escola da luta com o Igor (placas, balcões de inox, geladeira, relógio), cada
+    comida tem o seu desenho (`comidaPx`) e o Igor foi redesenhado pixel por pixel no visual da campanha, em camadas RLE
+    (`IGOR_PX`, paleta `IGOR_PAL`/`IGOR_BRAVO`), com cabeça encostada nos ombros, colete, crachá, barriga e braço que estica.
+  - Versão `fliperama.js?v=jogos1` e `fliperama.css?v=jogos1`, cache `v4.5.6-jogos1`.
+- **2026-12-04 · Claude:** **Conversa do Heyber sobre anime e PC gamer** (`sala-ti.js`).
+  - Apresentação, volta, fim do desafio e as 12 conversas depois do PC montado agora falam de anime (dublado ou legendado,
+    episódio de enchimento, vilão que chora no flashback, golpe que leva três episódios) e de PC gamer (RGB, water cooler,
+    placa de vídeo, 144 quadros, três monitores). Os animes citados são inventados para o jogo: Samurai do Cacau,
+    Mecha Jegue Zero e Shinobi do Sertão.
+  - Pôster novo na parede da sala, em pixel: SAMURAI DO CACAU (herói de faixa vermelha, espada e pôr do sol).
+  - Versão `sala-ti.js?v=anime1`, cache `v4.5.6-anime1`.
+- **2026-12-04 · Claude:** **Builds do Caio Murder Adventure 1, jogo de um amigo** (`.github/workflows/ipa-cma1.yml`, `.github/cma1-pc/`, `.github/cma1-android/`).
+  - Não mexe no Da Roça. O workflow baixa o repositório público `purcelld70-dev/O-reeis` (commit fixo, ou outro pelo
+    "Run workflow"), gera o IPA sem assinatura num Mac com o script do próprio repositório e o instalador e a versão
+    portátil (.exe) para Windows com o Electron de `.github/cma1-pc` (servidor local na porta 47923, outra que a do Da Roça).
+  - APK: usa o app Android que o próprio O-reeis já tem (`android/`: GameActivity, manifesto e ícone), dentro de um projeto
+    Gradle mínimo em `.github/cma1-android`. O workflow só tira `package` e `uses-sdk` do manifesto (o Gradle novo pega do
+    `build.gradle.kts`). Assinado com a chave de debug, como o APK do Da Roça.
+  - IPA no `macos-15-intel` (o `macos-15` e o `macos-14` ficaram presos na fila). O `scripts/verificar-ipa.py` do O-reeis
+    chamava `lipo -verify_arch arm64 <arquivo>`, que o lipo recusa (o arquivo vem antes); o workflow corrige só a cópia
+    do runner. Primeira pré-release completa: `cma1-b5` (IPA, APK, instalador e portátil).
+  - Publica tudo numa pré-release `cma1-b<número>`. O código de fora só roda em trabalhos sem permissão de escrita.
+- **2026-12-04 · Claude:** **Lista de piadas internas** (`docs/PIADAS-INTERNAS.md`).
+  - Todos os bordões, gritos, apelidos, histórias que se repetem, lendas do Reeis, piadas da campanha 2, memes, lojas paródia e lugares reais, com onde aparecem no código.
+  - É a base da função futura de explicar a referência de cada fala. Os itens marcados "a confirmar" precisam da explicação do dono antes de virar texto no jogo: não inventem a origem.
+- **2026-12-04 · Claude:** **Referências e créditos da turma** (guia em `docs/REFERENCIAS.md`).
+  - O botão **REFERÊNCIA** aparece no meio das falas (C1, C2, cutscenes e moradores). Ele aparece quando quem fala é dono de uma piada ou quando a fala cita uma piada. Ao tocar, abre a cutscene de como a piada nasceu.
+  - Os dados estão em `dist/referencias.json`: 42 piadas, todas com a origem contada pelo dono. Algumas estão em versão leve, porque os colegas também jogam.
+  - Os **créditos da turma** (`dist/creditos-turma.js`) passam por cada piada com a música original *Pra Sempre a Turma*. Eles entram depois dos créditos da C1 e da C2 e pelo botão na tela de fim.
+  - O dono é o **Menezes**. Os créditos dizem "um jogo de Menezes, o dono do jogo".
+  - `referencias.js` e `creditos-turma.js` são os **primeiros scripts** do `index.html`, para o ouvinte de teclado deles rodar antes dos outros. Não mudem essa ordem.
+  - Em `campanha2/jogo.js` entrou o acessor `Campanha2.fala()` (a fala da cutscene na tela). No fim da C2, `telaFim` agora espera os créditos da turma.
+  - Quem criar uma fala nova com bordão da turma não precisa fazer nada: o botão aparece sozinho, se a palavra estiver em `"palavras"`.
+
+- **2026-12-03 · Codex:** Na branch `chatgpt/carro-estacionado-acude`, corrigi o botão do carro nos cenários extras da Campanha 1. O carro fica estacionado no cenário e sua posição vai para o save. A entrada exige proximidade, e o coletável agora se chama Água com gás e tem uma garrafa azul em pixel art.
+
+- **2026-12-03 · Codex:** Na branch de teste `chatgpt/apk-teste-acude`, a pescaria do Seu Vagner ganhou arremesso com faixa de precisão, agitação da isca e uma disputa de barra para capturar o peixe. A missão conserva a meta de três peixes em cinco tentativas e a recompensa da campanha.
+
+- **2026-12-04 · Claude:** Trouxe para `claude/game-update-6g517u` o trabalho do Codex no Açude. Foram os commits `16fbdb8` (carro estacionado e Água com gás) e `e6469bd` (pescaria em três etapas).
+  - Ficou de fora o `a64f5ef`, que só serve para o APK de teste: ele troca o id do app e desliga a publicação no Releases.
+  - **Conflitos resolvidos:**
+    - em `game.js`, o carro estacionado entrou junto com as portas da Sala do TI (`SalaTI.portas`);
+    - o `frame()` agora usa `usesCampaign2Controls()`;
+    - as versões em `index.html` e `sw.js` mudaram para `game.js?v=pesca1`, `art.js?v=carro1`, `pescaria.js?v=vara1` e `lugares-c1.js?v=pesca1`.
+  - **Testado:**
+    - V longe do carro avisa que é preciso chegar perto;
+    - perto do carro, entra; V de novo estaciona;
+    - a posição do carro vai para o save;
+    - a garrafa de Água com gás aparece no Açude;
+    - a pescaria passa por arremesso, agitação e barra;
+    - nenhum erro no console.
+  - **Correção em `referencias.js` (`?v=ref2`):** a tela da cutscene só ganhava estilo quando o botão aparecia pela primeira vez. O link `?referencia=<id>` abria a cutscene escondida atrás da tela inicial. Agora `tocar()` monta o estilo antes.
+  - **Trailer 2:** `tools/trailer/captura-v2.js`, `musica_v2.py`, `montagem_v2.py` e `fotos_v2.py`, explicados em `tools/trailer/LEIA-ME.md`. A captura expõe `aberta` de `referencias.js` só na cópia filmada, via `page.route`, para ligar o modo automático das falas.
+  - **Trailer 2 pronto:** 78 s em 1920x1080 e em 1080x1920, mais 27 fotos de divulgação: 16 capturas, 6 posts quadrados, 3 stories, capa e miniatura do YouTube. Os vídeos e as fotos não vão para o repositório; para gerar de novo, siga `tools/trailer/LEIA-ME.md`. Cada referência entra no trailer no momento da piada, e os pontos de corte ficam na lista `REFS` de `montagem_v2.py`.
+- **2026-12-05 · Claude:** branch do capítulo 3 recebeu o PR 79 inteiro (fliperama novo, sala do TI com o Heyber, pescaria do Açude, referências, golpes dos chefes, Roblox); conflitos só em `index.html`, `sw.js` e aqui. E os golpes do Da Roça no capítulo 3 agora são CÓPIA do capítulo 1 (pedido da Andrea, vale pra todas as campanhas): papel com munição de 30 e mira, peidão com combo de 3 (Almirão) e mesmo raio/dano/recarga, dash de 0,2 s sem gás, pulo -365 com voo segurando o pulo, recarga de gás igual; os desenhos vêm do `CampaignVfx` e do `Golpes`. Progresso do C1 (`q.trained`, `q.almiro`, `q.miqueias`, `q.mota`, arma) lido do save dele.
+- **2026-12-05 · Codex:** Na branch de teste `chatgpt/apk-teste-acude`, o gato da Oficina do Lucas reage a um pulo próximo. Ele se arrepia, salta da prateleira e sai correndo para longe do jogador. O gato volta quando a oficina é carregada de novo.
+- **2026-12-05 · Claude:** Na branch `claude/project-thread-eavfa0`, reescrevi o final do capítulo 3 para ligar com o Da Roça Origens. O Patrão é o Augusto Dourado num robô, o pai volta vivo, Ilhéus vira campo de batalha e o Da Roça volta para 1989.
+  - Arquivos: `ilheus/cinema.js?v=4` (cutscenes `c3_x_sacrificio` e `c3_x_funeral`, fundos `rosto_robo`, `campo_destruido` e `tunel_tempo`, sons `coracao` e `sobrecarga`, efeito `continua` com `mem` configurável), `ilheus/lore.js?v=2` e `ilheus/jogo.js?v=12` (textos do fim e o gancho do ato final).
+  - O cache mudou para `daroca-offline-v4.7.0-ilheus17`.
+  - A campanha seguinte começa na Oficina do Pontal em 1989, logo depois da cutscene `c3_x_funeral`. O tópico do Origens (branch `claude/project-thread-1w557b`) encadeia ali.
+  - Nova cena no começo (`c3_x_nota`, fundo `caixa_fotos`): a caixa que a mãe escondia, com o recorte de jornal de 1988, a formatura, a patente e o crachá falso de eletricista por cima.
+  - **Gancho do ato final:** depois de `c3_x_sacrificio`, se existir `window.IlheusAtoFinal.iniciar({ tocar, fim, salvar, irPara, S })`, o jogo chama ele e para ali. Quem escreve o ato (Edilson no campo de batalha, Da Roça em 1989) toca `c3_x_funeral` no meio e chama `fim()` no fim. Sem o arquivo, o jogo toca `c3_x_funeral` e termina como antes.
+
+- **2026-12-05 · Claude (Origens):** Na branch `claude/project-thread-1w557b`, detalhei os 12 cenários do Da Roça Origens em `dist/origens/cenarios.js`. Os personagens e as fases jogáveis ainda não começaram, porque a Andrea pediu só os cenários por enquanto.
+  - Os cenários são: roça 1974 (111), universidade 1985 (112), oficina (90/99), Itabuna (91), ferro-velho (92), subestação (93), hospital (94), porto (95), fábrica (96), fazenda (97) e laboratório (98).
+  - Camadas novas: `FUNDO[id]` desenha o fundo distante, `POS[id]` acrescenta detalhes à camada do meio uma única vez e `ANI[id]` anima por cima a cada quadro. Faculdade, hospital, fábrica e laboratório foram refeitos em `buildFacul2`, `buildHosp2`, `buildFab2` e `buildLab2`.
+  - Os arquivos `origens/*.js` ainda não estão no index.html nem no sw.js. Eles entram junto com `campanhas.js`.
+
+- 2026-12-05 (Claude, thread Origens): shaders nos 12 cenários do Origens. Perfis em `OrigensCenarios.shader(id,t)` (dist/origens/cenarios.js); o motor usa `CFG.shader` se existir, senão `shaderC3()` (Ilhéus igual). `dist/shader.js` aceita `calorFixo` opcional (C1/C2 não usam). Só aparece no gráfico ALTA.
+- 2026-12-05 (Claude, thread Origens): elenco do Origens. `dist/origens/retoques.js` (entra depois de gente.js) desenha por cima de cada personagem o que identifica ele (óculos de solda, cata-vento, crachá, fita métrica, medalhas...). `dist/origens/perfis.js` tem personalidade e história de todos (window.OrigensPerfis). historia.js agora expõe `OrigensHistoria.SPEC`. Raimundo 1989 usa chapéu panamá (fedora branco). Ainda fora do index.html/sw.js.
+- 2026-12-05 (Claude, thread Origens): `dist/origens/missoes.js` (depois de historia.js): NPCs novos do Origens, campo `missao` de cada um, 5 bicos e a lista de ataques (OrigensMissoes.ATAQUES). No motor, `EXT3` agora usa `CFG.extras()` quando não é o Ilhéus (Ilhéus continua lendo IlheusExtras) e o painel só mostra os mistérios se houver MARCAS. A campanha do Origens deve passar `extras: () => window.OrigensMissoes`.
+- 2026-12-05 (Claude, thread Origens): `dist/origens/campanha.js` liga o Origens no motor (`window.IlheusMotor`): save próprio `daroca-origens-v1`, herói Edilson com a CHAVE, sem peido/dash, Paulinha no botão do OHHHH (cópia do REEEEIS do C1) liberada depois do Bombeiro. Só abre com `?origens` (ou dev, ou depois de zerar o Ilhéus). Ainda fora do index.html/sw.js e do menu. Pendente: a dica do motor ainda fala "O PAPEL RECARREGA" no Origens.
+- 2026-12-05 (Claude, thread Origens): lutas de chefe do Origens refeitas no estilo da campanha 1 (pedido da Andrea). `dist/origens/luta.js` (window.OrigensLuta): cada chefe tem 7 golpes próprios em 3 listas por barra (os combos entram nas barras finais); aviso com a mesma geometria do dano (arco pontilhado, faixa enchendo no chão, sombra do que cai, faixa "PULA!/FICA NO CHÃO!") e números 1, 2, 3 mostrando a ordem. `dist/origens/luta-arte.js` desenha tudo em pixel. No motor (`dist/ilheus/jogo.js`), só com `CFG.luta` (Ilhéus intocado): `lutaNova` sincroniza o chefe, `foraDaLuta` troca a parede da arena por faixas no chão; saiu delas, contagem de 2,5 s; longe 220 px ou fim da contagem, a luta recomeça do zero. Ainda fora do index.html/sw.js (entram junto com o resto do Origens).
+- 2026-12-07 (Claude, thread Origens): cada chefe do Origens ganhou 5 golpes herdados da campanha 1 (leque do bossFan, minas, anel do inkSlam, lâmina rente ao chão, mergulho no bueiro, lanças do céu, chuva de objetos, capangas), com a arte de cada vilão: 12 golpes por chefe (`OrigensLuta.C1` e `HERDADOS`). O Origens entrou no index.html e no sw.js (CACHE `daroca-offline-v4.7.0-origens1`): o botão "ORIGENS" aparece no bloco do Capítulo 3 só no modo desenvolvedor, com `?origens` ou depois de zerar o Ilhéus. `pc.yml` ganhou a opção `dev` (liga `DAROCA_DEV` e publica a release com `-dev`).

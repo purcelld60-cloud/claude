@@ -129,7 +129,7 @@
     ferir: (n, de) => ferir(n, de),
     entrarArena: () => { const f = fase; S.flags.cp = { cena: cenaId, x: f.F.checkpoint }; salvar(); tocarDeslocado(f.F.intro, f.chefe.x, f.chefe.tipo, () => lutaC1(f)); },
     vencer: () => { const f = fase, slug = f.slug;
-      if (f.F.final) { ganharXP(1200, 'c2-chefe-jorge'); tocarDeslocado(f.F.derrota, f.chefe.x, f.chefe.tipo, () => tocar('c2_creditos', () => { S.flags.venceu_jorge = 1; S.flags.zerou = 1; delete S.flags.cp; fase = null; passo('zerou'); salvar(); telaFim(); })); return; }
+      if (f.F.final) { ganharXP(1200, 'c2-chefe-jorge'); tocarDeslocado(f.F.derrota, f.chefe.x, f.chefe.tipo, () => tocar('c2_creditos', () => { S.flags.venceu_jorge = 1; S.flags.zerou = 1; delete S.flags.cp; fase = null; passo('zerou'); salvar(); if (!window.CreditosTurma?.abrir?.({ origem: 'c2', depois: telaFim })) telaFim(); })); return; }
       ganharXP(600, 'c2-chefe-' + slug); tocarDeslocado(f.F.derrota, f.chefe.x, f.chefe.tipo, () => { window.CampanhaTaxi?.vencer?.(slug); S.flags['venceu_' + slug] = 1; delete S.flags.cp; fase = null; passo(APOS_VITORIA[slug]); salvar('JOGO SALVO'); }); }
   };
   function ferir(n, de) {
@@ -583,7 +583,7 @@
     b.addEventListener('click', (e) => { e.preventDefault(); painel(); }); lista.appendChild(b);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', botaoMenu); else botaoMenu();
-  window.Campanha2 = Object.freeze({ emLuta: () => emLuta, ganharXP: (n, id, x, y) => ganharXP(n, id, x, y), aviso: (txt) => aviso(txt), liberada, abrir, fechar, painel, aberto: () => aberto, estado: () => ({ passo: S?.passo, cena: cenaId, x: Math.round(P.x), y: Math.round(P.y), perto: perto?.rotulo || null, cutscene: cut?.id || null, luta: fase?.emArena?.() ? fase.slug : null, chave: D()?.key || window.CampanhaCenarios?.lista?.find?.((d) => d.id === cenaId)?.key || null, flags: { ...(S?.flags || {}) } }),
+  window.Campanha2 = Object.freeze({ fala: () => { if (!cut) return null; try { const b = RT()?.beat?.(cut.s); return b && b.text ? { nome: b.speaker, texto: b.text } : null; } catch (e) { return null; } }, emLuta: () => emLuta, ganharXP: (n, id, x, y) => ganharXP(n, id, x, y), aviso: (txt) => aviso(txt), liberada, abrir, fechar, painel, aberto: () => aberto, estado: () => ({ passo: S?.passo, cena: cenaId, x: Math.round(P.x), y: Math.round(P.y), perto: perto?.rotulo || null, cutscene: cut?.id || null, luta: fase?.emArena?.() ? fase.slug : null, chave: D()?.key || window.CampanhaCenarios?.lista?.find?.((d) => d.id === cenaId)?.key || null, flags: { ...(S?.flags || {}) } }),
     // testes
     _ir: (id, x) => irPara(id, x), _fase: () => fase && { slug: fase.slug, chefe: { st: fase.chefe.st, hp: fase.chefe.hp, fase: fase.chefe.fase, x: Math.round(fase.chefe.x) }, arena: fase.emArena(), inimigos: fase.inimigos().length }, _hp: (n) => { P.hp = n; }, _bater: (n) => { const f = fase; if (f?.chefe) f.chefe.onDano(n, 'teste'); }, _pos: (x, y) => { P.x = x; P.y = y; P.vy = 0; P.ground = true; }, _fps: () => fpsMedio, _passo: (id) => passo(id), _usar: usar, _pular: pularCut });
 })();

@@ -1,0 +1,214 @@
+{
+ "id": "c3_resgate",
+ "titulo": "Final · O resgate",
+ "balao": true,
+ "trilha": "final",
+ "cenas": [
+  {
+   "titulo": "A CACAUZILLA",
+   "cenario": "fazenda",
+   "hora": 9,
+   "duracao": 4,
+   "camera": {
+    "de": {
+     "x": 4950,
+     "y": 420,
+     "zoom": 1.6
+    },
+    "para": {
+     "x": 4950,
+     "y": 420,
+     "zoom": 1.8
+    },
+    "tempo": 4
+   },
+   "atores": [
+    {
+     "quem": "daroca",
+     "x": 4800,
+     "olhando": 1
+    },
+    {
+     "quem": "c3_coronel",
+     "x": 5000,
+     "olhando": -1,
+     "anim": "ajoelhado+suor",
+     "escala": 1.4
+    }
+   ],
+   "efeitos": [
+    {
+     "tipo": "tremer",
+     "forca": 3,
+     "t": 0.2,
+     "dur": 1.2
+    }
+   ],
+   "sons": [
+    {
+     "som": "impacto",
+     "t": 0.2
+    }
+   ],
+   "falas": [
+    {
+     "quem": "c3_coronel",
+     "texto": "Meu chocolate... minha máquina... meu bigode tá cheio de cacau..."
+    },
+    {
+     "quem": "daroca",
+     "texto": "Acabou, Coronel. A chave da jaula.",
+     "emocao": "taunted"
+    }
+   ]
+  },
+  {
+   "titulo": "O RESGATE",
+   "cenario": "fazenda",
+   "hora": 9.2,
+   "camera": {
+    "de": {
+     "x": 5200,
+     "y": 420,
+     "zoom": 2
+    },
+    "para": {
+     "x": 5200,
+     "y": 420,
+     "zoom": 2.3
+    },
+    "tempo": 7
+   },
+   "atores": [
+    {
+     "quem": "daroca",
+     "x": 5140,
+     "olhando": 1,
+     "emocao": "friend",
+     "camada": 1
+    },
+    {
+     "quem": "c3_edilson",
+     "x": 5250,
+     "olhando": -1,
+     "emocao": "friend"
+    }
+   ],
+   "efeitos": [
+    {
+     "tipo": "coracoes",
+     "t": 1
+    }
+   ],
+   "sons": [
+    {
+     "som": "abraco",
+     "t": 0.6
+    }
+   ],
+   "falas": [
+    {
+     "quem": "c3_edilson",
+     "texto": "Olha só você... Eu te dei aquele carro pra você ir longe. Não sabia que você ia vir tão longe por mim.",
+     "emocao": "friend"
+    },
+    {
+     "quem": "daroca",
+     "texto": "O senhor me deu o carro. Eu só vim devolver a carona.",
+     "emocao": "friend"
+    },
+    {
+     "quem": "c3_edilson",
+     "texto": "...Mas quem dirige na volta sou eu."
+    },
+    {
+     "quem": "daroca",
+     "texto": "Nem pensar, pai."
+    }
+   ]
+  },
+  {
+   "titulo": "O RESGATE",
+   "cenario": "fazenda",
+   "hora": 9.4,
+   "camera": {
+    "de": {
+     "x": 4980,
+     "y": 420,
+     "zoom": 1.5
+    },
+    "para": {
+     "x": 5020,
+     "y": 420,
+     "zoom": 1.6
+    },
+    "tempo": 8
+   },
+   "atores": [
+    {
+     "quem": "daroca",
+     "x": 5100,
+     "olhando": -1
+    },
+    {
+     "quem": "c3_edilson",
+     "x": 5180,
+     "olhando": -1
+    },
+    {
+     "quem": "c3_taina",
+     "x": 4860,
+     "ate": 4960,
+     "tempo": [
+      0.2,
+      1.6
+     ],
+     "anim": "correndo"
+    },
+    {
+     "quem": "c3_netinho",
+     "x": 4780,
+     "ate": 4900,
+     "tempo": [
+      0.4,
+      1.8
+     ],
+     "anim": "correndo"
+    },
+    {
+     "quem": "c3_zeze",
+     "x": 4700,
+     "ate": 4830,
+     "tempo": [
+      0.6,
+      2.2
+     ],
+     "anim": "andando"
+    }
+   ],
+   "efeitos": [
+    "confete"
+   ],
+   "falas": [
+    {
+     "quem": "c3_taina",
+     "texto": "A fazenda é nossa de novo! A colheita volta a ser de quem trabalha nela!",
+     "emocao": "friend"
+    },
+    {
+     "quem": "c3_netinho",
+     "texto": "E a minha rede? Ainda inteira? Ufa."
+    },
+    {
+     "quem": "c3_zeze",
+     "texto": "Agora todo mundo pra orla: acarajé por minha conta!",
+     "emocao": "friend"
+    },
+    {
+     "quem": "c3_edilson",
+     "texto": "Dona Zezé, a senhora é uma santa. Bota pimenta no meu também."
+    }
+   ]
+  }
+ ]
+}

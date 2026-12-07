@@ -1,0 +1,291 @@
+{
+ "id": "c3_abertura",
+ "titulo": "Capítulo 3 · Abertura",
+ "balao": true,
+ "trilha": "flashback",
+ "cenas": [
+  {
+   "titulo": "ITABUNA · A ROÇA",
+   "cenario": "roca",
+   "hora": 17.6,
+   "camera": {
+    "de": {
+     "x": 560,
+     "y": 420,
+     "zoom": 1.5
+    },
+    "para": {
+     "x": 640,
+     "y": 420,
+     "zoom": 1.7
+    },
+    "tempo": 7
+   },
+   "atores": [
+    {
+     "quem": "daroca",
+     "x": 560,
+     "olhando": 1,
+     "emocao": "friend"
+    },
+    {
+     "quem": "reeis",
+     "x": 640,
+     "olhando": -1,
+     "anim": "pulando"
+    },
+    {
+     "quem": "jorge",
+     "x": 720,
+     "olhando": -1
+    }
+   ],
+   "falas": [
+    {
+     "quem": "reeis",
+     "texto": "O trio de volta na roça! OOO REEEIS!",
+     "emocao": "friend"
+    },
+    {
+     "quem": "jorge",
+     "texto": "Cadê o carro a gás? Queria mostrar pro Fred como ele voa."
+    },
+    {
+     "quem": "daroca",
+     "texto": "Ficou com meu pai. Ele foi pra Ilhéus mostrar o motor numa feira de inventores. Disse que voltava pro jantar."
+    },
+    {
+     "quem": "reeis",
+     "texto": "Teu pai é careca, de bigodinho e óculos, e mesmo assim é o cara mais estiloso de Itabuna."
+    }
+   ]
+  },
+  {
+   "titulo": "ITABUNA · A ROÇA",
+   "fundo": {
+    "nome": "celular",
+    "quem": "PAI",
+    "foto": "c3_edilson",
+    "estado": "chamando"
+   },
+   "duracao": 3.2,
+   "trilha": "tensao",
+   "camera": {
+    "de": {
+     "x": 480,
+     "y": 300,
+     "zoom": 1
+    },
+    "para": {
+     "x": 480,
+     "y": 300,
+     "zoom": 1.12
+    },
+    "tempo": 3.2
+   },
+   "sons": [
+    {
+     "som": "vibrar",
+     "t": 0
+    },
+    {
+     "som": "toque",
+     "t": 0.2
+    },
+    {
+     "som": "vibrar",
+     "t": 1.4
+    }
+   ]
+  },
+  {
+   "titulo": "UMA LIGAÇÃO",
+   "fundo": {
+    "nome": "celular",
+    "quem": "PAI",
+    "foto": "c3_edilson",
+    "estado": "video",
+    "eu": "daroca",
+    "emocao": "shock"
+   },
+   "camera": {
+    "de": {
+     "x": 480,
+     "y": 300,
+     "zoom": 1.08
+    },
+    "para": {
+     "x": 480,
+     "y": 300,
+     "zoom": 1.15
+    },
+    "tempo": 10
+   },
+   "falas": [
+    {
+     "quem": "c3_edilson",
+     "texto": "Filho? Filho, tá me ouvindo? O sinal aqui... tá ruim..."
+    },
+    {
+     "quem": "daroca",
+     "texto": "Pai? Que barulho é esse?"
+    },
+    {
+     "quem": "c3_edilson",
+     "texto": "Uns homens de chapéu de palha... o tal do CORONEL CACAU... ele quer o motor do carro!",
+     "emocao": "shock"
+    },
+    {
+     "quem": "c3_edilson",
+     "texto": "Ele quer ligar o motor numa máquina gigante de chocolate... Não deixa ele... chhhh..."
+    },
+    {
+     "quem": "narrador",
+     "texto": "*A LIGAÇÃO CAIU*"
+    }
+   ],
+   "sons": [
+    {
+     "som": "desliga",
+     "t": 6
+    }
+   ]
+  },
+  {
+   "titulo": "ITABUNA · A ROÇA",
+   "cenario": "roca",
+   "hora": 17.8,
+   "camera": {
+    "de": {
+     "x": 600,
+     "y": 410,
+     "zoom": 2.2
+    },
+    "para": {
+     "x": 600,
+     "y": 410,
+     "zoom": 2.5
+    },
+    "tempo": 4
+   },
+   "atores": [
+    {
+     "quem": "daroca",
+     "x": 600,
+     "olhando": 1,
+     "anim": "treme+exclama"
+    }
+   ],
+   "efeitos": [
+    {
+     "tipo": "zoom_soco",
+     "t": 0.1,
+     "forca": 0.3
+    },
+    {
+     "tipo": "vinheta"
+    }
+   ],
+   "falas": [
+    {
+     "quem": "daroca",
+     "texto": "PAI?! PAI!",
+     "emocao": "shock"
+    }
+   ]
+  },
+  {
+   "titulo": "ITABUNA · A ROÇA",
+   "cenario": "roca",
+   "hora": 17.9,
+   "trilha": "conquista",
+   "camera": {
+    "de": {
+     "x": 640,
+     "y": 420,
+     "zoom": 1.6
+    },
+    "para": {
+     "x": 660,
+     "y": 420,
+     "zoom": 1.75
+    },
+    "tempo": 8
+   },
+   "atores": [
+    {
+     "quem": "daroca",
+     "x": 580,
+     "olhando": 1,
+     "emocao": "taunted"
+    },
+    {
+     "quem": "reeis",
+     "x": 660,
+     "olhando": -1
+    },
+    {
+     "quem": "jorge",
+     "x": 740,
+     "olhando": -1
+    }
+   ],
+   "falas": [
+    {
+     "quem": "jorge",
+     "texto": "Ilhéus fica a meia hora daqui. O último ônibus sai em vinte minutos."
+    },
+    {
+     "quem": "reeis",
+     "texto": "Então bora! O trio vai junto!",
+     "emocao": "friend"
+    },
+    {
+     "quem": "daroca",
+     "texto": "Não. Se o Coronel vir três chegando, ele esconde meu pai. Eu vou sozinho... e volto com ele."
+    },
+    {
+     "quem": "jorge",
+     "texto": "...Tá bom. Mas liga pra gente. E não deixa ninguém te chamar de forasteiro, que lá é tudo baiano igual a gente."
+    },
+    {
+     "quem": "daroca",
+     "texto": "Ele me deu o carro a gás. Agora sou eu que vou dar uma carona pra ele. De volta pra casa.",
+     "emocao": "taunted"
+    }
+   ]
+  },
+  {
+   "fundo": "preto",
+   "camera": {
+    "de": {
+     "x": 480,
+     "y": 270,
+     "zoom": 1
+    },
+    "para": {
+     "x": 480,
+     "y": 270,
+     "zoom": 1.15
+    },
+    "tempo": 5
+   },
+   "duracao": 4.6,
+   "efeitos": [
+    {
+     "tipo": "cartao",
+     "texto": "CAPÍTULO 3 · ILHÉUS",
+     "sub": "O RESGATE DO SEU EDILSON",
+     "t": 0.3,
+     "dur": 4.2
+    }
+   ],
+   "sons": [
+    {
+     "som": "sino",
+     "t": 0.3
+    }
+   ]
+  }
+ ]
+}

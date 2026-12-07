@@ -1,0 +1,59 @@
+{
+ "id": "c3_derrota_caranguejo",
+ "titulo": "Derrota · Caranguejo-Rei",
+ "balao": true,
+ "trilha": "ilheus",
+ "cenas": [
+  {
+   "titulo": "A PRAIA DO REI",
+   "cenario": "orla",
+   "hora": 11,
+   "camera": {
+    "de": {
+     "x": 2900,
+     "y": 420,
+     "zoom": 1.8
+    },
+    "para": {
+     "x": 2900,
+     "y": 420,
+     "zoom": 2
+    },
+    "tempo": 6
+   },
+   "atores": [
+    {
+     "quem": "daroca",
+     "x": 2820,
+     "olhando": 1,
+     "emocao": "taunted"
+    },
+    {
+     "quem": "c3_caranguejo_rei",
+     "x": 2990,
+     "olhando": -1,
+     "anim": "suor"
+    }
+   ],
+   "falas": [
+    {
+     "quem": "c3_caranguejo_rei",
+     "texto": "Tá bom, tá bom! A areia é de todo mundo! Clac..."
+    },
+    {
+     "quem": "c3_caranguejo_rei",
+     "texto": "Os homens do Coronel passaram com um careca de óculos amarrado. Foram pro Centro, pela orla, depois da Catedral."
+    },
+    {
+     "quem": "daroca",
+     "texto": "Valeu, majestade. E arruma um emprego melhor que esse.",
+     "emocao": "friend"
+    },
+    {
+     "quem": "c3_caranguejo_rei",
+     "texto": "...Sorveteiro na praia? Eu tenho as pinças certas pra isso."
+    }
+   ]
+  }
+ ]
+}
