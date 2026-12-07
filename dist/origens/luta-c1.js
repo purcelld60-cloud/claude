@@ -26,12 +26,14 @@
     dourado1: { kit: 'reeisBoss', vida: .8, dano: .8, hora: 14.5, efeito: 'dourado', cor: '#ffd24a',
       nome: 'Dourado-1 · O robô do colega rico', lugar: 'Feira de Ciências · 1985' }
   };
+  const DEFS = {}; // desenho e golpes de cada vilão (o Dourado-1 aqui; os outros em origens/arenas-c1-*.js)
   const GAS = ['#3a3a3a', '#8a8a86', '#c8c4bc', '#ffd27a']; // o jato da jetpack: fumaça cinza com brasa
-  let skin = null, aoFim = null, entrando = false, chefe = null, X = null;
+  let skin = null, def = null, aoFim = null, entrando = false, chefe = null, X = null;
 
   function iniciar(o = {}, fim) {
     const k = KIT[o.slug]; if (!k || skin || !window.Game?.startSandboxBoss) return false;
-    skin = { ...k, slug: o.slug, look: o.visual?.look || LOOK_FACUL, gasPaleta: GAS, kinds, golpe, aviso: (kd) => AVISO[kd] || null }; aoFim = fim; chefe = null; arenaT0 = performance.now();
+    def = DEFS[o.slug] || DEFS.dourado1;
+    skin = { ...k, slug: o.slug, look: o.visual?.look || LOOK_FACUL, gasPaleta: def.gas || GAS, kinds, golpe, aviso: (kd) => def.aviso?.[kd] || null }; aoFim = fim; chefe = null; arenaT0 = performance.now();
     try { dispatchEvent(new CustomEvent('controls-capture', { detail: { active: false } })); } catch (e) {}
     let ok = false; entrando = true;
     try { ok = !!window.Game.startSandboxBoss(k.kit); } catch (e) { ok = false; console.warn('[origens-c1]', e); } finally { entrando = false; }
@@ -72,13 +74,14 @@
     dash: 'INVESTIDA A VAPOR! USE O TURBO', royalCrossfire: 'VAPOR DA VÁLVULA', royalSeal: 'CURTO-CIRCUITO'
   };
   let forcado = null; // só para testes (gravação das prévias)
-  function kinds(fase, e) { chefe = e; return forcado ? [forcado] : KINDS[clamp(fase, 1, 3)]; }
+  function kinds(fase, e) { chefe = e; const K = def?.kinds || KINDS; return forcado ? [forcado] : K[clamp(fase, 1, 3)] || K[1]; }
   // onde fica a boca do canhão de rebites (o braço da frente mira no alvo)
   const OMBRO = [26, -110];
   function mira(e) { const face = (e.targetX ?? e.x + 1) >= e.x ? 1 : -1, sx = e.x + face * OMBRO[0], sy = e.y + OMBRO[1];
     const a = Math.atan2((e.targetY ?? FLOOR - 30) - sy, Math.abs((e.targetX ?? e.x + 200) - sx)); return { face, a: clamp(a, -.9, 1.35), sx, sy }; }
   function ponta(e) { const m = mira(e), L = 54; return { x: m.sx + m.face * Math.cos(m.a) * L, y: m.sy + Math.sin(m.a) * L, face: m.face, a: m.a }; }
-  function golpe(e, A) {
+  function golpe(e, A) { chefe = e; if (def && def.golpe !== golpeDourado) { if (e.kind === 'dash') return false; try { return !!def.golpe(e, A, U); } catch (x) { console.warn('[origens-c1]', x); return false; } } return golpeDourado(e, A); }
+  function golpeDourado(e, A) {
     chefe = e; const fase = e.phase || 1, b = A.arena?.bounds || [e.x - 430, e.x + 430];
     if (e.kind === 'dash') return false; // a investida é a do Reeis, igualzinha (só o desenho muda)
     const fim = (dur) => { e.state = 'firing'; e.stateTimer = dur; };
@@ -148,7 +151,8 @@
     placa(xc - 7, -42 - lift, 14, 30, C2); R(xc - 2, -40 - lift, 4, 26, P2[3]); R(xc - 2, -40 - lift, 1, 26, ACO[4]); R(xc - 6, -28 - lift, 12, 2, P2[1]); // canela com pistão
     placa(xc - 13, -12 - lift, 28, 10, P2, { riv: !escuro }); R(xc + 11, -8 - lift, 5, 6, P2[1]); // pé chato de ferro
   }
-  function desenharChefe(ctx, x, y, o = {}) {
+  function desenharChefe(ctx, x, y, o = {}) { if (def && def.chefe !== chefeDourado) { c = ctx; return (def.chefe || chefeGenerico)(ctx, x, y, o, U); } return chefeDourado(ctx, x, y, o); }
+  function chefeDourado(ctx, x, y, o = {}) {
     c = ctx; const e = chefe, t = +o.frame || 0, face = o.facing < 0 ? -1 : 1, fase = e?.phase || 1, est = e?.state || (o.attack ? 'windup' : 'idle'), kind = e?.kind || '';
     const prep = est === 'windup', atira = est === 'firing', corre = est === 'dashing' || !!o.dash, troca = est === 'phaseChange';
     const anda = corre || o.moving ? Math.sin(t * (corre ? 18 : 8)) : 0, bob = Math.round(Math.sin(t * 2.6) * 1.2) + (prep ? 2 : 0);
@@ -269,6 +273,15 @@
     if (GC?.TIROS && !GC.TIROS.dourado) GC.TIROS.dourado = { enemyBullet: (s, t) => { if (X) { c = X; TIRO.enemyBullet(s, t); } } };
     if (GC?.PONTA) GC.PONTA.dourado = [74, 96];
     if (GC?.EFEITO && !GC.EFEITO.dourado) GC.EFEITO.dourado = EFEITO;
+    for (const [slug, d] of Object.entries(DEFS)) { if (d === DEFS.dourado1 || d.__reg) continue; d.__reg = true; const ef = KIT[slug].efeito;
+      if (GC?.TIROS && d.tiro) GC.TIROS[ef] = { enemyBullet: (s2, t) => { if (X) { c = X; c.imageSmoothingEnabled = false; d.tiro(s2, t, U); } } };
+      if (GC?.PONTA) GC.PONTA[ef] = d.ponta || [40, 60];
+      if (GC?.EFEITO) GC.EFEITO[ef] = efeitoCom(d.faisca || [KIT[slug].cor, '#ffffff'], d.fumo || '#b8b4ac');
+      if (I?.TEMAS) I.TEMAS[ef] = d.tema || { cor: KIT[slug].cor, clara: '#ffffff', escura: '#1a1410', pecas: ['faisca', 'pedra', 'faisca'] };
+      for (const [nome, f] of Object.entries(d.chao || {})) if (G?.CHAO_ESTILO) G.CHAO_ESTILO[nome] = (h, chao, t, alt, lite) => { if (X) { c = X; if (h.__tz == null) h.__tz = t; f(h, chao, t, alt, lite, clamp((t - h.__tz) / .12, 0, 1), U); } };
+      for (const [nome, f] of Object.entries(d.crista || {})) if (G?.CRISTA) G.CRISTA[nome] = (h, cx, dir, chao, t) => { if (X) { c = X; f(h, cx, dir, chao, t, U); } };
+      for (const [nome, f] of Object.entries(d.pilar || {})) if (GC?.PILAR) { GC.PILAR[nome] = (h, b, t, idade) => { if (X) { c = X; f(h, b, t, idade, U); } }; if (GC.COR_AVISO) GC.COR_AVISO[nome] = d.corAviso || KIT[slug].cor; }
+      for (const [nome, pal] of Object.entries(d.cores || {})) if (G?.COR && !G.COR[nome]) G.COR[nome] = pal; }
     if (I?.TEMAS && !I.TEMAS.dourado) I.TEMAS.dourado = { cor: '#ffd24a', clara: '#fff6c0', escura: '#3a2a0a', pecas: ['faisca', 'pedra', 'faisca'] };
   }
   // efeitos no corpo do robô (golpes-chefes.js chama: carga, veCarga, solta, vePos, rastro)
@@ -281,6 +294,31 @@
     rastro(m, e, g, dt, L, face) { const d = e.dashDir || face; m.ac = (m.ac || 0) + dt * (L ? 10 : 30); while (m.ac >= 1) { m.ac--; pega(m, Math.random() < .5 ? { tipo: 'brasa', x: e.x - d * 10 + (Math.random() - .5) * 30, y: FLOOR - 3, vx: -d * (40 + Math.random() * 80), vy: -40 - Math.random() * 80, g: 500, vida: .4, chao: 1 } : { tipo: 'fumo', x: e.x - d * 44, y: e.y - 120, vx: -d * 60, vy: -20, s: 4, vida: .6, cor: '#b8b4ac' }); } }
   };
 
+  function efeitoCom([c1, c2], fumo) { // os mesmos efeitos do corpo, nas cores de cada vilão
+    return {
+      carga(m, e, g, k, dt, face, L) { m.ac = (m.ac || 0) + dt * (L ? 8 : 24); while (m.ac >= 1) { m.ac--; const an = Math.random() * TAU, r = 28 + Math.random() * 20, x = g.mao.x + Math.cos(an) * r, y = g.mao.y + Math.sin(an) * r * .7; pega(m, { tipo: 'estrela', x, y, vx: (g.mao.x - x) * 2.4, vy: (g.mao.y - y) * 2.4, vida: .4, cor: Math.random() < .5 ? c1 : c2 }); } },
+      veCarga(e, g, k, t, face, L, camada) { if (camada !== 'frente' || !X) return; c = X; const r = 3 + Math.round(k * 6); c.globalAlpha = .25 + .3 * Math.abs(Math.sin(t * 18)); R(g.mao.x - r - 3, g.mao.y - r - 3, (r + 3) * 2, (r + 3) * 2, c1); c.globalAlpha = 1; brilhoQ(g.mao.x, g.mao.y, r, c2); },
+      solta(m, e, g, face, L) { for (let i = 0; i < (L ? 2 : 5); i++) pega(m, { tipo: 'brasa', x: g.mao.x, y: g.mao.y, vx: face * (60 + Math.random() * 140), vy: -60 - Math.random() * 120, g: 520, vida: .6, chao: 1 }); for (let i = 0; i < (L ? 1 : 3); i++) pega(m, { tipo: 'fumo', x: g.mao.x - face * 8, y: g.mao.y - 4, vx: -face * 20, vy: -30, s: 3, vida: .7, cor: fumo }); },
+      vePos(e, g, k, t, face) { if (!X || k > .6) return; c = X; brilhoQ(g.mao.x + face * 6, g.mao.y, Math.round(9 * (1 - k)) + 2, c1); R(g.mao.x + face * 6 - 2, g.mao.y - 2, 4, 4, '#ffffff'); },
+      rastro(m, e, g, dt, L, face) { const d = e.dashDir || face; m.ac = (m.ac || 0) + dt * (L ? 10 : 28); while (m.ac >= 1) { m.ac--; pega(m, Math.random() < .5 ? { tipo: 'brasa', x: e.x - d * 10 + (Math.random() - .5) * 30, y: FLOOR - 3, vx: -d * (40 + Math.random() * 80), vy: -40 - Math.random() * 80, g: 500, vida: .4, chao: 1 } : { tipo: 'fumo', x: e.x - d * 30, y: e.y - g.alto * .6, vx: -d * 60, vy: -20, s: 4, vida: .6, cor: fumo }); } }
+    };
+  }
+  // ======================================================================
+  // CHEFE GENÉRICO: o desenho de cada máquina (origens/gente.js) no tamanho da luta, com carga, investida e troca de fase
+  // ======================================================================
+  function chefeGenerico(ctx, x, y, o = {}) {
+    c = ctx; const e = chefe, t = +o.frame || 0, fz = e?.phase || 1, est = e?.state || '', prep = est === 'windup', atira = est === 'firing', corre = est === 'dashing' || !!o.dash, troca = est === 'phaseChange', face = o.facing < 0 ? -1 : 1, sc = def.escala || 1.3, cor = KIT[skin.slug].cor;
+    const P2 = def.ponta || [40, 60], mx = Math.round(x + face * P2[0]), my = Math.round(y - P2[1]);
+    if (corre) { c.save(); for (let i = 1; i <= 3; i++) { c.globalAlpha = .22 - i * .05; try { window.Art.drawCharacter(ctx, def.arte, x - (e?.dashDir || face) * i * 18, y, { ...o, scale: sc, moving: true, hit: false, attack: false }); } catch (x2) {} } c.restore(); }
+    c.save(); try { window.Art.drawCharacter(ctx, def.arte, x, y + (prep ? Math.round(Math.sin(t * 30)) : 0), { ...o, scale: sc, moving: o.moving || corre, attack: prep || atira || !!o.attack, attackProgress: prep ? .25 : atira ? .9 : o.attackProgress, fumaca: fz >= 3 || corre, nucleo: fz - 1, emotion: fz >= 3 ? 'angry' : o.emotion }); } catch (x2) {} c.restore();
+    c.save(); c.imageSmoothingEnabled = false;
+    if (prep) { const k = clamp(1 - (e?.stateTimer || 0) / (e?.windupDuration || 1), 0, 1), r = 3 + Math.round(k * 6); c.globalAlpha = .45 + .4 * Math.sin(t * 30); brilhoQ(mx, my, r + 3, cor); brilhoQ(mx, my, r, '#ffffff'); c.globalAlpha = 1; }
+    if (atira && (Number(o.attackProgress) || 0) < .5) { brilhoQ(mx + face * 4, my, 8, cor); brilhoQ(mx + face * 4, my, 4, '#ffffff'); }
+    if (fz >= 2 && Q(t, 10) % 4 === 0) { const sx = x + (hsh(Q(t, 10)) - .5) * 40, sy = y - (def.alto || 120) * (.3 + hsh(Q(t, 10) + 3) * .5); brilhoQ(sx, sy, 3, '#bff6ff'); R(sx - 1, sy - 1, 2, 2, '#ffffff'); }
+    if (troca) for (let i = 0; i < 8; i++) { const an = i / 8 * TAU + t * 3; brilhoQ(x + Math.cos(an) * 56, y - (def.alto || 120) * .55 + Math.sin(an) * 60, 2, i % 2 ? cor : '#ffffff'); }
+    c.restore();
+  }
+
   // ======================================================================
   // ARENA: Salão da Feira de Ciências da Universidade do Cacau, 1985
   // ======================================================================
@@ -288,8 +326,14 @@
   const PLAT = [[-350, 384, 155], [-155, 320, 150], [35, 256, 150], [225, 320, 145]]; // as mesmas plataformas da arena do Reeis (world.js)
   const PUBLICO = Array.from({ length: 64 }, (_, i) => ({ fila: i % 4, x: Math.floor(i / 4) * 64 + (i % 4) * 16 + hsh(i) * 10, pele: ['#f0c8a0', '#c68a5e', '#8a5a3a', '#5a3a22', '#e0b088'][(hsh(i * 3) * 5) | 0], roupa: ['#c83a2a', '#3a6ab8', '#e8c020', '#5a9a4a', '#f2efe6', '#8a4ab8', '#e87a2a'][(hsh(i * 7) * 7) | 0], cabelo: ['#16100c', '#3a2414', '#6a4a2a', '#c8a050', '#1a1a1a'][(hsh(i * 11) * 5) | 0], fala: hsh(i * 13) }));
   function fase() { return chefe?.phase || 1; }
+  function plataformas() { return window.WorldData?.arenaPlatforms?.[skin?.kit] || PLAT; }
+  function limites() { return window.WorldData?.arenaBounds?.[skin?.kit] || [-430, 430]; }
   function desenharFundo(ctx, camera, time, arena) {
     if (!skin) return false; X = ctx; c = ctx; registrar();
+    if (def && def.fundo !== fundoDourado) { const home = arena?.homeX ?? (camera + W / 2); c.save(); c.imageSmoothingEnabled = false; try { def.fundo(U, camera, time, home, fase(), arena); } finally { c.restore(); } return true; }
+    return fundoDourado(ctx, camera, time, arena);
+  }
+  function fundoDourado(ctx, camera, time, arena) {
     const t = time, home = arena?.homeX ?? (camera + W / 2), fz = fase(), pnc = fz >= 2;
     c.save(); c.imageSmoothingEnabled = false;
     // PAREDE (paralaxe .3): verde-água institucional com faixa de azulejo, janelões com persiana e luz da tarde
@@ -328,7 +372,7 @@
     // FIM DA ARENA: corda de isolamento com pedestais dourados nas bordas
     for (const bx of [home - 430, home + 430]) { const x = Math.round(bx - camera); R(x - 4, FLOOR - 58, 8, 58, INK); R(x - 3, FLOOR - 57, 6, 56, OURO[2]); R(x - 3, FLOOR - 57, 2, 56, OURO[3]); R(x - 7, FLOOR - 62, 14, 6, INK); R(x - 6, FLOOR - 61, 12, 4, OURO[3]); R(x - 8, FLOOR - 4, 16, 4, INK); }
     // PLATAFORMAS: praticáveis de palco com saia de pano e lâmpadas de ribalta
-    for (const [px0, py, pw] of PLAT) { const x = Math.round(home + px0 - camera); if (x > W + 10 || x + pw < -10) continue;
+    for (const [px0, py, pw] of plataformas()) { const x = Math.round(home + px0 - camera); if (x > W + 10 || x + pw < -10) continue;
       for (const lx of [8, pw - 16]) { R(x + lx, py, 8, FLOOR - py, INK); R(x + lx + 1, py, 6, FLOOR - py, ACO[1]); for (let y = py + 30; y < FLOOR - 8; y += 18) linha(x + lx + 1, y, x + lx + 7, y + 12, ACO[2], 1); } // cavaletes de ferro
       R(x - 2, py - 2, pw + 4, 10, INK); R(x, py, pw, 6, '#8a5a2a'); R(x, py, pw, 2, '#c8904a'); for (let k = 12; k < pw; k += 28) R(x + k, py + 1, 1, 5, '#5a3a1a'); // tampo
       R(x, py + 8, pw, 22, '#7a1a14'); for (let k = 0; k < pw; k += 8) { R(x + k, py + 8, 4, 22, '#9a2a1e'); R(x + k, py + 28, 6, 3, '#e8c020'); } // saia de veludo com franja
@@ -360,6 +404,10 @@
       if (pnc) { R(jx - 14, y - 58 + b, 4, 14, pele); R(jx + 10, y - 58 + b, 4, 14, pele); } else { R(jx + 8, y - 26, 12, 14, INK); R(jx + 9, y - 25, 10, 12, '#fff6dc'); texto(String([9, 10, 8][i]), jx + 14, y - 22, 1, '#c83a2a'); } } }
   // FRENTE: confete caindo e o tripé da TV Santa Cruz no canto (sem tampar a luta)
   function frente(ctx, camera, time, arena) {
+    if (!skin) return; if (def && def.frente !== frenteDourado) { c = ctx; X = ctx; if (def.frente) { c.save(); c.imageSmoothingEnabled = false; try { def.frente(U, camera, time, arena?.homeX ?? (camera + W / 2), fase(), arena); } finally { c.restore(); } } return; }
+    frenteDourado(ctx, camera, time, arena);
+  }
+  function frenteDourado(ctx, camera, time, arena) {
     if (!skin) return; c = ctx; const t = time, fz = fase(); c.save(); c.imageSmoothingEnabled = false;
     for (let i = 0; i < 26; i++) { const k = (t * (.08 + hsh(i) * .06) + hsh(i * 3)) % 1, x = Math.round(((hsh(i * 7) * W * 1.4 - camera * 1.15) % (W + 40) + W + 40) % (W + 40) - 20), y = Math.round(k * (FLOOR + 20)) - 10, f = Q(t + i, 6) % 2; R(x, y, f ? 4 : 2, f ? 2 : 4, ['#e8c020', '#c83a2a', '#3a6ab8', '#f2efe6', '#5a9a4a'][i % 5]); }
     const tx = Math.round(30 - ((camera - ((arena?.homeX ?? camera + W / 2) - W / 2)) * 1.2)); if (tx > -120 && tx < W) { R(tx, H - 80, 4, 80, '#2a2a2a'); linha(tx + 2, H - 80, tx - 30, H, '#2a2a2a', 3); linha(tx + 2, H - 80, tx + 34, H, '#2a2a2a', 3); R(tx - 26, H - 108, 52, 28, INK); R(tx - 24, H - 106, 48, 24, '#5a5e66'); R(tx + 22, H - 100, 14, 12, INK); R(tx + 24, H - 98, 10, 8, '#2a2a30'); R(tx - 22, H - 104, 22, 4, '#c83a2a'); R(tx - 20, H - 96, 3, 3, Q(t, 2) % 2 ? '#ff3a2a' : '#5a1a10'); texto('TV', tx - 6, H - 92, 1, '#f2efe6'); }
@@ -381,6 +429,17 @@
     if (Math.random() < dt * 40 && particles.length < 120) particles.push({ x: bx + (Math.random() - .5) * 6, y: by + 4, vx: (Math.random() - .5) * 50, vy: 120 + Math.random() * 60, life: .42, max: .48, color: ['#8a8a8a', '#a8a8a4', '#6a6a6a', '#c8c4bc'][(Math.random() * 4) | 0], size: Math.random() < .5 ? 6 : 4 });
     if (Math.random() < dt * 22 && particles.length < 120) particles.push({ x: bx + (Math.random() - .5) * 3, y: by + 2, vx: (Math.random() - .5) * 30, vy: 170 + Math.random() * 50, life: .18, max: .48, color: ['#ffe08a', '#ff9a2a', '#e8502a'][(Math.random() * 3) | 0], size: 3 }); }
 
-  window.OrigensC1 = Object.freeze({ get skin() { return skin; }, tem: (slug) => !!KIT[slug], iniciar, kinds, golpe, aviso: (k) => AVISO[k] || null,
+  DEFS.dourado1 = { kinds: KINDS, aviso: AVISO, golpe: golpeDourado, chefe: chefeDourado, fundo: fundoDourado, frente: frenteDourado };
+  // kit de desenho e golpes para os outros vilões (origens/arenas-c1-*.js)
+  const U = {
+    W, H, FLOOR, TAU, clamp, hsh, Q, INK, OURO, CREME, ACO, COBRE,
+    get c() { return c; }, R, placa, linha, raio, brilhoQ, texto, sanfona, giro4,
+    get chefe() { return chefe; }, get fase() { return fase(); }, plataformas, limites,
+    alfa(a, f) { const g = c.globalAlpha; c.globalAlpha = g * a; try { f(); } finally { c.globalAlpha = g; } },
+    mao(e, d) { const P2 = (d || def)?.ponta || [40, 60], face = (e.targetX ?? e.x + 1) >= e.x ? 1 : -1; return { x: e.x + face * P2[0], y: e.y - P2[1], face }; },
+    fim(e, dur) { e.state = 'firing'; e.stateTimer = dur; return true; }
+  };
+  function registrarChefe(slug, kit, d) { if (KIT[slug] && slug === 'dourado1') return false; KIT[slug] = kit; DEFS[slug] = d; return true; }
+  window.OrigensC1 = Object.freeze({ get skin() { return skin; }, tem: (slug) => !!KIT[slug], iniciar, kinds, golpe, aviso: (k) => def?.aviso?.[k] || AVISO[k] || null, registrarChefe, U, desenhaPlataformas: true,
     desenharChefe, desenharFundo, frente, tiro, fumaca, KIT, _teste: { mira, ponta, forcar: (k) => { forcado = k || null; }, get chefe() { return chefe; } } });
 })();
