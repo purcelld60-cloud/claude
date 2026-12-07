@@ -312,7 +312,8 @@
     if (!f.cb) f.cb = LU.criar(f.slug, B.x, B.base, FLOOR, f.A[0], f.A[1], { alto: B.alto, larg: B.larg, windup: DIF().windup || 1, recovery: DIF().recovery || 1 });
     const k = f.cb; if (k.fase !== B.barra + 1) LU.trocar(k, B.barra + 1);
     if (B.stun > 0) { B.stun -= dt; B.st = 'recupera'; return; }
-    LU.atualizar(k, dt, P, (n, x) => ferir(n, x), (ev) => { if (ev === 'cai') { tremor = Math.max(tremor, 4); sfx('impacto'); } else sfx(ev === 'golpe' ? 'whoosh' : 'tambor'); });
+    LU.atualizar(k, dt, P, (n, x) => ferir(n, x), (ev) => { if (ev === 'cai') { tremor = Math.max(tremor, 4); sfx('impacto'); } else sfx(ev === 'golpe' ? 'whoosh' : 'tambor'); }, (n) => invocar(f, CAPANGAS(f), n));
+    B.oculto = k.oculto ? 1 : 0;
     B.x = k.x; B.y = k.y; B.dir = k.estado === 'firing' || k.estado === 'windup' ? k.dir : (P.x > B.x ? 1 : -1);
     B.st = { windup: 'prepara', firing: 'golpe', recover: 'recupera', phaseChange: 'troca' }[k.estado] || 'anda'; B.tt = Math.max(0, k.dur - k.tempo); }
   // o cenário é a arena: saiu da faixa, contagem; longe demais ou contagem no fim, a luta recomeça

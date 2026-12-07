@@ -141,17 +141,58 @@
       a.faixa('feixe', a.b, a.edge, 90, 10, 2.3, .4)]]
   };
 
+  /* ---------- golpes herdados da campanha 1 ----------
+     Os mesmos desenhos de luta dos chefes do Terreiro (game.js: bossFan, mines, inkSlam, sketchLine, sewerDive,
+     skyLances, doodleRain, summon), refeitos com a arte de cada vilão do Origens. */
+  const C1 = {
+    // leque do bossFan: 3, 5 e 7 tiros mirando onde o herói estava
+    leque: (art, rx = 9, ry = 9) => (a) => { const n = [3, 5, 7][a.f.fase - 1] || 7, y0 = a.f.piso - a.bh, ang = Math.atan2((a.f.piso - 34) - y0, a.x - a.b);
+      return Array.from({ length: n }, (_, i) => { const an = ang + (i - (n - 1) / 2) * .16; let L = 760; const yF = y0 + Math.sin(an) * L; if (yF > a.f.piso - 8) L = Math.max(60, (a.f.piso - 8 - y0) / Math.max(.05, Math.sin(an)));
+        const x1 = a.b + Math.cos(an) * L, y1 = y0 + Math.sin(an) * L; return a.mov(art, a.b, a.bh, x1, a.f.piso - y1, L / 430, { rx, ry, atraso: (i % 2) * .06, dano: 12 }); }); },
+    // minas: três áreas em volta do alvo, as das pontas um pouco depois
+    minas: (zona, alto = 70) => (a) => { const passo = a.f.fase >= 3 ? 115 : 140, w = a.f.fase >= 3 ? 126 : 106; return [-1, 0, 1].map((k) => a.area(zona, a.alvo(k * passo), w, alto, Math.abs(k) * .22, .45)); },
+    // anel do inkSlam: onda no chão para os dois lados e uma área onde o herói estava
+    anel: (cor, zona) => (a) => [...[-1, 1].map((s2) => a.mov('ondaChao', a.b, 12, clamp(a.b + s2 * 900, a.l, a.r), 12, 1.1, { rx: 18, ry: 12, cor })), ...(zona ? [a.area(zona, a.x, 110, 90, .5, .4)] : [])],
+    // lâmina rente ao chão do sketchLine (na última barra vem outra pelas costas)
+    lamina: (art, rx, ry, op = {}) => (a) => [a.mov(art, a.b + a.d * 24, ry, a.edge, ry, .7, { rx, ry, ...op }), ...(a.f.fase >= 3 ? [a.mov(art, a.d > 0 ? a.l : a.r, ry, a.d > 0 ? a.r : a.l, ry, .8, { rx, ry, atraso: .55, ...op })] : [])],
+    // mergulho no bueiro do Menezes: some, o chão marca e ele sai embaixo de onde o herói estava
+    mergulho: (zona) => (a) => [a.mov('some', a.b, 0, a.x, 0, .7, { oculto: 1, dano: 0, rx: 1, ry: 1 }), a.area(zona, a.x, 120, 130, .7, .45)],
+    // lanças do céu do Nicolas: faixas alternadas, primeiro as ímpares e depois as pares
+    lancas: (zona) => (a) => { const n = 6, w = (a.r - a.l) / n; return Array.from({ length: n }, (_, i) => a.area(zona, a.l + (i + .5) * w, w - 14, 280, i % 2 ? .85 : 0, .35)); },
+    // chuva do doodleRain: 6 a 8 coisas caindo espalhadas em volta do alvo
+    chuva: (art, rx, ry) => (a) => { const n = 5 + a.f.fase; return Array.from({ length: n }, (_, i) => a.cai(art, a.alvo((i - (n - 1) / 2) * 82), (i % 2) * .2 + Math.floor(i / 2) * .08, .55, rx, ry)); },
+    // invocar capangas: chama ajuda dos lados da arena e solta um leque junto
+    capangas: (art, n = 2) => (a) => [{ art: 'invoca', x0: a.b, x1: a.b, y0: a.f.piso, y1: a.f.piso, rx: 1, ry: 1, dur: .5, atraso: 0, dano: 0, oculto: 0, invoca: n, semAviso: 1 }, ...C1.leque(art)(a).map((o) => ({ ...o, atraso: o.atraso + .5 }))]
+  };
+  // por chefe: [nome, golpe herdado] na ordem em que entram (X1..X5)
+  const HERDADOS = {
+    dourado1: [['LEQUE DE PARAFUSOS!', C1.leque('parafuso')], ['MINAS DE BICARBONATO!', C1.minas('vulcao', 110)], ['ONDA DA ESTEIRA!', C1.anel('#ffd24a', 'faisca')], ['CHUVA DE TROFÉUS!', C1.chuva('trofeu', 14, 18)], ['CHAMOU OS ROBÔS DA FEIRA!', C1.capangas('parafuso')]],
+    bombeiro: [['LEQUE DE ÓLEO!', C1.leque('gotaOleo', 9, 11)], ['FOCOS DE INCÊNDIO!', C1.minas('fogo', 110)], ['MANGUEIRA NO CHÃO!', C1.lamina('jato', 22, 12)], ['CHUVA DE ÓLEO!', C1.chuva('gotaOleo', 9, 11)], ['CORREDOR DE FOGO!', C1.lancas('fogo')]],
+    sucatao: [['LEQUE DE LATAS!', C1.leque('lata', 12, 11)], ['ENTERROU NA SUCATA!', C1.mergulho('prensa')], ['TERREMOTO DE FERRO!', C1.anel('#e8a050', 'prensa')], ['CHUVA DE SUCATA!', C1.chuva('sucata', 15, 14)], ['CHAMOU A GANGUE DO FERRO-VELHO!', C1.capangas('lata')]],
+    torre: [['LEQUE DE FAÍSCAS!', C1.leque('bolaRaio', 10, 10)], ['MINAS ELÉTRICAS!', C1.minas('choque', 60)], ['RAIOS EM FILEIRA!', C1.lancas('raio')], ['CHUVA DE ISOLADORES!', C1.chuva('isolador', 11, 14)], ['ONDA DE CHOQUE!', C1.anel('#7ad8ff', 'choque')]],
+    doutor: [['LEQUE DE BISTURIS!', C1.leque('bisturi', 16, 6)], ['POÇAS DE ÁCIDO!', C1.minas('acido', 40)], ['MACA RENTE AO CHÃO!', C1.lamina('maca', 34, 16)], ['RAIO-X EM FILEIRA!', C1.lancas('laserCir')], ['CHUVA DE SORO!', C1.chuva('soro', 9, 14)]],
+    chumbo: [['LEQUE DE BALAS!', C1.leque('bala', 10, 5)], ['CAMPO MINADO!', C1.minas('explosao', 100)], ['SOLDADOS, AVANÇAR!', C1.capangas('bala', 3)], ['BOMBARDEIO NO CHÃO!', C1.anel('#d8b040', 'explosao')], ['SUMIU NA FUMAÇA!', C1.mergulho('explosao')]],
+    braco: [['LEQUE DE REBITES!', C1.leque('rebite', 7, 7)], ['PONTOS DE SOLDA!', C1.minas('solda', 250)], ['SERRA NO TRILHO!', C1.lamina('serra', 18, 18, { gira: 1 })], ['LINHA DE SOLDA!', C1.lancas('solda')], ['CHUVA DE PARAFUSOS!', C1.chuva('rebite', 8, 8)]],
+    vassourao: [['LEQUE DE ESPOROS!', C1.leque('esporo', 10, 10)], ['MINAS DE RAIZ!', C1.minas('raiz', 90)], ['ENTERROU NA LAVOURA!', C1.mergulho('raiz')], ['VASSOURA RENTE AO CHÃO!', C1.lamina('vassoura', 34, 12)], ['CHAMOU OS MOSQUITOS DE FERRO!', C1.capangas('esporo')]],
+    p0: [['LEQUE DO NÚCLEO!', C1.leque('faisca', 9, 9)], ['SUMIU NA FALHA!', C1.mergulho('falha')], ['FALHAS EM FILEIRA!', C1.lancas('falha')], ['CHUVA DE CARTÕES!', C1.chuva('cartao', 12, 8)], ['ONDA DE MEMÓRIA!', C1.anel('#fff0a0', 'falha')]],
+    exo: [['LEQUE DE OURO!', C1.leque('barraOuro', 14, 8)], ['MINAS DE OURO DERRETIDO!', C1.minas('ouro', 46)], ['FILEIRAS DE FOGO!', C1.lancas('fogo')], ['TERREMOTO DO EXO!', C1.anel('#ffc84a', 'explosao')], ['A FIRMA MANDOU REFORÇO!', C1.capangas('barraOuro', 3)]]
+  };
+  for (const [slug, lista] of Object.entries(HERDADOS)) lista.forEach(([nome, fn], i) => { G[slug + '_c1_' + i] = [nome, fn]; });
+  // 12 golpes por chefe: os 7 próprios (a..g) e os 5 herdados (X1..X5)
+  const listas12 = (slug, n, a, b, c, d, e, f, g) => { const X = [0, 1, 2, 3, 4].map((i) => slug + '_c1_' + i);
+    return n === 2 ? [[a, X[0], b, e, X[1], c], [d, X[4], g, X[2], f, c, X[3], e, X[0], b, X[1], a]]
+      : [[a, X[0], b, e, X[1]], [c, X[2], f, a, X[3], e, b, X[0]], [d, X[4], g, X[2], f, c, X[3], e, X[1], b, X[0], a]]; };
   const CHEFES = {
-    dourado1: { cor: '#ffd24a', fases: listas(2, 'parafusos', 'molaSoco', 'trofeus', 'curto', 'deslizar', 'vulcao', 'olhoLaser') },
-    bombeiro: { cor: '#ff6a3a', fases: listas(2, 'jato', 'mangueira', 'escada', 'incendio', 'sirene', 'espuma', 'machado') },
-    sucatao: { cor: '#e8a050', fases: listas(3, 'pneu', 'ima', 'prensa', 'avalanche', 'pisao', 'guincho', 'ferroVelho') },
-    torre: { cor: '#7ad8ff', fixo: 1, fases: listas(3, 'raio', 'isolador', 'cabo', 'tempestade', 'bolaRaio', 'transformador', 'apagao') },
-    doutor: { cor: '#6affc0', fases: listas(2, 'bisturi', 'seringa', 'frascos', 'cirurgia', 'maca', 'choque', 'soro') },
-    chumbo: { cor: '#d8b040', fases: listas(2, 'rajada', 'granada', 'morteiro', 'bombardeio', 'baioneta', 'jipe', 'medalha') },
-    braco: { cor: '#ffc040', fixo: 1, fases: listas(3, 'solda', 'rebite', 'caixa', 'esteira', 'garra', 'hidraulica', 'serra') },
-    vassourao: { cor: '#c080ff', fases: listas(3, 'esporos', 'enxame', 'raizes', 'praga', 'vassourada', 'chuvaRoxa', 'casulo') },
-    p0: { cor: '#fff0a0', fases: listas(3, 'eco', 'faiscas', 'holograma', 'falha', 'salto', 'cartoes', 'sobrecarga') },
-    exo: { cor: '#ffc84a', fases: listas(3, 'canhao', 'misseis', 'punhoFoguete', 'ouro', 'jatoExo', 'barras', 'socio') }
+    dourado1: { cor: '#ffd24a', fases: listas12('dourado1', 2, 'parafusos', 'molaSoco', 'trofeus', 'curto', 'deslizar', 'vulcao', 'olhoLaser') },
+    bombeiro: { cor: '#ff6a3a', fases: listas12('bombeiro', 2, 'jato', 'mangueira', 'escada', 'incendio', 'sirene', 'espuma', 'machado') },
+    sucatao: { cor: '#e8a050', fases: listas12('sucatao', 3, 'pneu', 'ima', 'prensa', 'avalanche', 'pisao', 'guincho', 'ferroVelho') },
+    torre: { cor: '#7ad8ff', fixo: 1, fases: listas12('torre', 3, 'raio', 'isolador', 'cabo', 'tempestade', 'bolaRaio', 'transformador', 'apagao') },
+    doutor: { cor: '#6affc0', fases: listas12('doutor', 2, 'bisturi', 'seringa', 'frascos', 'cirurgia', 'maca', 'choque', 'soro') },
+    chumbo: { cor: '#d8b040', fases: listas12('chumbo', 2, 'rajada', 'granada', 'morteiro', 'bombardeio', 'baioneta', 'jipe', 'medalha') },
+    braco: { cor: '#ffc040', fixo: 1, fases: listas12('braco', 3, 'solda', 'rebite', 'caixa', 'esteira', 'garra', 'hidraulica', 'serra') },
+    vassourao: { cor: '#c080ff', fases: listas12('vassourao', 3, 'esporos', 'enxame', 'raizes', 'praga', 'vassourada', 'chuvaRoxa', 'casulo') },
+    p0: { cor: '#fff0a0', fases: listas12('p0', 3, 'eco', 'faiscas', 'holograma', 'falha', 'salto', 'cartoes', 'sobrecarga') },
+    exo: { cor: '#ffc84a', fases: listas12('exo', 3, 'canhao', 'misseis', 'punhoFoguete', 'ouro', 'jatoExo', 'barras', 'socio') }
   };
 
   function criar(slug, x, y, piso, l, r, op = {}) {
@@ -174,7 +215,7 @@
   }
   function trocar(f, fase) {
     f.fase = fase; f.indice = 0; f.estado = 'phaseChange'; f.tempo = 0; f.dur = 1.3;
-    f.objetos = []; f.marcas = []; f.restos = []; f.golpe = ''; f.nome = ''; f.y = f.base; f.pxAntes = f.pyAntes = null;
+    f.oculto = false; f.objetos = []; f.marcas = []; f.restos = []; f.golpe = ''; f.nome = ''; f.y = f.base; f.pxAntes = f.pyAntes = null;
   }
   function ponto(o, t) {
     t = clamp(t, 0, 1);
@@ -202,7 +243,7 @@
     return false;
   }
   function impacto(f, o, pos) { if (f.marcas.length >= 10) f.marcas.shift(); f.marcas.push({ art: o.art, x: pos.x, y: o.area ? o.y0 + o.ry : pos.y, idade: 0, area: !!o.area, w: o.rx * 2 }); }
-  function atualizar(f, dt, p, ferir, som) {
+  function atualizar(f, dt, p, ferir, som, invocar) {
     const xA = f.pxAntes ?? p.x, yA = f.pyAntes ?? p.y; f.pxAntes = p.x; f.pyAntes = p.y;
     f.idade += dt; f.tempo += dt;
     for (let i = f.marcas.length - 1; i >= 0; i--) if ((f.marcas[i].idade += dt) > .35) f.marcas.splice(i, 1);
@@ -224,14 +265,16 @@
       if (!o.começou) { o.começou = 1; if (o.area) som?.('area', f, o); }
       const pos = ponto(o, u);
       if (o.corpo) { f.x = pos.x; f.y = pos.y + o.corpo; }
-      if (!o.acertou && contato(o, pos, f.tempo, dt, p, xA, yA)) { o.acertou = true; impacto(f, o, pos); ferir(o.dano, pos.x); }
-      if (u >= 1) { o.fim = true; if (o.area) f.restos.push({ o, idade: 0 }); if (!o.acertou) impacto(f, o, pos); if (o.cai || o.area || o.salto) som?.('cai', f, o); }
+      if (o.oculto) { f.x = pos.x; f.oculto = u < 1; }
+      if (o.invoca && !o.chamou) { o.chamou = 1; invocar?.(o.invoca); }
+      if (o.dano > 0 && !o.acertou && contato(o, pos, f.tempo, dt, p, xA, yA)) { o.acertou = true; impacto(f, o, pos); ferir(o.dano, pos.x); }
+      if (u >= 1) { o.fim = true; if (o.area) f.restos.push({ o, idade: 0 }); if (!o.acertou && o.dano > 0) impacto(f, o, pos); if (o.cai || o.area || o.salto) som?.('cai', f, o); }
     }
     if (f.tempo < f.dur) return;
-    f.estado = 'recover'; f.tempo = 0; f.objetos = []; f.y = f.base;
+    f.estado = 'recover'; f.tempo = 0; f.objetos = []; f.y = f.base; f.oculto = false;
     f.dur = Math.max(.5, [1.15, 1, .9][f.fase - 1] * f.recuperacao);
     const lado = f.x >= p.x ? 1 : -1; f.destino = clamp(p.x + lado * 230, f.l + 60, f.r - 60);
   }
   const tem = (slug) => !!CHEFES[slug];
-  window.OrigensLuta = Object.freeze({ CHEFES, G, tem, criar, preparar, trocar, atualizar, ponto, palco });
+  window.OrigensLuta = Object.freeze({ CHEFES, G, C1, HERDADOS, tem, criar, preparar, trocar, atualizar, ponto, palco });
 })();

@@ -33,6 +33,7 @@
     if (b.id === 'startBtn' || b.id === 'continueBtn') return c1;
     if (b.hasAttribute('data-open-campanha2')) return c2;
     if (b.hasAttribute('data-open-ilheus')) return c3;
+    if (b.hasAttribute('data-open-origens')) return c3; // campanha secreta: aparece depois do Capítulo 3 (ou no modo desenvolvedor)
     if (b.hasAttribute('data-open-arena') || b.hasAttribute('data-open-tv')) return multiLista;
     if (b.id === 'partyEntryBtn') return null; // a Festa (party) saiu do jogo
     return extra; // dupla online, terreiro dos chefes, fliperama, cutscenes (dev) e o que vier

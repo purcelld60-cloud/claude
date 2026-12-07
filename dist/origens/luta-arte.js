@@ -69,7 +69,7 @@
   /* ---------- objetos em movimento ---------- */
   function movel(o, p, u, cor, t) {
     const { x, y } = p, dir = o.x1 >= o.x0 ? 1 : -1, w = o.rx * 2, h = o.ry * 2;
-    if (o.corpo) return; // o corpo é o próprio chefe
+    if (o.corpo || o.oculto || o.semAviso) return; // o corpo é o próprio chefe
     if (o.cabo) risco([[o.art === 'garra' ? o.x0 : (o.x0 + o.x1) / 2, 40], [x, y - h / 2]], '#2a2a30', 3);
     switch (o.art) {
       case 'jato': { // jato de óleo grosso: gotas em fila atrás da cabeça
@@ -169,6 +169,7 @@
     const pulsa = Math.floor(t * 6) % 2; P(x - 10, y - 10, 20, 20, tinta); P(x - 8, y - 8, 16, 16, n === 1 ? (pulsa ? '#ffffff' : cor) : '#2a2a34'); P(x - 8, y - 8, 16, 3, n === 1 ? '#ffffff' : '#4a4a58');
     texto(String(n), x, y + 1, n === 1 ? tinta : cor, 13); }
   function aviso(o, cor, pct, t) {
+    if (o.oculto || o.semAviso) return;
     if (o.ordens > 1) { const bx = o.area ? o.x0 : o.x1, by = o.area ? (o.faixa ? o.y0 - 22 : Math.max(70, o.y0 - o.ry - 16)) : o.cai ? o.y1 + o.ry - 34 : o.y1 - o.ry - 16; selo1(o.ordem, bx, by, cor, t); }
     if (o.area) {
       const w = o.rx * 2, bot = o.y0 + o.ry, top = o.y0 - o.ry;
@@ -223,6 +224,9 @@
         movel(o, p, u, cor, t); }
     }
     if (so !== 'avisos') { for (const r of f.restos) { c.save(); c.globalAlpha *= Math.max(0, 1 - r.idade / .4); zona(r.o, 1, cor, t); c.restore(); } for (const m of f.marcas) impacto(m, cor); }
+    // escondido (mergulho): o chão estufa e anda por baixo
+    if (f.oculto) { const pe = f.piso; for (let i = 0; i < 9; i++) { const hh = 14 - Math.abs(i - 4) * 3 + ((Math.floor(t * 18) + i) % 2) * 2; P(f.x - 18 + i * 4, pe - hh, 4, hh, i % 2 ? '#7a5a3a' : '#5a3a2a'); P(f.x - 18 + i * 4, pe - hh, 4, 2, cor); }
+      for (let i = 0; i < 4; i++) { const ph = (t * 4 + i * .25) % 1; P(f.x + (i - 1.5) * 8, pe - 14 - Math.sin(ph * Math.PI) * 16, 4, 4, '#8a6a4a'); } }
     // nome do golpe em cima do chefe durante o aviso (como no capítulo 1)
     if (f.estado === 'windup' && f.nome) { const a = Math.min(1, f.tempo * 6); c.save(); c.globalAlpha *= a; texto(f.nome, clamp(f.x, f.l + 210, f.r - 210), f.y - f.alto - 40 - (1 - a) * 8, Math.floor(t * 10) % 2 ? '#ffffff' : cor, 15); c.restore(); }
     if (f.estado === 'phaseChange') { const k = f.tempo / f.dur, a = Math.min(1, k * 5, (1 - k) * 4); c.save(); c.globalAlpha *= Math.max(0, a); texto('BARRA ' + f.fase + '!', clamp(f.x, f.l + 120, f.r - 120), f.y - f.alto - 50, cor, 22); c.restore(); }
@@ -230,7 +234,7 @@
   }
   // pose do chefe: carrega encolhendo, solta esticando, desliza deitado
   function pose(f) {
-    if (!f) return null; const u = Math.min(1, f.tempo / (f.dur || 1));
+    if (!f) return null; if (f.oculto) return { hide: 1, sx: 1, sy: 1, rot: 0 }; const u = Math.min(1, f.tempo / (f.dur || 1));
     const low = f.estado === 'firing' && f.objetos.find((o) => o.corpo && !o.fim && !o.salto && f.tempo >= o.atraso);
     if (low) return { sx: 1.25, sy: .42, rot: 0, rastro: 1 };
     const carga = f.estado === 'windup' ? u * u : 0, golpe = f.estado === 'firing' ? Math.sin(Math.min(1, u * 2.2) * Math.PI) : 0;

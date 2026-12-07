@@ -8,6 +8,11 @@ name: Gerar versão de PC (Windows e Linux)
 # ("O Windows protegeu o computador"): clique em "Mais informações" e "Executar assim mesmo".
 on:
   workflow_dispatch:
+    inputs:
+      dev:
+        description: 'Versão de desenvolvedor (modo dev ligado: campanhas secretas abertas, pontos infinitos)'
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths: ['dist/**', 'native/pc/**', '.github/workflows/pc.yml', '.github/scripts/**']
@@ -16,7 +21,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: pc-${{ github.ref }}
+  group: pc-${{ github.ref }}-${{ inputs.dev && 'dev' || 'normal' }}
   cancel-in-progress: true
 
 jobs:
@@ -46,6 +51,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Ligar o modo desenvolvedor (só na versão dev)
+        if: ${{ inputs.dev }}
+        run: |
+          sed -i.bak 's/window.DAROCA_DEV = false;/window.DAROCA_DEV = true;/' dist/dev-mode.js && rm -f dist/dev-mode.js.bak
+          grep -n "DAROCA_DEV = true" dist/dev-mode.js
       - name: Recuperar e conferir as trilhas da campanha
         run: python .github/scripts/restaurar_trilhas.py
       - name: Lista de músicas (dist/musicas)
@@ -89,7 +99,8 @@ jobs:
         run: |
           ls -la saida
           VERSAO=$(node -p "require('./dist/app-version.json').versionName")
-          gh release create "pc-b${{ github.run_number }}" saida/* \
+          DEV="${{ inputs.dev && '-dev' || '' }}"; DEVT="${{ inputs.dev && ' DEV (modo desenvolvedor)' || '' }}"
+          gh release create "pc-b${{ github.run_number }}${DEV}" saida/* \
             --target "${{ github.sha }}" \
-            --title "Da Roça PC ${VERSAO} (build ${{ github.run_number }})" \
+            --title "Da Roça PC ${VERSAO}${DEVT} (build ${{ github.run_number }})" \
             --notes "Versão de computador. Windows: baixe DaRoca-Instalador (instala com atalho) ou DaRoca-Portatil (abre direto, sem instalar). Linux: baixe o AppImage, dê permissão de execução e abra. F11 ou Alt+Enter liga a tela cheia. Se o Windows mostrar o aviso do SmartScreen, clique em Mais informações > Executar assim mesmo."
