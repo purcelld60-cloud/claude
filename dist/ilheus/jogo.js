@@ -613,10 +613,15 @@
   }
 
   // opções: as mesmas da campanha 2 (qualidade e mudar os botões de lugar; o layout dos botões é o mesmo salvo da campanha 2)
+  // no PC não tem botão de toque: no lugar de "mudar botões de lugar" entra a troca de teclas (a mesma da campanha 1, vale em todas)
+  const noPC = () => !!window.DaRocaPC?.ehPC?.() && !!window.ControlSettingsUI;
+  function teclasTexto() { const CS = window.ControlSettings, t = (id, pad) => safe(() => CS?.getLabel?.(id), '') || pad;
+    return `${t('left', 'A')} / ${t('right', 'D')} andam · ${t('jump', 'ESPAÇO')} pula · ${t('interact', 'E')} fala e usa · ${t('paper', 'J')} papel · ${t('fart', 'K')} peido · ${t('dash', 'L')} dash · ${t('poder1', 'U')} usa o poder · ${t('poder2', 'I')} troca · ESC pausa`; }
   function opcoes() {
     const GX = window.Graphics;
-    painelHtml(`<h2>OPÇÕES</h2>${GX ? `<button type="button" data-a="qualidade">QUALIDADE: ${GX.label()}</button>` : ''}${box.querySelector('.c3-c1-shell') ? '<button type="button" data-a="botoes">MUDAR BOTÕES DE LUGAR</button>' : ''}<button type="button" data-a="voltar">◀ VOLTAR</button><p>A/D ou setas andam · ESPAÇO pula · E fala e usa · J papel · K peido · L dash · U usa o poder · I troca · ESC pausa (as teclas mudadas nos controles da campanha 1 valem aqui)</p>`, (a) => {
+    painelHtml(`<h2>OPÇÕES</h2>${GX ? `<button type="button" data-a="qualidade">QUALIDADE: ${GX.label()}</button>` : ''}${noPC() ? '<button type="button" data-a="teclas">TROCAR TECLAS</button>' : box.querySelector('.c3-c1-shell') ? '<button type="button" data-a="botoes">MUDAR BOTÕES DE LUGAR</button>' : ''}<button type="button" data-a="voltar">◀ VOLTAR</button><p>${teclasTexto()}</p>`, (a) => {
       if (a === 'voltar') { pausar(true); return; } if (a === 'qualidade') { GX?.toggle?.(); sfx('plim'); opcoes(); return; }
+      if (a === 'teclas') { pausado = true; keys.clear(); const p = box.querySelector('.pausa'); if (p) p.hidden = true; window.ControlSettingsUI.open(() => opcoes()); return; }
       if (a === 'botoes') { pausado = true; box.classList.add('editando'); window.CampanhaBotoes?.editar?.(box.querySelector('.tela'), () => { box.classList.remove('editando'); opcoes(); }); } });
   }
 
@@ -966,14 +971,14 @@
   }
   const TECLAS = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'jump', KeyW: 'jump', ArrowUp: 'jump', KeyJ: 'paper', KeyK: 'fart', KeyL: 'dash', ShiftLeft: 'dash', ShiftRight: 'dash', KeyE: 'interact', Enter: 'interact', KeyU: 'poder1', KeyI: 'poder2', ArrowDown: 'down', KeyS: 'down' };
   const DA_C1 = { up: 'jump', vehicle: 'poder1', bivolt: 'poder2' }, USADAS = new Set(['left', 'right', 'jump', 'paper', 'fart', 'dash', 'interact', 'poder1', 'poder2', 'down']);
-  function acoesDaTecla(k) { let a = safe(() => window.ControlSettings?.getActionsForCode?.(k) || [], []); a = a.map((x) => DA_C1[x] || x).filter((x) => USADAS.has(x)); if (!a.length && TECLAS[k]) a = [TECLAS[k]]; if (k === 'KeyU' && !a.includes('poder1')) a.push('poder1'); if (k === 'KeyI' && !a.includes('poder2')) a.push('poder2');
-    if (modo) { if (k === 'ArrowUp' || k === 'KeyW') return ['up']; if (k === 'ArrowDown' || k === 'KeyS') return ['down']; } return a; }
-  function teclaDown(e) { if (!aberto) return; toque = false; const k = e.code;
-    if (k === 'Escape' || k === 'KeyP') { e.preventDefault(); e.stopImmediatePropagation(); if (cut) pularCut(); else if (dlg) { dlg.i = dlg.linhas.length - 1; dlg.typed = 999; avancarDlg(); } else if (modo && modo.tipo !== 'mini') modo = null; else if (!modo) pausar(!pausado); return; }
+  function acoesDaTecla(k) { let a = safe(() => window.ControlSettings?.getActionsForCode?.(k) || [], []); a = a.map((x) => DA_C1[x] || x).filter((x) => USADAS.has(x)); if (!a.length && TECLAS[k] && !window.ControlSettings) a = [TECLAS[k]];
+    if (modo) { const CS = window.ControlSettings; if (CS ? CS.matches('up', k) : (k === 'ArrowUp' || k === 'KeyW')) return ['up']; if (CS ? CS.matches('down', k) : (k === 'ArrowDown' || k === 'KeyS')) return ['down']; } return a; }
+  function teclaDown(e) { if (!aberto || window.ControlSettingsUI?.isOpen?.()) return; toque = false; const k = e.code;
+    if (k === 'Escape' || (window.ControlSettings ? window.ControlSettings.matches('pause', k) : k === 'KeyP')) { e.preventDefault(); e.stopImmediatePropagation(); if (cut) pularCut(); else if (dlg) { dlg.i = dlg.linhas.length - 1; dlg.typed = 999; avancarDlg(); } else if (modo && modo.tipo !== 'mini') modo = null; else if (!modo) pausar(!pausado); return; }
     if (box.querySelector('.pausa')) return; const a = acoesDaTecla(k); if (!a.length && !cut) return; e.preventDefault(); e.stopImmediatePropagation(); if (e.repeat) return;
     if (cut) { if (['Space', 'Enter', 'KeyE', 'KeyJ'].includes(k) || a.includes('interact') || a.includes('jump')) avancarCut(); return; }
     for (const x of a) acao(x, true); }
-  function teclaUp(e) { if (!aberto) return; const a = acoesDaTecla(e.code); if (!a.length) return; e.preventDefault(); e.stopImmediatePropagation(); for (const x of a) acao(x, false); }
+  function teclaUp(e) { if (!aberto || window.ControlSettingsUI?.isOpen?.()) return; const a = acoesDaTecla(e.code); if (!a.length) return; e.preventDefault(); e.stopImmediatePropagation(); for (const x of a) acao(x, false); }
   function hudVisivel(v) { box.classList.toggle('cena', !v); box.querySelector('.pular').hidden = v; }
   function atualizarToque() { const u = box.querySelector('.usar'); const quer = !modo && (!!(perto && !dlg) || !!dlg); if (u.hidden === quer) u.hidden = !quer; const txt = dlg ? 'CONTINUAR ▶' : perto ? (perto.tipo === 'sair' ? 'IR ▶' : perto.tipo === 'npc' ? 'FALAR' : 'USAR') : ''; if (u.textContent !== txt) u.textContent = txt; box.classList.toggle('dialogo', !!dlg); box.classList.toggle('minigame', !!modo); }
 
