@@ -326,7 +326,7 @@
     atualizarInimigos(dt, f); atualizarChefe(dt, f);
     // entrar na arena
     if (f.K && !f.arena && !f.vencido && P.x > A[0] + 100) { S.flags.cp = { etapa: S.etapa, x: A[0] - 80 }; salvar(); f.inimigos = f.inimigos.filter((e) => e.x > A[0]); f.B.fugindo = 0; f.B.x = Math.max(f.B.x, A[0] + 300); hazard = null; f.gates = []; f.cair = 0;
-      tocar(window.IlheusCinema?.vs?.(f.slug), () => { f.arena = true; f.B.st = 'espera'; f.B.tt = 1; P.x = Math.max(P.x, A[0] + 120); musica(f.K.final ? 'vilao' : f.r.firma >= 2 ? 'firma' : 'coronel'); falaChefe(); if (f.K.tipo === 'duelo' && f.K.duelo === 'repente') duelo(f); if (f.K.tipo === 'horda') { f.B.abertoAte = 0; } if (f.K.tipo === 'escuro') aviso('AS LUZES VÃO APAGAR. SIGA O BRILHO DA ARMA!'); }); }
+      tocar(window.IlheusCinema?.vs?.(f.slug), () => { if (CFG.lutaC1?.tem?.(f.slug) && lutaC1(f)) return; f.arena = true; f.B.st = 'espera'; f.B.tt = 1; P.x = Math.max(P.x, A[0] + 120); musica(f.K.final ? 'vilao' : f.r.firma >= 2 ? 'firma' : 'coronel'); falaChefe(); if (f.K.tipo === 'duelo' && f.K.duelo === 'repente') duelo(f); if (f.K.tipo === 'horda') { f.B.abertoAte = 0; } if (f.K.tipo === 'escuro') aviso('AS LUZES VÃO APAGAR. SIGA O BRILHO DA ARMA!'); }); }
     if (f.arena && f.cb) foraDaLuta(dt, f); else if (f.arena) P.x = clamp(P.x, A[0] + 16, A[1] - 16); else foraT = 0;
     // curas (acarajé)
     for (const q of f.curas) if (!q.pego && Math.abs(P.x - q.x) < 30 && P.y > FLOOR - 70) { q.pego = true; curasPegas.add(f.r.cena + ':' + (q.id || q.x)); P.hp = Math.min(P.max, P.hp + 35); sfx('plim'); aviso('ACARAJÉ! +35 DE VIDA'); }
@@ -350,6 +350,23 @@
     // parkour: portões de laser no laboratório e cargas caindo no porto
     for (const g of f.gates || []) { const ciclo = (t + g.fase) % 2.2, on = ciclo > 1.1; g.on = on; g.avisa = ciclo > .75 && ciclo <= 1.1; if (on && Math.abs(P.x - g.x) < 10 && P.y > FLOOR - 140) ferir(14, g.x - P.facing * 20); }
     if (f.cair && !f.arena) { f.cairT = (f.cairT || 2) - dt; if (f.cairT <= 0 && P.x > 600) { f.cairT = rnd(1.4, 2.2); f.quedas.push({ x: P.x + P.vx * .9 + rnd(-60, 60), t: 0, dur: 1, w: 110, tipo: 'conteiner', dano: 14 }); } }
+  }
+  /* LUTA COPIADA DA CAMPANHA 1 (CFG.lutaC1, ex.: OrigensC1): o motor da principal assume a tela, igual à Campanha 2 faz.
+     Esta campanha pausa, devolve a barra de cima e os controles, e volta no fim com o resultado. */
+  let emLutaC1 = false;
+  function lutaC1(f) {
+    const L = CFG.lutaC1; if (!L?.iniciar) return false;
+    aberto = false; cancelAnimationFrame(raf); keys.clear(); joyX = 0; safe(devolverTopo); box.hidden = true; musica(null); salvar();
+    let ok = false; try { ok = !!L.iniciar({ slug: f.slug, nome: f.K.nome, hora: R0().hora, heroi: HEROI(), visual: VIS() }, (r) => voltarDaLutaC1(f, r)); } catch (e) { ok = false; console.warn('[motor] luta C1', e); }
+    if (!ok) { aberto = true; box.hidden = false; window.dispatchEvent(new CustomEvent('controls-capture', { detail: { active: true } })); safe(controlesC1); last = 0; raf = requestAnimationFrame(quadro); return false; }
+    emLutaC1 = true; return true;
+  }
+  function voltarDaLutaC1(f, r) {
+    emLutaC1 = false; aberto = true; box.hidden = false; keys.clear(); joyX = 0; window.dispatchEvent(new CustomEvent('controls-capture', { detail: { active: true } })); safe(controlesC1); last = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(quadro);
+    if (fase !== f) return;
+    if (r === 'venceu') { f.arena = true; P.hp = Math.max(P.hp, Math.round(P.max * .5)); vencer(); }
+    else if (r === 'recuou') { P.x = f.A[0] - 80; aviso('VOCÊ SAIU DA ARENA. RESPIRA E VOLTA QUANDO QUISER.'); }
+    else desmaiar();
   }
   function duelo(f) { // o duelo de repente: a luta inteira é um minigame de ritmo
     abrirMini('repente', (r) => { if (r.ok) { f.B.hp = 0; vencer(); } }, { ferir: (n) => { P.hp = Math.max(1, P.hp - n * (DIF().incomingDamage || 1)); flashT = .1; if (P.hp <= 1) { modo = null; desmaiar(); } }, vivo: () => P.hp > 1 }); }
@@ -404,6 +421,14 @@
     { const f = fase; if (f?.K && (f.arena || f.B.fugindo) && !f.vencido && Math.abs(f.B.x - P.x) < radius + f.B.larg / 2 && Math.abs(f.B.y - P.y) < 180) danoChefe(damage); }
     if (fase) fase.projs = fase.projs.filter((a) => Math.abs(a.x - P.x) >= radius); // o peido apaga os tiros inimigos dentro do raio, igual no capítulo 1
     flutuar(P.x, P.y - 85, comboStep === 3 ? 'COMBO 3! PEIDÃO SUPREMO!' : comboStep === 2 ? 'COMBO 2! PÓÓÓF!' : 'PÓÓÓF!', '#d8f887'); sfx('whoosh'); }
+  /* JETPACK (CFG.jetpack): o mesmo voo do peido da campanha 1, mas o empuxo sai de dois botijões nas costas.
+     Fumaça cinza e faísca laranja descem do bocal; o desenho da mochila fica no rig do Da Roça (art.js, look.jetpack). */
+  const VIS = () => safe(() => CFG.visual?.(HEROI(), S), null);
+  const temJato = () => typeof CFG.jetpack === 'function' ? !!safe(() => CFG.jetpack(HEROI(), S), false) : !!CFG.jetpack;
+  const voandoJato = () => keys.has('jump') && !P.ground && P.gas > 0 && (temPeido() || temJato()) && P.raiz <= 0;
+  function fumacaJato(dt) { const e = VIS()?.escala || 1, bx = P.x - P.facing * 20 * e, by = P.y - 12 * e;
+    if (Math.random() < dt * 40) particulas.push({ x: bx + rnd(-3, 3), y: by + 6, vx: rnd(-30, 30) - P.vx * .2, vy: rnd(110, 170), life: .5, max: .5, size: Math.random() < .5 ? 6 : 4, color: pick(['#8a8a8a', '#a8a8a4', '#6a6a6a', '#c8c4bc']) });
+    if (Math.random() < dt * 22) particulas.push({ x: bx + rnd(-2, 2), y: by + 3, vx: rnd(-20, 20), vy: rnd(160, 220), life: .2, max: .2, size: 3, color: pick(['#ffe08a', '#ff9a2a', '#e8502a']) }); }
   function dash() {
     if (!temDash()) { if (P.cd.dash <= 0 && !cut && !dlg) { P.cd.dash = 1.5; aviso(CFG.semDash || 'SEM DASH NESTA CAMPANHA'); } return; } if (cut || dlg || P.raiz > 0) return; const q = C1.q; if (!q.mota && !q.trained) { aviso('VENÇA O FUTEBOL DO MOTA PARA APRENDER O DASH!'); return; } if (P.cd.dash > 0) return;
     const dir = keys.has('left') ? -1 : keys.has('right') ? 1 : P.facing; safe(() => window.CampaignVfx?.emit?.('dash', { x: P.x, y: P.y - 3, dir }));
@@ -414,6 +439,7 @@
   function usarPoder() { if (cut || dlg) return; let id = S.poderes[S.poder % Math.max(1, S.poderes.length)]; if (!id) { aviso(ILH ? 'Você ainda não tem um poder de Ilhéus.' : 'Você ainda não tem nenhum poder.'); return; } if (P.semPoder > 0) { aviso('SEU PODER FOI ROUBADO! ESPERE ' + Math.ceil(P.semPoder) + 's'); return; } if (P.cd.poder > 0) return;
     P.cd.poder = PODERES[id].recarga; P.attack = .4; P.attackType = 'fart'; const id0 = id; id = PODERES[id].usa || id; safe(() => CFG.poderUsado?.(id0, P));
     if (id === 'pimenta') { vfx.push({ tipo: 'fogo', x: P.x, y: P.y - 46, dir: P.facing, t: 0, vida: .95, tick: 0 }); sfx('whoosh'); }
+    if (id === 'ima') { shots.push({ tipo: 'ima', x: P.x + P.facing * 20, y: P.y - 46, vx: P.facing * 470, vy: -150, vida: 1.3, dano: 22, rot: 0 }); sfx('whoosh'); }
     if (id === 'rede') { shots.push({ tipo: 'rede', x: P.x + P.facing * 20, y: P.y - 50, vx: P.facing * 520, vy: -120, vida: 1.2, dano: 30 }); sfx('whoosh'); }
     if (id === 'carona') { vfx.push({ tipo: 'carro', x: P.x - P.facing * 520, dir: P.facing, t: 0, vida: 1.6, bateu: new Set() }); sfx('buzina'); tremor = 5; }
     if (id === 'faisca') { // o raio do eletricista pula de inimigo em inimigo
@@ -437,7 +463,7 @@
     for (const a of afterimages) a.life -= dt; for (let i = afterimages.length - 1; i >= 0; i--) if (afterimages[i].life <= 0) afterimages.splice(i, 1);
     if (P.dash > 0) { P.vx = P.dashDir * 600; afterimages.push({ x: P.x, y: P.y, facing: P.facing, life: .2 }); for (const e of alvosVivos()) if (!P.jaBateu.has(e) && Math.abs(e.x - P.x) < 30 && Math.abs((e.y || FLOOR) - P.y) < 52) { P.jaBateu.add(e); danoInimigo(e, 30); } P.dash = Math.max(0, P.dash - dt); if (P.dash === 0) P.vx = clamp(P.vx, -BON().moveSpeed, BON().moveSpeed); }
     else { const alvo = dir * BON().moveSpeed * (P.lento > 0 ? .5 : 1), ac = dir ? (P.ground ? 1800 : 1150) : (P.ground ? 2200 : 950); P.vx += clamp(alvo - P.vx, -ac * dt, ac * dt); if (dir) P.facing = dir; }
-    if (keys.has('jump') && !P.ground && P.gas > 0 && temPeido() && P.raiz <= 0) { if (P.vy > -235) P.vy = Math.max(-235, P.vy - 1050 * dt); P.gas = Math.max(0, P.gas - 17 * dt); if (Math.random() < .35) vfx.push({ tipo: 'faisca', x: P.x, y: P.y + 3, t: 0, vida: .25, cor: '#bed970' }); }
+    if (keys.has('jump') && !P.ground && P.gas > 0 && (temPeido() || temJato()) && P.raiz <= 0) { if (P.vy > -235) P.vy = Math.max(-235, P.vy - 1050 * dt); P.gas = Math.max(0, P.gas - 17 * dt); if (temJato()) fumacaJato(dt); else if (Math.random() < .35) vfx.push({ tipo: 'faisca', x: P.x, y: P.y + 3, t: 0, vida: .25, cor: '#bed970' }); }
     P.vy += 850 * dt; const prevY = P.y; P.x = clamp(P.x + P.vx * dt, lim[0], lim[1]); P.y += P.vy * dt; P.ground = false;
     if (P.vy >= 0) { for (const [px2, py, pw] of (d.plataformas || []).concat(fase?.plats || [])) if (P.x > px2 - 6 && P.x < px2 + pw + 6 && prevY <= py + 2 && P.y >= py) { P.y = py; P.vy = 0; P.ground = true; } if (P.y >= FLOOR) { P.y = FLOOR; P.vy = 0; P.ground = true; } }
     if (Math.abs(P.vx) > 8 && P.ground) P.anim += dt * 9 * Math.abs(P.vx) / 280;
@@ -448,12 +474,18 @@
     for (const s of shots) { s.vida -= dt; s.t = (s.t || 0) + dt;
       if (s.tipo === 'chinelo') { if (s.t > .5) { const a = Math.sign(P.x - s.x); s.vx += a * 2400 * dt; s.vx = clamp(s.vx, -700, 700); if (Math.abs(P.x - s.x) < 20 && s.t > .7) s.vida = 0; } s.y += ((P.y - 44) - s.y) * dt * 3; s.x += s.vx * dt; s.rot = (s.rot || 0) + dt * 20;
         for (const e of alvosVivos()) if (!s.bateu.has(e) && Math.abs(e.x - s.x) < 26 && s.y > e.y - e.st.alto && s.y < e.y + 6) { s.bateu.add(e); danoInimigo(e, s.dano); } if (f && !s.bateu.has(f.B) && chefeAlcance(s.x, 10) && s.y > f.B.y - f.B.alto - 10 && s.y < f.B.y + 10) { s.bateu.add(f.B); danoChefe(s.dano); } continue; }
+      if (s.tipo === 'ima') { s.rot += dt * 14; s.x += s.vx * dt; s.vy += 380 * dt; s.y += s.vy * dt; let bate = s.y > FLOOR - 8 || s.vida <= 0; // ÍMÃ DE FERRADURA: crava onde bate, puxa a lataria e solta um pulso
+        if (!bate && f) for (const e of alvosVivos()) if (Math.abs(e.x - s.x) < (e.st.larg || 22) && s.y > (e.y || FLOOR) - (e.st.alto || 60) && s.y < (e.y || FLOOR) + 6) { danoInimigo(e, s.dano); bate = true; break; }
+        if (!bate && f?.K && (f.arena || f.B.fugindo) && !f.vencido && !f.B.oculto && Math.abs(f.B.x - s.x) < f.B.larg * .7 && s.y > f.B.y - f.B.alto - 10 && s.y < f.B.y + 10) { danoChefe(s.dano); bate = true; }
+        if (bate) { s.vida = 0; vfx.push({ tipo: 'ima', x: s.x, t: 0, vida: 1.15, pulso: false }); sfx('plim'); } continue; }
       if (s.tipo === 'chave') s.rot = (s.rot || 0) + dt * 22; s.x += s.vx * dt; if (!s.reto) s.vy += (s.tipo === 'rede' ? 400 : 120) * dt; s.y += s.vy * dt; if (s.y > FLOOR - 4) s.vida = 0; if (!f) continue;
       for (const e of alvosVivos()) if (s.vida > 0 && Math.abs(e.x - s.x) < (e.st.larg || 22) && s.y > (e.y || FLOOR) - (e.st.alto || 60) && s.y < (e.y || FLOOR) + 6) { danoInimigo(e, s.dano); if (s.tipo === 'rede') e.stun = 3; s.vida = 0; }
       if (f.K && s.vida > 0 && (f.arena || f.B.fugindo) && !f.vencido && !f.B.oculto && Math.abs(f.B.x - s.x) < f.B.larg * .7 && s.y > f.B.y - f.B.alto - 10 && s.y < f.B.y + 10) { danoChefe(s.dano); if (s.tipo === 'rede' && !f.B.escudo) { f.B.stun = .9; if (f.B.st === 'corre') { f.B.st = 'recupera'; f.B.tt = 1; } } s.vida = 0; } }
     for (let i = shots.length - 1; i >= 0; i--) if (shots[i].vida <= 0) shots.splice(i, 1);
     for (const v of vfx) { v.t += dt;
       if (v.tipo === 'fogo') { v.x = P.x; v.dir = P.facing; v.tick -= dt; if (v.tick <= 0 && f) { v.tick = .1; for (const e of alvosVivos()) if ((e.x - P.x) * v.dir > 0 && Math.abs(e.x - P.x) < 190 && Math.abs((e.y || FLOOR) - P.y) < 100) danoInimigo(e, 14); if (f.K && (f.B.x - P.x) * v.dir > 0 && chefeAlcance(P.x, 190)) danoChefe(13); } }
+      if (v.tipo === 'ima' && f) { for (const e of alvosVivos()) if (Math.abs(e.x - v.x) < 230 && Math.abs((e.y || FLOOR) - FLOOR) < 140) { e.x += clamp(v.x - e.x, -280 * dt, 280 * dt); e.stun = Math.max(e.stun || 0, .25); }
+        if (v.t >= .75 && !v.pulso) { v.pulso = true; tremor = Math.max(tremor, 5); sfx('trovao'); for (const e of alvosVivos()) if (Math.abs(e.x - v.x) < 125) danoInimigo(e, 34); if (f.K && chefeAlcance(v.x, 135)) { danoChefe(30); if (!f.B.escudo) f.B.stun = Math.max(f.B.stun || 0, .8); } } }
       if (v.tipo === 'carro') { v.x += v.dir * 900 * dt; if (f) { for (const e of alvosVivos()) if (!v.bateu.has(e) && Math.abs(e.x - v.x) < 50) { v.bateu.add(e); danoInimigo(e, 140); e.vx = v.dir * 300; } if (f.K && !v.bateu.has(f.B) && chefeAlcance(v.x, 40)) { v.bateu.add(f.B); danoChefe(110); if (!f.B.escudo) f.B.stun = .8; } } } }
     for (let i = vfx.length - 1; i >= 0; i--) if (vfx[i].t >= vfx[i].vida) vfx.splice(i, 1);
     atualizarParceiro(dt);
@@ -690,6 +722,12 @@
     if (v.tipo === 'bloqueio') X.anel(c, v.x, v.y, 10 + k * 16, 4, `rgba(255,255,255,${1 - k})`, 2);
     if (v.tipo === 'corte') { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 1 - k; const cor = v.cor || '#ffffff', e = Math.max(4, Math.round((6 * (1 - k) + 2) / 2) * 2); if (v.largo) { for (let i = 0; i <= 40; i++) { const a = Math.PI + Math.PI * i / 40; R(Math.round((v.x + Math.cos(a) * 200) / 4) * 4, Math.round((v.y + Math.sin(a) * 30) / 4) * 4, e, e, cor); } } else for (let d = 0; d < e; d += 4) X.arco(c, v.x, v.y, 70 - d, v.dir > 0 ? -1.4 : Math.PI - .6, v.dir > 0 ? .6 : Math.PI + 1.4, cor, 4); c.restore(); }
     if (v.tipo === 'raiz') for (let i = 0; i < 5; i++) { const h = Math.sin(k * Math.PI) * (40 + i * 8); R(v.x - v.w / 2 + 8 + i * (v.w - 16) / 5, FLOOR - h, 6, h, '#5a3a1a'); R(v.x - v.w / 2 + 8 + i * (v.w - 16) / 5, FLOOR - h, 6, 4, '#8ac86a'); }
+    if (v.tipo === 'ima') { const y0 = FLOOR, K = '#1a1418', x = Math.round(v.x), crava = Math.min(1, v.t / .12); // a ferradura cravada no chão, de boca pra cima
+      if (!v.pulso) for (let i = 0; i < 4; i++) { const q = 1 - ((v.t * 1.6 + i / 4) % 1), r = 26 + q * 190; for (let a = 0; a <= 12; a++) { const an = Math.PI + Math.PI * a / 12; R(Math.round((x + Math.cos(an) * r) / 2) * 2 - 2, Math.round((y0 - 16 + Math.sin(an) * r * .55) / 2) * 2 - 2, 4, 4, a % 3 ? `rgba(90,200,232,${.25 + .5 * (1 - q)})` : `rgba(191,246,255,${.4 + .6 * (1 - q)})`); } }
+      const h = Math.round(22 * crava); R(x - 13, y0 - h - 4, 6, h + 4, K); R(x + 7, y0 - h - 4, 6, h + 4, K); R(x - 13, y0 - 6, 26, 6, K); R(x - 12, y0 - h + 4, 4, h - 6, '#d8322a'); R(x + 8, y0 - h + 4, 4, h - 6, '#d8322a'); R(x - 12, y0 - 5, 24, 3, '#d8322a'); R(x - 11, y0 - h + 4, 1, h - 8, '#ff7a6a');
+      R(x - 12, y0 - h - 3, 4, 6, '#c8ccd2'); R(x + 8, y0 - h - 3, 4, 6, '#c8ccd2'); R(x - 12, y0 - h - 3, 4, 1, '#ffffff'); R(x + 8, y0 - h - 3, 4, 1, '#ffffff');
+      if (Math.floor(t * 24) % 2) for (let i = 0; i < 3; i++) R(x - 6 + i * 4, y0 - h - 4 - (i % 2) * 4, 2, 2, i % 2 ? '#5ac8e8' : '#ffffff');
+      if (v.pulso) { const q = Math.min(1, (v.t - .75) / .35); for (let a = 0; a < 24; a++) { const an = a / 24 * TAU, r = 20 + q * 110; R(Math.round(x + Math.cos(an) * r) - 3, Math.round(y0 - 20 + Math.sin(an) * r * .45) - 3, 6, 6, a % 2 ? `rgba(191,246,255,${1 - q})` : `rgba(255,255,255,${1 - q})`); } } }
     if (v.tipo === 'arraia') { X.anelElipse(c, v.x, v.y - 30, 150 * (.4 + k * .6), 30, 4, `rgba(138,224,122,${1 - k})`, 4); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU + k * 12; R(v.x + Math.cos(a) * 120 * k, v.y - 30 + Math.sin(a) * 24 * k, 4, 4, '#c8ffb8'); } }
   }
   function desenharHazard() { const h = hazard; if (!h?.ativo) return; const x = h.x;
@@ -752,14 +790,16 @@
     for (const v of vfx) if (v.tipo !== 'carro') desenharVfx(v);
     // o herói
     // rastro do dash e o gás do peido, com os mesmos desenhos do capítulo 1 (CampaignVfx e Golpes)
-    for (const a of afterimages) { c.globalAlpha = a.life * 1.6; safe(() => window.Art.drawCharacter(c, HEROI(), a.x, a.y, { frame: t, facing: a.facing, grounded: true })); } c.globalAlpha = 1;
+    for (const a of afterimages) { c.globalAlpha = a.life * 1.6; const vis = VIS(); safe(() => window.Art.drawCharacter(c, vis ? 'daroca' : HEROI(), a.x, a.y, { frame: t, facing: a.facing, grounded: true, ...(vis ? { look: vis.look, scale: vis.escala || 1, dash: true, moving: true } : {}) })); } c.globalAlpha = 1;
     desenharParceiro(); safe(() => window.CampaignVfx?.draw?.(c, t, 'back')); safe(() => { window.Golpes?.chao?.(FLOOR + 6); window.Golpes?.desenharGas?.(c, t); });
     if (!(P.inv > 0 && Math.floor(t * 16) % 2) && !morto) { const at = P.attack, dur = P.attackDuration || .24; c.save(); if (P.giro > 0) { c.translate(P.x, P.y - 30); c.scale(Math.cos(P.giro * 40), 1); c.translate(-P.x, -(P.y - 30)); }
-      window.Art.drawCharacter(c, HEROI(), P.x, P.y, { frame: Math.abs(P.vx) > 8 ? P.anim / 9 : t, speed: Math.abs(P.vx), facing: P.facing, moving: Math.abs(P.vx) > 8 && P.ground, grounded: P.ground, vy: P.vy, attack: at > 0, attackType: P.attackType, attackProgress: 1 - at / dur, attackObject: 'paper', dash: P.dash > 0 }); c.restore();
+      const vis = VIS(); window.Art.drawCharacter(c, vis ? 'daroca' : HEROI(), P.x, P.y, { frame: Math.abs(P.vx) > 8 ? P.anim / 9 : t, speed: Math.abs(P.vx), facing: P.facing, moving: Math.abs(P.vx) > 8 && P.ground, grounded: P.ground, vy: P.vy, attack: at > 0, attackType: P.attackType, attackProgress: 1 - at / dur, attackObject: vis ? (ATQ() === 'chave' ? 'chave' : 'paper') : 'paper', dash: P.dash > 0, ...(vis ? { look: vis.look, scale: vis.escala || 1, flight: voandoJato() } : {}) }); c.restore();
       if (P.escudo > 0) { c.save(); const ex = P.x + P.facing * 8; c.globalAlpha = .55 + Math.sin(t * 10) * .15; X.elipse(c, ex, P.y - 36, 30, 44, '#8a5a1a', 4); X.elipse(c, ex, P.y - 36, 26, 40, '#e8b030', 4); X.elipse(c, ex - 4, P.y - 44, 14, 20, '#f8d060', 4); c.globalAlpha = 1; for (let k = -2; k <= 2; k++) R(ex + k * 9 - 1, P.y - 72, 2, 72, 'rgba(138,90,26,.7)'); c.restore(); }
       if (P.raiz > 0) for (let k = -14; k <= 14; k += 7) R(P.x + k, P.y - 20, 3, 20, '#e8e8f2'); }
     for (const s of shots) { if (s.tipo === 'resenha') { safe(() => window.CampaignVfx?.drawProjectile?.(c, { type: 'reeis', x: s.x, y: s.y, vx: s.vx, vy: s.vy, owner: 'player' }, t)); continue; } if (s.tipo === 'papel') { if (!safe(() => window.CampaignVfx?.drawProjectile?.(c, { x: s.x, y: s.y, vx: s.vx, vy: s.vy, life: s.vida, ...s.c1 }, t), false)) { R(s.x - 5, s.y - 5, 10, 10, '#c8c8c0'); R(s.x - 4, s.y - 4, 8, 8, '#f6f6ee'); } }
       else if (s.tipo === 'chave') { c.save(); c.translate(Math.round(s.x), Math.round(s.y)); c.rotate(q4(s.rot)); R(-11, -2, 18, 4, '#2a2e34'); R(-10, -1, 16, 2, '#b8c0c8'); R(-10, -1, 16, 1, '#e8eef2'); R(5, -6, 7, 4, '#2a2e34'); R(5, 2, 7, 4, '#2a2e34'); R(6, -5, 5, 2, '#9aa2aa'); R(6, 3, 5, 2, '#9aa2aa'); R(-13, -3, 4, 6, '#2a2e34'); R(-12, -2, 2, 4, '#c8323a'); c.restore(); }
+      else if (s.tipo === 'ima') { c.save(); c.translate(Math.round(s.x), Math.round(s.y)); c.rotate(q4(s.rot)); const K = '#1a1418'; R(-12, -10, 18, 5, K); R(-12, 5, 18, 5, K); R(-13, -10, 6, 20, K); R(-11, -9, 12, 3, '#d8322a'); R(-11, 6, 12, 3, '#d8322a'); R(-12, -9, 4, 18, '#d8322a'); R(-11, -8, 1, 16, '#ff7a6a'); R(-10, -9, 10, 1, '#ff7a6a'); R(-8, 8, 9, 1, '#8a1a14');
+        R(1, -10, 6, 5, K); R(1, 5, 6, 5, K); R(2, -9, 4, 3, '#c8ccd2'); R(2, 6, 4, 3, '#c8ccd2'); R(2, -9, 4, 1, '#ffffff'); if (Math.floor(t * 20) % 2) { R(5, -4, 2, 2, '#bff6ff'); R(7, -1, 2, 2, '#5ac8e8'); R(5, 2, 2, 2, '#bff6ff'); } c.restore(); }
       else if (s.tipo === 'chinelo_p') { s.rot = (s.rot || 0) + 1 / 60 * 22; c.save(); c.translate(Math.round(s.x), Math.round(s.y)); c.rotate(q4(s.rot)); R(-10, -4, 20, 8, '#1c1018'); R(-9, -3, 18, 6, '#ff4aa0'); R(-8, -3, 16, 2, '#ffa0d0'); R(-2, -4, 3, 8, '#f2e8d8'); c.restore(); }
       else if (s.tipo === 'chinelo') { c.save(); c.translate(s.x, s.y); c.rotate(q4(s.rot)); R(-12, -5, 24, 10, '#ff6ab8'); R(-10, -3, 20, 6, '#ff9ad0'); R(-2, -5, 3, 10, '#2a6ab8'); c.restore(); }
       else { const r = 16; X.anel(c, s.x, s.y, r, 2, '#d8f2ff', 2); for (let k = -r + 4; k < r; k += 6) { R(s.x + k, s.y - r + 4, 2, 2 * r - 8, 'rgba(216,242,255,.8)'); R(s.x - r + 4, s.y + k, 2 * r - 8, 2, 'rgba(216,242,255,.8)'); } } }
@@ -790,7 +830,9 @@
     if (dlg.typed >= Lh[1].length && Math.sin(t * 8) > 0) R(x0 + 340, y0 + h - 14, 8, 6, '#a8502a');
   }
   function icone(id, x, y, s = 2) { const Q = (a, b, w, h, col) => R(x + a * s, y + b * s, w * s, h * s, col);
+    if (!['pimenta', 'rede', 'carona', 'faisca', 'escudo', 'chinelo', 'arraia', 'ima'].includes(id) && PODERES[id]?.usa) id = PODERES[id].usa; // poder de outra campanha: o ícone do golpe que ele usa
     if (id === 'pimenta') { Q(3, 2, 2, 3, '#3c8a3a'); Q(2, 4, 5, 3, '#e8433a'); Q(3, 7, 4, 3, '#e8433a'); Q(5, 10, 3, 2, '#c42a1a'); }
+    if (id === 'ima') { Q(1, 1, 3, 9, '#d8322a'); Q(7, 1, 3, 9, '#d8322a'); Q(1, 8, 9, 3, '#d8322a'); Q(1, 0, 3, 2, '#e8eef2'); Q(7, 0, 3, 2, '#e8eef2'); Q(2, 2, 1, 7, '#ff7a6a'); Q(4, 0, 3, 1, '#5ac8e8'); }
     if (id === 'rede') { for (let k = 0; k < 10; k += 3) { Q(k, 0, 1, 10, '#bfe8ff'); Q(0, k, 10, 1, '#bfe8ff'); } Q(0, 0, 2, 2, '#e8c24c'); }
     if (id === 'carona') { Q(1, 4, 9, 4, '#e8c24c'); Q(3, 2, 5, 2, '#5ac8e8'); Q(1, 8, 3, 2, '#2a2a2a'); Q(7, 8, 3, 2, '#2a2a2a'); }
     if (id === 'faisca') { Q(5, 0, 3, 3, '#7ae8ff'); Q(3, 3, 4, 2, '#7ae8ff'); Q(5, 5, 4, 2, '#ffffff'); Q(3, 7, 3, 3, '#7ae8ff'); Q(2, 10, 2, 2, '#7ae8ff'); }
@@ -1095,7 +1137,7 @@
     if (parc.falaT > 0) balaoGrito(parc.x, FLOOR - 118, parc.fala); }
 
   /* ---------- botões com o nome certo (CHAVE no lugar de PAPEL, a parceira no lugar do PEIDO, DASH some se a campanha não tem) ---------- */
-  function rotularBotoes() { if (!box || !S) return; const pc = PARC(), comPeido = temPeido(), comDash = temDash(), lab = { paper: ATQ() === 'chave' ? 'CHAVE' : 'PAPEL', fart: comPeido ? 'PEIDO' : pc ? (pc.botao || 'PARCEIRA') : 'PEIDO' };
+  function rotularBotoes() { if (!box || !S) return; const pc = PARC(), comPeido = temPeido(), comDash = temDash(), lab = { paper: ATQ() === 'chave' ? 'CHAVE' : 'PAPEL', fart: comPeido ? 'PEIDO' : pc ? (pc.botao || 'PARCEIRA') : 'PEIDO', ...(CFG.botaoDash ? { dash: CFG.botaoDash } : {}) };
     for (const b of box.querySelectorAll('.toque [data-b]')) { const k = b.dataset.b; if (lab[k] && b.textContent !== lab[k]) b.textContent = lab[k]; if (k === 'dash') b.hidden = !comDash; if (k === 'fart') b.hidden = !comPeido && !pc; }
     const w = box.querySelector('.c3-c1-shell'); if (!w) return;
     for (const [act, txt] of [['paper', lab.paper], ['fart', lab.fart]]) { const sm = w.querySelector(`[data-action="${act}"] small`); if (sm && sm.textContent !== txt) sm.textContent = txt; }
