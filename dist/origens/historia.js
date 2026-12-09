@@ -56,7 +56,7 @@
     catavento: { nome: 'GIRO DO CATA-VENTO', usa: 'arraia', cor: '#8ae07a', recarga: 6, dica: 'O cata-vento da roça preso nas costas: gira e acerta tudo em volta.', de: 'o Seu Antônio' },
     lanterna: { nome: 'LANTERNA-RAIO', usa: 'faisca', cor: '#7ae8ff', recarga: 4, dica: 'Lanterna de mineiro com bobina: o raio pula de robô em robô.', de: 'a bancada da oficina' },
     macarico: { nome: 'MAÇARICO A GÁS', usa: 'pimenta', cor: '#ff8a2a', recarga: 5, dica: 'Corta lata, solda cano e assa robô. Chama azul na frente.', de: 'o incêndio da tecelagem' },
-    ima: { nome: 'REDE MAGNÉTICA', usa: 'rede', cor: '#5ac8e8', recarga: 6, dica: 'Uma rede de cobre com ímã: gruda e prende quem tiver metal.', de: 'o cofre do Zé Sucata' },
+    ima: { nome: 'ÍMÃ DE FERRADURA', usa: 'ima', cor: '#d8322a', recarga: 6, dica: 'Um ímã de ferradura do tamanho de um botijão: crava no chão, puxa toda a lataria pra perto e solta um pulso.', de: 'o cofre do Zé Sucata' },
     pararaio: { nome: 'PARA-RAIOS DE BOLSO', usa: 'escudo', cor: '#ffe24a', recarga: 9, dica: 'Puxa a energia de tudo pra antena: bloqueia qualquer golpe por 2,5 s.', de: 'a noite em que Ilhéus brilhou' },
     fuscao: { nome: 'FUSCÃO A GÁS', usa: 'carona', cor: '#ffd24a', recarga: 16, dica: 'O primeiro carro a gás de casca de cacau. Atravessa a tela atropelando tudo.', de: 'o porto de Ilhéus' },
     chinelo: { nome: 'CHINELO DA RAINHA', usa: 'chinelo', cor: '#ff4aa0', recarga: 5, dica: 'O chinelo dourado da Paulinha: vai, acerta todo mundo e volta.', de: 'Paulinha' }
