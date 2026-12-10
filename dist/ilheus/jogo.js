@@ -55,6 +55,10 @@
   /* ---------- estado ---------- */
   const P = { papers: 30, attackDuration: .24, dashDir: 1, x: 200, y: FLOOR, vx: 0, vy: 0, ground: true, facing: 1, hp: 100, max: 100, gas: 100, attack: 0, attackType: 'paper', inv: 0, dash: 0, cd: { papel: 0, peido: 0, dash: 0, poder: 0 }, lento: 0, anim: 0, raiz: 0, semPoder: 0, escudo: 0, giro: 0 };
   let dlgFim = 0, aberto = false, cenaId = 63, cam = 0, t = 0, last = 0, raf = 0, keys = new Set(), aperta = new Set(), pausado = false, som = true, cut = null, dlg = null, banner = null, fase = null, tremor = 0, morto = false, perto = null, fadeT = 0, avisos = [], fps = 60, flashT = 0;
+  /* DESEMPENHO: com esta campanha aberta, o jogo principal (game.js, HUD, falas, tela inicial e o enquadramento do celular) para de
+     desenhar por trás, igual já fazia com a Campanha 2. Antes os dois jogos rodavam juntos e o shader pulava de um canvas pro outro a
+     cada quadro (era isso que travava a Origens e Ilhéus). Durante a luta no motor da C1 o motor fica fechado e a C1 volta a rodar. */
+  window.MotorCampanha = window.MotorCampanha || { aberto: () => (window.DaRocaMotores || []).some((m) => { try { return !!m.aberto?.(); } catch (e) { return false; } }) };
   let modo = null; // null | { tipo:'mini', jogo, fim } | { tipo:'mapa', cursor } | { tipo:'quadro', i }
   let box = null, cv = null, c = null, toque = false, hazard = null, cartaz = null;
   const shots = [], vfx = [], curasPegas = new Set();
@@ -357,13 +361,13 @@
   const LC1 = () => CFG.lutaC1 || (ILH ? window.IlheusC1 : null); // no Ilhéus os 25 chefes lutam no motor da C1 (ilheus/luta-c1.js)
   function lutaC1(f) {
     const L = LC1(); if (!L?.iniciar) return false;
-    aberto = false; cancelAnimationFrame(raf); keys.clear(); joyX = 0; safe(devolverTopo); box.hidden = true; musica(null); salvar();
+    aberto = false; cancelAnimationFrame(raf); keys.clear(); joyX = 0; joyA = 0; safe(devolverTopo); box.hidden = true; musica(null); salvar();
     let ok = false; try { ok = !!L.iniciar({ slug: f.slug, nome: f.K.nome, hora: R0().hora, heroi: HEROI(), visual: VIS() }, (r) => voltarDaLutaC1(f, r)); } catch (e) { ok = false; console.warn('[motor] luta C1', e); }
     if (!ok) { aberto = true; box.hidden = false; window.dispatchEvent(new CustomEvent('controls-capture', { detail: { active: true } })); safe(controlesC1); last = 0; raf = requestAnimationFrame(quadro); return false; }
     emLutaC1 = true; return true;
   }
   function voltarDaLutaC1(f, r) {
-    emLutaC1 = false; aberto = true; box.hidden = false; keys.clear(); joyX = 0; window.dispatchEvent(new CustomEvent('controls-capture', { detail: { active: true } })); safe(controlesC1); last = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(quadro);
+    emLutaC1 = false; aberto = true; box.hidden = false; keys.clear(); joyX = 0; joyA = 0; window.dispatchEvent(new CustomEvent('controls-capture', { detail: { active: true } })); safe(controlesC1); last = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(quadro);
     if (fase !== f) return;
     if (r === 'venceu') { f.arena = true; P.hp = Math.max(P.hp, Math.round(P.max * .5)); if (f.K.tipo === 'duelo' && f.K.duelo === 'repente') { aviso('ELE CAIU, MAS QUER O REPENTE! FECHA NA RIMA!'); duelo(f); } else vencer(); }
     else if (r === 'recuou') { P.x = f.A[0] - 80; aviso('VOCÊ SAIU DA ARENA. RESPIRA E VOLTA QUANDO QUISER.'); }
@@ -404,24 +408,24 @@
   function papel() {
     if (P.cd.papel > 0 || cut || dlg) return; if (P.papers <= 0) { if (!P.avisoPapel) { aviso(CFG.semMunicao || 'O PAPEL RECARREGA SOZINHO. USE O COMBO DE GÁS ENQUANTO ESPERA!'); P.avisoPapel = 1.5; } return; }
     const weapon = C1.weapon, q = C1.q; P.cd.papel = weapon === 2 ? .31 : .23; P.papers--; tremor = Math.max(tremor, 1.2); P.attack = .24; P.attackType = 'paper'; P.attackDuration = .24;
-    const tier = q.miqueias ? Math.max(1, BON().projectileTier || 0) : 0, element = tier >= 2 ? 'electric' : tier === 1 ? 'fire' : null, damage = (q.trained ? 28 : 18) + (weapon === 1 ? 14 : weapon === 2 ? 22 : 0);
+    const tier = q.miqueias ? Math.max(1, BON().projectileTier || 0) : 0, element = tier >= 2 ? 'electric' : tier === 1 ? 'fire' : null, damage = Math.round(((q.trained ? 28 : 18) + (weapon === 1 ? 14 : weapon === 2 ? 22 : 0)) * (BON().damageMultiplier || 1));
     const f = fase, bossAlvo = f?.K && (f.arena || f.B.fugindo) && !f.vencido ? { x: f.B.x, y: f.B.y - f.B.alto / 2, alvo: true } : null;
     const alvo = bossAlvo || alvosVivos().filter((e) => Math.sign(e.x - P.x) === P.facing && Math.abs(e.x - P.x) < 650).sort((a, b) => Math.abs(a.x - P.x) - Math.abs(b.x - P.x)).map((e) => ({ x: e.x, y: (e.y || FLOOR) - 30 }))[0];
     const aim = alvo && Math.sign(alvo.x - P.x) === P.facing ? clamp(Math.atan2(alvo.y - (P.y - 32), Math.abs(alvo.x - P.x)), -.85, .85) : 0;
     if (ATQ() === 'chave') { shots.push({ tipo: 'chave', x: P.x + P.facing * 28, y: P.y - 32, vx: P.facing * Math.cos(aim) * 600, vy: Math.sin(aim) * 600, vida: 1.5, dano: damage, rot: 0, reto: 1 }); safe(() => window.CampaignVfx?.emit?.('cast', { x: P.x + P.facing * 26, y: P.y - 32, dir: P.facing, element: null })); sfx('whoosh'); return; }
     for (const spread of weapon === 2 ? [-.11, 0, .11] : [0]) { const v = weapon ? 680 : 600; shots.push({ tipo: 'papel', c1: { type: element ? 'papaia' : weapon === 2 ? 'case' : weapon === 1 ? 'ruler' : 'paper', element, owner: 'player' }, x: P.x + P.facing * 28, y: P.y - 32, vx: P.facing * Math.cos(aim + spread) * v, vy: Math.sin(aim + spread) * v, vida: 1.5, dano: damage, reto: true }); }
-    safe(() => window.CampaignVfx?.emit?.('cast', { x: P.x + P.facing * 26, y: P.y - 32, dir: P.facing, element })); sfx('whoosh'); }
+    safe(() => window.CampaignVfx?.emit?.('cast', { x: P.x + P.facing * 26, y: P.y - 32, dir: P.facing, element })); fxC1(P.x + P.facing * 30, P.y - 32, element === 'electric' ? '#a7e6f1' : element ? '#f7b76c' : '#f8f3da', 4, 35); beep(element ? 570 : 760, .045); }
   function peido() {
     if (!temPeido()) { parceiroGolpe(); return; } if (P.cd.peido > 0 || cut || dlg) return; const q = C1.q, chain = q.almiro && comboWindow > 0; comboStep = chain ? Math.min(3, comboStep + 1) : 1; const cost = comboStep === 3 ? 20 : comboStep === 2 ? 17 : 20;
     if (P.gas < cost) { if (!P.avisoGas) { aviso('SEU GÁS PRECISA RECARREGAR. ESPERE NO CHÃO!'); P.avisoGas = 1.5; } return; }
-    P.gas -= cost; P.cd.peido = q.almiro ? (comboStep === 3 ? 1.5 : .24) : .9; comboWindow = q.almiro && comboStep < 3 ? .85 : 0; P.attack = .36; P.attackType = 'fart'; P.attackDuration = .36; tremor = Math.max(tremor, comboStep === 3 ? 9 : 4);
+    P.gas -= cost; P.cd.peido = q.almiro ? (comboStep === 3 ? 1.5 : .24) : .9; comboWindow = q.almiro && comboStep < 3 ? .85 : 0; P.attack = .36; P.attackType = 'fart'; P.attackDuration = .36; tremor = Math.max(tremor, comboStep === 3 ? 9 : 4); beep(80 - comboStep * 8, .2, 'sawtooth', .045);
     const radius = comboStep === 3 ? 165 : comboStep === 2 ? 130 : 100; safe(() => window.Golpes?.gas?.(P.x, P.y, radius, comboStep, P.facing)); safe(() => window.CampaignVfx?.emit?.('gas', { x: P.x + P.facing * 9, y: P.y - 23, dir: P.facing, stage: comboStep, radius }));
     if (!window.Golpes) vfx.push({ tipo: 'gas', x: P.x - P.facing * 10, y: P.y - 20, t: 0, vida: .7 });
-    const damage = Math.round((q.trained ? 55 : 34) * (comboStep === 3 ? 1.8 : comboStep === 2 ? 1.25 : 1));
+    const damage = Math.round((q.trained ? 55 : 34) * (comboStep === 3 ? 1.8 : comboStep === 2 ? 1.25 : 1) * (BON().damageMultiplier || 1));
     for (const e of alvosVivos()) if (Math.abs(e.x - P.x) < radius && Math.abs((e.y || FLOOR) - P.y) < 150) danoInimigo(e, damage);
     { const f = fase; if (f?.K && (f.arena || f.B.fugindo) && !f.vencido && Math.abs(f.B.x - P.x) < radius + f.B.larg / 2 && Math.abs(f.B.y - P.y) < 180) danoChefe(damage); }
     if (fase) fase.projs = fase.projs.filter((a) => Math.abs(a.x - P.x) >= radius); // o peido apaga os tiros inimigos dentro do raio, igual no capítulo 1
-    flutuar(P.x, P.y - 85, comboStep === 3 ? 'COMBO 3! PEIDÃO SUPREMO!' : comboStep === 2 ? 'COMBO 2! PÓÓÓF!' : 'PÓÓÓF!', '#d8f887'); sfx('whoosh'); }
+    flutuar(P.x, P.y - 85, comboStep === 3 ? 'COMBO 3! PEIDÃO SUPREMO!' : comboStep === 2 ? 'COMBO 2! PÓÓÓF!' : 'PÓÓÓF!', '#d8f887'); }
   /* JETPACK (CFG.jetpack): o mesmo voo do peido da campanha 1, mas o empuxo sai de dois botijões nas costas.
      Fumaça cinza e faísca laranja descem do bocal; o desenho da mochila fica no rig do Da Roça (art.js, look.jetpack). */
   const VIS = () => safe(() => CFG.visual?.(HEROI(), S), null);
@@ -432,8 +436,8 @@
     if (Math.random() < dt * 22) particulas.push({ x: bx + rnd(-2, 2), y: by + 3, vx: rnd(-20, 20), vy: rnd(160, 220), life: .2, max: .2, size: 3, color: pick(['#ffe08a', '#ff9a2a', '#e8502a']) }); }
   function dash() {
     if (!temDash()) { if (P.cd.dash <= 0 && !cut && !dlg) { P.cd.dash = 1.5; aviso(CFG.semDash || 'SEM DASH NESTA CAMPANHA'); } return; } if (cut || dlg || P.raiz > 0) return; const q = C1.q; if (!q.mota && !q.trained) { aviso('VENÇA O FUTEBOL DO MOTA PARA APRENDER O DASH!'); return; } if (P.cd.dash > 0) return;
-    const dir = keys.has('left') ? -1 : keys.has('right') ? 1 : P.facing; safe(() => window.CampaignVfx?.emit?.('dash', { x: P.x, y: P.y - 3, dir }));
-    P.dash = .2; P.dashDir = dir; P.cd.dash = BON().dashCooldown || 1.1; P.facing = dir; P.vx = dir * 600; P.inv = Math.max(P.inv, .18); P.jaBateu = new Set(); sfx('whoosh'); }
+    const dir = keys.has('left') || joyA < -.15 ? -1 : keys.has('right') || joyA > .15 ? 1 : P.facing; safe(() => window.CampaignVfx?.emit?.('dash', { x: P.x, y: P.y - 3, dir }));
+    P.dash = .2; P.dashDir = dir; P.cd.dash = BON().dashCooldown || 1.1; P.facing = dir; P.vx = dir * 600; P.inv = Math.max(P.inv, .18); P.jaBateu = new Set(); fxC1(P.x, P.y - 22, '#c0dfb8', 18, 130); beep(310, .08, 'sawtooth'); }
   const alvosVivos = () => fase ? fase.inimigos.concat(fase.minions).filter((e) => !e.morto) : [];
   function chefeAlcance(x, r) { const f = fase; return f?.K && (f.arena || f.B.fugindo) && !f.vencido && Math.abs(f.B.x - x) < r + f.B.larg / 2 && Math.abs(f.B.y - P.y) < 160; }
   function areaDano(x, r, n) { for (const e of alvosVivos()) if (Math.abs(e.x - x) < r && Math.abs((e.y || FLOOR) - P.y) < 120) danoInimigo(e, n); if (chefeAlcance(x, r)) danoChefe(n); }
@@ -456,18 +460,19 @@
   function ganharPista(id) { if (!L.PISTAS[id] || S.pistas.includes(id)) return; S.pistas.push(id); aviso((CFG.novaPista || 'NOVA PISTA NO QUADRO: ') + L.PISTAS[id].titulo.toUpperCase()); ganharXP(45, XPID + '-pista-' + id); salvar(); }
 
   function fisica(dt) {
-    const d = D(), lim = [30, largura() - 30], dir = P.raiz > 0 ? 0 : (keys.has('right') ? 1 : 0) - (keys.has('left') ? 1 : 0);
+    const d = D(), lim = [30, largura() - 30], dirK = (keys.has('right') && !(joyX > 0) ? 1 : 0) - (keys.has('left') && !(joyX < 0) ? 1 : 0), dir = P.raiz > 0 ? 0 : (dirK || joyA), sens = safe(() => window.ControlSettings?.getSensitivity?.(), 1) || 1;
     P.lento = Math.max(0, P.lento - dt); P.raiz = Math.max(0, P.raiz - dt); P.semPoder = Math.max(0, P.semPoder - dt); P.escudo = Math.max(0, P.escudo - dt); P.giro = Math.max(0, P.giro - dt);
     safe(() => window.CampaignVfx?.update?.(dt)); safe(() => window.Golpes?.atualizar?.(dt));
     if (!cut && !dlg && !modo && !banner) { if (keys.has('paper')) papel(); if (keys.has('fart')) peido(); } P.avisoPapel = Math.max(0, (P.avisoPapel || 0) - dt); P.avisoGas = Math.max(0, (P.avisoGas || 0) - dt);
     comboWindow = Math.max(0, comboWindow - dt); if (!comboWindow) comboStep = 0; ammoTimer += dt; if (ammoTimer > 1.1) { ammoTimer = 0; P.papers = Math.min(30, P.papers + 1); }
     for (const a of afterimages) a.life -= dt; for (let i = afterimages.length - 1; i >= 0; i--) if (afterimages[i].life <= 0) afterimages.splice(i, 1);
     if (P.dash > 0) { P.vx = P.dashDir * 600; afterimages.push({ x: P.x, y: P.y, facing: P.facing, life: .2 }); for (const e of alvosVivos()) if (!P.jaBateu.has(e) && Math.abs(e.x - P.x) < 30 && Math.abs((e.y || FLOOR) - P.y) < 52) { P.jaBateu.add(e); danoInimigo(e, 30); } P.dash = Math.max(0, P.dash - dt); if (P.dash === 0) P.vx = clamp(P.vx, -BON().moveSpeed, BON().moveSpeed); }
-    else { const alvo = dir * BON().moveSpeed * (P.lento > 0 ? .5 : 1), ac = dir ? (P.ground ? 1800 : 1150) : (P.ground ? 2200 : 950); P.vx += clamp(alvo - P.vx, -ac * dt, ac * dt); if (dir) P.facing = dir; }
+    else { const alvo = dir * BON().moveSpeed * (P.lento > 0 ? .5 : 1), ac = (dir ? (P.ground ? 1800 : 1150) : (P.ground ? 2200 : 950)) * sens; P.vx += clamp(alvo - P.vx, -ac * dt, ac * dt); if (Math.abs(P.vx) < .1) P.vx = 0; if (dir) P.facing = Math.sign(dir); }
     if (keys.has('jump') && !P.ground && P.gas > 0 && (temPeido() || temJato()) && P.raiz <= 0) { if (P.vy > -235) P.vy = Math.max(-235, P.vy - 1050 * dt); P.gas = Math.max(0, P.gas - 17 * dt); if (temJato()) fumacaJato(dt); else if (Math.random() < .35) vfx.push({ tipo: 'faisca', x: P.x, y: P.y + 3, t: 0, vida: .25, cor: '#bed970' }); }
     P.vy += 850 * dt; const prevY = P.y; P.x = clamp(P.x + P.vx * dt, lim[0], lim[1]); P.y += P.vy * dt; P.ground = false;
-    if (P.vy >= 0) { for (const [px2, py, pw] of (d.plataformas || []).concat(fase?.plats || [])) if (P.x > px2 - 6 && P.x < px2 + pw + 6 && prevY <= py + 2 && P.y >= py) { P.y = py; P.vy = 0; P.ground = true; } if (P.y >= FLOOR) { P.y = FLOOR; P.vy = 0; P.ground = true; } }
-    if (Math.abs(P.vx) > 8 && P.ground) P.anim += dt * 9 * Math.abs(P.vx) / 280;
+    if (P.vy >= 0) { if (P.y >= FLOOR) { P.y = FLOOR; P.vy = 0; P.ground = true; } for (const [px2, py, pw] of (d.plataformas || []).concat(fase?.plats || [])) if (P.x > px2 - 8 && P.x < px2 + pw + 8 && prevY <= py + 3 && P.y >= py) { P.y = py; P.vy = 0; P.ground = true; } }
+    if (P.y < 95) { P.y = 95; P.vy = Math.max(0, P.vy); }
+    P.anim += Math.abs(P.vx) * dt / 18.3; if (P.ground && P.hp < P.max && !fase && !morto) P.hp = Math.min(P.max, P.hp + dt * 2.5);
     P.inv = Math.max(0, P.inv - dt); P.attack = Math.max(0, P.attack - dt); for (const k in P.cd) P.cd[k] = Math.max(0, P.cd[k] - dt); if (!keys.has('jump')) P.gas = Math.min(BON().maxGas, P.gas + dt * (P.ground ? (BON().gasRegen || 16) : (BON().airGasRegen || 6)));
     for (const q of particulas) { q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 180 * dt; q.life -= dt; } for (let i = particulas.length - 1; i >= 0; i--) if (particulas[i].life <= 0) particulas.splice(i, 1);
     for (const d2 of textosC1) { d2.y -= dt * 30; d2.life -= dt; } for (let i = textosC1.length - 1; i >= 0; i--) if (textosC1[i].life <= 0) textosC1.splice(i, 1);
@@ -920,35 +925,52 @@
     const vida = P.max ? P.hp / P.max : 1, perigo = ar && vida < .3 ? .4 + Math.sin(t * 6) * .2 : 0;
     const ag = window.__c3Agua; return { agua: ag && ag.id === cenaId ? [ag.y[0] / 270, Math.min(ag.y[1] + 6, 216) / 270] : null, calor: PRAIA3.has(cenaId) && !noite ? 1.2 : 0, fx: { bloom: sombrio ? .32 : .12, split: sombrio ? .42 : .3, sombra: sombrio ? [.9, .86, 1.16] : [.9, .97, 1.12], luz: sombrio ? [1.1, .96, .86] : [1.07, 1.01, .9], lampadas: noite ? 1 : 0, grao: cenaId === 88 ? .05 : fl >= 3 ? .035 : .012, ca: (fl >= 3 ? .5 : 0) + (ar ? .4 : 0) + perigo } }; }
   function corDoLugar(r) { const claro = cenaId === 79 ? ' brightness(1.32)' : cenaId === 87 || cenaId === 72 || cenaId === 86 ? ' brightness(1.18)' : '', h = r ? r.hora : 12, sombrio = h >= 19.5 || h < 5.5 || cenaId === 88 || (safe(nivelFirma, 0) >= 3 && h >= 17);
-    const f = (sombrio ? 'saturate(1.65) contrast(1.04)' : 'saturate(1.5) contrast(1.06) brightness(1.05)') + claro; const tl = box?.querySelector('.tela'); if (f !== filtroAtual && tl) { filtroAtual = f; tl.style.filter = f; } }
+    const b = (sombrio ? 1 : 1.05) * (cenaId === 79 ? 1.32 : cenaId === 87 || cenaId === 72 || cenaId === 86 ? 1.18 : 1); corAtual = sombrio ? [1.65, 1.04, b] : [1.5, 1.06, b];
+    corCss = (sombrio ? 'saturate(1.65) contrast(1.04)' : 'saturate(1.5) contrast(1.06) brightness(1.05)') + claro; }
+  // com o shader ligado a cor vai dentro dele (uniform "grade"); o filtro CSS na tela inteira só fica quando o shader está desligado
+  let corAtual = null, corCss = '';
+  function filtroTela(comShader) { const f = comShader ? '' : corCss, tl = box?.querySelector('.tela'); if (f !== filtroAtual && tl) { filtroAtual = f; tl.style.filter = f; } }
   // o mapa grande no estilo das campanhas 1 e 2 (Mapa3D); o mapa antigo de ladrilhos fica de reserva
   let mapaRpg = false;
   function abrirMapaRpg() { const M = ILH && window.IlheusMapaRPG; if (!M) return false; keys.clear();
     const ok = safe(() => M.abrir({ atual: cenaId, visitados: visitados(), pode: podeViajar(), aoIr: (cena) => { mapaRpg = false; box.style.visibility = ''; viajar(cena, 200); } }), false);
     if (ok) { mapaRpg = true; box.style.visibility = 'hidden'; } return ok; }
   function quadro(now) {
-    raf = requestAnimationFrame(quadro); if (!aberto) return;
+    raf = requestAnimationFrame(quadro); if (!aberto) return; safe(enquadrar);
     if (mapaRpg) { if (window.IlheusMapaRPG?.aberto?.()) { last = now; return; } mapaRpg = false; box.style.visibility = ''; }
     const dt = Math.min(.05, (now - (last || now)) / 1000); last = now; fps += ((dt > 0 ? 1 / dt : 60) - fps) * .05; MUS()?.quadro?.();
     if (cut) { RT().update(cut.s, dt); if (cut.s.done) { const f = cut.depois; cut = null; safe(() => window.DayTime?.force?.(null)); hudVisivel(true); f?.(); } else { hudVisivel(false); c.save(); RT().draw(c, cut.s); c.restore(); aperta.clear(); return; } }
     if (pausado || morto) { aperta.clear(); return; }
     t += dt; tremor = Math.max(0, tremor - dt * 20); fadeT = Math.max(0, fadeT - dt * 1.6); flashT = Math.max(0, flashT - dt);
     const r = ROTA.find((q) => q.cena === cenaId); safe(() => window.DayTime?.force?.(r ? r.hora : 12));
-    corDoLugar(r);
+    corDoLugar(r); if (modo) filtroTela(false);
     if (modo?.tipo === 'mini') { const j = modo.jogo; j.update(dt, { segura: segurando(), aperta }); aperta.clear(); c.save(); desenharMundo(); c.restore(); j.draw(c, t); if (j.fim) { const fim = modo.fim, res = j.fim; modo = null; hudVisivel(true); fim?.(res); } atualizarToque(); return; }
     if (modo?.tipo === 'mapa' || modo?.tipo === 'quadro') { atualizarMenuCanvas(); aperta.clear(); if (modo?.tipo === 'mapa') desenharMapa(); else if (modo) desenharQuadro(); atualizarToque(); return; }
     aperta.clear();
     if (!dlg && !banner) { fisica(dt); if (fase) atualizarFase(dt); procurarPerto(); }
-    if (!fase?.arena) cam += (clamp(P.x - W * .36, 0, Math.max(0, largura() - W)) - cam) * Math.min(1, dt * 8);
+    if (!fase?.arena) cam = clamp(P.x - W * .36, 0, Math.max(0, largura() - W)); // igual game.js: camera=clamp(player.x-W*.36,0,WORLD-W)
     else { const A = fase.A, folga = fase.cb && foraT > 0 ? 260 : 40; cam += (clamp(clamp(P.x - W / 2, A[0] - folga, A[1] - W + folga), 0, largura() - W) - cam) * Math.min(1, dt * 5); }
     safe(() => window.Interact?.update?.(dt, { scene: cenaId, camera: cam, time: t, player: P, shots, enemies: [], minions: [] }));
     c.save(); desenharMundo(); c.restore();
-    const comShader = window.Graphics?.isShader?.() && safe(() => window.Shader?.apply?.(cv, { scene: cenaId, camera: cam, time: t, ...(CFG.shader ? CFG.shader(cenaId, t, shaderC3) : { outdoor: true, ...shaderC3() }) }), false), c0 = c;
+    const comShader = window.Graphics?.isShader?.() && safe(() => { const sp = { scene: cenaId, camera: cam, time: t, ...(CFG.shader ? CFG.shader(cenaId, t, shaderC3) : { outdoor: true, ...shaderC3() }) }; sp.fx = { ...(sp.fx || {}), cor: corAtual }; return window.Shader?.apply?.(cv, sp); }, false), c0 = c; filtroTela(comShader);
     if (comShader) { const ic = safe(() => window.Shader?.items?.(), null); if (ic) { c = ic; c.imageSmoothingEnabled = false; } }
     try { if (dlg) desenharDlg(); desenharHud(); if (banner) desenharBanner(dt);
       if (fadeT > 0) { c.fillStyle = `rgba(0,0,0,${Math.min(1, fadeT * 1.4)})`; c.fillRect(0, 0, W, H); } } finally { c = c0; }
     atualizarToque(); if (topo) { topoAtualizar(); poderesC1(); }
   }
+  /* ---------- PREENCHER A TELA igual à campanha 1 (ui.js: fitImmersive + followFill) ----------
+     No celular deitado a C1 corta o excesso em cima/embaixo e segue os pulos do herói; o motor antes mostrava a tela inteira com
+     faixas pretas nos lados (o "zoom longe"). Mesmas regras: tela larga (deitado, altura < 700), proporção até 3.2, preferência
+     ENQUADRAR/PREENCHER salva pela C1 (daroca-screen-fit), e nada cortado em cena, diálogo, minigame ou mapa. */
+  let fillMed = 0, fillLay = null, fillPan = null;
+  function enquadrar() { if (!box) return; const now = performance.now();
+    if (!fillLay || now - fillMed > 500) { fillMed = now; const vv = window.visualViewport, w = Math.round(vv?.width || innerWidth), h = Math.round(vv?.height || innerHeight);
+      let quer = true; try { quer = localStorage.getItem('daroca-screen-fit') !== 'frame'; } catch (e) {}
+      const top = (box.querySelector('.game-topbar')?.getBoundingClientRect().height || 0); fillLay = { w, h, top, ok: quer && w > h && h < 700 && w / h <= 3.2 && h >= 280 }; }
+    const L0 = fillLay, liga = L0.ok && !cut && !dlg && !modo && !fase?.arena; if (box.classList.contains('preencher') !== liga) { box.classList.toggle('preencher', liga); fillPan = null; }
+    if (!liga) return; const scale = L0.w / 960, minFoot = L0.top + Math.min(64, 62 * scale) + 24, bottom = Math.min(0, L0.h - 540 * scale);
+    const alvo = Math.min(80, Math.max(bottom, minFoot - P.y * scale)); fillPan = fillPan === null ? alvo : fillPan + (alvo - fillPan) * .5;
+    const v = fillPan.toFixed(1) + 'px'; if (box.style.getPropertyValue('--c3-fill') !== v) box.style.setProperty('--c3-fill', v); }
   function segurando() { const s = new Set(); for (const k of keys) { if (k === 'jump') s.add('up'); else if (k === 'paper' || k === 'interact') s.add('a'); else if (k === 'dash' || k === 'fart') s.add('down'); else s.add(k); } return s; }
   function atualizarMenuCanvas() {
     if (modo.tipo === 'mapa') { const perm = [...visitados()]; for (const k of ['left', 'right', 'up', 'down']) if (aperta.has(k)) modo.cursor = window.IlheusMapa?.vizinho?.(modo.cursor, k, perm) ?? modo.cursor;
@@ -962,6 +984,7 @@
 .c3j{position:fixed;inset:0;z-index:2147483000;background:#000;display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none}
 .c3j[hidden]{display:none}.c3j .tela{position:relative;width:min(100vw,177.78vh);height:min(56.25vw,100vh)}
 .c3j canvas{width:100%;height:100%;image-rendering:pixelated;display:block}
+.c3j.preencher .tela{width:100vw;height:100vh;height:100dvh}.c3j.preencher .tela>canvas{object-fit:cover;object-position:center var(--c3-fill,100%)}
 .c3j .obj{position:absolute;top:2.2%;left:34%;right:7%;font:clamp(8px,1.15vw,12px) Pixel,monospace;color:#f6ead0;background:#1c1408cc;border:2px solid #e8c66a;padding:.6em .9em;line-height:1.45;pointer-events:none}
 .c3j .obj b{color:#ffd24a;margin-right:.6em}.c3j .obj.novo{animation:c3obj 1.2s}@keyframes c3obj{0%{transform:scale(1.08);background:#6a4a20}100%{transform:none}}
 .c3j .menu{position:absolute;top:2.2%;right:1.6%;width:clamp(30px,4.4vw,44px);height:clamp(30px,4.4vw,44px);font:16px Pixel,monospace;background:#4a3420;color:#f6ead0;border:2px solid #e8c66a;cursor:pointer}
@@ -1024,7 +1047,7 @@
      e uma CÓPIA dos botões de toque dela (joystick, posições, tamanhos e estilo). Sem REEEIS, carro a gás, Batata, treino e atividade;
      no lugar ficam PODER (usa o poder) e TROCAR (troca o poder), igual à campanha 2. ---------- */
   const FORA_C1 = /^(in-main-menu|is-paused|is-cutscene|is-dialog|is-chapter-ended|is-routing|is-training|is-activity|is-epilogue|is-ollyan-flight|campaign-layout-editing|is-room|is-arena|is-boss)$/;
-  let cssC1 = false, topo = null, joyX = 0; const grosso = !!window.matchMedia?.('(pointer: coarse)').matches;
+  let cssC1 = false, topo = null, joyX = 0, joyA = 0; const grosso = !!window.matchMedia?.('(pointer: coarse)').matches;
   function copiarCssC1() {
     if (cssC1) return; cssC1 = true; const rel = /touch|joystick|crafted|-btn|c2-poder|c2-controles|campaign-layout|topbar|hud-|boss-hud|boss-phase|player-info|gas-|ammo|paper-icon|inventory|weapon|location|pin-icon|game-actions|icon-button|fullscreen|progress|xp-|stats|hearts|miniPortrait|campaign-chapter|statsBtn|levelValue|pointsValue/;
     const conv = (r) => { if (r.selectorText !== undefined) return r.selectorText.includes('#gameShell') && rel.test(r.selectorText) ? r.cssText.replace(/#gameShell/g, '#c3GameShell') + '\n' : '';
@@ -1063,10 +1086,13 @@
   // joystick: o mesmo da campanha 1 (só o eixo de andar)
   function ligarJoy(pad) {
     if (!pad || pad.dataset.c3Ligado) return; pad.dataset.c3Ligado = '1'; const knob = pad.querySelector('.joystick-knob'); let pid = null;
+    // as setas digitais continuam para menus e minigames; a velocidade de andar usa o eixo analógico (joyA), igual setJoystick da C1
     const lado = (x) => { const n = x < -.25 ? -1 : x > .25 ? 1 : 0; if (n === joyX) return; if (joyX) acao(joyX < 0 ? 'left' : 'right', false); joyX = n; if (n) acao(n < 0 ? 'left' : 'right', true); };
-    const mover = (e) => { if (e.pointerId !== pid) return; const r = pad.getBoundingClientRect(); const x = clamp((e.clientX - (r.left + r.width / 2)) / (r.width * .34), -1, 1); lado(x); if (knob) knob.style.transform = `translateX(${x * r.width * .34}px)`; };
-    pad.addEventListener('pointerdown', (e) => { toque = true; pid = e.pointerId; pad.classList.add('engaged', 'active'); try { pad.setPointerCapture(pid); } catch (er) {} mover(e); e.preventDefault(); });
-    pad.addEventListener('pointermove', mover); const solta = (e) => { if (e.pointerId !== pid) return; pid = null; lado(0); if (knob) knob.style.transform = ''; pad.classList.remove('engaged', 'active'); }; pad.addEventListener('pointerup', solta); pad.addEventListener('pointercancel', solta);
+    let cx = 0, cy = 0, raio = 1; // joystick.js da C1: mede o pad só ao encostar (sem ler o layout a cada movimento) e normaliza o vetor
+    const mover = (e) => { if (e.pointerId !== pid) return; let x = (e.clientX - cx) / raio, y = (e.clientY - cy) / raio; const mag = Math.hypot(x, y); if (mag > 1) { x /= mag; y /= mag; }
+      const tj = safe(() => window.ControlSettings?.transformJoystick?.(x, y), null); joyA = tj ? clamp(Number(tj.x) || 0, -1, 1) : x; lado(joyA); if (knob) knob.style.transform = `translate(${x * raio}px,${y * raio}px)`; };
+    pad.addEventListener('pointerdown', (e) => { toque = true; pid = e.pointerId; const r = pad.getBoundingClientRect(); cx = r.left + r.width / 2; cy = r.top + r.height / 2; raio = r.width * .34; pad.classList.add('engaged', 'active'); try { pad.setPointerCapture(pid); } catch (er) {} mover(e); e.preventDefault(); });
+    pad.addEventListener('pointermove', mover); const solta = (e) => { if (e.pointerId !== pid) return; pid = null; joyA = 0; lado(0); if (knob) knob.style.transform = ''; pad.classList.remove('engaged', 'active'); }; pad.addEventListener('pointerup', solta); pad.addEventListener('pointercancel', solta);
   }
   let ultPoderC1 = 0;
   function poderesC1(ja) { // os botões PODER/TROCAR e o DASH da cópia mostram o estado de Ilhéus
@@ -1170,7 +1196,7 @@
     cancelAnimationFrame(raf); last = 0; raf = requestAnimationFrame(quadro);
   }
   function fechar() {
-    aberto = false; safe(devolverTopo); joyX = 0; cancelAnimationFrame(raf); if (box) { box.hidden = true; box.querySelector('.pausa')?.remove(); } keys.clear(); musica(null); window.__somCutscene = false; modo = null;
+    aberto = false; safe(devolverTopo); joyX = 0; joyA = 0; cancelAnimationFrame(raf); if (box) { box.hidden = true; box.querySelector('.pausa')?.remove(); } keys.clear(); musica(null); window.__somCutscene = false; modo = null;
     safe(() => window.DayTime?.force?.(null)); window.dispatchEvent(new CustomEvent('controls-capture', { detail: { active: false } }));
   }
 
