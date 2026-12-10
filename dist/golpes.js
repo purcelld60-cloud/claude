@@ -31,7 +31,7 @@
   function capanga(m) { const k = m.type === 'rat' ? 'rat' : (m.type === 'thug' || m.kind === 'thug') ? 'thug' : m.design === 'sixseven' ? 'sixseven' : 'k' + (m.kind || 0), b = CAPANGA[k] || [20, 60]; return caixa(m.x - b[0], m.y - b[1], m.x + b[0], m.y); }
   function formaTiro(s) {
     if (s.type === 'word') { const w = Math.min(220, String(s.text || 'POUDI').length * 7 + 18); return { caixa: caixa(s.x - w / 2 - 5, s.y - 13, s.x + w / 2 + 5, s.y + 15) }; }
-    return { r: TIRO[s.type] || 10 };
+    return { r: s.raio || TIRO[s.type] || 10 }; // s.raio: tiro com tamanho próprio (lutas emprestadas)
   }
   function tiroAcerta(s, b) { const f = formaTiro(s); return f.caixa ? cruza(f.caixa, b) : circuloCaixa(s.x, s.y, f.r, b); }
   // golpes de punho (coluna que sobe do chão): o punho é um pouco mais largo e o braço fica com a largura de antes,

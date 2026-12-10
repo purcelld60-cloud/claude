@@ -919,7 +919,7 @@
     if(scene===11){window.BaileGalpao?.sincronizar?.({telhado:!!(q.ollyan||q.ollyanTeto)});const porta=(window.BaileGalpao?.PORTA??760)-70;if(vehicle&&!ollyanEncounter&&player.x>porta){player.x=porta;parkVehicle();toast('O carro a gás fica na porta do galpão. No baile, só a pé!');}}
     {const pl=window.LugaresC1?.porta?.(scene);if(pl!=null&&vehicle&&player.x>pl){player.x=pl;parkVehicle();toast('O carro fica na porta. Lá dentro, só a pé!');}}
     if(scene===11&&!q.ollyan&&ollyanRetryGrace<=0&&Math.abs(player.x-(window.BaileWorld?.getNPC?.().x||3260))<145&&q.lucas){beginOllyanEncounter();return;}
-    updateMinions(dt);updateSarueTraps();updateEnemies(dt);updateShots(dt);updateHazards(dt);updateReeis(dt);updateEffects(dt);if(vehicle&&routeEdgeCooldown<=0&&(player.x<38||player.x>WORLD-38)){routeEdgeCooldown=2;requestRoutePicker('world-edge');}
+    updateMinions(dt);updateSarueTraps();updateEnemies(dt);updateShots(dt);updateHazards(dt);if(arena&&OC())OCM().passo?.(dt,apiOC(),activeBoss);updateReeis(dt);updateEffects(dt);if(vehicle&&routeEdgeCooldown<=0&&(player.x<38||player.x>WORLD-38)){routeEdgeCooldown=2;requestRoutePicker('world-edge');}
     saveTimer+=dt;if(saveTimer>8){saveTimer=0;save();}uiTimer+=dt;if(uiTimer>.12){uiTimer=0;updateUI();}
   }
   function updateSarueTraps(){
@@ -1018,7 +1018,7 @@
     else{e.y=FLOOR;const kit=bossPhaseSkills[e.type];e.kind=kit?.[e.phase-2]||'fan';}
     shots=shots.filter(shot=>shot.owner!=='enemy');hazards=[];minions=minions.filter(m=>!m.summoned);
     player.inv=Math.max(player.inv,e.phaseDuration);shake=Math.max(shake,e.type==='nikolas'?10:7);epicFreeze(.16);epic.flash=.4;epic.flashColor=e.type==='nikolas'?'#ffe18b':'#f3d9ff';epicRing(e.x,e.y-60,e.type==='nikolas'?'#ffe18b':'#deb4f0',1.3);fx(e.x,e.y-60,e.type==='nikolas'?'#ffe18b':e.type==='menezes'?'#efbfd3':'#deb4f0',e.type==='nikolas'?46:24,170);
-    epicPlate(e.type==='nikolas'?['','NOVA FORMA!','SHAPE DO CALEB!','AURA ASCENDENTE!','TITÃ DO CATARRO!'][e.phase]:'FASE '+e.phase,e.phase>=(e.phaseCount||3)?'ÚLTIMA FASE · VIDA RENOVADA':'VIDA RENOVADA · O CHEFE FICOU MAIS FORTE','#ffb36b',1.7);beep(e.phase>=3?190:290,.24,'triangle',.025);
+    epicPlate(e.type==='nikolas'?['','NOVA FORMA!','SHAPE DO CALEB!','AURA ASCENDENTE!','TITÃ DO CATARRO!'][e.phase]:'FASE '+e.phase,(e.type!=='nikolas'&&OC()?.habilidade?.(e.phase))||(e.phase>=(e.phaseCount||3)?'ÚLTIMA FASE · VIDA RENOVADA':'VIDA RENOVADA · O CHEFE FICOU MAIS FORTE'),'#ffb36b',1.7);beep(e.phase>=3?190:290,.24,'triangle',.025);
   }
   function phasePillar(e,x,type,delay=.95,height=310,r=34,damage=15){hazards.push({x:clamp(x,arena.bounds[0]+45,arena.bounds[1]-45),y:FLOOR-6,type,r,delay,life:.55,height,damage,triggered:false});}
   function phaseReturnFan(e,type,count=5,speed=180,spread=.18){
@@ -1111,7 +1111,7 @@
 
   function bossFan(e,type,count,speed,spread=.16){window.CampaignVfx?.emit?.('cast',{x:e.x+Math.sign(e.targetX-e.x)*26,y:e.y-42,dir:Math.sign(e.targetX-e.x),kind:type});const a=Math.atan2(e.targetY-(e.y-42),e.targetX-e.x);for(let i=0;i<count;i++){const angle=a+(i-(count-1)/2)*spread;shots.push({x:e.x+Math.sign(e.targetX-e.x)*30,y:e.y-42,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,life:5,type,owner:'enemy',damage:type==='smoke'?10:type==='confetti'?12:type==='word'?12:type==='doodle'?(e.angry>0?18:13):16,text:phrases[i%phrases.length],variant:i%3,enraged:e.angry>0});}}
   // o que a luta da Origens pode usar daqui (os mesmos tiros, colunas, ondas e minas do capítulo 1)
-  function apiOC(){return {player,arena,FLOOR,WORLD,time,tiro:(o)=>{const s={owner:'enemy',life:4,damage:12,...o};shots.push(s);return s;},perigo:(o)=>{const h={y:FLOOR-5,life:3,triggered:false,damage:14,...o};hazards.push(h);return h;},pilar:(x,type,delay,height,r,damage)=>{phasePillar(activeBoss,x,type,delay,height,r,damage);return hazards[hazards.length-1];},leque:(e,type,count,speed,spread)=>{const n=shots.length;bossFan(e,type,count,speed,spread);return shots.slice(n);},mina:(x,type,delay,r)=>{addHazard(x,type,delay,r);return hazards[hazards.length-1];},fx,beep,floating,tremor:(n)=>{shake=Math.max(shake,n);}};}
+  function apiOC(){return {player,arena,FLOOR,WORLD,time,tiro:(o)=>{const s={owner:'enemy',life:4,damage:12,...o};shots.push(s);return s;},perigo:(o)=>{const h={y:FLOOR-5,life:3,triggered:false,damage:14,...o};hazards.push(h);return h;},pilar:(x,type,delay,height,r,damage)=>{phasePillar(activeBoss,x,type,delay,height,r,damage);return hazards[hazards.length-1];},leque:(e,type,count,speed,spread)=>{const n=shots.length;bossFan(e,type,count,speed,spread);return shots.slice(n);},mina:(x,type,delay,r)=>{addHazard(x,type,delay,r);return hazards[hazards.length-1];},fx,beep,floating,tremor:(n)=>{shake=Math.max(shake,n);},hurt:(n,from)=>hurt(n,from)};}
   function addHazard(x,type,delay=.75,r=55){hazards.push({x:clamp(x,55,WORLD-55),y:FLOOR-6,r,delay,life:.55,triggered:false,type,damage:type==='slime'?19:16});}
   function executeBossAttack(e){e.visualAttackAt=time;
     const firstShot=shots.length,firstHazard=hazards.length,firstMinion=minions.length,p=bossProfile(e);

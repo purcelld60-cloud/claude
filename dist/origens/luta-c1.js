@@ -33,7 +33,7 @@
   function iniciar(o = {}, fim) {
     const k = KIT[o.slug]; if (!k || skin || !window.Game?.startSandboxBoss) return false;
     def = DEFS[o.slug] || DEFS.dourado1;
-    skin = { ...k, slug: o.slug, look: o.visual?.look || LOOK_FACUL, gasPaleta: def.gas || GAS, kinds, golpe, aviso: (kd) => def.aviso?.[kd] || null }; aoFim = fim; chefe = null; arenaT0 = performance.now();
+    skin = { ...k, slug: o.slug, look: o.visual?.look || LOOK_FACUL, gasPaleta: def.gas || GAS, kinds, golpe, aviso: (kd) => def.aviso?.[kd] || null, habilidade: (n) => def.habilidades?.[n - 1] || null }; def.iniciar?.(o, U); aoFim = fim; chefe = null; arenaT0 = performance.now();
     try { dispatchEvent(new CustomEvent('controls-capture', { detail: { active: false } })); } catch (e) {}
     let ok = false; entrando = true;
     try { ok = !!window.Game.startSandboxBoss(k.kit); } catch (e) { ok = false; console.warn('[origens-c1]', e); } finally { entrando = false; }
@@ -434,12 +434,14 @@
   const U = {
     W, H, FLOOR, TAU, clamp, hsh, Q, INK, OURO, CREME, ACO, COBRE,
     get c() { return c; }, R, placa, linha, raio, brilhoQ, texto, sanfona, giro4,
-    get chefe() { return chefe; }, get fase() { return fase(); }, plataformas, limites,
+    get chefe() { return chefe; }, get fase() { return fase(); }, get skin() { return skin; }, plataformas, limites, chefeGenerico, chefeDourado,
     alfa(a, f) { const g = c.globalAlpha; c.globalAlpha = g * a; try { f(); } finally { c.globalAlpha = g; } },
     mao(e, d) { const P2 = (d || def)?.ponta || [40, 60], face = (e.targetX ?? e.x + 1) >= e.x ? 1 : -1; return { x: e.x + face * P2[0], y: e.y - P2[1], face }; },
     fim(e, dur) { e.state = 'firing'; e.stateTimer = dur; return true; }
   };
-  function registrarChefe(slug, kit, d) { if (KIT[slug] && slug === 'dourado1') return false; KIT[slug] = kit; DEFS[slug] = d; return true; }
-  window.OrigensC1 = Object.freeze({ get skin() { return skin; }, tem: (slug) => !!KIT[slug], iniciar, kinds, golpe, aviso: (k) => def?.aviso?.[k] || AVISO[k] || null, registrarChefe, U, desenhaPlataformas: true,
+  // d.herda: a luta nova reaproveita o que o vilão já tinha (sprite, ponta, efeitos) e troca só o que trouxer (arena, golpes...)
+  function registrarChefe(slug, kit, d) { if (KIT[slug] && slug === 'dourado1' && !d.herda) return false; KIT[slug] = { ...(d.herda ? KIT[slug] : null), ...kit }; DEFS[slug] = d.herda ? { ...DEFS[slug], ...d } : d; return true; }
+  function passo(dt, A, e) { if (skin && def?.passo) try { def.passo(dt, A, e, U); } catch (x) { console.warn('[origens-c1] passo', x); } }
+  window.OrigensC1 = Object.freeze({ get skin() { return skin; }, tem: (slug) => !!KIT[slug], iniciar, kinds, golpe, aviso: (k) => def?.aviso?.[k] || AVISO[k] || null, registrarChefe, passo, U, desenhaPlataformas: true,
     desenharChefe, desenharFundo, frente, tiro, fumaca, KIT, _teste: { mira, ponta, forcar: (k) => { forcado = k || null; }, get chefe() { return chefe; } } });
 })();
