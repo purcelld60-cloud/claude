@@ -261,7 +261,7 @@
   function updateUI(){
     updateBivoltUI();
     const hearts=clamp(Math.ceil(player.hp/bonus().maxHP*5),0,5);setText('hpValue',('♥ '.repeat(hearts)+'♡ '.repeat(5-hearts)).trim());$('hpValue')?.setAttribute('aria-label',`Vida: ${Math.ceil(player.hp)} de ${bonus().maxHP}`);setText('paperValue',player.papers);const localC2=window.C2Luta?.skin?.lugar,localOC=OC()?.lugar;
-    const nomeAqui=scenes[scene]||window.LugaresC1?.nome?.(scene)||'';setText('stageName',localOC||localC2||nomeAqui);setText('sceneLabel',localOC?'ORIGENS / '+localOC.toUpperCase():localC2?'CONQUISTA / '+localC2.toUpperCase():(window.LugaresC1?.tem?.(scene)?'ITABUNA':String(scene+1).padStart(2,'0'))+' / '+nomeAqui.toUpperCase());
+    const nomeAqui=scenes[scene]||window.LugaresC1?.nome?.(scene)||'';setText('stageName',localOC||localC2||nomeAqui);setText('sceneLabel',localOC?(OC().rotulo||'ORIGENS')+' / '+localOC.toUpperCase():localC2?'CONQUISTA / '+localC2.toUpperCase():(window.LugaresC1?.tem?.(scene)?'ITABUNA':String(scene+1).padStart(2,'0'))+' / '+nomeAqui.toUpperCase());
     const gas=$('gasFill');if(gas)gas.style.width=(player.gas/bonus().maxGas*100)+'%';
     const hp=$('hpFill');if(hp)hp.style.width=clamp(player.hp/bonus().maxHP*100,0,100)+'%';
     const gf=$('gasPercent')||$('gasValue');if(gf)gf.textContent=Math.floor(player.gas/bonus().maxGas*100)+'%';
