@@ -148,8 +148,19 @@
     estande: (c, x, y, w, t, sd) => { const F = 440; B(c, x, y, w, 8, '#e8e2d2'); B(c, x, y, w, 2, '#ffffff'); B(c, x, y + 8, w, F - y - 8, '#2a5a9a'); B(c, x, y + 8, w, 4, '#3a6ab8'); for (let k = 10; k < w - 10; k += 20) B(c, x + k, y + 16, 2, F - y - 20, '#24508a'); B(c, x + 6, y + 30, w - 12, 18, '#f2efe6'); B(c, x + 10, y + 34, (w - 20) * .6, 2, '#2a5a9a'); B(c, x + 10, y + 40, (w - 20) * .4, 2, '#c43c3a'); }
   };
 
+  // a vida da C1 nas cenas novas: tapete de grama que o herói amassa, mato nas frestas, poeira dos passos,
+  // folhas no vento (scene-life.js) e o clima da C1 nas cenas ao ar livre (weather.js). scene-life.js carrega depois,
+  // então o registro roda no 'load' e de novo quando o motor abre uma cena (registrarVida é idempotente).
+  const PRADOS = { seco: ['#6a5a24', '#7a6a2e', '#94843c', '#b0a050', '#c8b868'], noite: ['#16321a', '#1e4222', '#28522c', '#346236', '#427240'], verde: ['#2f6e31', '#3e863d', '#5f9f3f', '#86b84a', '#a9cf5d'] };
+  let vidaOk = false;
+  function registrarVida() { if (vidaOk || !window.SceneLife?.registrar) return; vidaOk = true;
+    for (const [id, hd] of Object.entries(window.OrigensHD || {})) { const prado = hd.prado === true ? PRADOS.verde : typeof hd.prado === 'string' ? PRADOS[hd.prado] : hd.prado;
+      try { window.SceneLife.registrar(id, { prado, ervas: hd.ervas !== false && !prado && hd.fora, poeira: hd.poeira, folhas: !!hd.fora }); } catch (e) {}
+      if (hd.fora) try { window.Weather?.registrar?.(id, { poeira: !!hd.poeiraVento }); } catch (e) {} } }
+  window.addEventListener('load', registrarVida);
+
   // registro dos cenários novos (lido pelo cena() de origens/cenarios.js)
   window.OrigensHD = window.OrigensHD || {};
-  window.OrigensHDKit = Object.freeze({ LW, LH, W, CHAO, TAU, R, B, hash, mk, mix, sh, cl, pick, disco, oval, linha, fio, ruido, degrade, brilho, fumaca, camada, larg, por, noite, visivel, cada,
+  window.OrigensHDKit = Object.freeze({ registrarVida, PRADOS, LW, LH, W, CHAO, TAU, R, B, hash, mk, mix, sh, cl, pick, disco, oval, linha, fio, ruido, degrade, brilho, fumaca, camada, larg, por, noite, visivel, cada,
     serra, rocas, matinha, capim, arvore, galinha, passaros, vagalumes, borboletas, poeiraAr, chao, frenteCapim, PLAT, HK });
 })();

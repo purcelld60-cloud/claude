@@ -265,6 +265,30 @@
   for(const sheet of document.styleSheets){try{for(const r of sheet.cssRules)txt+=regra(r);}catch{}}
   const st=document.createElement('style');st.textContent=txt;document.head.append(st);
  }
- window.RocaOpcoes=Object.freeze({estiloPausa,abrir:abrirEmprestado,fechar:fecharEmprestado,aberto:()=>!!emprestado});
+ /* A PAUSA da campanha 1 (a mesma placa: cabeçalho, botões grandes com ícone e descrição, rodapé) emprestada para
+    as campanhas do motor novo (Ilhéus, Origens). Cada campanha passa os seus itens; a aparência é a da C1.
+    RocaOpcoes.pausa({titulo, local, itens:[{id,titulo,desc,icone,acao}], texto, voltar}) */
+ let pausaAberta=null;
+ function abrirPausa(opts={}){
+  fecharPausa(false);copiarCss();
+  const casca=document.createElement('section');casca.id=SHELL_ID;casca.className='roca-pausa-emprestada';casca.setAttribute('role','dialog');casca.setAttribute('aria-modal','true');casca.setAttribute('aria-label','Pausa');
+  const fundo=document.createElement('div');fundo.id=PAUSA_ID;fundo.className='modal-overlay';
+  const caixa=document.createElement('div');caixa.className=modal.className.replace(/\bna-opcoes\b/g,'').trim();
+  const cab=document.createElement('header');cab.className='rp-header';cab.innerHTML='<h2></h2><p></p>';cab.querySelector('h2').textContent=opts.titulo||'PAUSA';cab.querySelector('p').textContent=opts.local||'A resenha pode esperar um cadinho.';
+  const corpo=document.createElement('div');corpo.className='rp-body';
+  const pagina=document.createElement('div');pagina.className='roca-pagina';
+  if(opts.texto){const tx=document.createElement('div');tx.className='rp-texto';tx.innerHTML=opts.texto;tx.style.cssText='font:13px/1.55 Arial,sans-serif;color:#f6ead0;text-align:left;max-height:52vh;overflow:auto;padding:4px 6px';pagina.append(tx);}
+  const principais=document.createElement('div');principais.className='rp-main-actions';const util=document.createElement('div');util.className='rp-utility';
+  for(const it of opts.itens||[]){if(!it)continue;const b=makeButton('rpx-'+it.id,it.titulo,it.desc||'',it.icone||'controls',(e)=>{e.preventDefault();e.stopImmediatePropagation();if(it.fecha!==false)fecharPausa(false);try{it.acao?.();}catch{}});if(it.desligado)b.disabled=true;(it.canto?util:principais).append(b);}
+  pagina.append(principais);if(util.childElementCount)pagina.append(util);corpo.append(pagina);
+  const pe=document.createElement('footer');pe.className='rp-footer';pe.innerHTML=footer.innerHTML;
+  caixa.append(cab,corpo,pe);fundo.append(caixa);casca.append(fundo);document.body.append(casca);
+  pausaAberta={casca,opts};
+  requestAnimationFrame(()=>casca.querySelector('button:not([disabled])')?.focus({preventScroll:true}));
+  return true;
+ }
+ function fecharPausa(chamaVoltar=true){if(!pausaAberta)return;const {casca,opts}=pausaAberta;pausaAberta=null;casca.remove();window.Game?.releaseInputs?.();if(chamaVoltar)try{opts.voltar?.();}catch{}}
+ window.addEventListener('keydown',event=>{if(!pausaAberta||emprestado||window.ControlSettingsUI?.isOpen?.())return;if(event.code==='Escape'||event.code==='KeyP'){event.preventDefault();event.stopImmediatePropagation();fecharPausa(true);}},true);
+ window.RocaOpcoes=Object.freeze({estiloPausa,abrir:abrirEmprestado,fechar:fecharEmprestado,aberto:()=>!!emprestado||!!pausaAberta,pausa:abrirPausa,fecharPausa,pausaAberta:()=>!!pausaAberta});
  window.RanchPause=Object.freeze({open,close,render,mostrarPagina,openSandbox,closeSandbox,isSandboxUnlocked,bosses});
 })();

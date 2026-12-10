@@ -33,6 +33,8 @@
       grito: 'OHHHH PAULINHAAA!', aviso: 'OHHHH PAULINHAAA! LÁ VEM A RAINHA!', carga: 'O PODER DA RAINHA!' },
     depoisChefe: (slug, IN) => { if (slug === 'bombeiro') { IN.S.flags.paulinha = 1; IN.salvar(); IN.rotularBotoes?.(); } },
     extras: () => window.OrigensMissoes || null, luta: true,
+    // a vida da C1 no chão (grama que amassa, poeira, folhas) e o clima da C1 nas cenas ao ar livre
+    vidaC1: true, climaC1: true,
     painel: { id: 'origensPainel', titulo: 'DA ROÇA ORIGENS', sub: 'Roça, 1974 · Ilhéus, 1990', trava: 'Termine a Campanha 2 e abra o Capítulo 3 para liberar.', zerado: 'Você já viu como tudo começou. Quer jogar de novo?', texto: 'Antes do Da Roça nascer, o pai dele era o maior inventor da Bahia. Essa é a história do Seu Edilson.',
       botao: (abrirPainel) => { const lista = document.querySelector('#startScreen .ranch-mode-entries'); if (!lista || document.querySelector('[data-open-origens]')) return; if (!(/[?&]origens\b/.test(location.search) || window.DAROCA_DEV || revelada() || window.Ilheus?.zerou?.())) return;
         const b = document.createElement('button'); b.type = 'button'; b.dataset.openOrigens = ''; b.innerHTML = '<b>🔧 ORIGENS · SEU EDILSON</b><small>Roça, 1974 · Ilhéus, 1990</small>'; b.addEventListener('click', (e) => { e.preventDefault(); abrirPainel(); }); lista.appendChild(b); } }, semMunicao: 'AS CHAVES ACABARAM! ELAS VOLTAM SOZINHAS. DESVIA DOS GOLPES ENQUANTO ISSO!',

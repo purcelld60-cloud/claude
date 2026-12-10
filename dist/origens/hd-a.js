@@ -181,7 +181,7 @@
     { const ciclo = (t * .06) % 1; if (ciclo < .4) { const x = (1700 - ciclo * 900) - camL, y = 214; if (visivel(x, 30)) for (let j = 0; j < 24; j++) { const r = 2 + j * .5, a = t * 9 + j; R(c, x + Math.cos(a) * r, y - j * 1.4, 2, 1, `rgba(200,170,120,${(.5 - j * .016).toFixed(3)})`); } } }
     por(c, camada('111chao', W, LH, (g) => chao(g, 'seca', 11)), camL, 1);
   }
-  HD[111] = { draw: d111, plat: PLAT.mourao, frente: (c, t, camL) => frenteCapim(c, t, camL, ['#c8b870', '#a8a058', '#8a9a4a', '#d8c890'], 3, .7), prado: ['#a8a058', '#c0b070', '#8a9a4a', '#d8c890'], poeira: '#c8a878', fora: true };
+  HD[111] = { draw: d111, plat: PLAT.mourao, frente: (c, t, camL) => frenteCapim(c, t, camL, ['#c8b870', '#a8a058', '#8a9a4a', '#d8c890'], 3, .7), prado: 'seco', poeira: '#c8a878', poeiraVento: true, fora: true };
 
 
   /* ---------- peças de prédio e interior ---------- */
@@ -461,7 +461,7 @@
     for (let k = 0; k < 6; k++) { const y = 180 + k * 5, o = Math.sin(t * 3 + k) * 3; for (let x = (k * 37) % 80; x < LW; x += 80) R(c, x + o, y, 18, 1, 'rgba(255,240,220,.08)'); }
     por(c, camada('92chao', W, LH, (g) => { chao(g, 'terra', 92); for (let i = 0; i < W / 40; i++) { const x = hash(i * 13) * W, y = 230 + hash(i * 5) * 34, q = hash(i * 11); if (q < .3) { oval(g, x, y, 12, 3, '#1e1a16'); for (let k = 0; k < 10; k += 2) R(g, x - 8 + k, y - 1, 2, 1, pick(['#6a3a8a', '#3a6a9a', '#3a8a5a', '#b89a3a'], k + i)); } else if (q < .5) { R(g, x, y, 8, 2, '#8a8a92'); R(g, x, y, 8, 1, '#c8c8d0'); } else if (q < .65) { disco(g, x, y, 2, '#c8a020'); } else if (q < .8) { R(g, x, y, 5, 3, pick(['#5a7a4a', '#8a3a2a', '#e8e2d2'], i)); } } }), camL, 1);
   }
-  HD[92] = { draw: d92, plat: PLAT.sucata, frente: (c, t, camL) => cada(camL, 260, 40, 40, (sx, i) => { if (i % 2) { oval(c, sx, 266, 16, 5, '#141414'); oval(c, sx, 265, 7, 2, '#0a0a0a'); } else { linha(c, sx - 14, 270, sx + 10, 252, '#4a3a2a', 2); R(c, sx + 8, 250, 4, 3, '#8a4a2a'); } }, 1.25), poeira: '#a88a6a', fora: true };
+  HD[92] = { draw: d92, plat: PLAT.sucata, frente: (c, t, camL) => cada(camL, 260, 40, 40, (sx, i) => { if (i % 2) { oval(c, sx, 266, 16, 5, '#141414'); oval(c, sx, 265, 7, 2, '#0a0a0a'); } else { linha(c, sx - 14, 270, sx + 10, 252, '#4a3a2a', 2); R(c, sx + 8, 250, 4, 3, '#8a4a2a'); } }, 1.25), poeira: '#a88a6a', poeiraVento: true, fora: true };
 
   /* =====================================================================================
      93 · SUBESTAÇÃO DE ILHÉUS, O APAGÃO (21h30). Noite: torres treliçadas com isoladores e cabos, os

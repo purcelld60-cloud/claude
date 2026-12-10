@@ -183,7 +183,7 @@
     cada(camL, 1500, 1280, 60, (sx) => { brilho(g, sx - 1, 124, 50, '255,224,150', .5); });
     for (let k = 0; k < 4; k++) { const x = ((t * (14 + k * 4) + k * 160 - camL * .4) % 600 + 600) % 600 - 60, y = 70 + Math.sin(t * 1.3 + k) * 12 + k * 10; brilho(g, x, y + 4, 14, '255,40,30', Math.floor(t * 4 + k) % 2 ? .5 : .15); }
     vagalumes(g, t, 30, 97, 120, 214, 1); };
-  HD[97] = { draw: d97, lights: luz97, plat: PLAT.sacos, frente: (c, t, camL) => frenteCapim(c, t, camL, ['#1e3a22', '#2a4a2a', '#163018'], 97, .9), prado: true, poeira: '#6a5a40', fora: true };
+  HD[97] = { draw: d97, lights: luz97, plat: PLAT.sacos, frente: (c, t, camL) => frenteCapim(c, t, camL, ['#1e3a22', '#2a4a2a', '#163018'], 97, .9), prado: 'noite', poeira: '#6a5a40', fora: true };
 
   /* =====================================================================================
      98 · LABORATÓRIO CONSCIÊNCIA (1h). Debaixo da fábrica: paredes de concreto com tubulação e válvulas,

@@ -635,8 +635,34 @@
   function painelHtml(html, cb) { box.querySelector('.pausa')?.remove(); const el = document.createElement('div'); el.className = 'pausa'; el.innerHTML = `<div class="placa">${html}</div>`; el.addEventListener('click', (e) => { const a = e.target.closest('button')?.dataset.a; if (!a) return; el.remove(); cb?.(a); }); box.querySelector('.tela').appendChild(el); setTimeout(() => el.querySelector('button')?.focus(), 30); return el; }
   const visitados = () => new Set(ROTA.map((r) => r.cena).filter((id) => S.flags['visitou' + id]));
   const podeViajar = () => (S.flags.mapa || S.flags.zerou) && !fase?.arena && !hazard?.ativo;
+  // a PAUSA é a da campanha 1 (a mesma placa, com os botões grandes de ícone), emprestada pelo pause-menu.js
+  function pausaC1(acao) { const RO = window.RocaOpcoes; if (!RO?.pausa) return false;
+    const sub = (titulo, html) => { const tx = html.replace(/<h2>[\s\S]*?<\/h2>/, '').replace(/<button[\s\S]*?<\/button>/g, ''); RO.pausa({ titulo, local: CFG.nome || 'Ilhéus', texto: tx, itens: [{ id: 'ok', titulo: '◀ VOLTAR', desc: 'Voltar ao menu de pausa.', icone: 'exit', acao: () => pausar(true) }], voltar: () => pausar(true) }); };
+    const viaja = ILH || podeViajar();
+    RO.pausa({ titulo: 'PAUSA', local: `${CFG.nome || 'ILHÉUS'} · ${R0().nome}${R0().obj ? ' — ' + R0().obj : ''}`, voltar: () => pausar(false), itens: [
+      { id: 'voltar', titulo: '▶ CONTINUAR', desc: 'A aventura espera um cadinho.', icone: 'resume', acao: () => pausar(false) },
+      viaja && { id: 'mapa', titulo: podeViajar() ? 'MAPA E VIAGEM' : 'MAPA', desc: 'Os lugares que você já visitou.', icone: 'book', acao: () => acao('mapa') },
+      { id: 'quadro', titulo: `${CFG.quadroNome || 'QUADRO DE PISTAS'} (${S.pistas.length}/${NPIS()})`, desc: 'Fotos, recortes e o barbante vermelho.', icone: 'story', acao: () => acao('quadro') },
+      { id: 'missoes', titulo: 'MISSÕES', desc: 'O que falta fazer por aqui.', icone: 'book', acao: () => acao('missoes') },
+      { id: 'poderes', titulo: 'PODERES', desc: 'O que você já liberou.', icone: 'sandbox', acao: () => acao('poderes') },
+      { id: 'opcoes', titulo: '⚙ OPÇÕES', desc: 'Hora do dia, clima, qualidade, som e botões.', icone: 'controls', acao: () => acao('opcoes') },
+      { id: 'sair', titulo: 'SALVAR E SAIR', desc: 'Seu progresso continua guardado.', icone: 'exit', canto: true, acao: () => acao('sair') }] });
+    pausaC1.sub = sub; return true; }
   function pausar(v) {
-    if (morto) return; pausado = v; keys.clear(); box.querySelector('.pausa')?.remove(); if (!v) return;
+    if (morto) return; pausado = v; keys.clear(); box.querySelector('.pausa')?.remove(); if (!v) { safe(() => window.RocaOpcoes?.fecharPausa?.(false)); return; }
+    const acaoPausa = (a) => {
+      if (a === 'voltar') pausar(false);
+      if (a === 'som') { som = !som; window.__somCutscene = som; musica(som ? BASE_MUS : null); pausar(true); }
+      if (a === 'sair') { salvar(); fechar(); }
+      if (a === 'mapa') { if (!ILH) { mapaSimples(); return; } pausado = false; if (!abrirMapaRpg()) modo = { tipo: 'mapa', cursor: cenaId }; }
+      if (a === 'quadro') { pausado = false; modo = { tipo: 'quadro', i: Math.max(0, S.pistas.length - 1) }; }
+      const painel = (html, cb) => pausaC1.sub && window.RocaOpcoes?.pausa ? pausaC1.sub(a === 'poderes' ? 'PODERES' : 'MISSÕES', html) : painelHtml(html, cb);
+      if (a === 'poderes') painel(`<h2>${CFG.poderesTitulo || 'PODERES DE ILHÉUS'}</h2>${Object.entries(PODERES).map(([id, p]) => `<p style="color:${S.poderes.includes(id) ? p.cor : '#7a6a5a'}"><b>${S.poderes.includes(id) ? p.nome : '???'}</b><br>${S.poderes.includes(id) ? p.dica + ' <i>(de ' + p.de + ')</i>' : 'Ainda não liberado.'}</p>`).join('')}<p>Tecla U (ou o botão PODER) usa · Tecla I troca</p><button type="button" data-a="ok">◀ VOLTAR</button>`, () => pausar(true));
+      if (a === 'opcoes') opcoes();
+      if (a === 'missoes' && CFG.missoes) painel(CFG.missoes(IN), () => pausar(true));
+      else if (a === 'missoes') painel(`<h2>MISSÕES</h2><p><b>Principal:</b> ${R0().obj}</p><p><b>Chefes vencidos:</b> ${S.vencidos.length}/25</p><p><b>Quadro de investigação:</b> ${S.pistas.length}/30 pistas</p><p><b>O sorriso que vigia:</b> fotografe o mascote em 10 lugares (${S.fotos.length}/10) — prêmio: +20 de vida máxima</p><p><b>O caderno do pai:</b> ache as 6 páginas perdidas (${S.paginas.length}/6) — prêmio: +20 de vida máxima</p>${painelExtras()}<p><b>Poderes:</b> ${S.poderes.length}/7 · <b>Minigames:</b> fale com quem tem um pedido (Dona Zezé, Netinho, Duda, Tainá, Mestre Arraia, Mecânico Arlindo)</p><button type="button" data-a="ok">◀ VOLTAR</button>`, () => pausar(true));
+    };
+    if (pausaC1(acaoPausa)) return;
     painelHtml(`<h2>PAUSA · ${CFG.nome || 'ILHÉUS'}</h2><p><b>${R0().nome}</b> — ${R0().obj || ''}</p><button type="button" data-a="voltar">▶ CONTINUAR</button>${ILH || podeViajar() ? `<button type="button" data-a="mapa">MAPA${podeViajar() ? ' E VIAGEM' : ''}</button>` : ''}<button type="button" data-a="quadro">${CFG.quadroNome || 'QUADRO DE PISTAS'} (${S.pistas.length}/${NPIS()})</button><button type="button" data-a="missoes">MISSÕES</button><button type="button" data-a="opcoes">⚙ OPÇÕES</button><button type="button" data-a="poderes">PODERES</button><button type="button" data-a="som">SOM: ${som ? 'LIGADO' : 'DESLIGADO'}</button><button type="button" data-a="sair">SALVAR E SAIR</button>`, (a) => {
       if (a === 'voltar') pausar(false);
       if (a === 'som') { som = !som; window.__somCutscene = som; musica(som ? BASE_MUS : null); pausar(true); }
@@ -767,6 +793,9 @@
     for (const [id, q] of Object.entries(L.PISTAS)) if (q.cena === cenaId && !S.pistas.includes(id) && !CHEFE_DA_CENA[cenaId] && id !== 'p63') { brilho(q.x, FLOOR - 14, '#ff4a3a'); R(q.x - 6, FLOOR - 18, 12, 9, '#f4efe0'); R(q.x - 4, FLOOR - 16, 8, 1, '#6a6a6a'); }
     const pg = PAGINAS[cenaId]; if (pg && !S.paginas.includes(cenaId)) { brilho(pg[0], FLOOR - 12, '#ffe24a'); R(pg[0] - 5, FLOOR - 18, 10, 12, '#e8e2c8'); R(pg[0] - 3, FLOOR - 15, 6, 1, '#1a3a8a'); R(pg[0] - 3, FLOOR - 12, 5, 1, '#1a3a8a'); }
     safe(desenharExtras);
+    // vida da C1 no chão (scene-life.js): anel do pouso e rastro do dash atrás do herói; a grama e a poeira vão na frente
+    const vidaC1 = CFG.vidaC1 && !f?.arena ? { scene: cenaId, player: { x: P.x, y: P.y, vx: P.vx, vy: P.vy, ground: P.ground, facing: P.facing, anim: P.anim, attack: P.attack || 0, attackType: P.attackType }, camera: cam, time: t, arena: false, dashing: P.dash > 0 } : null;
+    if (vidaC1) { safe(() => window.OrigensHDKit?.registrarVida?.()); const dtv = Math.min(.05, Math.max(0, t - (desenharMundo.tv ?? t))); desenharMundo.tv = t; safe(() => window.SceneLife?.update?.(dtv, vidaC1)); safe(() => window.HdMaps?.touch?.(cenaId, P.x, P.y, P.vx, P.vy)); safe(() => window.SceneLife?.drawBack?.(c, vidaC1)); }
     if (cenaId === 63) for (const it of CASA()) if (!S.flags['pegou_' + it.id] && it.id !== 'nota') brilho(it.x, FLOOR - 50, '#ffe24a');
     if (f?.arena) for (const tm of f.terminais) { R(tm.x - 22, FLOOR - 70, 44, 70, '#2a2e34'); R(tm.x - 18, FLOOR - 66, 36, 26, f.B.escudo ? (Math.sin(t * 6) > 0 ? '#5ae85a' : '#1a5a2a') : '#3a3a3a'); R(tm.x - 18, FLOOR - 34, 36, 4, '#5a5a62'); if (tm.tipo === 'cofre') { X.disco(c, tm.x, FLOOR - 18, 8, '#6a6a72', 2); R(tm.x - 1, FLOOR - 26, 2, 6, '#c8c8d0'); } }
     // curas
@@ -823,6 +852,8 @@
     safe(() => window.CampaignVfx?.draw?.(c, t, 'front'));
     for (const q of particulas) { c.globalAlpha = clamp(q.life / q.max, 0, 1); R(q.x - q.size / 2, q.y - q.size / 2, q.size, q.size, q.color); } c.globalAlpha = 1;
     for (const d2 of textosC1) { c.globalAlpha = clamp(d2.life * 2, 0, 1); c.font = 'bold 17px monospace'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#172b26'; c.fillText(d2.text, d2.x + 2, d2.y + 2); c.fillStyle = d2.color; c.fillText(d2.text, d2.x, d2.y); } c.globalAlpha = 1;
+    if (vidaC1) safe(() => window.SceneLife?.drawFront?.(c, vidaC1));
+    if (CFG.climaC1 && !f?.arena && !cut) safe(() => { c.save(); c.translate(Math.round(cam), 0); try { window.Weather?.draw?.(c, { scene: cenaId, camera: cam, time: t, outdoor: !modo && !dlg, player: { x: P.x, y: P.y, vx: P.vx, vy: P.vy, ground: P.ground } }); } finally { c.restore(); } });
     safe(() => window.Interact?.drawFront?.(c, o)); safe(() => window.CampanhaPlantas?.drawFront?.(c, o)); safe(() => window.CampanhaCamadas?.primeiroPlano?.(c, o)); safe(() => CFG.frente?.(c, cenaId, cam, t, P));
     if (perto && !dlg && !modo) { const w = (perto.rotulo.length * 4 + 14) * 2, x = perto.x - w / 2, y = FLOOR - 150; R(x, y, w, 22, '#1c1408'); R(x + 2, y + 2, w - 4, 18, '#4a3420'); px(c, (toque ? '' : '[E] ') + perto.rotulo, perto.x, y + 6, '#ffe9b0', { s: 2 }); }
     c.restore();
