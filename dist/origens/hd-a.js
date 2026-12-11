@@ -242,6 +242,7 @@
   function d112(c, s, t, camL) {
     HK.sky(c, s, t, camL, {});
     por(c, camada('112campus', larg(.3), LH, campus112), camL, .3);
+    if ((s?.night || 0) > .05) { R(c, 0, 0, LW, 212, `rgba(10,16,44,${(s.night * .62).toFixed(3)})`); cada(camL * .3, 90, 20, 10, (sx, i) => { if (hash(i * 7) > .55) R(c, sx, 120 + hash(i) * 40, 3, 4, `rgba(255,220,140,${(s.night * .8).toFixed(2)})`); }); } // de noite o campus lá fora escurece e acende janela
     // público de fundo (sobe e desce, aplaude), entre as janelas e os estandes
     por(c, camada('112sala', W, LH, (g) => sala112(g, W)), camL, 1);
     // público da feira olhando os estandes (anda devagar, aponta, cochicha)
