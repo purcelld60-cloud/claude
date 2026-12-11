@@ -28,7 +28,7 @@
     for (const [a, b] of [[44, 28], [W - 52, 28], [44, H - 36], [W - 52, H - 36]]) { R(c, a, b, 8, 8, '#1c1008'); R(c, a + 1, b + 1, 6, 6, '#c8a878'); R(c, a + 2, b + 2, 2, 2, '#fff2c8'); }
     const tw = Math.max(240, titulo.length * 20 + 40); R(c, W / 2 - tw / 2 - 4, 26, tw + 8, 36, '#120a04'); R(c, W / 2 - tw / 2, 30, tw, 28, '#2a1a0c'); R(c, W / 2 - tw / 2, 30, tw, 4, cor); R(c, W / 2 - tw / 2, 54, tw, 4, 'rgba(0,0,0,.4)');
     px(c, titulo, W / 2, 38, '#ffe9b0', { s: 3, sombra: '#000' }); }
-  function rodape(c, txt) { R(c, 64, H - 70, W - 128, 30, '#120a04'); R(c, 68, H - 66, W - 136, 22, '#2a1a0c'); R(c, 68, H - 66, W - 136, 2, 'rgba(255,255,255,.08)'); px(c, txt, W / 2, H - 60, '#e8d8b0', { s: 2 }); }
+  function rodape(c, txt) { if (window.__ilheusToque && txt) txt = String(txt).replace(/\bJ\b/g, 'A').replace(/\bPAPEL\b/g, 'A'); R(c, 64, H - 70, W - 128, 30, '#120a04'); R(c, 68, H - 66, W - 136, 22, '#2a1a0c'); R(c, 68, H - 66, W - 136, 2, 'rgba(255,255,255,.08)'); px(c, txt, W / 2, H - 60, '#e8d8b0', { s: 2 }); }
 
   /* ---------- kit de cenário dos minigames (tudo em degrau, nada liso) ---------- */
   const X = window.IlheusPx;
@@ -60,9 +60,10 @@
     for (const p of cam) g[p[1]][p[0]].r = ri(0, 3);
     let cx = 0, cy = 1, aceso = new Set(), venceu = 0, faisca = 0;
     function corrente() { aceso = new Set(); let x = 0, y = 1, de = 3, n = 0; while (n++ < 40) { if (x < 0 || y < 0 || x >= N || y >= M) return x === N && y === 2; const e = ab(g[y][x]); if (!e.includes(de)) return false; aceso.add(x + ',' + y); const sai = e[0] === de ? e[1] : e[0]; x += sai === 1 ? 1 : sai === 3 ? -1 : 0; y += sai === 2 ? 1 : sai === 0 ? -1 : 0; de = (sai + 2) % 4; } return false; }
-    const o = { nome: 'A FIAÇÃO DO PAI', dica: toque() ? 'Setas movem · PAPEL gira o fio' : 'Setas movem · J gira o fio', fim: null,
+    const o = { nome: 'A FIAÇÃO DO PAI', dica: toque() ? 'Toque no fio para girar (ou setas + A)' : 'Setas movem · J gira o fio (ou clique no fio)', fim: null,
       update(dt, inp) { if (venceu) { venceu += dt; if (venceu > 1.6) o.fim = { ok: true }; return; } faisca = Math.max(0, faisca - dt);
         for (const k of SETAS) if (inp.aperta.has(k)) { cx = clamp(cx + DX[k], 0, N - 1); cy = clamp(cy + DY[k], 0, M - 1); }
+        if (inp.toque) { const S = 74, tx = Math.floor((inp.toque.x - (W / 2 - N * S / 2)) / S), ty = Math.floor((inp.toque.y - 104) / S); if (tx >= 0 && ty >= 0 && tx < N && ty < M) { cx = tx; cy = ty; inp.aperta.add('a'); } }
         if (inp.aperta.has('a')) { g[cy][cx].r = (g[cy][cx].r + 1) % 4; faisca = .15; if (corrente()) venceu = .001; } else corrente(); },
       draw(c, t) { moldura(c, 'A FIACAO DO PAI', '#5ac8ff'); const S = 74, x0 = W / 2 - N * S / 2, y0 = 104;
         azulejo(c, 56, 64, 848, 396, '#d8d0b8', '#ccc4aa', '#a8a088', 32); R(c, 56, 64, 848, 396, 'rgba(20,16,10,.35)');

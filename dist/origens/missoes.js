@@ -36,7 +36,7 @@
     o_raimundo: 'Ligar os fios da lanterna de mina (minigame de fiação). Prêmio: LANTERNA-RAIO. Depois pede os fusíveis (bico Fusíveis da Coelba).',
     o_rosa: 'Pedir socorro pela tecelagem em chamas e cobrar o café prometido (bico O café da Rosa).',
     o_raimundo2: 'Contar que viu o carro do Augusto no ferro-velho de madrugada.',
-    o_ze_sucata: 'Abrir o cofre com a senha 1989 (minigame do cofre). Prêmio: REDE MAGNÉTICA.',
+    o_ze_sucata: 'Abrir o cofre com a senha 1989 (minigame do cofre). Prêmio: ÍMÃ DE FERRADURA.',
     o_paulinha_q: 'Entregar o chinelo dourado da Rainha. Prêmio: CHINELO DA RAINHA.',
     o_lucia: 'Remendar o Edilson (vida máxima +20) e pedir pra levar os remédios pro Seu Bené (bico Remédio pra fazenda).',
     o_rosa2: 'Costurar o macacão (vida máxima +20) e receber o café prometido.',
