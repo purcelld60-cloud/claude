@@ -31,6 +31,26 @@
     abertura: { cena: O.ROTA[0].cena, x: 200 },
     parceiro: { modo: 'reeis', flag: 'paulinha', nome: 'PAULINHA', botao: 'PAULINHA', arte: 'o_paulinha', cor: '#ff4aa0',
       grito: 'OHHHH PAULINHAAA!', aviso: 'OHHHH PAULINHAAA! LÁ VEM A RAINHA!', carga: 'O PODER DA RAINHA!' },
+    // O GUIA de cada etapa (Andrea: "bloqueie partes e em cima tenha um pequeno guia do que fazer"): até cumprir os passos,
+    // uma barreira fecha o caminho do chefe (ou a saída). npc = quem ganha a seta amarela em cima da cabeça.
+    passos: (r, IN) => { const S = IN.S, fl = (id) => !!S.flags['falou_' + id], pod = (id) => S.poderes.includes(id), falar = (id, nome) => ({ txt: 'Fale com ' + nome, npc: id, ok: () => fl(id) });
+      const robos = { txt: () => { const n = IN.vivos(); return n ? `Derrote os robôs do caminho (${n})` : 'Derrote os robôs do caminho'; }, ok: () => !IN.vivos() };
+      const chefe = (nome) => ({ txt: 'Enfrente ' + nome, chefe: true, ok: () => S.vencidos.includes(r.chefe) });
+      const P = {
+        111: [falar('o_vo_antonio', 'o Seu Antônio'), { txt: 'Conserte a fiação do cata-vento', npc: 'o_vo_antonio', ok: () => pod('catavento') }, { txt: 'Siga pela estrada (direita)', chefe: true, ok: () => false }],
+        112: [falar('o_raimundo_jovem', 'o Raimundo'), falar('o_prof', 'o Prof. Valdomiro'), robos, chefe('o DOURADO-1')],
+        90: [falar('o_augusto', 'o Augusto'), { txt: 'Monte a lanterna com o Raimundo', npc: 'o_raimundo', ok: () => pod('lanterna') }, { txt: 'Saia da oficina (direita)', chefe: true, ok: () => false }],
+        91: [falar('o_rosa', 'a Rosa'), robos, chefe('o BOMBEIRO R-1')],
+        92: [falar('o_raimundo2', 'o Raimundo'), { txt: 'Abra o cofre do Zé Sucata', npc: 'o_ze_sucata', ok: () => pod('ima') }, robos, chefe('o SUCATÃO')],
+        93: [{ txt: 'Pegue o chinelo com a Paulinha', npc: 'o_paulinha_q', ok: () => pod('chinelo') || fl('o_paulinha_q') }, robos, chefe('a TORRE-RAIO')],
+        94: [falar('o_lucia', 'a Dra. Lúcia'), robos, chefe('o DOUTOR AÇO')],
+        95: [falar('o_chinelo_ouro', 'o Chinelo de Ouro'), robos, chefe('o MAJOR CHUMBO')],
+        96: [falar('o_raimundo_fab', 'o Raimundo'), robos, chefe('o BRAÇO-MÃE')],
+        97: [falar('o_bene', 'o Seu Bené'), robos, chefe('o VASSOURÃO')],
+        98: [falar('o_prof_preso', 'o Prof. Valdomiro'), robos, chefe('o PROTÓTIPO P-0')],
+        99: [falar('o_raimundo_fogo', 'o Raimundo'), chefe('o AUGUSTO')]
+      };
+      return P[r.cena] || null; },
     // o final próprio (origens/final.js): o Edilson some pro bem do filho e a história volta pro futuro
     fimFinal: window.OrigensFinal?.fim, telaFim: window.OrigensFinal?.telaFim,
     depoisChefe: (slug, IN) => { if (slug === 'bombeiro') { IN.S.flags.paulinha = 1; IN.salvar(); IN.rotularBotoes?.(); } },

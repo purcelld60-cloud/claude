@@ -481,6 +481,30 @@
       px(c, nome, W / 2, yy + 10, f.K.fx || '#ffe24a', { s: 4 }); px(c, sub, W / 2, yy + 40, '#ffe9b0', { s: 2 }); }
     const fl = e.fase === 'fecha' ? clamp((e.t - 1.95) / .3, 0, 1) : e.fase === 'abre' ? 1 - clamp(e.t / .35, 0, 1) : 0;
     if (fl > 0) { c.fillStyle = `rgba(255,250,235,${fl.toFixed(3)})`; c.fillRect(0, 0, W, H); } }
+  /* =====================================================================
+     O GUIA E OS PORTÕES (pedido da Andrea, 2026-12-11: "dê um sentido pra essa campanha, eu consigo matar chefes que nem
+     deviam ser mortos ainda, bloqueie partes e em cima tenha um pequeno guia do que fazer").
+     CFG.passos(etapa, IN) devolve a lista de passos [{txt, ok(), npc?, chefe?}]. Enquanto falta um passo que não é o do
+     chefe, uma barreira listrada fecha o caminho antes da arena (ou a saída, nas etapas sem chefe). O guia fica no canto
+     de cima com o passo atual piscando; uma seta amarela aponta quem precisa ser procurado.
+     ===================================================================== */
+  function passosAgora() { const lista = safe(() => CFG.passos?.(R0(), IN), null); if (!lista?.length || !noPalco()) return null; let atual = -1;
+    const res = lista.map((q, i) => { const ok = !!safe(() => q.ok(), false); if (!ok && atual < 0) atual = i; return { ...q, feito: ok }; }); return { lista: res, atual }; }
+  const faltaAntes = (ps) => ps && ps.atual >= 0 && !ps.lista[ps.atual].chefe ? ps.lista[ps.atual] : null;
+  function portaoX() { const f = fase; return f?.K && !f.vencido && !f.arena ? f.A[0] - 60 : null; }
+  let portaoAviso = 0;
+  function portao(dt) { portaoAviso = Math.max(0, portaoAviso - dt); const gx = portaoX(); if (gx == null) return; const falta = faltaAntes(passosAgora()); if (!falta) return;
+    if (P.x > gx - 22) { P.x = gx - 22; if (P.vx > 0) P.vx = 0; if (!portaoAviso) { portaoAviso = 2.2; aviso('AINDA NÃO! ' + falta.txt.toUpperCase()); sfx('impacto'); vfx.push({ tipo: 'bloqueio', x: gx - 10, y: P.y - 40, t: 0, vida: .25 }); } } }
+  function desenharPortao() { const ps = passosAgora(); if (!ps) return; const falta = faltaAntes(ps), gx = portaoX();
+    if (falta && gx != null && gx > cam - 80 && gx < cam + W + 80) { const k = 1; window.CercaArena?.(c, gx - 34, FLOOR + 2, .9, '#ff4a3a', t); window.CercaArena?.(c, gx + 34, FLOOR + 2, .9, '#ff4a3a', t);
+      for (const yy of [FLOOR - 92, FLOOR - 52]) { R(gx - 36, yy - 2, 72, 18, '#1a1410'); for (let i = 0; i < 68; i += 4) R(gx - 34 + i, yy, 4, 14, Math.floor((i + yy) / 12) % 2 ? '#e8e2d0' : '#d8342a'); R(gx - 34, yy, 68, 2, 'rgba(255,255,255,.35)'); }
+      R(gx - 26, FLOOR - 132, 52, 26, '#1c1408'); R(gx - 24, FLOOR - 130, 48, 22, '#e8c24c'); px(c, 'PARE', gx, FLOOR - 124, '#2a1a0a', { s: 2 }); void k; }
+    const alvo = falta?.npc && npcsAqui().find((n) => n.id === falta.npc); if (alvo && !dlg) { const b = Math.round(Math.abs(Math.sin(t * 4)) * 8 / 2) * 2, x = Math.round(alvo.x), y = FLOOR - 172 - b;
+      R(x - 12, y - 2, 24, 14, '#1c1408'); R(x - 10, y, 20, 10, '#ffd24a'); R(x - 6, y + 10, 12, 4, '#1c1408'); R(x - 4, y + 10, 8, 2, '#ffd24a'); R(x - 2, y + 14, 4, 2, '#1c1408'); R(x - 8, y + 2, 4, 2, '#fff6c0'); } }
+  let guiaHtml = null;
+  function desenharGuia() { const el = box?.querySelector('.obj .guia'); if (!el) return; const ps = !modo && !cut && !fase?.arena && !encTrava() ? passosAgora() : null;
+    const html = ps ? ps.lista.map((q, i) => `<u class="${q.feito ? 'ok' : i === ps.atual ? 'agora' : ''}">${String(typeof q.txt === 'function' ? q.txt() : q.txt).replace(/[<>&]/g, '')}</u>`).join('') : '';
+    if (html === guiaHtml) return; guiaHtml = html; el.innerHTML = html; el.hidden = !html; }
   function proximaEtapa() { if (S.etapa < ROTA.length - 1) S.etapa++; const r = R0(); salvar(); cartaz = { titulo: r.nome.toUpperCase(), sub: r.obj, t: 0 }; viajar(r.cena, 200, () => { objetivoNovo(r.obj); entrarEtapa(); rotularBotoes(); parc.x = P.x - 70; }); }
   function entrarEtapa() { const r = R0(); if (!ILH) { if (r.cut && !S.flags['viu_' + r.cut]) { S.flags['viu_' + r.cut] = 1; salvar(); tocar(r.cut, () => { objetivoNovo(r.obj); safe(() => CFG.entrarEtapa?.(r, IN)); }); } else safe(() => CFG.entrarEtapa?.(r, IN)); return; } if (r.especial === 'onibus') { tocar('c3_x_onibus', () => { ganharPista('p89'); proximaEtapa(); }); } }
 
@@ -649,6 +673,7 @@
       abrirMini(tm.tipo, (r) => { if (r.ok) { f.B.escudo = 0; f.B.stun = 3; f.B.abertoAte = t + 10; f.B.hp = Math.max(1, f.B.hp - f.B.max * .15); aviso(tm.tipo === 'cofre' ? 'O COFRE ABRIU! OS LIVROS CAÍRAM EM CIMA DELE!' : 'DRONES HACKEADOS! O ESCUDO CAIU!'); sfx('fanfarra'); } }, { senha: 1989, ferir: (n) => { P.hp = Math.max(1, P.hp - n); flashT = .1; } }); }
     if (p.tipo === 'extra') usarExtra(p);
     if (p.tipo === 'sair') { const r = R0(); if (ILH && r.especial === 'casa' && !(S.flags.pegou_nota && S.flags.pegou_caixa && S.flags.pegou_gaveta)) { conversa([['daroca', 'Ainda não. ' + (!S.flags.pegou_nota ? 'Aqueles papéis no chão da sala...' : !S.flags.pegou_caixa ? 'A caixa de ferramentas do pai, lá no fundo...' : 'A gaveta trancada do quarto...'), 'confused']]); return; }
+      { const falta = faltaAntes(passosAgora()); if (falta) { conversa([[HEROI(), 'Ainda não. ' + (typeof falta.txt === 'function' ? falta.txt() : falta.txt) + '.', 'confused']]); return; } }
       if (r.requer && !S.poderes.includes(r.requer)) { conversa([[HEROI(), r.requerFala || 'Ainda falta uma coisa aqui.', 'confused']]); return; }
       if (r.especial === 'hub' && !S.poderes.includes('rede')) { conversa([['daroca', 'O Netinho tá no píer esperando. Ele viu a van do meu pai.', 'confused']]); return; }
       proximaEtapa(); }
@@ -717,6 +742,10 @@
       else if (n.missao === 'lauro' && !S.flags.mapa) { S.flags.mapa = 1; aviso('VOCÊ GANHOU O MAPA DE ILHÉUS! (MENU → MAPA)'); salvar(); } };
     if (S.flags['falou_' + id] && !n.missao) conversa([fal[fal.length - 1]], null, id); else conversa(fal, depois, id);
   }
+  // o mundo atrás do minigame quase não aparece: desenha UMA vez numa foto e reusa (antes redesenhava o cenário inteiro a cada quadro e o minigame engasgava no celular)
+  let fotoMini = null, fotoMiniDe = null;
+  function fundoMini() { const j = modo?.jogo; if (!fotoMini || fotoMiniDe !== j || fotoMini.width !== cv.width || fotoMini.height !== cv.height) { c.save(); desenharMundo(); c.restore(); fotoMini = fotoMini || document.createElement('canvas'); fotoMini.width = cv.width; fotoMini.height = cv.height; fotoMini.getContext('2d').drawImage(cv, 0, 0); fotoMiniDe = j; return; }
+    c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.imageSmoothingEnabled = false; c.drawImage(fotoMini, 0, 0); c.restore(); }
   function conversa(linhas, fim, foco, pos) { keys.clear(); P.vx = 0; dlg = { linhas, i: 0, typed: 0, fim, foco, pos }; }
   function avancarDlg() { if (!dlg) return; const Lh = dlg.linhas[dlg.i]; if (dlg.typed < Lh[1].length) { dlg.typed = Lh[1].length; return; } dlg.i++; dlg.typed = 0; sfx('plim'); if (dlg.i >= dlg.linhas.length) { const f = dlg.fim; dlg = null; dlgFim = performance.now(); safe(() => balao && balao.esconder()); f?.(); } }
   function viajar(cena, x, depois) { fadeT = 1; keys.clear(); setTimeout(() => { irPara(cena, x); depois?.(); }, 380); }
@@ -950,6 +979,7 @@
       if (f.K && !f.vencido && LUTA()?.tem?.(f.slug) && LUTART()) safe(() => LUTART().demarcar(c, f.A, FLOOR, t, foraT > 0)); else if (f.arena) for (const x of [f.A[0], f.A[1]]) { for (let y = FLOOR - 90; y < FLOOR; y += 18) { R(x - 4, y, 8, 14, '#2a2a30'); R(x - 4, y, 8, 3, '#e8c24c'); } R(x - 14, FLOOR - 96, 28, 6, '#1a1a1e'); if (Math.sin(t * 4) > 0) R(x - 3, FLOOR - 102, 6, 4, '#ff3a2a'); }
     }
     if (enc || fase?.caido) safe(desenharEncMundo);
+    safe(desenharPortao);
     desenharHazard();
     for (const v of vfx) if (v.tipo !== 'carro') desenharVfx(v);
     // o herói
@@ -1121,11 +1151,11 @@
     const r = ROTA.find((q) => q.cena === cenaId); if (CFG.relogioC1) andarRelogio(dt, r ? r.hora : 12); safe(() => window.DayTime?.force?.(horaDaCena(r ? r.hora : 12)));
     corDoLugar(r); if (modo) filtroTela(false);
     if (modo && balao && !dlg) safe(() => balao.esconder());
-    if (modo?.tipo === 'mini') { const j = modo.jogo; j.update(dt, { segura: segurando(), aperta, toque: toqueMini }); toqueMini = null; aperta.clear(); c.save(); desenharMundo(); c.restore(); j.draw(c, t); if (j.fim) { const fim = modo.fim, res = j.fim; modo = null; hudVisivel(true); fim?.(res); } atualizarToque(); return; }
+    if (modo?.tipo === 'mini') { const j = modo.jogo; j.update(dt, { segura: segurando(), aperta, toque: toqueMini }); toqueMini = null; aperta.clear(); fundoMini(); j.draw(c, t); if (j.fim) { const fim = modo.fim, res = j.fim; modo = null; hudVisivel(true); fim?.(res); } atualizarToque(); return; }
     if (modo?.tipo === 'mapa' || modo?.tipo === 'quadro') { atualizarMenuCanvas(); aperta.clear(); if (modo?.tipo === 'mapa') desenharMapa(); else if (modo) desenharQuadro(); atualizarToque(); return; }
     aperta.clear();
     if (enc) safe(() => atualizarEnc(dt));
-    if (!dlg && !banner && !encTrava()) { fisica(dt); if (fase) atualizarFase(dt); procurarPerto(); safe(() => rastros(dt)); }
+    if (!dlg && !banner && !encTrava()) { fisica(dt); safe(() => portao(dt)); if (fase) atualizarFase(dt); procurarPerto(); safe(() => rastros(dt)); }
     if (encTrava() && (enc.fase === 'fecha' || enc.fase === 'luta')) cam += (clamp(enc.Xc - W / 2, 0, Math.max(0, largura() - W)) - cam) * Math.min(1, dt * 4);
     else if (!fase?.arena) cam = clamp(P.x - W * .36, 0, Math.max(0, largura() - W)); // igual game.js: camera=clamp(player.x-W*.36,0,WORLD-W)
     else { const A = fase.A, folga = fase.cb && foraT > 0 ? 260 : 40; cam += (clamp(clamp(P.x - W / 2, A[0] - folga, A[1] - W + folga), 0, largura() - W) - cam) * Math.min(1, dt * 5); }
@@ -1133,7 +1163,7 @@
     c.save(); desenharMundo(); c.restore();
     const comShader = window.Graphics?.isShader?.() && safe(() => { const sp = { scene: cenaId, camera: cam, time: t, ...(CFG.shader ? CFG.shader(cenaId, t, shaderC3) : { outdoor: true, ...shaderC3() }) }; sp.fx = { ...(sp.fx || {}), cor: corAtual }; return window.Shader?.apply?.(cv, sp); }, false), c0 = c; filtroTela(comShader);
     if (comShader) { const ic = safe(() => window.Shader?.items?.(), null); if (ic) { c = ic; c.imageSmoothingEnabled = false; } }
-    try { if (enc) safe(desenharEncTela); if (dlg) desenharDlg(); else if (balao) balao.esconder(); if (dlg && (pausado || cut) && balao) balao.esconder(); desenharHud(); if (banner) desenharBanner(dt);
+    try { if (enc) safe(desenharEncTela); safe(desenharGuia); if (dlg) desenharDlg(); else if (balao) balao.esconder(); if (dlg && (pausado || cut) && balao) balao.esconder(); desenharHud(); if (banner) desenharBanner(dt);
       if (fadeT > 0) { c.fillStyle = `rgba(0,0,0,${Math.min(1, fadeT * 1.4)})`; c.fillRect(0, 0, W, H); } } finally { c = c0; }
     atualizarToque(); if (topo) { topoAtualizar(); poderesC1(); }
   }
@@ -1182,7 +1212,8 @@
 .c3j canvas{width:100%;height:100%;image-rendering:pixelated;display:block}
 .c3j.preencher .tela{width:100vw;height:100vh;height:100dvh}.c3j.preencher .tela>canvas{object-fit:cover;object-position:center var(--c3-fill,100%)}
 .c3j .obj{position:absolute;top:2.2%;left:34%;right:7%;font:clamp(8px,1.15vw,12px) Pixel,monospace;color:#f6ead0;background:#1c1408cc;border:2px solid #e8c66a;padding:.6em .9em;line-height:1.45;pointer-events:none}
-.c3j .obj b{color:#ffd24a;margin-right:.6em}.c3j .obj.novo{animation:c3obj 1.2s}@keyframes c3obj{0%{transform:scale(1.08);background:#6a4a20}100%{transform:none}}
+.c3j .obj b{color:#ffd24a;margin-right:.6em}
+.c3j .obj .guia{margin-top:.45em;padding-top:.4em;border-top:2px solid #5a4020;display:flex;flex-wrap:wrap;gap:.25em 1.2em}.c3j .obj .guia[hidden]{display:none}.c3j .obj .guia u{text-decoration:none;color:#a8987a;white-space:nowrap}.c3j .obj .guia u:before{content:'□ ';color:#6a5a40}.c3j .obj .guia u.ok{color:#7ad86a}.c3j .obj .guia u.ok:before{content:'■ ';color:#5ac84a}.c3j .obj .guia u.agora{color:#ffd24a;animation:c3guia 1s steps(2) infinite}.c3j .obj .guia u.agora:before{content:'▶ ';color:#ffd24a}@keyframes c3guia{50%{color:#fff6c0}}.c3j .obj.novo{animation:c3obj 1.2s}@keyframes c3obj{0%{transform:scale(1.08);background:#6a4a20}100%{transform:none}}
 .c3j .menu{position:absolute;top:2.2%;right:1.6%;width:clamp(30px,4.4vw,44px);height:clamp(30px,4.4vw,44px);font:16px Pixel,monospace;background:#4a3420;color:#f6ead0;border:2px solid #e8c66a;cursor:pointer}
 .c3j .pular{position:absolute;right:1.6%;bottom:4%;font:10px Pixel,monospace;padding:8px 12px;background:#1c1408cc;color:#f6ead0;border:2px solid #e8c66a;cursor:pointer}
 .c3j .pausa{position:absolute;inset:0;background:#06080cd8;display:flex;align-items:center;justify-content:center;z-index:5}
@@ -1214,7 +1245,7 @@
 html body .c3j .pausa .placa{background:none;border:0;box-shadow:none;padding:0;gap:0;max-width:none;width:100%;align-items:center}`; document.head.appendChild(st); safe(() => window.RocaOpcoes?.estiloPausa?.('.c3j')); }
   function montar() {
     css(); box = document.createElement('div'); box.className = 'c3j'; box.hidden = true;
-    box.innerHTML = `<div class="tela"><canvas width="960" height="540"></canvas><div class="obj"><b>OBJETIVO</b><i></i><span></span></div><button type="button" class="menu" aria-label="Pausa">☰</button><button type="button" class="pular" hidden>PULAR CENA ▶▶</button>
+    box.innerHTML = `<div class="tela"><canvas width="960" height="540"></canvas><div class="obj"><b>OBJETIVO</b><i></i><span></span><div class="guia" hidden></div></div><button type="button" class="menu" aria-label="Pausa">☰</button><button type="button" class="pular" hidden>PULAR CENA ▶▶</button>
       <div class="toque"><button type="button" class="seta esq" data-b="left" aria-label="Esquerda">◀</button><button type="button" class="seta dir" data-b="right" aria-label="Direita">▶</button>
       <button type="button" class="pulo" data-b="jump">PULAR</button><button type="button" class="acao papel" data-b="paper">PAPEL</button><button type="button" class="acao peido" data-b="fart">PEIDO</button><button type="button" class="acao dash" data-b="dash">DASH</button>
       <button type="button" class="acao poder" data-b="poder1">PODER</button><button type="button" class="acao troca" data-b="poder2">⇄</button><button type="button" class="usar" data-b="interact" hidden>FALAR</button></div><div class="minipad" aria-hidden="true"><button type="button" data-m="up">▲<small>CIMA</small></button><button type="button" data-m="left">◀<small>ESQ.</small></button><button type="button" data-m="right">▶<small>DIR.</small></button><button type="button" data-m="down">▼<small>BAIXO</small></button><button type="button" class="mA" data-m="paper">A<small>USAR</small></button></div></div>`;
@@ -1430,12 +1461,12 @@ html body .c3j .pausa .placa{background:none;border:0;box-shadow:none;padding:0;
   if (CFG.param) { const m = location.search.match(new RegExp('[?&]' + CFG.param + '(=novo)?\\b')); if (m) addEventListener('load', () => setTimeout(() => abrir({ novo: !!m[1] }), 400)); }
 
   const IN = { tocar, salvar, irPara, aviso, conversa, ganharPoder, ganharPista, proximaEtapa, objetivoNovo, painelHtml, fechar, abrirMini, musica, viajar, telaFim, ganharXP, rotularBotoes,
-    get S() { return S; }, P, ROTA, KEY, get cenaId() { return cenaId; }, irEtapa: (i, x = 200) => { S.etapa = i; salvar(); const r = R0(); cartaz = { titulo: r.nome.toUpperCase(), sub: r.obj, t: 0 }; viajar(r.cena, x, () => { objetivoNovo(r.obj); entrarEtapa(); rotularBotoes(); }); } };
+    get S() { return S; }, get fase() { return fase; }, vivos: () => (fase ? fase.inimigos.filter((e) => !e.morto && (!fase.K || e.x < fase.A[0])).length : 0), P, ROTA, KEY, get cenaId() { return cenaId; }, irEtapa: (i, x = 200) => { S.etapa = i; salvar(); const r = R0(); cartaz = { titulo: r.nome.toUpperCase(), sub: r.obj, t: 0 }; viajar(r.cena, x, () => { objetivoNovo(r.obj); entrarEtapa(); rotularBotoes(); }); } };
   const API = Object.freeze({ id: ID, liberada, abrir, fechar, painel, aberto: () => aberto, zerou: () => !!safe(() => JSON.parse(localStorage.getItem(KEY) || 'null')?.flags?.zerou, false),
     nivelFirma, heroiX: () => P.x, pegou: (id) => !!S?.flags?.['pegou_' + id],
     estado: () => ({ etapa: S?.etapa, nome: S && R0().nome, cena: cenaId, x: Math.round(P.x), hp: Math.round(P.hp), poderes: S?.poderes?.slice() || [], pistas: S?.pistas?.length || 0, vencidos: S?.vencidos?.slice() || [], cutscene: cut?.id || null, dialogo: !!dlg, modo: modo?.tipo || null, banner: banner && +banner.t.toFixed(2), perto: perto?.rotulo || null, arena: !!fase?.arena, chefe: fase?.K ? { slug: fase.slug, hp: fase.B.hp, barra: fase.B.barra, st: fase.B.st, escudo: fase.B.escudo } : null, inimigos: fase ? fase.inimigos.length : 0, fps: Math.round(fps) }),
     // testes
-    _ir: (id, x) => irPara(id, x), _enc: () => enc && { fase: enc.fase, t: enc.t, Xc: enc.Xc, atores: enc.atores.map((a) => a.quem) }, _fase: () => fase && { A: fase.A, Bx: fase.B?.x, caido: fase.caido, vencido: fase.vencido, arena: fase.arena }, _dlg: () => dlg && { i: dlg.i, n: dlg.linhas.length, quem: dlg.linhas[dlg.i]?.[0] }, _etapa: (i) => { S.etapa = i; irPara(ROTA[i].cena, 200); objetivoNovo(ROTA[i].obj); }, _pos: (x) => { P.x = x; }, _hp: (n) => { P.hp = n; }, _bater: (n) => danoChefe(n), _luta: () => fase?.cb || null, _pular: pularCut, _usar: usar, _poder: ganharPoder, _acao: acao, _mini: (id) => abrirMini(id, () => {}), _modo: (m) => { modo = m; }, _golpe: (g) => { if (fase?.arena) { fase.B.st = 'anda'; fase.B.tt = 0; const K = fase.K; K.__g = K.golpes; K.golpes = [[g]]; iniciarGolpe(fase); K.golpes = K.__g; } }, _limpar: () => { dlg = null; modo = null; if (cut) pularCut(); }, _arena: () => fase?.A, _save: () => S, _tocar: (id) => tocar(id) });
+    _ir: (id, x) => irPara(id, x), _passos: () => passosAgora(), _cumprir: () => { for (const n of npcsAqui()) { S.flags['falou_' + n.id] = 1; if (n.poder && !S.poderes.includes(n.poder)) S.poderes.push(n.poder); } if (fase) fase.inimigos.length = 0; }, _enc: () => enc && { fase: enc.fase, t: enc.t, Xc: enc.Xc, atores: enc.atores.map((a) => a.quem) }, _fase: () => fase && { A: fase.A, Bx: fase.B?.x, caido: fase.caido, vencido: fase.vencido, arena: fase.arena }, _dlg: () => dlg && { i: dlg.i, n: dlg.linhas.length, quem: dlg.linhas[dlg.i]?.[0] }, _etapa: (i) => { S.etapa = i; irPara(ROTA[i].cena, 200); objetivoNovo(ROTA[i].obj); }, _pos: (x) => { P.x = x; }, _hp: (n) => { P.hp = n; }, _bater: (n) => danoChefe(n), _luta: () => fase?.cb || null, _pular: pularCut, _usar: usar, _poder: ganharPoder, _acao: acao, _mini: (id) => abrirMini(id, () => {}), _modo: (m) => { modo = m; }, _golpe: (g) => { if (fase?.arena) { fase.B.st = 'anda'; fase.B.tt = 0; const K = fase.K; K.__g = K.golpes; K.golpes = [[g]]; iniciarGolpe(fase); K.golpes = K.__g; } }, _limpar: () => { dlg = null; modo = null; if (cut) pularCut(); }, _arena: () => fase?.A, _save: () => S, _tocar: (id) => tocar(id) });
   window[GLOBAL] = API; (window.DaRocaMotores = window.DaRocaMotores || []).push(API); return API;
   };
   window.IlheusMotor = criarMotor;

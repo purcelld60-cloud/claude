@@ -18,7 +18,12 @@
     for (let j = 0; j < 9; j++) for (let i = 0; i < 9; i++) { if (M[j][i] !== '#') continue; let a = i - 4, b = j - 4, u, v; if (dir === 'up') { u = a; v = b; } else if (dir === 'down') { u = -a; v = -b; } else if (dir === 'left') { u = b; v = -a; } else { u = -b; v = a; } R(c, x + u * s - s / 2 - 1, y + v * s - s / 2 - 1, s + 2, s + 2, borda); }
     for (let j = 0; j < 9; j++) for (let i = 0; i < 9; i++) { if (M[j][i] !== '#') continue; let a = i - 4, b = j - 4, u, v; if (dir === 'up') { u = a; v = b; } else if (dir === 'down') { u = -a; v = -b; } else if (dir === 'left') { u = b; v = -a; } else { u = -b; v = a; } R(c, x + u * s - s / 2, y + v * s - s / 2, s, s, col); } }
   const COR_SETA = { left: '#5ac8ff', up: '#8ae07a', right: '#ff6a5a', down: '#ffd24a' };
-  function moldura(c, titulo, cor = '#e8c66a') {
+  // a moldura (com o pontilhado da tela inteira: ~30 mil retângulos) vai pra uma foto e é só colada a cada quadro: era o engasgo dos minigames no celular
+  const FOTO_MOLD = new Map();
+  function moldura(c, titulo, cor = '#e8c66a') { const k = titulo + '|' + cor; let img = FOTO_MOLD.get(k);
+    if (!img) { img = document.createElement('canvas'); img.width = W; img.height = H; const g = img.getContext('2d'); g.imageSmoothingEnabled = false; molduraDesenho(g, titulo, cor); FOTO_MOLD.set(k, img); if (FOTO_MOLD.size > 12) FOTO_MOLD.delete(FOTO_MOLD.keys().next().value); }
+    c.drawImage(img, 0, 0); }
+  function molduraDesenho(c, titulo, cor) {
     R(c, 0, 0, W, H, 'rgba(6,8,12,.72)'); window.IlheusPx?.pontilhado(c, 0, 0, W, H, 'rgba(0,0,0,.3)', 4);
     // moldura de madeira com cantos em degrau, veios e rebites
     const x = 36, y = 20, w = W - 72, h = H - 40; R(c, x + 8, y, w - 16, h, '#120a04'); R(c, x + 4, y + 4, w - 8, h - 8, '#120a04'); R(c, x, y + 8, w, h - 16, '#120a04');
