@@ -405,6 +405,24 @@
       pin(dir > 0 ? frente - 6 : frente - 4, cy + 1, 10, B, '#c8822a'); pin(dir > 0 ? frente - 6 : frente - 4, cy + 1, 10, 1, '#f2efe6');
     });
     const sc = o.scale || 1; cx.save(); cx.imageSmoothingEnabled = false; if (Number.isFinite(o.opacity)) cx.globalAlpha *= o.opacity; cx.drawImage(img, Math.round(x - 100 * sc), Math.round(y - 190 * sc), 200 * sc, 220 * sc); cx.restore(); }
+  // a Rosa com o Da Roça bebê no colo (pedido da Andrea, final do Origens): manta xadrez em blocos de 2 px, carinha e o braço dela por baixo
+  function rosaBebe(cx, x, y, o) { const t = +o.frame || 0, img = camada('o_rosa_b_base', { ...o, frame: 0 }, (k) => {
+      const d = k.getImageData(40, 60, 120, 135), p = d.data; let top = 999, bot = -1, minx = 999, maxx = -1; for (let j = 0; j < 135; j++) for (let i = 0; i < 120; i++) if (p[(j * 120 + i) * 4 + 3] > 0) { top = Math.min(top, j); bot = Math.max(bot, j); }
+      if (top >= 999) return; const H = bot - top, cy = 60 + top + Math.round(H * .44);
+      for (let i = 0; i < 120; i++) if (p[((cy - 60) * 120 + i) * 4 + 3] > 0) { minx = Math.min(minx, i); maxx = Math.max(maxx, i); }
+      const dir = o.facing < 0 ? -1 : 1, meio = 40 + Math.round((minx + maxx) / 2), B = 2, pin = (xx, yy, w, h, col) => { k.fillStyle = col; k.fillRect(xx, yy, w, h); };
+      // a manta (deitada na horizontal, a cabeça pra frente)
+      const rows = [[-3, 6], [-2, 8], [-1, 9], [0, 9], [1, 9], [2, 8], [3, 6]], x0 = (w) => meio + dir * 4 - Math.round(w / 2);
+      for (const [j, wv] of rows) { const w = wv * B + 2; pin(x0(w) - 1, cy + j * B - 1, w + 2, B + 2, '#2a1a12'); }
+      for (const [j, wv] of rows) { const w = wv * B, xx = x0(w); for (let i = 0; i < w; i += B) pin(xx + i, cy + j * B, B, B, ((i / B + j) & 3) === 0 ? '#9ab8e0' : (j === 3 ? '#c8c0d8' : '#eee8f4')); pin(xx, cy + j * B, w, 1, j < 0 ? 'rgba(255,255,255,.25)' : 'rgba(0,0,0,0)'); }
+      // a carinha do bebê na ponta da frente, dormindo
+      const hx = meio + dir * 4 + dir * 7 - 4, hy = cy - 6; pin(hx - 1, hy - 1, 10, 10, '#2a1a12'); pin(hx, hy, 8, 8, '#8a5a3a'); pin(hx, hy, 8, 2, '#1c1410'); pin(hx + (dir > 0 ? 6 : 0), hy + 2, 2, 2, '#1c1410');
+      pin(hx + 2, hy + 4, 2, 1, '#3a2418'); pin(hx + 5, hy + 4, 2, 1, '#3a2418'); pin(hx + 3, hy + 6, 2, 1, '#c86a5a'); pin(hx + 1, hy + 5, 1, 1, '#b07050');
+      // o braço da Rosa por baixo, segurando
+      const ab = x0(14); pin(ab - 1, cy + 5, 18, 5, '#2a1a12'); pin(ab, cy + 6, 16, 3, '#a8704a'); pin(ab, cy + 6, 16, 1, '#c48a5e'); pin(dir > 0 ? ab + 13 : ab, cy + 5, 4, 4, '#a8704a');
+    });
+    const sc = o.scale || 1, emb = Math.round(Math.sin(t * 1.6) * 1); cx.save(); cx.imageSmoothingEnabled = false; if (Number.isFinite(o.opacity)) cx.globalAlpha *= o.opacity; cx.drawImage(img, Math.round(x - 100 * sc), Math.round(y - 190 * sc + emb), 200 * sc, 220 * sc); cx.restore(); }
+  window.CampanhaPersonagens.registrar('o_rosa_b_base', { name: 'Rosa', skin: '#a8704a', shade: '#7c5034', build: 'slim', h: .94, top: '#f2a83a', topKind: 'tee', skirt: '#3a6ab8', shoes: '#c84a3a', hair: { style: 'long', color: '#1c1410' }, earrings: '#e8c24c', scarf: '#c83a5a', mood: 'happy' });
   window.CampanhaPersonagens.registrar('o_rosa_g_base', { name: 'Rosa', skin: '#a8704a', shade: '#7c5034', build: 'slim', h: .94, top: '#f2a83a', topKind: 'tee', skirt: '#3a6ab8', shoes: '#c84a3a', hair: { style: 'long', color: '#1c1410' }, earrings: '#e8c24c', scarf: '#c83a5a', mood: 'happy' });
 
   // Paulinha: o cacheado longo, caindo atrás dos ombros (por trás do corpo, com destination-over)
@@ -422,6 +440,7 @@
     if (type === 'o_paulinha') return paulinha(cx, x, y, o);
     if (type === 'o_b_outro') return outro(cx, x, y, o);
     if (type === 'o_rosa_gravida') return gravida(cx, x, y, o);
+    if (type === 'o_rosa_bebe') return rosaBebe(cx, x, y, o);
     const f = DESENHO[type]; if (!f) return baseDraw(cx, type, x, y, o);
     const sc = (o.scale || 1) * 2; cx.save(); cx.imageSmoothingEnabled = false; cx.translate(Math.round(x), Math.round(y)); cx.scale((o.facing < 0 ? -1 : 1) * sc, sc);
     if (Number.isFinite(o.opacity)) cx.globalAlpha *= o.opacity; const pc = c, ph = HIT; c = cx; HIT = !!o.hit;

@@ -388,14 +388,16 @@
     const f = fase; f.vencido = true; f.arena = false; f.B.morto = .001; f.projs.length = 0; limparAtaques(f); f.nuvens.length = 0; f.minions.forEach((e) => { e.morto = .001; }); delete S.flags.cp;
     if (!S.vencidos.includes(f.slug)) S.vencidos.push(f.slug); ganharXP(300 + S.vencidos.length * 40, XPID + '-chefe-' + f.slug, f.B.x, f.B.y - 120); musica(null);
     setTimeout(() => {
+      const continuar = () => {
       if (f.K.final && CFG.fimFinal) { CFG.fimFinal(f, IN); return; }
       if (f.K.final) { const fim = () => { S.flags.zerou = 1; ganharPista('p87'); ganharPista('p88'); S.etapa = ROTA.length - 1; irPara(88, 900); salvar(); telaFim(); }; // o ato final jogável (Edilson no campo de batalha, Da Roça em 1989) entra por window.IlheusAtoFinal, se existir
         tocar('c3_x_sacrificio', () => { const AF = window.IlheusAtoFinal; if (AF && typeof AF.iniciar === 'function') { try { AF.iniciar({ tocar, fim, salvar, irPara, S }); return; } catch (e) { console.warn('[ilheus] ato final', e); } } tocar('c3_x_funeral', fim); }); return; }
       const seguir = () => tocar(CINC().conf?.(f.slug), () => { ganharPista('p' + f.r.cena); if (f.slug === 'coronel') S.flags.boneco = 1; if (f.r.ganha) ganharPoder(f.r.ganha); const seg = () => { safe(() => CFG.depoisChefe?.(f.slug, IN)); proximaEtapa(); }; if (f.r.ganha) setTimeout(seg, 3600); else seg(); });
+      seguir(); };
       const conf = CINC().conf?.(f.slug), dep = CFG.encontro !== false && !(conf && RT()?.has?.(conf)) ? f.K.depois : null;
       if (dep?.length && fase === f) { f.caido = f.caido || 1; P.facing = f.B.x > P.x ? 1 : -1; if (!enc?.atores?.length) enc = { ...(enc || {}), f, fase: enc?.fase || 'depois', t: enc?.t || 0, Xc: enc?.Xc ?? centroLuta(f), atores: atoresDe(f, dep) }; else enc.atores = atoresDe(f, dep);
-        conversa(dep, () => { f.caido = 0; if (enc?.f === f) enc = null; seguir(); }, null, posFala(f)); }
-      else seguir();
+        conversa(dep, () => { f.caido = 0; if (enc?.f === f) enc = null; continuar(); }, null, posFala(f)); }
+      else continuar();
     }, 1000);
   }
   /* =====================================================================

@@ -31,6 +31,8 @@
     abertura: { cena: O.ROTA[0].cena, x: 200 },
     parceiro: { modo: 'reeis', flag: 'paulinha', nome: 'PAULINHA', botao: 'PAULINHA', arte: 'o_paulinha', cor: '#ff4aa0',
       grito: 'OHHHH PAULINHAAA!', aviso: 'OHHHH PAULINHAAA! LÁ VEM A RAINHA!', carga: 'O PODER DA RAINHA!' },
+    // o final próprio (origens/final.js): o Edilson some pro bem do filho e a história volta pro futuro
+    fimFinal: window.OrigensFinal?.fim, telaFim: window.OrigensFinal?.telaFim,
     depoisChefe: (slug, IN) => { if (slug === 'bombeiro') { IN.S.flags.paulinha = 1; IN.salvar(); IN.rotularBotoes?.(); } },
     extras: () => window.OrigensMissoes || null, luta: true,
     // a vida da C1 no chão (grama que amassa, poeira, folhas) e o clima da C1 nas cenas ao ar livre

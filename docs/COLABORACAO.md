@@ -862,3 +862,8 @@ Escreva sempre no fim, com data, quem é e o que fez ou vai fazer.
   - Ilhéus: a conversa continua na cutscene de VS/confronto, mas agora a cerca fecha no lugar e a luta é no cenário. Corrigido: o Origens tocava as cutscenes de VS/confronto do Ilhéus quando o slug batia (o `doutor`); agora só usa `CFG.cinema` ou, no Ilhéus, `IlheusCinema`.
   - Pendente notado (não mexi): sem `CFG.fimFinal`, vencer o EXO-DOURADO (final do Origens) cai no fim do Ilhéus (`c3_x_sacrificio`).
   - Versões: `ilheus/jogo.js?v=23`, `ilheus/luta-c1.js?v=2`, `origens/lutas-arte.js?v=2`. CACHE `daroca-offline-v4.7.14-lugar1`.
+- **2026-12-11 · Claude (final próprio do Origens):** pedido da Andrea: depois do final, cutscene voltando pro futuro, mas antes o bebê Da Roça no colo da mãe e o Edilson dizendo que, pro bem dele, vai fugir.
+  - `origens/final.js` (novo, antes de `campanha.js`): cutscene `o_x_fim` (Pontal 1990 na chuva, Rosa com o bebê, o Edilson decide sumir, sai na chuva, `tunel_tempo`, `caixa_fotos` "Ilhéus · hoje", `continua`) e `OrigensFinal.fim/telaFim`, ligados em `CFG.fimFinal/telaFim`. O EXO não cai mais no fim do Ilhéus.
+  - `origens/gente.js`: ator `o_rosa_bebe` (base `o_rosa_b_base` + manta xadrez, carinha dormindo e braço). `origens/historia.js`: `exo.depois` (o Augusto some no fogo).
+  - `ilheus/jogo.js`: o bate-papo `K.depois` roda também antes do final (`continuar()`).
+  - Versões: `ilheus/jogo.js?v=24`, `origens/final.js?v=1`, `origens/campanha.js?v=6`, `origens/historia.js?v=3`, `origens/gente.js?v=2`. CACHE `daroca-offline-v4.7.15-fimorigens1`.
