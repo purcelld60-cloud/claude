@@ -252,16 +252,26 @@
   const camBaixo = (camera) => Math.round((camera - (CASA - W / 2)) / 2);
   function ev(cam, fz) { const s = K.dia(), hx = player ? baixoX(player.x) : 120, bX = chefe ? baixoX(chefe.x) : 340;
     return { s, t: T, fz, cam, hx, bossX: bX, lite: K.lite(), perto: (x, r = 30) => Math.abs(hx - x) < r }; }
+  // A LUTA NO LUGAR DO VILÃO (pedido da Andrea, 2026-12-11): o motor (ilheus/jogo.js) manda em window.MotorArena a cena e o
+  // centro da arena no cenário; aí o fundo é o PRÓPRIO cenário onde o vilão estava (mesma câmera, mesma hora, mesma vida),
+  // com a mesma cerca listrada que subiu na transição. Plataformas, golpes, palco e efeitos continuam os da arte da luta.
+  const noLugar = () => { const M = window.MotorArena; return M && M.slug === slug && M.cena != null && window.Art?.drawScene ? M : null; };
+  function fundoLugar(ctx, M, camera, home) { const sc = Math.round(M.centro - home + camera);
+    window.Art.drawScene(ctx, M.cena, sc, T);
+    const b = window.WorldData?.arenaBounds?.[OC.skin?.kit] || [-430, 430];
+    ctx.save(); ctx.fillStyle = 'rgba(6,4,12,.5)'; const x0 = Math.round(home + b[0] - camera), x1 = Math.round(home + b[1] - camera); if (x0 > 0) ctx.fillRect(0, 0, x0, H); if (x1 < W) ctx.fillRect(x1, 0, W - x1, H); ctx.restore();
+    for (const bb of b) window.CercaArena?.(ctx, home + bb - camera, FLOOR + 2, 1, M.cor || INI.cor || '#ffd24a', T); }
   function fundo(U, camera, time, home, fz, arena) {
     telas(); CASA = home; const ctx = U.c, Aa = ARENA; if (!Aa) return; registrarTiros();
-    const cam = camBaixo(camera), Ev = ev(cam, fz), s = Ev.s, t = T;
+    const cam = camBaixo(camera), Ev = ev(cam, fz), s = Ev.s, t = T, M = noLugar();
+    if (M) try { fundoLugar(ctx, M, camera, home); } catch (x) { window.__lugarErro = x; }
     bx.setTransform(1, 0, 0, 1, 0, 0); bx.clearRect(0, 0, LW, LH); const ant = K.usar(bx);
     try {
-      if (Aa.ceu) Aa.ceu(s, t, fz, Ev); else K.ceu(s, t);
-      for (const [par, chave, fn] of Aa.camadas) { const img = K.camada('luta|' + slug + '|' + Aa.id + '|' + chave + '|' + fz + '|' + (Aa.porHora ? Math.round(s.night * 4) : ''), K.AW, LH, (w, h) => fn(w, h, fz, s)); K.paralaxe(img, cam, par); if (Aa.entre?.[chave]) Aa.entre[chave](t, cam, fz, Ev); }
-      Aa.vivo?.(t, cam, fz, Ev);
+      if (!M) { if (Aa.ceu) Aa.ceu(s, t, fz, Ev); else K.ceu(s, t); }
+      if (!M) for (const [par, chave, fn] of Aa.camadas) { const img = K.camada('luta|' + slug + '|' + Aa.id + '|' + chave + '|' + fz + '|' + (Aa.porHora ? Math.round(s.night * 4) : ''), K.AW, LH, (w, h) => fn(w, h, fz, s)); K.paralaxe(img, cam, par); if (Aa.entre?.[chave]) Aa.entre[chave](t, cam, fz, Ev); }
+      if (!M) Aa.vivo?.(t, cam, fz, Ev);
       bx.setTransform(1, 0, 0, 1, -cam, 0);
-      limites(home, home - W / 2, INI.cor || '#ffd24a'); plataformas(Aa.id, t, home, home - W / 2);
+      if (!M) limites(home, home - W / 2, INI.cor || '#ffd24a'); plataformas(Aa.id, t, home, home - W / 2);
       // sombra do chefe no salto (cresce até o pouso)
       if (chefe && chefe.y < FLOOR - 4) K.avisoSombra(baixoX(chefe.x), (INI.largura || 40), clamp(1 - (FLOOR - chefe.y) / 180, 0, 1));
       fila.frente.length = 0; fila.luz.length = 0;
@@ -270,7 +280,7 @@
     } finally { K.usar(ant); bx.setTransform(1, 0, 0, 1, 0, 0); }
     ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(cvB, 0, 0, W, H);
     // luz ambiente do lugar (piora a cada fase) só no cenário: placas e avisos da C1 continuam legíveis
-    const amb = Aa.fora ? s.amb : (Aa.amb ? Aa.amb(s, fz) : [.9, .9, .95]), esc = 1 - (fz - 1) * .12; ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = f2c([amb[0] * esc, amb[1] * esc, amb[2] * esc]); ctx.fillRect(0, 0, W, H);
+    const amb = M ? [1, 1, 1] : Aa.fora ? s.amb : (Aa.amb ? Aa.amb(s, fz) : [.9, .9, .95]), esc = 1 - (fz - 1) * (M ? .07 : .12); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = f2c([amb[0] * esc, amb[1] * esc, amb[2] * esc]); ctx.fillRect(0, 0, W, H);
     ctx.restore();
   }
   function frente(U, camera, time, home, fz) {
@@ -281,10 +291,10 @@
       for (const a of enfeites) { fx.save(); fx.translate(Math.round(a.x), Math.round(a.y)); try { a.desenho?.(a, T); } catch (x) {} fx.restore(); }
       for (const a of andantes) { fx.save(); fx.translate(Math.round(a.x), Math.round(a.y)); try { a.desenho?.({ x: a.x, y: a.y, vx: a.vx, vy: 0, t: T - a.t0 }, T); } catch (x) {} fx.restore(); }
       for (const fn of fila.frente) try { fn(); } catch (x) {}
-      K.impactosDesenha(); fx.setTransform(1, 0, 0, 1, 0, 0); Aa.frente?.(t, cam, fz, Ev);
-      K.usar(gx); gx.setTransform(1, 0, 0, 1, 0, 0); gx.clearRect(0, 0, LW, LH); Aa.luzes?.(t, cam, fz, Ev); gx.setTransform(1, 0, 0, 1, -cam, 0); for (const fn of fila.luz) try { fn(); } catch (x) {} gx.setTransform(1, 0, 0, 1, 0, 0);
-      if (Aa.fora && s.sunT != null && s.night < .5) { const lado = s.sunT < .5 ? 0 : LW / 2; A_(.08 * (1 - s.night), () => R(lado, 0, LW / 2, CH, f2c(s.sun))); }
-      K.usar(ux); ux.setTransform(1, 0, 0, 1, 0, 0); ux.clearRect(0, 0, LW, LH); Aa.particula?.(t, fz, Ev); K.palco(t, INI.cor || '#ffd24a', fz, { holofote: Aa.holofote ?? 1 });
+      const M = noLugar(); K.impactosDesenha(); fx.setTransform(1, 0, 0, 1, 0, 0); if (!M) Aa.frente?.(t, cam, fz, Ev);
+      K.usar(gx); gx.setTransform(1, 0, 0, 1, 0, 0); gx.clearRect(0, 0, LW, LH); if (!M) Aa.luzes?.(t, cam, fz, Ev); gx.setTransform(1, 0, 0, 1, -cam, 0); for (const fn of fila.luz) try { fn(); } catch (x) {} gx.setTransform(1, 0, 0, 1, 0, 0);
+      if (!M && Aa.fora && s.sunT != null && s.night < .5) { const lado = s.sunT < .5 ? 0 : LW / 2; A_(.08 * (1 - s.night), () => R(lado, 0, LW / 2, CH, f2c(s.sun))); }
+      K.usar(ux); ux.setTransform(1, 0, 0, 1, 0, 0); ux.clearRect(0, 0, LW, LH); if (!M) Aa.particula?.(t, fz, Ev); K.palco(t, INI.cor || '#ffd24a', fz, { holofote: Aa.holofote ?? 1 });
     } finally { K.usar(ant); }
     const forca = Aa.fora ? clamp((s.night - .12) * 1.4, 0, 1) : 1;
     ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(cvF, 0, 0, W, H);

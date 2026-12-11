@@ -65,6 +65,7 @@
   const D = () => CC().lista.find((d) => d.id === cenaId) || { largura: 4800, plataformas: [] };
   const largura = () => CC().largura(cenaId) || 4800;
   const CIN = () => CFG.cinema || window.IlheusCinema || {};
+  const CINC = () => CFG.cinema || (ILH ? window.IlheusCinema : null) || {}; // VS e confronto: só os da própria campanha (o 'doutor' do Origens não pode tocar a cutscene do Doutor Ferrugem do Ilhéus)
   const arenaDe = (cena) => CIN().arenaDe?.(cena) || [largura() - 1180, largura() - 140];
   // herói, golpe básico e botões por etapa (a campanha do pai troca de herói no ato final)
   const HEROI = () => (S && R0().heroi) || CFG.heroi || 'daroca';
@@ -330,7 +331,10 @@
     atualizarInimigos(dt, f); atualizarChefe(dt, f);
     // entrar na arena
     if (f.K && !f.arena && !f.vencido && !emLutaC1 && P.x > A[0] + 100) { S.flags.cp = { etapa: S.etapa, x: A[0] - 80 }; salvar(); f.inimigos = f.inimigos.filter((e) => e.x > A[0]); f.B.fugindo = 0; f.B.x = Math.max(f.B.x, A[0] + 300); hazard = null; f.gates = []; f.cair = 0;
-      tocar(window.IlheusCinema?.vs?.(f.slug), () => { if (LC1()?.tem?.(f.slug) && lutaC1(f)) return; f.arena = true; f.B.st = 'espera'; f.B.tt = 1; P.x = Math.max(P.x, A[0] + 120); musica(f.K.final ? 'vilao' : f.r.firma >= 2 ? 'firma' : 'coronel'); falaChefe(); if (f.K.tipo === 'duelo' && f.K.duelo === 'repente') duelo(f); if (f.K.tipo === 'horda') { f.B.abertoAte = 0; } if (f.K.tipo === 'escuro') aviso('AS LUZES VÃO APAGAR. SIGA O BRILHO DA ARMA!'); }); }
+      const vsId = CINC().vs?.(f.slug), comLugar = CFG.encontro !== false && LC1()?.tem?.(f.slug);
+      const comecar = () => { if (LC1()?.tem?.(f.slug) && lutaC1(f)) return; enc = null; f.arena = true; f.B.st = 'espera'; f.B.tt = 1; P.x = Math.max(P.x, A[0] + 120); musica(f.K.final ? 'vilao' : f.r.firma >= 2 ? 'firma' : 'coronel'); falaChefe(); if (f.K.tipo === 'duelo' && f.K.duelo === 'repente') duelo(f); if (f.K.tipo === 'horda') { f.B.abertoAte = 0; } if (f.K.tipo === 'escuro') aviso('AS LUZES VÃO APAGAR. SIGA O BRILHO DA ARMA!'); };
+      // com cutscene de VS (Ilhéus) o bate-papo já foi nela: só fecha a arena no lugar. Sem ela (Origens), o vilão vê o herói e conversa aqui mesmo
+      if (comLugar) { if (vsId && RT()?.has?.(vsId)) tocar(vsId, () => encontro(f, comecar, true)); else encontro(f, comecar, false); } else tocar(vsId, comecar); }
     if (f.arena && f.cb) foraDaLuta(dt, f); else if (f.arena) P.x = clamp(P.x, A[0] + 16, A[1] - 16); else foraT = 0;
     // curas (acarajé)
     for (const q of f.curas) if (!q.pego && Math.abs(P.x - q.x) < 30 && P.y > FLOOR - 70) { q.pego = true; curasPegas.add(f.r.cena + ':' + (q.id || q.x)); P.hp = Math.min(P.max, P.hp + 35); sfx('plim'); aviso('ACARAJÉ! +35 DE VIDA'); }
@@ -362,13 +366,18 @@
   function lutaC1(f) {
     const L = LC1(); if (!L?.iniciar) return false;
     aberto = false; cancelAnimationFrame(raf); keys.clear(); joyX = 0; joyA = 0; safe(devolverTopo); box.hidden = true; musica(null); salvar();
-    let ok = false; try { ok = !!L.iniciar({ slug: f.slug, nome: f.K.nome, hora: R0().hora, heroi: HEROI(), visual: VIS() }, (r) => voltarDaLutaC1(f, r)); } catch (e) { ok = false; console.warn('[motor] luta C1', e); }
-    if (!ok) { aberto = true; box.hidden = false; window.dispatchEvent(new CustomEvent('controls-capture', { detail: { active: true } })); safe(controlesC1); last = 0; raf = requestAnimationFrame(quadro); return false; }
+    const Xc = enc?.f === f ? enc.Xc : centroLuta(f); window.MotorArena = { cena: cenaId, centro: Xc, cor: f.K.fx || f.K.cor || '#ffd24a', slug: f.slug };
+    let ok = false; try { ok = !!L.iniciar({ slug: f.slug, nome: f.K.nome, hora: R0().hora, heroi: HEROI(), visual: VIS(), cena: cenaId, centro: Xc }, (r) => voltarDaLutaC1(f, r)); } catch (e) { ok = false; console.warn('[motor] luta C1', e); }
+    if (!ok) { window.MotorArena = null; aberto = true; box.hidden = false; window.dispatchEvent(new CustomEvent('controls-capture', { detail: { active: true } })); safe(controlesC1); last = 0; raf = requestAnimationFrame(quadro); return false; }
     emLutaC1 = true; return true;
   }
   function voltarDaLutaC1(f, r) {
     emLutaC1 = false; aberto = true; box.hidden = false; keys.clear(); joyX = 0; joyA = 0; window.dispatchEvent(new CustomEvent('controls-capture', { detail: { active: true } })); safe(controlesC1); last = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(quadro);
-    if (fase !== f) return;
+    const Xc = window.MotorArena?.centro; window.MotorArena = null;
+    if (fase !== f) { enc = null; return; }
+    if (r === 'venceu' && Xc != null && CFG.encontro !== false) { // volta no MESMO lugar da luta: a cerca baixa, o vilão caído onde estava
+      P.x = Xc - W / 2 + W * .36; P.y = FLOOR; P.vx = P.vy = 0; P.ground = true; P.facing = 1; cam = clamp(P.x - W * .36, 0, Math.max(0, largura() - W));
+      f.B.x = Xc + 230; f.B.dir = -1; f.caido = 1; enc = { f, fase: 'abre', t: 0, Xc, atores: enc?.atores || [] }; poeiraCerca(Xc); } else enc = null;
     if (r === 'venceu') { f.arena = true; P.hp = Math.max(P.hp, Math.round(P.max * .5)); if (f.K.tipo === 'duelo' && f.K.duelo === 'repente') { aviso('ELE CAIU, MAS QUER O REPENTE! FECHA NA RIMA!'); duelo(f); } else vencer(); }
     else if (r === 'recuou') { P.x = f.A[0] - 80; aviso('VOCÊ SAIU DA ARENA. RESPIRA E VOLTA QUANDO QUISER.'); }
     else desmaiar();
@@ -382,9 +391,94 @@
       if (f.K.final && CFG.fimFinal) { CFG.fimFinal(f, IN); return; }
       if (f.K.final) { const fim = () => { S.flags.zerou = 1; ganharPista('p87'); ganharPista('p88'); S.etapa = ROTA.length - 1; irPara(88, 900); salvar(); telaFim(); }; // o ato final jogável (Edilson no campo de batalha, Da Roça em 1989) entra por window.IlheusAtoFinal, se existir
         tocar('c3_x_sacrificio', () => { const AF = window.IlheusAtoFinal; if (AF && typeof AF.iniciar === 'function') { try { AF.iniciar({ tocar, fim, salvar, irPara, S }); return; } catch (e) { console.warn('[ilheus] ato final', e); } } tocar('c3_x_funeral', fim); }); return; }
-      tocar(CIN().conf?.(f.slug), () => { ganharPista('p' + f.r.cena); if (f.slug === 'coronel') S.flags.boneco = 1; if (f.r.ganha) ganharPoder(f.r.ganha); const seg = () => { safe(() => CFG.depoisChefe?.(f.slug, IN)); proximaEtapa(); }; if (f.r.ganha) setTimeout(seg, 3600); else seg(); });
+      const seguir = () => tocar(CINC().conf?.(f.slug), () => { ganharPista('p' + f.r.cena); if (f.slug === 'coronel') S.flags.boneco = 1; if (f.r.ganha) ganharPoder(f.r.ganha); const seg = () => { safe(() => CFG.depoisChefe?.(f.slug, IN)); proximaEtapa(); }; if (f.r.ganha) setTimeout(seg, 3600); else seg(); });
+      const conf = CINC().conf?.(f.slug), dep = CFG.encontro !== false && !(conf && RT()?.has?.(conf)) ? f.K.depois : null;
+      if (dep?.length && fase === f) { f.caido = f.caido || 1; P.facing = f.B.x > P.x ? 1 : -1; if (!enc?.atores?.length) enc = { ...(enc || {}), f, fase: enc?.fase || 'depois', t: enc?.t || 0, Xc: enc?.Xc ?? centroLuta(f), atores: atoresDe(f, dep) }; else enc.atores = atoresDe(f, dep);
+        conversa(dep, () => { f.caido = 0; if (enc?.f === f) enc = null; seguir(); }, null, posFala(f)); }
+      else seguir();
     }, 1000);
   }
+  /* =====================================================================
+     O ENCONTRO COM O VILÃO (pedido da Andrea, 2026-12-11): "antes das batalhas o vilão via a pessoa, tinha um bate-papo,
+     depois a batalha com uma transição pra arena... que dê pra identificar que a gente não foi pra outro cenário e sim tá
+     no mesmo lugar" e "o bate-papo antes e depois que derrota o vilão".
+     1) 've': o vilão vira, "!" em cima dele, barras de cinema entram;  2) 'fala': o bate-papo (K.intro) aqui no cenário,
+     balão da C1 em cima de quem fala;  3) 'fecha': herói e vilão vão pros seus cantos, a cerca listrada sobe do chão nos
+     dois lados, o resto do lugar escurece, placa com o nome do vilão e o lugar, clarão de VS;  4) 'luta': a luta da C1 roda
+     com o MESMO cenário no fundo (window.MotorArena: cena + centro, lido por origens/lutas-arte.js e ilheus/luta-c1.js) e a
+     mesma cerca nas bordas;  5) 'abre': volta no mesmo ponto, a cerca desce, o vilão fica caído soltando fumaça;
+     6) 'depois': o bate-papo do fim (K.depois). Com cutscene própria de VS/confronto (Ilhéus) a conversa fica nela.
+     ===================================================================== */
+  let enc = null;
+  const ALIADOS = new Set(['o_paulinha', 'o_lucia', 'o_bene', 'o_prof', 'o_chinelo_ouro', 'o_raimundo', 'o_rosa', 'o_antonio', 'reeis', 'c3_tia_paulinha']);
+  const ehHeroi = (q) => q === HEROI() || (/^o_edilson/.test(q) && /^o_edilson/.test(HEROI()));
+  const encTrava = () => !!enc && (enc.fase === 've' || enc.fase === 'fala' || enc.fase === 'fecha' || enc.fase === 'luta');
+  const MEIA = 430; // metade da arena da C1 (WorldData.arenaBounds dos kits reeisBoss/giant: -430..430)
+  function centroLuta(f) { const lo = W / 2, hi = Math.max(lo, largura() - W / 2); return Math.round(clamp((P.x + f.B.x) / 2 + 40, lo, hi)); }
+  function atoresDe(f, linhas) { const out = [], ja = new Set(); let na = 0, nv = 0;
+    for (const [q] of linhas) { if (ja.has(q) || ehHeroi(q) || q === f.K.arte) continue; ja.add(q);
+      const npc = npcsAqui().find((n) => (n.id === q || n.ref === q) && Math.abs(n.x - P.x) < 700); if (npc) continue;
+      const amigo = ALIADOS.has(q), cai = f.caido; out.push({ quem: q, x: amigo ? P.x - 74 - na++ * 52 : f.B.x + (cai ? -70 : 96) + nv++ * (cai ? -50 : 50), dir: amigo ? 1 : -1, amigo }); }
+    return out; }
+  function posFala(f) { return (q) => { if (ehHeroi(q)) return { x: P.x, y: P.y - 66 }; const B = f.B;
+    if (q === f.K.arte) return f.caido ? { x: B.x + 20, y: FLOOR - 46 } : { x: B.x, y: B.y - Math.min(200, (f.K.alto || 90) + 6) };
+    const a = enc?.atores?.find((o) => o.quem === q); return a ? { x: a.x, y: FLOOR - 78 } : null; }; }
+  function poeiraCerca(Xc) { for (const s of [-1, 1]) vfx.push({ tipo: 'terra', x: Xc + s * MEIA, y: FLOOR, w: 70, t: 0, vida: .6 }); }
+  function encontro(f, depois, semFala) {
+    keys.clear(); P.vx = 0; const Xc = centroLuta(f);
+    enc = { f, fase: semFala ? 'fecha' : 've', t: 0, Xc, depois, atores: semFala ? [] : atoresDe(f, f.K.intro || []) };
+    f.B.dir = P.x > f.B.x ? 1 : -1; P.facing = f.B.x > P.x ? 1 : -1; sfx(semFala ? 'tambor' : 'impacto'); }
+  function atualizarEnc(dt) { const e = enc, f = e.f; if (!f || fase !== f) { enc = null; return; } if ((dlg && e.fase !== 'abre') || cut) return; e.t += dt;
+    if (e.fase === 've') { P.vx = 0; f.B.dir = P.x > f.B.x ? 1 : -1; P.facing = f.B.x > P.x ? 1 : -1;
+      if (e.t > .95) { const lin = f.K.intro || []; e.t = 0; if (!lin.length) { e.fase = 'fecha'; sfx('tambor'); } else { e.fase = 'fala'; conversa(lin, () => { e.fase = 'fecha'; e.t = 0; sfx('tambor'); }, null, posFala(f)); } } }
+    else if (e.fase === 'fecha') { // cada um pro seu canto (igual o começo da luta da C1), a cerca sobe
+      const hx = e.Xc - 210, bx = e.Xc + 230, vh = clamp(hx - P.x, -1, 1), vb = clamp(bx - f.B.x, -1, 1);
+      P.x += vh * Math.min(Math.abs(hx - P.x), 260 * dt); P.vx = Math.abs(hx - P.x) > 2 ? vh * 200 : 0; P.facing = 1; P.y = FLOOR; P.ground = true;
+      f.B.x += vb * Math.min(Math.abs(bx - f.B.x), 220 * dt); f.B.st = Math.abs(bx - f.B.x) > 2 ? 'anda' : 'espera'; f.B.dir = -1;
+      for (const a of e.atores) if (a.amigo) a.x += clamp(e.Xc - MEIA - 70 - a.x, -1, 1) * Math.min(Math.abs(e.Xc - MEIA - 70 - a.x), 240 * dt); else a.x += clamp(e.Xc + MEIA + 70 - a.x, -1, 1) * Math.min(Math.abs(e.Xc + MEIA + 70 - a.x), 240 * dt);
+      if (e.t > .3 && !e.poeira) { e.poeira = 1; poeiraCerca(e.Xc); tremor = Math.max(tremor, 6); sfx('trovao'); }
+      if (e.t > 1.95 && !e.vs) { e.vs = 1; sfx('vs'); }
+      if (e.t >= 2.3) { e.fase = 'luta'; P.vx = 0; f.B.st = 'espera'; const ir = e.depois; e.depois = null; ir?.(); } }
+    else if (e.fase === 'abre') { if (e.t > 1.1) { if (f.caido && (f.K.depois || []).length) e.fase = 'depois'; else enc = null; } } }
+  // a cerca da arena: poste de aço com faixa zebrada (pixel de 2 em 2, diagonal em degrau), lâmpada da cor do vilão e uma cortina de luz até o céu
+  function cercaArena(g, x, chao, k, cor, tt) { if (!(k > 0)) return; x = Math.round(x / 2) * 2;
+    const r = (X0, Y0, w, h, col) => { g.fillStyle = col; g.fillRect(Math.round(X0), Math.round(Y0), w, h); };
+    const alto = Math.max(8, Math.round(116 * Math.min(1, k) / 2) * 2), top = chao - alto;
+    g.save(); g.globalAlpha = .1 * Math.min(1, k); r(x - 8, 0, 16, chao, cor); g.globalAlpha = .45 * Math.min(1, k);
+    for (let i = 0; i < 9; i++) { const yy = (i * 61 + tt * 110) % chao; r(x - 2, chao - yy - 10, 4, 10, cor); r(x - 6 + (i % 2) * 10, chao - ((yy * 1.7) % chao) - 4, 2, 4, cor); } g.restore();
+    r(x - 18, chao - 8, 36, 8, '#16120e'); r(x - 16, chao - 8, 32, 2, '#5a5046'); r(x - 18, chao - 2, 36, 2, '#0a0806');
+    r(x - 8, top, 16, alto - 8, '#141210');
+    for (let yy = 0; yy < alto - 10; yy += 2) for (let cx = 0; cx < 12; cx += 2) r(x - 6 + cx, top + 2 + yy, 2, 2, ((cx + yy) / 2 + Math.floor(tt * 6)) % 8 < 4 ? '#e8c24c' : '#26221c');
+    r(x - 6, top + 2, 2, alto - 12, 'rgba(255,255,255,.22)'); r(x + 4, top + 2, 2, alto - 12, 'rgba(0,0,0,.35)');
+    r(x - 12, top - 6, 24, 8, '#1a1612'); r(x - 10, top - 6, 20, 2, '#6a6058');
+    const on = Math.floor(tt * 4) % 2 === 0; r(x - 6, top - 16, 12, 10, '#1a1612'); r(x - 4, top - 14, 8, 8, on ? cor : '#3a2a1a'); r(x - 4, top - 14, 2, 2, 'rgba(255,255,255,.8)');
+    if (on) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .22; r(x - 16, top - 24, 32, 24, cor); g.globalAlpha = .12; r(x - 26, top - 32, 52, 40, cor); g.restore(); } }
+  window.CercaArena = cercaArena;
+  function kCerca(e) { if (!e) return 0; if (e.fase === 'fecha') { const q = clamp((e.t - .3) / .55, 0, 1); return q < 1 ? Math.round((1 - Math.pow(1 - q, 3)) * 1.12 * 8) / 8 : 1; } if (e.fase === 'luta') return 1; if (e.fase === 'abre') return 1 - clamp((e.t - .5) / .5, 0, 1); return 0; }
+  function desenharCaido(f) { const B = f.B, K = f.K, esc = K.escala || 1, deita = Math.round((K.larg || 40) * .5 * Math.max(1, esc * .9) + 4);
+    c.save(); c.translate(Math.round(B.x), FLOOR - deita + 6); c.rotate(Math.PI / 2); safe(() => window.Art.drawCharacter(c, K.arte, 0, 0, { frame: 0, facing: -1, grounded: true, scale: esc, emotion: 'shock' })); c.restore();
+    for (let i = 0; i < 7; i++) { const q = (t * .45 + i / 7) % 1, s = Math.round((4 + q * 14) / 2) * 2; c.globalAlpha = .5 * (1 - q); R(B.x + 20 + Math.sin(i * 2.1 + t) * 10 - s / 2, FLOOR - deita - 10 - q * 120, s, s, i % 2 ? '#4a4a50' : '#6a6a70'); }
+    c.globalAlpha = 1; if (Math.floor(t * 9) % 5 === 0) { const sx = B.x + 8 + (Math.floor(t * 9) % 3) * 14; R(sx, FLOOR - deita - 6, 4, 4, '#fff6c0'); R(sx - 4, FLOOR - deita - 2, 4, 2, K.fx || '#ffd24a'); R(sx + 4, FLOOR - deita - 10, 2, 4, K.fx || '#ffd24a'); } }
+  function desenharEncMundo() { const e = enc, f = e?.f || fase;
+    if (f?.caido && f.K && f === fase) desenharCaido(f);
+    if (!e || e.f !== fase) return; const B = f.B, cor = f.K.fx || f.K.cor || '#ffd24a';
+    for (const a of e.atores) safe(() => window.Art.drawCharacter(c, a.quem, a.x, FLOOR, { frame: t, facing: a.dir, grounded: true, moving: e.fase === 'fecha', emotion: f.caido ? (a.amigo ? 'happy' : 'sad') : a.amigo ? 'shock' : 'smug' }));
+    if (e.fase === 've' && !f.caido) { const sobe = e.t < .25 ? Math.round((1 - e.t / .25) * 12 / 2) * 2 : 0, y = Math.max(40, B.y - Math.min(200, (f.K.alto || 90)) - 44 + sobe), x = Math.round(B.x);
+      R(x - 14, y - 2, 28, 34, '#1c1408'); R(x - 12, y, 24, 30, '#fff4e0'); R(x - 4, y + 4, 8, 14, '#d8342a'); R(x - 4, y + 21, 8, 6, '#d8342a'); R(x - 4, y + 32, 8, 6, '#1c1408'); R(x - 2, y + 32, 4, 4, '#fff4e0');
+      if (e.t < .3) { c.globalAlpha = .6 * (1 - e.t / .3); for (const [dx, dy] of [[-26, -6], [22, -8], [-22, 18], [20, 16]]) R(x + dx, y + dy, 6, 4, '#fff4e0'); c.globalAlpha = 1; } }
+    const k = kCerca(e); if (k <= 0) return;
+    const L0 = e.Xc - MEIA, L1 = e.Xc + MEIA, esc = .5 * Math.min(1, k); c.fillStyle = `rgba(6,4,12,${esc.toFixed(3)})`; c.fillRect(Math.round(cam) - 40, 0, Math.max(0, L0 - cam + 40), FLOOR + 120); c.fillRect(L1, 0, Math.max(0, cam + W + 40 - L1), FLOOR + 120);
+    for (const x of [L0, L1]) cercaArena(c, x, FLOOR + 2, k, cor, t);
+    if (e.fase === 'fecha' && e.t > .3 && e.t < .95) for (const x of [L0, L1]) for (let i = 0; i < 4; i++) { const q = ((e.t - .3) * 3 + i * .25) % 1; R(x - 18 + i * 10, FLOOR - q * 26, 4, 4, '#8a7a62'); } }
+  function desenharEncTela() { const e = enc; if (!e || e.f !== fase) return; const f = e.f;
+    const barra = e.fase === 've' ? Math.min(1, e.t / .4) : e.fase === 'fala' || e.fase === 'fecha' ? 1 : e.fase === 'abre' ? 1 - clamp(e.t / .8, 0, 1) : 0, bh = Math.round(barra * 40 / 2) * 2;
+    if (bh > 0) { R(0, 0, W, bh, '#050308'); R(0, H - bh, W, bh, '#050308'); }
+    if (e.fase === 'fecha' && e.t > .7) { const q = clamp((e.t - .7) / .25, 0, 1), sai = clamp((e.t - 1.95) / .2, 0, 1), yy = Math.round(-80 + q * 236 - sai * 240), nome = String(f.K.nome || '').toUpperCase(), sub = (f.K.titulo ? f.K.titulo + ' · ' : '') + String(R0().nome || '').toUpperCase(), w = Math.max(nome.length * 16, sub.length * 8) + 60;
+      R(W / 2 - w / 2 - 4, yy - 4, w + 8, 66, '#1c1408'); R(W / 2 - w / 2, yy, w, 58, '#6a4424'); R(W / 2 - w / 2, yy, w, 4, '#9a6a3a'); R(W / 2 - w / 2, yy + 54, w, 4, '#3a2412');
+      for (let x = W / 2 - w / 2 + 8; x < W / 2 + w / 2 - 8; x += 26) R(x, yy + 14, 14, 2, '#5a3a1e'); R(W / 2 - w / 2 + 6, yy + 6, 6, 6, '#2a1a0a'); R(W / 2 + w / 2 - 12, yy + 6, 6, 6, '#2a1a0a');
+      px(c, nome, W / 2, yy + 10, f.K.fx || '#ffe24a', { s: 4 }); px(c, sub, W / 2, yy + 40, '#ffe9b0', { s: 2 }); }
+    const fl = e.fase === 'fecha' ? clamp((e.t - 1.95) / .3, 0, 1) : e.fase === 'abre' ? 1 - clamp(e.t / .35, 0, 1) : 0;
+    if (fl > 0) { c.fillStyle = `rgba(255,250,235,${fl.toFixed(3)})`; c.fillRect(0, 0, W, H); } }
   function proximaEtapa() { if (S.etapa < ROTA.length - 1) S.etapa++; const r = R0(); salvar(); cartaz = { titulo: r.nome.toUpperCase(), sub: r.obj, t: 0 }; viajar(r.cena, 200, () => { objetivoNovo(r.obj); entrarEtapa(); rotularBotoes(); parc.x = P.x - 70; }); }
   function entrarEtapa() { const r = R0(); if (!ILH) { if (r.cut && !S.flags['viu_' + r.cut]) { S.flags['viu_' + r.cut] = 1; salvar(); tocar(r.cut, () => { objetivoNovo(r.obj); safe(() => CFG.entrarEtapa?.(r, IN)); }); } else safe(() => CFG.entrarEtapa?.(r, IN)); return; } if (r.especial === 'onibus') { tocar('c3_x_onibus', () => { ganharPista('p89'); proximaEtapa(); }); } }
 
@@ -621,7 +715,7 @@
       else if (n.missao === 'lauro' && !S.flags.mapa) { S.flags.mapa = 1; aviso('VOCÊ GANHOU O MAPA DE ILHÉUS! (MENU → MAPA)'); salvar(); } };
     if (S.flags['falou_' + id] && !n.missao) conversa([fal[fal.length - 1]], null, id); else conversa(fal, depois, id);
   }
-  function conversa(linhas, fim, foco) { keys.clear(); P.vx = 0; dlg = { linhas, i: 0, typed: 0, fim, foco }; }
+  function conversa(linhas, fim, foco, pos) { keys.clear(); P.vx = 0; dlg = { linhas, i: 0, typed: 0, fim, foco, pos }; }
   function avancarDlg() { if (!dlg) return; const Lh = dlg.linhas[dlg.i]; if (dlg.typed < Lh[1].length) { dlg.typed = Lh[1].length; return; } dlg.i++; dlg.typed = 0; sfx('plim'); if (dlg.i >= dlg.linhas.length) { const f = dlg.fim; dlg = null; dlgFim = performance.now(); safe(() => balao && balao.esconder()); f?.(); } }
   function viajar(cena, x, depois) { fadeT = 1; keys.clear(); setTimeout(() => { irPara(cena, x); depois?.(); }, 380); }
   function irPara(id, x) { cenaId = id; P.x = clamp(x, 30, largura() - 30); P.y = FLOOR; P.vx = P.vy = 0; P.ground = true; cam = clamp(P.x - W * .36, 0, Math.max(0, largura() - W)); shots.length = 0; vfx.length = 0; fase = noPalco() ? criarFase() : null; if (!fase) hazard = null; S.flags['visitou' + id] = 1;
@@ -853,6 +947,7 @@
       if (f.cb && f.arena) safe(() => LUTART().desenhar(c, f.cb, t));
       if (f.K && !f.vencido && LUTA()?.tem?.(f.slug) && LUTART()) safe(() => LUTART().demarcar(c, f.A, FLOOR, t, foraT > 0)); else if (f.arena) for (const x of [f.A[0], f.A[1]]) { for (let y = FLOOR - 90; y < FLOOR; y += 18) { R(x - 4, y, 8, 14, '#2a2a30'); R(x - 4, y, 8, 3, '#e8c24c'); } R(x - 14, FLOOR - 96, 28, 6, '#1a1a1e'); if (Math.sin(t * 4) > 0) R(x - 3, FLOOR - 102, 6, 4, '#ff3a2a'); }
     }
+    if (enc || fase?.caido) safe(desenharEncMundo);
     desenharHazard();
     for (const v of vfx) if (v.tipo !== 'carro') desenharVfx(v);
     // o herói
@@ -895,11 +990,11 @@
   function desenharDlg() {
     const Lh = dlg.linhas[dlg.i]; if (!Lh) return;
     const bl = !pausado && !cut && balaoC1(); if (bl) { dlg.typed = Lh[1].length; const quem = Lh[0], npc = L.NPCS.find((n) => (n.id === quem || n.ref === quem) && n.cena === cenaId) || L.NPCS.find((n) => n.id === dlg.foco && n.cena === cenaId);
-      const heroi = quem === HEROI() || !npc, wx = heroi && quem === HEROI() ? P.x : npc ? npc.x : P.x + 120, wy = heroi && quem === HEROI() ? P.y - 62 : FLOOR - 76, sx = clamp(wx - cam, 35, W - 35);
+      const heroi = quem === HEROI() || !npc, ep = dlg.pos?.(quem), wx = ep ? ep.x : heroi && quem === HEROI() ? P.x : npc ? npc.x : P.x + 120, wy = ep ? ep.y : heroi && quem === HEROI() ? P.y - 62 : FLOOR - 76, sx = clamp(wx - cam, 35, W - 35);
       const nome = NOMES[quem] || (window.CampanhaPersonagens?.lista || []).find?.((p) => p.id === quem)?.nome || quem;
       bl.mostrar({ nome, texto: Lh[1], ultimo: dlg.i === dlg.linhas.length - 1, anchor: { x: sx, y: clamp(wy, 60, H - 60), speakerX: sx, speakerY: clamp(wy, 60, H - 60), type: quem } }); return; } dlg.typed = Math.min(Lh[1].length, dlg.typed + 1.4); const quem = Lh[0], txt = Lh[1].slice(0, Math.floor(dlg.typed));
     const npc = L.NPCS.find((n) => (n.id === quem || n.ref === quem) && n.cena === cenaId) || L.NPCS.find((n) => n.id === dlg.foco && n.cena === cenaId);
-    const wx = quem === HEROI() ? P.x : npc ? npc.x : P.x + 120, wy = FLOOR - 92;
+    const ep = dlg.pos?.(quem), wx = ep ? ep.x : quem === HEROI() ? P.x : npc ? npc.x : P.x + 120, wy = FLOOR - 92;
     const sx = clamp(wx - cam, 190, W - 190), linhas = quebra(Lh[1], 330), h = linhas.length * 19 + 34, x0 = sx - 180, y0 = Math.max(10, wy - h - 26);
     R(x0 - 3, y0 - 3, 366, h + 6, '#2a1a10'); R(x0, y0, 360, h, '#fff8e8'); R(x0, y0 + h - 4, 360, 4, '#e8d8b8');
     const tx = clamp(wx - cam, x0 + 20, x0 + 340); R(tx - 6, y0 + h, 12, 6, '#fff8e8'); R(tx - 3, y0 + h + 6, 6, 5, '#fff8e8');
@@ -1027,14 +1122,16 @@
     if (modo?.tipo === 'mini') { const j = modo.jogo; j.update(dt, { segura: segurando(), aperta, toque: toqueMini }); toqueMini = null; aperta.clear(); c.save(); desenharMundo(); c.restore(); j.draw(c, t); if (j.fim) { const fim = modo.fim, res = j.fim; modo = null; hudVisivel(true); fim?.(res); } atualizarToque(); return; }
     if (modo?.tipo === 'mapa' || modo?.tipo === 'quadro') { atualizarMenuCanvas(); aperta.clear(); if (modo?.tipo === 'mapa') desenharMapa(); else if (modo) desenharQuadro(); atualizarToque(); return; }
     aperta.clear();
-    if (!dlg && !banner) { fisica(dt); if (fase) atualizarFase(dt); procurarPerto(); safe(() => rastros(dt)); }
-    if (!fase?.arena) cam = clamp(P.x - W * .36, 0, Math.max(0, largura() - W)); // igual game.js: camera=clamp(player.x-W*.36,0,WORLD-W)
+    if (enc) safe(() => atualizarEnc(dt));
+    if (!dlg && !banner && !encTrava()) { fisica(dt); if (fase) atualizarFase(dt); procurarPerto(); safe(() => rastros(dt)); }
+    if (encTrava() && (enc.fase === 'fecha' || enc.fase === 'luta')) cam += (clamp(enc.Xc - W / 2, 0, Math.max(0, largura() - W)) - cam) * Math.min(1, dt * 4);
+    else if (!fase?.arena) cam = clamp(P.x - W * .36, 0, Math.max(0, largura() - W)); // igual game.js: camera=clamp(player.x-W*.36,0,WORLD-W)
     else { const A = fase.A, folga = fase.cb && foraT > 0 ? 260 : 40; cam += (clamp(clamp(P.x - W / 2, A[0] - folga, A[1] - W + folga), 0, largura() - W) - cam) * Math.min(1, dt * 5); }
     safe(() => window.Interact?.update?.(dt, { scene: cenaId, camera: cam, time: t, player: P, shots, enemies: [], minions: [] }));
     c.save(); desenharMundo(); c.restore();
     const comShader = window.Graphics?.isShader?.() && safe(() => { const sp = { scene: cenaId, camera: cam, time: t, ...(CFG.shader ? CFG.shader(cenaId, t, shaderC3) : { outdoor: true, ...shaderC3() }) }; sp.fx = { ...(sp.fx || {}), cor: corAtual }; return window.Shader?.apply?.(cv, sp); }, false), c0 = c; filtroTela(comShader);
     if (comShader) { const ic = safe(() => window.Shader?.items?.(), null); if (ic) { c = ic; c.imageSmoothingEnabled = false; } }
-    try { if (dlg) desenharDlg(); else if (balao) balao.esconder(); if (dlg && (pausado || cut) && balao) balao.esconder(); desenharHud(); if (banner) desenharBanner(dt);
+    try { if (enc) safe(desenharEncTela); if (dlg) desenharDlg(); else if (balao) balao.esconder(); if (dlg && (pausado || cut) && balao) balao.esconder(); desenharHud(); if (banner) desenharBanner(dt);
       if (fadeT > 0) { c.fillStyle = `rgba(0,0,0,${Math.min(1, fadeT * 1.4)})`; c.fillRect(0, 0, W, H); } } finally { c = c0; }
     atualizarToque(); if (topo) { topoAtualizar(); poderesC1(); }
   }
@@ -1047,7 +1144,7 @@
     if (!fillLay || now - fillMed > 500) { fillMed = now; const vv = window.visualViewport, w = Math.round(vv?.width || innerWidth), h = Math.round(vv?.height || innerHeight);
       let quer = true; try { quer = localStorage.getItem('daroca-screen-fit') !== 'frame'; } catch (e) {}
       const top = (box.querySelector('.game-topbar')?.getBoundingClientRect().height || 0); fillLay = { w, h, top, ok: quer && w > h && h < 700 && w / h <= 3.2 && h >= 280 }; }
-    const L0 = fillLay, liga = L0.ok && !cut && !dlg && !modo && !fase?.arena; if (box.classList.contains('preencher') !== liga) { box.classList.toggle('preencher', liga); fillPan = null; }
+    const L0 = fillLay, liga = L0.ok && !cut && !dlg && !modo && !fase?.arena && !encTrava(); if (box.classList.contains('preencher') !== liga) { box.classList.toggle('preencher', liga); fillPan = null; }
     if (!liga) return; const scale = L0.w / 960, minFoot = L0.top + Math.min(64, 62 * scale) + 24, bottom = Math.min(0, L0.h - 540 * scale);
     const alvo = Math.min(80, Math.max(bottom, minFoot - P.y * scale)); fillPan = fillPan === null ? alvo : fillPan + (alvo - fillPan) * .5;
     const v = fillPan.toFixed(1) + 'px'; if (box.style.getPropertyValue('--c3-fill') !== v) box.style.setProperty('--c3-fill', v); }
@@ -1336,7 +1433,7 @@ html body .c3j .pausa .placa{background:none;border:0;box-shadow:none;padding:0;
     nivelFirma, heroiX: () => P.x, pegou: (id) => !!S?.flags?.['pegou_' + id],
     estado: () => ({ etapa: S?.etapa, nome: S && R0().nome, cena: cenaId, x: Math.round(P.x), hp: Math.round(P.hp), poderes: S?.poderes?.slice() || [], pistas: S?.pistas?.length || 0, vencidos: S?.vencidos?.slice() || [], cutscene: cut?.id || null, dialogo: !!dlg, modo: modo?.tipo || null, banner: banner && +banner.t.toFixed(2), perto: perto?.rotulo || null, arena: !!fase?.arena, chefe: fase?.K ? { slug: fase.slug, hp: fase.B.hp, barra: fase.B.barra, st: fase.B.st, escudo: fase.B.escudo } : null, inimigos: fase ? fase.inimigos.length : 0, fps: Math.round(fps) }),
     // testes
-    _ir: (id, x) => irPara(id, x), _etapa: (i) => { S.etapa = i; irPara(ROTA[i].cena, 200); objetivoNovo(ROTA[i].obj); }, _pos: (x) => { P.x = x; }, _hp: (n) => { P.hp = n; }, _bater: (n) => danoChefe(n), _luta: () => fase?.cb || null, _pular: pularCut, _usar: usar, _poder: ganharPoder, _acao: acao, _mini: (id) => abrirMini(id, () => {}), _modo: (m) => { modo = m; }, _golpe: (g) => { if (fase?.arena) { fase.B.st = 'anda'; fase.B.tt = 0; const K = fase.K; K.__g = K.golpes; K.golpes = [[g]]; iniciarGolpe(fase); K.golpes = K.__g; } }, _limpar: () => { dlg = null; modo = null; if (cut) pularCut(); }, _arena: () => fase?.A, _save: () => S, _tocar: (id) => tocar(id) });
+    _ir: (id, x) => irPara(id, x), _enc: () => enc && { fase: enc.fase, t: enc.t, Xc: enc.Xc, atores: enc.atores.map((a) => a.quem) }, _fase: () => fase && { A: fase.A, Bx: fase.B?.x, caido: fase.caido, vencido: fase.vencido, arena: fase.arena }, _dlg: () => dlg && { i: dlg.i, n: dlg.linhas.length, quem: dlg.linhas[dlg.i]?.[0] }, _etapa: (i) => { S.etapa = i; irPara(ROTA[i].cena, 200); objetivoNovo(ROTA[i].obj); }, _pos: (x) => { P.x = x; }, _hp: (n) => { P.hp = n; }, _bater: (n) => danoChefe(n), _luta: () => fase?.cb || null, _pular: pularCut, _usar: usar, _poder: ganharPoder, _acao: acao, _mini: (id) => abrirMini(id, () => {}), _modo: (m) => { modo = m; }, _golpe: (g) => { if (fase?.arena) { fase.B.st = 'anda'; fase.B.tt = 0; const K = fase.K; K.__g = K.golpes; K.golpes = [[g]]; iniciarGolpe(fase); K.golpes = K.__g; } }, _limpar: () => { dlg = null; modo = null; if (cut) pularCut(); }, _arena: () => fase?.A, _save: () => S, _tocar: (id) => tocar(id) });
   window[GLOBAL] = API; (window.DaRocaMotores = window.DaRocaMotores || []).push(API); return API;
   };
   window.IlheusMotor = criarMotor;
