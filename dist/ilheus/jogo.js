@@ -1149,7 +1149,7 @@
     if (pausado || morto) { aperta.clear(); return; }
     t += dt; tremor = Math.max(0, tremor - dt * 20); fadeT = Math.max(0, fadeT - dt * 1.6); flashT = Math.max(0, flashT - dt);
     const r = ROTA.find((q) => q.cena === cenaId); if (CFG.relogioC1) andarRelogio(dt, r ? r.hora : 12); safe(() => window.DayTime?.force?.(horaDaCena(r ? r.hora : 12)));
-    corDoLugar(r); if (modo) filtroTela(false);
+    corDoLugar(r); if (modo) filtroTela(modo.tipo === 'mini'); // filtro CSS na tela inteira pesa muito no iPhone: no minigame ele sai
     if (modo && balao && !dlg) safe(() => balao.esconder());
     if (modo?.tipo === 'mini') { const j = modo.jogo; j.update(dt, { segura: segurando(), aperta, toque: toqueMini }); toqueMini = null; aperta.clear(); fundoMini(); j.draw(c, t); if (j.fim) { const fim = modo.fim, res = j.fim; modo = null; hudVisivel(true); fim?.(res); } atualizarToque(); return; }
     if (modo?.tipo === 'mapa' || modo?.tipo === 'quadro') { atualizarMenuCanvas(); aperta.clear(); if (modo?.tipo === 'mapa') desenharMapa(); else if (modo) desenharQuadro(); atualizarToque(); return; }
