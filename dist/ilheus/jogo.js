@@ -627,7 +627,7 @@
   function irPara(id, x) { cenaId = id; P.x = clamp(x, 30, largura() - 30); P.y = FLOOR; P.vx = P.vy = 0; P.ground = true; cam = clamp(P.x - W * .36, 0, Math.max(0, largura() - W)); shots.length = 0; vfx.length = 0; fase = noPalco() ? criarFase() : null; if (!fase) hazard = null; S.flags['visitou' + id] = 1;
     if (!ILH) { musica(CFG.musicaCena?.(id, ROTA.find((r) => r.cena === id), S) || BASE_MUS); return; }
     musica(id === 88 ? null : id === 63 ? 'tensao' : (ROTA.find((r) => r.cena === id)?.firma || 0) >= 2 ? 'firma' : 'ilheus'); }
-  function abrirMini(id, fim0, opts) { const fim = (r) => { if (r?.ok) ganharXP(90, null, P.x, P.y - 90); fim0?.(r); }; const j = MINI()?.criar(id, opts); if (!j) { fim?.({ ok: true }); return; } keys.clear(); P.vx = 0; modo = { tipo: 'mini', jogo: j, fim, t: 0 }; window.__ilheusToque = toque; }
+  function abrirMini(id, fim0, opts) { const fim = (r) => { if (r?.ok) ganharXP(90, null, P.x, P.y - 90); fim0?.(r); }; window.__ilheusToque = toque || safe(() => matchMedia('(pointer: coarse)').matches, false); const j = MINI()?.criar(id, opts); if (!j) { fim?.({ ok: true }); return; } keys.clear(); P.vx = 0; modo = { tipo: 'mini', jogo: j, fim, t: 0 }; }
 
   /* ---------- cutscenes ---------- */
   function tocar(id, depois) { if (!id || !RT()?.has?.(id)) { depois?.(); return; } keys.clear(); P.vx = 0; window.__somCutscene = som; const s = RT().create(id, {}); s.preview = true; cut = { s, depois, id }; }
@@ -857,6 +857,7 @@
     for (const v of vfx) if (v.tipo !== 'carro') desenharVfx(v);
     // o herói
     // rastro do dash e o gás do peido, com os mesmos desenhos do capítulo 1 (CampaignVfx e Golpes)
+    safe(desenharRastros);
     for (const a of afterimages) { c.globalAlpha = a.life * 1.6; const vis = VIS(); safe(() => window.Art.drawCharacter(c, vis ? 'daroca' : HEROI(), a.x, a.y, { frame: t, facing: a.facing, grounded: true, ...(vis ? { look: vis.look, scale: vis.escala || 1, dash: true, moving: true } : {}) })); } c.globalAlpha = 1;
     desenharParceiro(); safe(() => window.CampaignVfx?.draw?.(c, t, 'back')); safe(() => { window.Golpes?.chao?.(FLOOR + 6); window.Golpes?.desenharGas?.(c, t); });
     if (!(P.inv > 0 && Math.floor(t * 16) % 2) && !morto) { const at = P.attack, dur = P.attackDuration || .24; c.save(); if (P.giro > 0) { c.translate(P.x, P.y - 30); c.scale(Math.cos(P.giro * 40), 1); c.translate(-P.x, -(P.y - 30)); }
@@ -1022,10 +1023,10 @@
     t += dt; tremor = Math.max(0, tremor - dt * 20); fadeT = Math.max(0, fadeT - dt * 1.6); flashT = Math.max(0, flashT - dt);
     const r = ROTA.find((q) => q.cena === cenaId); if (CFG.relogioC1) andarRelogio(dt, r ? r.hora : 12); safe(() => window.DayTime?.force?.(horaDaCena(r ? r.hora : 12)));
     corDoLugar(r); if (modo) filtroTela(false);
-    if (modo?.tipo === 'mini') { const j = modo.jogo; j.update(dt, { segura: segurando(), aperta }); aperta.clear(); c.save(); desenharMundo(); c.restore(); j.draw(c, t); if (j.fim) { const fim = modo.fim, res = j.fim; modo = null; hudVisivel(true); fim?.(res); } atualizarToque(); return; }
+    if (modo?.tipo === 'mini') { const j = modo.jogo; j.update(dt, { segura: segurando(), aperta, toque: toqueMini }); toqueMini = null; aperta.clear(); c.save(); desenharMundo(); c.restore(); j.draw(c, t); if (j.fim) { const fim = modo.fim, res = j.fim; modo = null; hudVisivel(true); fim?.(res); } atualizarToque(); return; }
     if (modo?.tipo === 'mapa' || modo?.tipo === 'quadro') { atualizarMenuCanvas(); aperta.clear(); if (modo?.tipo === 'mapa') desenharMapa(); else if (modo) desenharQuadro(); atualizarToque(); return; }
     aperta.clear();
-    if (!dlg && !banner) { fisica(dt); if (fase) atualizarFase(dt); procurarPerto(); }
+    if (!dlg && !banner) { fisica(dt); if (fase) atualizarFase(dt); procurarPerto(); safe(() => rastros(dt)); }
     if (!fase?.arena) cam = clamp(P.x - W * .36, 0, Math.max(0, largura() - W)); // igual game.js: camera=clamp(player.x-W*.36,0,WORLD-W)
     else { const A = fase.A, folga = fase.cb && foraT > 0 ? 260 : 40; cam += (clamp(clamp(P.x - W / 2, A[0] - folga, A[1] - W + folga), 0, largura() - W) - cam) * Math.min(1, dt * 5); }
     safe(() => window.Interact?.update?.(dt, { scene: cenaId, camera: cam, time: t, player: P, shots, enemies: [], minions: [] }));
@@ -1049,6 +1050,23 @@
     if (!liga) return; const scale = L0.w / 960, minFoot = L0.top + Math.min(64, 62 * scale) + 24, bottom = Math.min(0, L0.h - 540 * scale);
     const alvo = Math.min(80, Math.max(bottom, minFoot - P.y * scale)); fillPan = fillPan === null ? alvo : fillPan + (alvo - fillPan) * .5;
     const v = fillPan.toFixed(1) + 'px'; if (box.style.getPropertyValue('--c3-fill') !== v) box.style.setProperty('--c3-fill', v); }
+  // toque na tela do minigame, em coordenadas do jogo (960x540), valendo com a tela inteira ou com faixa (contain/cover)
+  let toqueMini = null;
+  function pontoNaTela(e) { const r = cv.getBoundingClientRect(), cover = box.classList.contains('preencher'), k = cover ? Math.max(r.width / 960, r.height / 540) : Math.min(r.width / 960, r.height / 540), ox = (r.width - 960 * k) / 2, oy = (r.height - 540 * k) / 2; return { x: (e.clientX - r.left - ox) / k, y: (e.clientY - r.top - oy) / k }; }
+  /* RASTROS (Andrea: "mínimos detalhes com rastro"): pegada no chão a cada passo (some devagar; na chuva fica molhada e
+     brilha), marca de queimado quando o jato passa rente ao chão, anel de poeira no pouso pesado e vento nas costas na corrida. */
+  const pegadas = []; let passoX = 0, pisou = 1, vyAntes = 0, cenaPegadas = null;
+  function rastros(dt) { if (cenaPegadas !== cenaId) { cenaPegadas = cenaId; pegadas.length = 0; }
+    const chuva = safe(() => window.Weather?.state?.().rain || 0, 0), fora = !!safe(() => window.OrigensHD?.[cenaId]?.fora, false);
+    if (P.ground && Math.abs(P.vx) > 40) { passoX += Math.abs(P.vx) * dt; if (passoX > 22) { passoX = 0; pisou = -pisou; pegadas.push({ x: P.x + pisou * 4, t, d: P.facing, mol: chuva > .2 || P.lento > 0, f: fora }); if (pegadas.length > 60) pegadas.shift(); } }
+    if (P.ground && vyAntes > 520) { for (let k = 0; k < 10; k++) { const d = k % 2 ? 1 : -1; particulas.push({ k: 'fumo', x: P.x + d * rnd(4, 12), y: FLOOR - 3, vx: d * rnd(90, 200), vy: rnd(-50, -15), life: rnd(.35, .6), max: .6, size: rnd(4, 6), cresce: rnd(10, 16), color: fora ? pick(['#b8a07a', '#a08a66']) : pick(['#b8b4ac', '#9a968e']) }); } }
+    vyAntes = P.ground ? 0 : P.vy;
+    if (!P.ground && voandoJato() && FLOOR - P.y < 70 && Math.random() < dt * 14) pegadas.push({ x: P.x - P.facing * 18 + rnd(-6, 6), t, q: 1 });
+    for (let i = pegadas.length - 1; i >= 0; i--) if (t - pegadas[i].t > (pegadas[i].mol ? 4 : 8)) pegadas.splice(i, 1); }
+  function desenharRastros() { for (const g of pegadas) { const idade = t - g.t, a = clamp(1 - idade / (g.mol ? 4 : 8), 0, 1), x = Math.round(g.x);
+      if (g.q) { c.globalAlpha = a * .5; R(x - 6, FLOOR + 3, 12, 2, '#1a1410'); R(x - 3, FLOOR + 2, 6, 1, '#2a2018'); if (idade < .6) { c.globalAlpha = (1 - idade / .6) * .8; R(x - 2, FLOOR + 2, 4, 1, '#ff8a2a'); } continue; }
+      c.globalAlpha = a * (g.f ? .6 : .32); const d = g.d || 1, cor = g.mol ? '#141a28' : '#2a1a0a'; R(x - 4, FLOOR + 3, 8, 3, cor); R(x + d * 4, FLOOR + 3, 2, 2, cor); R(x - 4 * d, FLOOR + 4, 2, 2, cor); c.globalAlpha = a * (g.f ? .35 : .15); R(x - 4, FLOOR + 2, 8, 1, '#e8c890');
+      if (g.mol) { c.globalAlpha = a * .5; R(x - 2, FLOOR + 3, 2, 1, '#c8dcff'); } } c.globalAlpha = 1; }
   function segurando() { const s = new Set(); for (const k of keys) { if (k === 'jump') s.add('up'); else if (k === 'paper' || k === 'interact') s.add('a'); else if (k === 'dash' || k === 'fart') s.add('down'); else s.add(k); } return s; }
   function atualizarMenuCanvas() {
     if (modo.tipo === 'mapa') { const perm = [...visitados()]; for (const k of ['left', 'right', 'up', 'down']) if (aperta.has(k)) modo.cursor = window.IlheusMapa?.vizinho?.(modo.cursor, k, perm) ?? modo.cursor;
@@ -1083,6 +1101,14 @@
 .c3j .toque .usar{right:3%;top:22%;width:auto;height:auto;border-radius:6px;padding:10px 14px;background:#4a3420ee}
 .c3j.dialogo .toque button:not(.usar),.c3j.cena .toque,.c3j.cena .obj,.c3j.minigame .obj{display:none}
 @media (pointer:fine){.c3j .toque{display:none}}
+/* minigame no celular: cruz de setas + botão A grandes (o joystick analógico não dá cima/baixo), e os botões da C1 somem */
+.c3j .minipad{display:none;position:absolute;inset:0;pointer-events:none;z-index:30}.c3j.minigame .minipad{display:block}.c3j.minigame>.c3-c1-shell .touch-controls{opacity:0!important;pointer-events:none!important}
+.c3j .minipad button{position:absolute;pointer-events:auto;width:clamp(40px,6.2vw,54px);height:clamp(40px,6.2vw,54px);border:3px solid #2a1a0c;border-radius:10px;background:#e8d4a8cc;color:#3a2410;font:bold clamp(18px,3vw,28px) monospace;box-shadow:0 4px 0 #6a4a28;touch-action:none;-webkit-user-select:none;user-select:none}
+.c3j .minipad button.on{transform:translateY(3px);box-shadow:0 1px 0 #6a4a28;background:#fff0c8}
+.c3j .minipad [data-m=up]{left:calc(1.5% + clamp(40px,6.2vw,54px));bottom:calc(6% + 2*clamp(40px,6.2vw,54px))}.c3j .minipad [data-m=down]{left:calc(1.5% + clamp(40px,6.2vw,54px));bottom:6%}
+.c3j .minipad [data-m=left]{left:1.5%;bottom:calc(6% + clamp(40px,6.2vw,54px))}.c3j .minipad [data-m=right]{left:calc(1.5% + 2*clamp(40px,6.2vw,54px));bottom:calc(6% + clamp(40px,6.2vw,54px))}
+.c3j .minipad .mA{right:3%;bottom:8%;width:clamp(56px,9vw,74px);height:clamp(56px,9vw,74px);border-radius:50%;background:#e8a040ee;font-size:clamp(24px,4vw,40px)}
+@media (pointer:fine){.c3j .minipad{display:none!important}}
 /* a pausa usa a placa da roça (a mesma da campanha 1 e da 2): a .placa vira só o miolo */
 html body .c3j .pausa .placa{background:none;border:0;box-shadow:none;padding:0;gap:0;max-width:none;width:100%;align-items:center}`; document.head.appendChild(st); safe(() => window.RocaOpcoes?.estiloPausa?.('.c3j')); }
   function montar() {
@@ -1090,11 +1116,13 @@ html body .c3j .pausa .placa{background:none;border:0;box-shadow:none;padding:0;
     box.innerHTML = `<div class="tela"><canvas width="960" height="540"></canvas><div class="obj"><b>OBJETIVO</b><i></i><span></span></div><button type="button" class="menu" aria-label="Pausa">☰</button><button type="button" class="pular" hidden>PULAR CENA ▶▶</button>
       <div class="toque"><button type="button" class="seta esq" data-b="left" aria-label="Esquerda">◀</button><button type="button" class="seta dir" data-b="right" aria-label="Direita">▶</button>
       <button type="button" class="pulo" data-b="jump">PULAR</button><button type="button" class="acao papel" data-b="paper">PAPEL</button><button type="button" class="acao peido" data-b="fart">PEIDO</button><button type="button" class="acao dash" data-b="dash">DASH</button>
-      <button type="button" class="acao poder" data-b="poder1">PODER</button><button type="button" class="acao troca" data-b="poder2">⇄</button><button type="button" class="usar" data-b="interact" hidden>FALAR</button></div></div>`;
+      <button type="button" class="acao poder" data-b="poder1">PODER</button><button type="button" class="acao troca" data-b="poder2">⇄</button><button type="button" class="usar" data-b="interact" hidden>FALAR</button></div><div class="minipad" aria-hidden="true"><button type="button" data-m="up">▲</button><button type="button" data-m="left">◀</button><button type="button" data-m="right">▶</button><button type="button" data-m="down">▼</button><button type="button" class="mA" data-m="paper">A</button></div></div>`;
     document.body.appendChild(box); box.addEventListener('click', interceptarTopo, true); box.addEventListener('pointerdown', interceptarTopo, true); cv = box.querySelector('canvas'); c = cv.getContext('2d', { alpha: false }); c.imageSmoothingEnabled = false;
     box.querySelector('.menu').addEventListener('click', () => { if (modo && modo.tipo !== 'mini') { modo = null; return; } pausar(!pausado); });
     box.querySelector('.pular').addEventListener('click', (e) => { e.stopPropagation(); pularCut(); });
-    cv.addEventListener('pointerdown', () => { if (cut) avancarCut(); else if (dlg) avancarDlg(); });
+    cv.addEventListener('pointerdown', (e) => { if (cut) avancarCut(); else if (dlg) avancarDlg(); else if (modo?.tipo === 'mini') toqueMini = pontoNaTela(e); });
+    for (const b of box.querySelectorAll('.minipad button')) { const id = b.dataset.m, MAPA = { up: 'up', down: 'down', left: 'left', right: 'right', paper: 'paper' }; const down = (e) => { e.preventDefault(); e.stopPropagation(); toque = true; window.__ilheusToque = true; b.classList.add('on'); acao(MAPA[id], true); try { b.setPointerCapture(e.pointerId); } catch (x) {} }, up = () => { if (!b.classList.contains('on')) return; b.classList.remove('on'); acao(MAPA[id], false); };
+      b.addEventListener('pointerdown', down); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('lostpointercapture', up); b.addEventListener('contextmenu', (e) => e.preventDefault()); }
     for (const b of box.querySelectorAll('.toque button')) { const id = b.dataset.b; const down = (e) => { e.preventDefault(); toque = true; b.classList.add('on'); acao(id, true); try { b.setPointerCapture(e.pointerId); } catch (x) {} }, up = () => { b.classList.remove('on'); acao(id, false); };
       b.addEventListener('pointerdown', down); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('lostpointercapture', up); b.addEventListener('contextmenu', (e) => e.preventDefault()); }
     addEventListener('keydown', teclaDown, true); addEventListener('keyup', teclaUp, true); addEventListener('blur', () => keys.clear());

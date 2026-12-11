@@ -1306,6 +1306,9 @@
       if(progress>.4&&progress<.7){r(c,29,-42,11,2,'#f0c786');r(c,35,-37,8,2,'#ebc07c');}
     }
     if(flight&&type==='daroca'){r(c,-22,-57,8,2,'#e5cb94');r(c,-29,-51,9,2,'#d1bd87');}
+    if(type==='daroca'&&LK?.macacao){const m=LK.macacao,ml=LK.macacaoLight||'#4a7ab8',ms=LK.macacaoShade||'#1f3a64'; // macacão jeans do Edilson (o mesmo do retrato do pai): peitilho, alças com fivela, bolso e costura
+      r(c,-4,-31,15,13,P.ink);r(c,-3,-30,13,12,m);r(c,-3,-30,13,1,ml);r(c,0,-27,7,5,ms);r(c,1,-26,5,3,m);r(c,1,-26,5,1,ml);r(c,-3,-19,13,1,ms);for(let i=0;i<5;i++)r(c,-2+i*3,-29,1,1,'#e8c24c');
+      r(c,-3,-40,3,10,P.ink);r(c,-2,-40,1,10,m);r(c,8,-40,3,10,P.ink);r(c,9,-40,1,10,m);r(c,-3,-32,3,2,'#e8c24c');r(c,8,-32,3,2,'#e8c24c');r(c,-2,-31,1,1,'#fff2b0');r(c,9,-31,1,1,'#fff2b0');}
     if(type==='daroca'&&LK?.jetpack&&!(attackOn&&attackType==='paper')){const bal=Math.round(Math.sin(frame*6)*(o.moving?1:0));c.save();c.translate(-6,-19+bal); // chave inglesa pendurada no cinto do Edilson, balançando quando anda
       r(c,-1,0,4,12,P.ink);r(c,0,1,2,10,'#9aa4ae');r(c,0,1,1,10,'#e4ecf2');r(c,-2,10,8,5,P.ink);r(c,-1,11,2,3,'#b8c2cc');r(c,3,11,2,3,'#b8c2cc');r(c,-2,-2,6,3,P.ink);r(c,-1,-1,4,1,'#c8323a');c.restore();}
     if(attackOn&&strike>.5&&(attackType==='punch'||(type==='reeis'&&!o.transformed)||type==='caleb')){

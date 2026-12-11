@@ -10,9 +10,9 @@
   const O = H.ORIGENS;
   const PELE = { skin: '#c68a5e', shade: '#9a6644' };
   const LOOKS = {
-    o_edilson_moleque: { escala: .84, look: { ...PELE, shirt: '#e8e2d2', shirtLight: '#fbf8f0', pants: '#6a5a44', hat: 'palha', hairStyle: 'curto', hairColor: '#16100c', jetpack: 'lata' } },
-    o_edilson_facul: { look: { ...PELE, shirt: '#3a6ab8', shirtLight: '#6a9ae0', pants: '#3a3a44', hat: 'sem', hairStyle: 'mullet', hairColor: '#16100c', oculos: '#2a2a2a', jetpack: true } },
-    o_edilson: { look: { ...PELE, shirt: '#e8dcc0', shirtLight: '#f8f0dc', pants: '#2f5a94', hat: 'sem', hairStyle: 'mullet', hairColor: '#16100c', bigode: '#16100c', goggles: '#5ac8e8', jetpack: true } },
+    o_edilson_moleque: { escala: .84, look: { ...PELE, shirt: '#c8482a', shirtLight: '#e86a4a', pants: '#2f5a94', macacao: '#2f5a94', hat: 'sem', hairStyle: 'curto', hairColor: '#16100c', jetpack: 'lata' } },
+    o_edilson_facul: { look: { ...PELE, shirt: '#3a6ab8', shirtLight: '#6a9ae0', pants: '#3a3a44', hat: 'sem', hairStyle: 'mullet', hairColor: '#16100c', oculos: '#2a2a2a', bigode: '#2a1a10', jetpack: true } },
+    o_edilson: { look: { ...PELE, shirt: '#c8482a', shirtLight: '#e86a4a', pants: '#2f5a94', macacao: '#2f5a94', hat: 'sem', hairStyle: 'mullet', hairColor: '#16100c', bigode: '#16100c', goggles: '#5ac8e8', jetpack: true } },
     o_edilson_fuga: { look: { ...PELE, shirt: '#3a6ab8', shirtLight: '#5a8ad0', pants: '#2a3a5a', hat: 'sem', hairStyle: 'curto', hairColor: '#8a8a8a', bigode: '#9a9a9a', oculos: '#2a2a2a', jetpack: true } }
   };
   // o menu de campanhas (menu-inicio.js) revela o Origens no primeiro clique no Ilhéus e grava em daroca-menu-v1
