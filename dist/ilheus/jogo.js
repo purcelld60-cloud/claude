@@ -864,8 +864,16 @@
   }
   function balaoGrito(x, y, s) { const w = s.length * 8 + 20; R(x - w / 2 - 2, y - 2, w + 4, 24, '#2a0a0a'); R(x - w / 2, y, w, 20, '#fff4e0'); R(x - 4, y + 20, 8, 6, '#fff4e0'); px(c, s, x, y + 5, '#c42a1a', { s: 2 }); }
   function quebra(txt, max) { c.font = '15px Arial, sans-serif'; const out = []; let l = ''; for (const w2 of txt.split(' ')) { if (c.measureText(l + w2).width > max) { out.push(l.trim()); l = ''; } l += w2 + ' '; } out.push(l.trim()); return out; }
+  // o balão de conversa é o MESMO da campanha 1 (speech.js → BalaoC1); o desenho no canvas fica só de reserva
+  let balao = null;
+  function balaoC1() { if (balao !== null) return balao; balao = false; const tela = box?.querySelector('.tela'), cv = tela?.querySelector('canvas'); if (!tela || !cv || !window.BalaoC1) return balao;
+    balao = window.BalaoC1.criar(tela, '.c3j', cv, { proximo: () => { if (!dlg) return; const Lh = dlg.linhas[dlg.i]; if (Lh) dlg.typed = Lh[1].length; avancarDlg(); }, fechar: () => { if (!dlg) return; dlg.i = dlg.linhas.length - 1; dlg.typed = 999; avancarDlg(); } }); return balao; }
   function desenharDlg() {
-    const Lh = dlg.linhas[dlg.i]; if (!Lh) return; dlg.typed = Math.min(Lh[1].length, dlg.typed + 1.4); const quem = Lh[0], txt = Lh[1].slice(0, Math.floor(dlg.typed));
+    const Lh = dlg.linhas[dlg.i]; if (!Lh) return;
+    const bl = !pausado && !cut && balaoC1(); if (bl) { dlg.typed = Lh[1].length; const quem = Lh[0], npc = L.NPCS.find((n) => (n.id === quem || n.ref === quem) && n.cena === cenaId) || L.NPCS.find((n) => n.id === dlg.foco && n.cena === cenaId);
+      const heroi = quem === HEROI() || !npc, wx = heroi && quem === HEROI() ? P.x : npc ? npc.x : P.x + 120, wy = heroi && quem === HEROI() ? P.y - 62 : FLOOR - 76, sx = clamp(wx - cam, 35, W - 35);
+      const nome = NOMES[quem] || (window.CampanhaPersonagens?.lista || []).find?.((p) => p.id === quem)?.nome || quem;
+      bl.mostrar({ nome, texto: Lh[1], ultimo: dlg.i === dlg.linhas.length - 1, anchor: { x: sx, y: clamp(wy, 60, H - 60), speakerX: sx, speakerY: clamp(wy, 60, H - 60), type: quem } }); return; } dlg.typed = Math.min(Lh[1].length, dlg.typed + 1.4); const quem = Lh[0], txt = Lh[1].slice(0, Math.floor(dlg.typed));
     const npc = L.NPCS.find((n) => (n.id === quem || n.ref === quem) && n.cena === cenaId) || L.NPCS.find((n) => n.id === dlg.foco && n.cena === cenaId);
     const wx = quem === HEROI() ? P.x : npc ? npc.x : P.x + 120, wy = FLOOR - 92;
     const sx = clamp(wx - cam, 190, W - 190), linhas = quebra(Lh[1], 330), h = linhas.length * 19 + 34, x0 = sx - 180, y0 = Math.max(10, wy - h - 26);
@@ -998,7 +1006,7 @@
     c.save(); desenharMundo(); c.restore();
     const comShader = window.Graphics?.isShader?.() && safe(() => { const sp = { scene: cenaId, camera: cam, time: t, ...(CFG.shader ? CFG.shader(cenaId, t, shaderC3) : { outdoor: true, ...shaderC3() }) }; sp.fx = { ...(sp.fx || {}), cor: corAtual }; return window.Shader?.apply?.(cv, sp); }, false), c0 = c; filtroTela(comShader);
     if (comShader) { const ic = safe(() => window.Shader?.items?.(), null); if (ic) { c = ic; c.imageSmoothingEnabled = false; } }
-    try { if (dlg) desenharDlg(); desenharHud(); if (banner) desenharBanner(dt);
+    try { if (dlg) desenharDlg(); else if (balao) balao.esconder(); if (dlg && (pausado || cut) && balao) balao.esconder(); desenharHud(); if (banner) desenharBanner(dt);
       if (fadeT > 0) { c.fillStyle = `rgba(0,0,0,${Math.min(1, fadeT * 1.4)})`; c.fillRect(0, 0, W, H); } } finally { c = c0; }
     atualizarToque(); if (topo) { topoAtualizar(); poderesC1(); }
   }
@@ -1242,7 +1250,7 @@ html body .c3j .pausa .placa{background:none;border:0;box-shadow:none;padding:0;
     cancelAnimationFrame(raf); last = 0; raf = requestAnimationFrame(quadro);
   }
   function fechar() {
-    aberto = false; safe(devolverTopo); joyX = 0; joyA = 0; cancelAnimationFrame(raf); if (box) { box.hidden = true; box.querySelector('.pausa')?.remove(); } keys.clear(); musica(null); window.__somCutscene = false; modo = null;
+    aberto = false; safe(() => balao && balao.esconder()); safe(devolverTopo); joyX = 0; joyA = 0; cancelAnimationFrame(raf); if (box) { box.hidden = true; box.querySelector('.pausa')?.remove(); } keys.clear(); musica(null); window.__somCutscene = false; modo = null;
     safe(() => window.DayTime?.force?.(null)); window.dispatchEvent(new CustomEvent('controls-capture', { detail: { active: false } }));
   }
 

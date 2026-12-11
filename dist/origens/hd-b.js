@@ -121,17 +121,57 @@
     // painéis de controle com botões e telas
     for (let x = 140; x < w; x += 400) { R(c, x, 150, 50, 50, '#5a6a7a'); R(c, x, 150, 50, 2, '#8a9aaa'); R(c, x + 48, 150, 2, 50, '#3a4a5a'); R(c, x + 4, 154, 22, 14, '#1a2a1a'); for (let k = 0; k < 3; k++) R(c, x + 6, 157 + k * 3, 6 + hash(x + k) * 12, 1, '#3aff6a'); for (let k = 0; k < 4; k++) for (let j = 0; j < 2; j++) R(c, x + 30 + j * 8, 154 + k * 7, 4, 4, pick(['#c84a3a', '#3a8a3a', '#e8c040', '#3a6ab8'], k + j)); for (let k = 0; k < 6; k++) R(c, x + 4 + k * 7, 176, 5, 18, '#4a5a6a'); }
     // cartazes de segurança
-    for (let x = 240; x < w; x += 600) { R(c, x, 118, 34, 24, '#e8c040'); R(c, x, 118, 34, 2, '#fff0a0'); txt(c, 'USE EPI', x + 17, 124, '#1a1a1a', { s: 1 }); R(c, x + 12, 131, 10, 6, '#c84a3a'); }
+    for (let x = 240; x < w; x += 600) { R(c, x, 160, 34, 24, '#e8c040'); R(c, x, 160, 34, 2, '#fff0a0'); txt(c, 'USE EPI', x + 17, 166, '#1a1a1a', { s: 1 }); R(c, x + 12, 173, 10, 6, '#c84a3a'); }
+  }
+  /* LINHA DE MONTAGEM DO FUNDO (pedido da Andrea): as máquinas montam um robô de verdade, em loop, peça por peça
+     (pernas caem da tremonha → tronco → braços → cabeça soldada → pintura dourada → olhos acendem) e a esteira leva
+     cada robô pronto para dentro de uma máquina misteriosa que engole tudo. Ninguém sabe para onde vai. */
+  const LM = { seg: 640, ini: 40, fim: 560, y: 140, vel: 14, passo: 80, est: [[100, 'tronco'], [190, 'bracos'], [280, 'cabeca'], [370, 'tinta'], [460, 'liga']] };
+  function roboLM(c, x, y, etapa, t, sd, cai = 0) { const ouro = etapa >= 5, cor = ouro ? '#d8a820' : '#8a9098', luz = ouro ? '#f8d860' : '#b8c0c8', esc = ouro ? '#8a6a10' : '#5a6068', yy = y - cai;
+    // pernas e quadril
+    R(c, x - 6, yy - 12, 4, 12, cor); R(c, x + 2, yy - 12, 4, 12, cor); R(c, x - 6, yy - 12, 1, 12, luz); R(c, x + 5, yy - 12, 1, 12, esc); R(c, x - 7, yy - 2, 6, 2, '#3a3a40'); R(c, x + 1, yy - 2, 6, 2, '#3a3a40'); R(c, x - 7, yy - 15, 14, 4, esc); R(c, x - 7, yy - 15, 14, 1, luz); R(c, x - 4, yy - 7, 1, 2, '#2a2a30'); R(c, x + 3, yy - 7, 1, 2, '#2a2a30');
+    if (etapa >= 1) { R(c, x - 8, yy - 29, 16, 14, cor); R(c, x - 8, yy - 29, 16, 2, luz); R(c, x - 8, yy - 29, 2, 14, luz); R(c, x + 6, yy - 29, 2, 14, esc); R(c, x - 5, yy - 26, 10, 7, '#2a2e34'); for (let k = 0; k < 3; k++) R(c, x - 4, yy - 25 + k * 2, 8, 1, '#4a4e56'); R(c, x + 2, yy - 21, 2, 1, etapa >= 6 ? '#3aff6a' : '#3a3a42'); if (ouro) txt(c, 'D', x, yy - 20, '#6a4a10', { s: 1 }); }
+    if (etapa >= 2) { for (const d of [-1, 1]) { const ax = x + d * 10 - (d > 0 ? 0 : 3); R(c, ax, yy - 28, 3, 11, cor); R(c, ax, yy - 28, 1, 11, luz); R(c, ax - (d < 0 ? 1 : 0), yy - 17, 4, 3, '#3a3a40'); } }
+    if (etapa >= 3) { R(c, x - 6, yy - 39, 12, 10, cor); R(c, x - 6, yy - 39, 12, 2, luz); R(c, x + 4, yy - 39, 2, 10, esc); R(c, x - 1, yy - 43, 2, 4, '#5a5a62'); R(c, x - 2, yy - 45, 4, 2, etapa >= 6 && Math.floor(t * 4 + sd) % 2 ? '#ff3a2a' : '#7a2a2a'); R(c, x - 4, yy - 35, 8, 3, '#1a1a20'); const olho = etapa >= 6 ? '#7af8ff' : '#2a3038'; R(c, x - 3, yy - 34, 2, 1, olho); R(c, x + 1, yy - 34, 2, 1, olho); } }
+  function linhaMontagem(c, t, camL) {
+    cada(camL, LM.seg, 0, LM.seg, (sx, i) => { const y = LM.y, x0 = sx;
+      // suportes e esteira elevada (rolos girando, faixa andando)
+      for (let k = LM.ini; k < LM.fim + 10; k += 40) { R(c, x0 + k, y + 6, 4, 212 - y - 6, '#4a4e56'); R(c, x0 + k, y + 6, 1, 212 - y - 6, '#6a6e76'); }
+      R(c, x0 + LM.ini - 8, y, LM.fim - LM.ini + 20, 6, '#2a2a30'); R(c, x0 + LM.ini - 8, y + 6, LM.fim - LM.ini + 20, 2, '#1a1a20'); const o = (t * LM.vel) % 6; for (let k = LM.ini - 8; k < LM.fim + 10; k += 6) R(c, x0 + k + o, y + 1, 3, 1, '#5a5a62'); for (let k = LM.ini - 4; k < LM.fim + 10; k += 12) { disco(c, x0 + k, y + 4, 2, '#3a3a40'); R(c, x0 + k - 1 + Math.round(Math.cos(t * 6 + k) * 1), y + 3, 1, 1, '#8a8a92'); }
+      // tremonha que solta as pernas
+      R(c, x0 + LM.ini - 14, 70, 30, 20, '#6a7078'); R(c, x0 + LM.ini - 14, 70, 30, 2, '#9aa0a8'); for (let j = 0; j < 12; j++) R(c, x0 + LM.ini - 14 + j, 90 + j, 30 - j * 2, 1, '#5a6068'); R(c, x0 + LM.ini - 3, 102, 8, 6, '#3a3e44'); txt(c, 'PEÇAS', x0 + LM.ini + 1, 76, '#e8c040', { s: 1 }); for (let k = 0; k < 30; k += 6) R(c, x0 + LM.ini - 14 + k, 62, 3, 8, '#3a3e44');
+      // robôs na esteira
+      const robos = []; for (let k = 0; k < 8; k++) { const d = ((t * LM.vel + k * LM.passo + i * 37) % (LM.fim - LM.ini + 40)); robos.push(LM.ini + d - 20); }
+      const etapaDe = (rx) => LM.est.reduce((n, [ex]) => (rx > ex ? n + 1 : n), 0) + (rx > LM.est[4][0] + 30 ? 1 : 0);
+      for (const rx of robos) { if (rx > LM.fim + 4) continue; const cai = rx < LM.ini + 4 ? Math.max(0, (LM.ini + 4 - rx) * 3) : 0; if (rx < LM.ini - 16) continue; roboLM(c, x0 + rx, y, etapaDe(rx), t, Math.round(rx)); }
+      // estações: braço robótico que desce com a peça quando o robô passa embaixo
+      for (const [ex, tipo] of LM.est) { const perto = robos.reduce((m, rx) => Math.abs(rx - ex) < Math.abs(m) ? rx - ex : m, 999), desce = Math.abs(perto) < 14 ? 1 - Math.abs(perto) / 14 : 0, bx = x0 + ex, topo = 62;
+        R(c, bx - 10, topo - 4, 20, 6, '#3a3e44'); R(c, bx - 10, topo - 4, 20, 1, '#6a6e76'); R(c, bx - 2, topo, 4, 10, '#e86a20'); R(c, bx - 2, topo, 1, 10, '#ff9a50');
+        const cot = topo + 10 + desce * 22, cx = bx + Math.round(-perto * .3 * desce); linha(c, bx, topo + 10, cx, cot, '#a84a10', 5); linha(c, bx, topo + 10, cx, cot, '#e86a20', 3); disco(c, bx, topo + 10, 3, '#3a3a40'); disco(c, cx, cot, 2, '#3a3a40'); R(c, cx - 4, cot + 2, 8, 3, '#5a5a62'); R(c, cx - 4, cot + 5, 2, 4, '#5a5a62'); R(c, cx + 2, cot + 5, 2, 4, '#5a5a62');
+        if (perto < 0 && desce > 0) { if (tipo === 'tronco') R(c, cx - 7, cot + 6, 14, 10, '#8a9098'); if (tipo === 'bracos') { R(c, cx - 8, cot + 6, 3, 10, '#8a9098'); R(c, cx + 5, cot + 6, 3, 10, '#8a9098'); } if (tipo === 'cabeca') R(c, cx - 5, cot + 6, 10, 8, '#8a9098'); }
+        if (tipo === 'cabeca' && desce > .6) for (let k = 0; k < 8; k++) { const a = hash(k + Math.floor(t * 30)) * Math.PI; R(c, cx + Math.cos(a) * (3 + k), cot + 10 - Math.sin(a) * (2 + k * .6), 1, 1, k % 2 ? '#fff6a0' : '#ffb040'); }
+        if (tipo === 'tinta') { R(c, bx - 5, topo + 10, 10, 6, '#c8a020'); if (desce > .3) for (let k = 0; k < 10; k++) R(c, cx - 6 + hash(k + Math.floor(t * 20)) * 12, cot + 6 + hash(k * 3 + Math.floor(t * 20)) * 20, 1, 1, '#f8d860'); }
+        if (tipo === 'liga' && desce > .2) for (let k = 0; k < 4; k++) linha(c, cx, cot + 6, cx + (hash(k + Math.floor(t * 20)) - .5) * 16, cot + 14 + k * 3, '#a8e8ff');
+        txt(c, tipo === 'tronco' ? '1' : tipo === 'bracos' ? '2' : tipo === 'cabeca' ? '3' : tipo === 'tinta' ? '4' : '5', bx, topo - 3, '#e8c040', { s: 1 }); }
+      // A MÁQUINA: engole os robôs prontos. Portinhola abre quando um chega; luz roxa pulsando; destino desconhecido
+      const mx = x0 + LM.fim, chega = robos.some((rx) => rx > LM.fim - 22 && rx <= LM.fim + 4), pul = .5 + Math.sin(t * 3) * .5;
+      R(c, mx - 4, 48, 74, 100, '#1a1c22'); R(c, mx - 2, 50, 70, 96, '#2a2e36'); R(c, mx - 2, 50, 70, 2, '#4a4e56'); R(c, mx + 66, 50, 2, 96, '#14161a'); for (let k = 0; k < 70; k += 8) R(c, mx - 2 + k, 140, 4, 6, (k / 8) % 2 ? '#e8c040' : '#1a1a1a'); for (let j = 56; j < 136; j += 10) { R(c, mx, j, 2, 2, '#5a5e66'); R(c, mx + 62, j, 2, 2, '#5a5e66'); }
+      const ab = chega ? 1 : 0; R(c, mx + 2, 92, 26, 48, '#0a0a10'); for (let j = 0; j < 48; j += 2) R(c, mx + 2, 92 + j, 26, 1, `rgba(${Math.round(120 + pul * 80)},40,${Math.round(160 + pul * 60)},${(.25 + (j / 48) * .4).toFixed(2)})`); if (!ab) { for (let j = 0; j < 48; j += 4) { R(c, mx + 2, 92 + j, 26, 3, '#3a3e46'); R(c, mx + 2, 92 + j, 26, 1, '#5a5e66'); } }
+      disco(c, mx + 46, 78, 10, '#14161a'); disco(c, mx + 46, 78, 8, '#3a1a4a'); for (let k = 0; k < 6; k++) { const a = t * 2 + k * TAU / 6; R(c, mx + 46 + Math.cos(a) * 5, 78 + Math.sin(a) * 5, 2, 2, k % 2 ? '#c84aff' : '#ff4a8a'); } disco(c, mx + 46, 78, 2, '#ffffff');
+      R(c, mx + 36, 100, 22, 8, '#0a0a10'); txt(c, '???', mx + 47, 102, Math.floor(t * 2) % 2 ? '#ff4a3a' : '#7a2a2a', { s: 1 }); R(c, mx + 36, 114, 22, 18, '#1a1c22'); for (let k = 0; k < 3; k++) R(c, mx + 39 + k * 6, 118, 4, 4, Math.floor(t * 3 + k) % 3 ? '#3aff6a' : '#1a4a2a');
+      // canos subindo pro teto: o robô vai pra cima, pra algum lugar
+      for (let k = 0; k < 3; k++) { const px2 = mx + 8 + k * 18; R(c, px2, 0, 6, 50, '#3a3e46'); R(c, px2, 0, 2, 50, '#5a5e66'); for (let j = 4; j < 50; j += 12) R(c, px2 - 1, j, 8, 2, '#2a2e36'); const q = ((t * .9 + k * .33) % 1); R(c, px2 + 1, 48 - q * 48, 4, 4, `rgba(200,80,255,${(1 - q).toFixed(2)})`); }
+      if (chega) { fumaca(c, mx + 14, 92, t, 4, 20, '#8a6aa8', .5); }
+    });
   }
   function d96(c, s, t, camL) {
     HK.sky(c, s, t, camL, {});
     por(c, camada('96galpao', W, LH, (g) => galpao96(g, W)), camL, 1);
+    linhaMontagem(c, t, camL);
     // ponte rolante indo e vindo com gancho e motor pendurado
     { const per = 1400, x = ((Math.sin(t * .15) * 300 + 600 - camL) % per + per) % per - 200; R(c, x - 40, 70, 80, 8, '#d8a020'); R(c, x - 40, 70, 80, 2, '#f8c840'); R(c, x - 8, 78, 16, 8, '#3a3a40'); const y = 120 + Math.sin(t * .5) * 10; R(c, x, 86, 1, y - 86, '#1a1a1a'); R(c, x - 3, y, 7, 3, '#5a5a62'); R(c, x - 1, y + 3, 3, 4, '#8a8a92'); R(c, x - 10, y + 7, 20, 12, '#7a7a82'); R(c, x - 10, y + 7, 20, 2, '#b8b8c0'); disco(c, x, y + 13, 3, '#c8a040'); }
-    // esteira com robôs em etapas e braços de solda
-    cada(camL, 400, 0, 80, (sx, i) => { const y = 186; R(c, sx, y, 400, 6, '#2a2a30'); for (let k = 0; k < 400; k += 8) { const o = (t * 20) % 8; R(c, sx + k + o, y, 4, 2, '#5a5a62'); } R(c, sx, y + 6, 400, 3, '#4a4a52'); for (let k = 0; k < 400; k += 40) { disco(c, sx + k + 10, y + 10, 3, '#3a3a40'); R(c, sx + k + 9, y + 12, 2, 14, '#3a3a40'); }
-      for (let k = 0; k < 4; k++) { const ox = ((k * 100 + t * 20) % 400), rx = sx + ox, eta = Math.floor(ox / 100); R(c, rx, y - 14, 14, 14, '#c8a020'); R(c, rx, y - 14, 14, 2, '#f8d860'); R(c, rx + 12, y - 14, 2, 14, '#8a6a10'); if (eta > 0) { R(c, rx + 3, y - 22, 8, 8, '#c8a020'); R(c, rx + 3, y - 22, 8, 1, '#f8d860'); } if (eta > 1) { R(c, rx + 4, y - 19, 2, 2, '#ff3a2a'); R(c, rx + 8, y - 19, 2, 2, '#ff3a2a'); } if (eta > 2) { R(c, rx - 3, y - 12, 3, 8, '#b89020'); R(c, rx + 14, y - 12, 3, 8, '#b89020'); } }
-      for (const bx of [sx + 100, sx + 260]) { const a = Math.sin(t * 2 + bx) * .4; R(c, bx - 8, 140, 16, 6, '#3a3a40'); R(c, bx - 3, 112, 6, 30, '#e86a20'); R(c, bx - 3, 112, 2, 30, '#ff9a50'); const ex = bx + Math.cos(-1.2 + a) * 30, ey = 112 + Math.sin(-1.2 + a) * -30 + 30; linha(c, bx, 112, ex, ey + 20, '#e86a20', 4); disco(c, bx, 112, 4, '#3a3a40'); disco(c, ex, ey + 20, 3, '#3a3a40'); linha(c, ex, ey + 20, ex, y - 20, '#5a5a62', 2); if (Math.floor(t * 8 + bx) % 3 === 0) for (let k = 0; k < 10; k++) { const aa = hash(k + Math.floor(t * 30)) * Math.PI, r = 2 + k; R(c, ex + Math.cos(aa) * r, y - 20 - Math.sin(aa) * r * .6 + k * .5, 1, 1, k % 2 ? '#fff6a0' : '#ffb040'); } } });
+    // embaixo da linha: carrinhos levando caixas de peças até a tremonha
+    for (let k = 0; k < 3; k++) { const per = 900, x = ((t * 22 + k * 300 - camL) % per + per) % per - 100; R(c, x - 12, 196, 24, 10, '#3a6ab8'); R(c, x - 12, 196, 24, 2, '#5a8ad8'); R(c, x - 8, 188, 8, 8, '#a8804a'); R(c, x + 1, 190, 7, 6, '#c8a06a'); R(c, x - 8, 188, 8, 1, '#c8a06a'); disco(c, x - 8, 208, 3, '#141414'); disco(c, x + 8, 208, 3, '#141414'); }
     // operários de capacete amarelo e empilhadeira
     cada(camL, 180, 50, 20, (sx, i) => { if (hash(i * 3) < .5) return; const x = sx + Math.sin(t * .5 + i) * 12; figurante(c, x, 212, t * 2, i + 90, { roupas: ['#3a6ab8', '#2a4a7a'] }); R(c, x - 3, 190, 7, 2, '#e8c040'); R(c, x - 2, 189, 5, 1, '#f8d860'); });
     // sol pelas claraboias
@@ -139,7 +179,7 @@
     poeiraAr(c, t, 22, 96, 40, 200, 'rgba(255,240,210,.5)');
     por(c, camada('96chao', W, LH, (g) => chao(g, 'metal', 96, { cor: '#5a6068' })), camL, 1);
   }
-  HD[96] = { draw: d96, lights: (g, s, t, camL) => { cada(camL, 400, 0, 80, (sx) => { for (const bx of [sx + 100, sx + 260]) if (Math.floor(t * 8 + bx) % 3 === 0) brilho(g, bx + 10, 166, 26, '255,200,110', .5); }); }, plat: PLAT.passarela, frente: (c, t, camL) => cada(camL, 300, 100, 40, (sx, i) => { if (i % 2) { R(c, sx, 250, 20, 20, '#3a6a3a'); R(c, sx, 250, 20, 2, '#5a8a5a'); R(c, sx, 256, 20, 1, '#2a4a2a'); R(c, sx, 263, 20, 1, '#2a4a2a'); } else { for (let k = 0; k < 24; k += 8) R(c, sx + k, 262, 4, 8, (k / 8) % 2 ? '#e8c040' : '#2a2a2a'); } }, 1.25), poeira: '#6a6a70' };
+  HD[96] = { draw: d96, lights: (g, s, t, camL) => { cada(camL, LM.seg, 0, LM.seg, (sx) => { brilho(g, sx + LM.fim + 46, 78, 34, '200,80,255', .35 + Math.sin(t * 3) * .12); brilho(g, sx + LM.fim + 15, 116, 30, '180,60,255', .25); }); cada(camL, LM.seg, 0, LM.seg, (sx) => brilho(g, sx + 280, 96, 22, '255,200,110', .3 + Math.abs(Math.sin(t * 9)) * .2)); }, plat: PLAT.passarela, frente: (c, t, camL) => cada(camL, 300, 100, 40, (sx, i) => { if (i % 2) { R(c, sx, 250, 20, 20, '#3a6a3a'); R(c, sx, 250, 20, 2, '#5a8a5a'); R(c, sx, 256, 20, 1, '#2a4a2a'); R(c, sx, 263, 20, 1, '#2a4a2a'); } else { for (let k = 0; k < 24; k += 8) R(c, sx + k, 262, 4, 8, (k / 8) % 2 ? '#e8c040' : '#2a2a2a'); } }, 1.25), poeira: '#6a6a70' };
 
   /* =====================================================================================
      97 · FAZENDA BOA ESPERANÇA (23h12). O cacau à noite: lua cheia, serra azul, cabruca (cacaueiros com
