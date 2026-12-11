@@ -277,5 +277,91 @@
   }
   HD[99] = { extra: extra99, luzExtra: (g, s, t, camL) => { cada(camL, 2400, 1080, 80, (sx) => brilho(g, sx, 170, 90, '255,140,50', .55 + Math.sin(t * 8) * .08)); cada(camL, 1100, 760, 60, (sx, i) => { const ciclo = (t * .25 + i * .4) % 1; if (ciclo < .12) brilho(g, sx + 8, 190, 140, '255,200,90', .9 - ciclo * 6); }); }, plat: PLAT.queimada, poeira: '#3a2a20' };
 
-  window.OrigensHDb = { lab98, sede97 };
+  /* =====================================================================================
+     HORA DO DIA, CLIMA E ALAVANCAS (pedido da Andrea): as cenas reagem à hora (lampiões e postes acendem
+     sozinhos de noite, vaga-lume só de noite), ao clima da C1 (chão molhado brilhando, goteira, respingo,
+     neve acumulando no chão) e às alavancas no estilo da C1 (Interact): a alavanca 'luzes' liga tudo
+     no talo a qualquer hora; 'flood' é o holofote da C1. Grama alta, poças, caixas e barris também.
+     ===================================================================================== */
+  const INTER = {
+    111: [['lever', 1800, 'luzes'], ['grass', 420, 220], ['grass', 2600, 240], ['grass', 3900, 200], ['puddle', 3200, 80], ['hay', 2300], ['bucket', 2900]],
+    112: [['lever', 2000, 'luzes'], ['crate', 3000], ['pot', 3500]],
+    90: [['lever', 3000, 'luzes'], ['tire', 3300]],
+    91: [['lever', 1700, 'flood'], ['puddle', 2200, 90], ['puddle', 3600, 80], ['trash', 2900], ['cone', 3900]],
+    92: [['lever', 2600, 'flood'], ['grass', 620, 240], ['grass', 3100, 260], ['puddle', 1400, 80], ['tire', 3500], ['tire', 3540], ['barrel', 4100]],
+    93: [['lever', 1900, 'flood'], ['puddle', 3400, 80], ['cone', 4000], ['cone', 4060]],
+    94: [['lever', 2600, 'luzes'], ['bucket', 3600]],
+    95: [['lever', 1700, 'flood'], ['puddle', 2900, 80], ['barrel', 3300], ['crate', 3800], ['crate', 3828, 1]],
+    96: [['lever', 2000, 'luzes'], ['barrel', 3500], ['cone', 4100]],
+    97: [['lever', 2600, 'luzes'], ['grass', 500, 260], ['grass', 1500, 200], ['grass', 3400, 260], ['puddle', 3000, 80], ['hay', 4100]],
+    98: [['lever', 2200, 'luzes'], ['barrel', 3600]]
+  };
+  // lampadas: { tipo, passo, ini, y } em coordenadas da arte (mundo / 2). interno = acesa de dia também (mais fraca)
+  const LAMP = {
+    111: { tipo: 'lampiao', passo: 420, ini: 150, y: 188 }, 97: { tipo: 'lampiao', passo: 380, ini: 200, y: 188 },
+    92: { tipo: 'poste', passo: 600, ini: 300, y: 118 }, 95: { tipo: 'poste', passo: 350, ini: 100, y: 110 },
+    112: { tipo: 'tubo', passo: 150, ini: 75, y: 26, interno: 1 }, 96: { tipo: 'tubo', passo: 200, ini: 100, y: 50, interno: 1, cor: '220,240,255' },
+    98: { tipo: 'tubo', passo: 180, ini: 60, y: 14, interno: 1, cor: '160,255,210' }, 90: { tipo: 'tubo', passo: 320, ini: 260, y: 30, interno: 1 }, 94: { tipo: 'tubo', passo: 360, ini: 200, y: 20, interno: 1, cor: '210,240,230' }
+  };
+  const NATUREZA = new Set([111, 97]);
+  const alavanca = (id, ef) => { try { return !!window.Interact?.ligado?.(id, ef); } catch (e) { return false; } };
+  function acesa(id, s) { const L = LAMP[id]; if (!L) return 0; if (alavanca(id, 'luzes')) return 1; const n = cl(((s?.night || 0) - .2) * 2); return L.interno ? Math.max(.55, n) : n; }
+  function clima() { try { return window.Weather?.state?.() || {}; } catch (e) { return {}; } }
+  function luminaria(c, L, sx, k, t, i) { const on = k > .05, cor = L.cor || '255,214,130';
+    if (L.tipo === 'lampiao') { R(c, sx, L.y - 2, 2, 214 - L.y, '#4a3420'); R(c, sx, L.y - 2, 1, 214 - L.y, '#6a4a2c'); R(c, sx, L.y - 2, 8, 2, '#4a3420'); R(c, sx + 6, L.y, 1, 3, '#2a2a2a'); R(c, sx + 3, L.y + 3, 7, 9, '#2a2a2a'); R(c, sx + 4, L.y + 4, 5, 7, on ? '#ffd870' : '#6a6a60'); if (on) { const fl = Math.floor(t * 9 + i) % 2; R(c, sx + 6, L.y + 6 - fl, 1, 3, '#fff6c0'); } R(c, sx + 3, L.y + 12, 7, 1, '#2a2a2a'); R(c, sx + 2, L.y + 2, 9, 1, '#5a5a5a'); }
+    else if (L.tipo === 'poste') { R(c, sx, L.y, 3, 212 - L.y, '#5a3a22'); R(c, sx, L.y, 1, 212 - L.y, '#7a5434'); R(c, sx - 6, L.y + 4, 15, 2, '#5a3a22'); R(c, sx + 7, L.y + 6, 6, 3, '#3a3a40'); R(c, sx + 8, L.y + 9, 4, 2, on ? '#fff2b0' : '#7a7a70'); fio(c, sx - 6, L.y + 5, sx - 60, L.y + 10, 5, '#1a1a1a'); }
+    else { R(c, sx - 12, L.y, 24, 3, '#5a5e66'); R(c, sx - 12, L.y, 24, 1, '#8a8e96'); R(c, sx - 10, L.y + 3, 20, 2, on ? (k > .9 ? '#ffffff' : '#e8f4f0') : '#7a7e80'); if (on && k < .9 && Math.floor(t * 13 + i * 7) % 23 === 0) R(c, sx - 10, L.y + 3, 20, 2, '#7a7e80'); } }
+  function climaCena(c, s, t, camL, id, hd) { const w = clima(), r = hd.fora ? w.rain || 0 : 0, neve = hd.fora ? w.cover || 0 : 0;
+    if (r > .03) { // chão molhado escuro com brilho correndo, goteiras e respingos
+      R(c, 0, 213, LW, 57, `rgba(24,34,56,${(.24 * r).toFixed(3)})`);
+      for (let i = 0; i < 26; i++) { const x = ((hash(i * 3.7) * 700 - camL * (1 + hash(i) * .1)) % 520 + 520) % 520 - 20, y = 220 + hash(i * 1.3) * 44, ww = 8 + hash(i * 5) * 26, a = (.10 + Math.sin(t * 1.5 + i) * .05) * r; R(c, x, y, ww, 1, `rgba(200,220,255,${a.toFixed(3)})`); }
+      for (let i = 0; i < Math.round(26 * r); i++) { const x = ((hash(i * 9.1) * 900 - camL) % 500 + 500) % 500 - 10, q = (t * (1.1 + hash(i) * .6) + hash(i * 2)) % 1, y0 = 120 + hash(i * 4) * 60, y = y0 + q * (212 - y0); if (q < .92) R(c, x, y, 1, 3, 'rgba(210,230,255,.7)'); else { R(c, x - 2, 210, 1, 1, '#d8e8ff'); R(c, x + 2, 210, 1, 1, '#d8e8ff'); R(c, x, 208, 1, 1, '#ffffff'); } }
+    }
+    if (neve > .03) { for (let x = 0; x < LW; x += 2) { const h = 1 + Math.round((1 + Math.sin((x + camL) * .07)) * 1.5 * neve); R(c, x, 212 - h + 1, 2, h, `rgba(245,248,255,${Math.min(1, neve * 1.2).toFixed(2)})`); } for (let i = 0; i < 160 * neve; i++) { const x = ((hash(i * 1.7) * 900 - camL) % 500 + 500) % 500, y = 214 + hash(i * 3.3) * 54; R(c, x, y, 2, 1, 'rgba(245,248,255,.7)'); } }
+  }
+  /* VIDA DE FUNDO POR HORÁRIO (Andrea: "animações de fundo mais vivas, realistas, personalizadas por horário").
+     Tudo em pixel, sem círculo liso. Manhã: neblina baixa correndo e bando de pássaros saindo; dia: bando em V batendo asa
+     de verdade (4 quadros), borboleta e mosca; fim de tarde: poeira dourada no ar e pássaros voltando para casa;
+     noite: morcegos em zigue-zague, mariposas rodando as lâmpadas, estrela cadente. Dentro: poeira nos fachos de luz
+     de dia, mosca zanzando, e de noite só a poeira perto das lâmpadas. Qualidade BAIXA não desenha; MÉDIA desenha metade. */
+  const qual = () => { try { return window.Graphics?.level?.() || 'high'; } catch (e) { return 'high'; } };
+  const AVE = [[0, 0, 0, 0, 0], [-1, -1, 0, 1, 1], [0, 0, 0, 0, 0], [1, 1, 0, -1, -1]]; // altura da asa por quadro (5 colunas)
+  function ave(c, x, y, f, cor, g) { const a = AVE[f & 3]; for (let k = 0; k < 5; k++) R(c, x - 2 * g + k * g, y + a[k] * g, g, g, cor); R(c, x, y + g, g, g, cor); }
+  function bando(c, t, camL, sd, n, dir, y0, cor, vel) { const per = 46 + hash(sd) * 30, q = ((t + hash(sd * 3) * per) % per) / per, x0 = dir > 0 ? -60 + q * 620 : 560 - q * 620, ym = y0 + Math.sin(t * .4 + sd) * 8;
+    for (let i = 0; i < n; i++) { const fila = Math.ceil(i / 2), lado = i % 2 ? 1 : -1, x = x0 - dir * fila * 9, y = ym + (i ? lado * fila * 5 : 0) + Math.sin(t * 2 + i) * 1.5, f = Math.floor(t * vel + i * 1.3); ave(c, Math.round(x - camL * .05), Math.round(y), f, cor, i === 0 ? 1 : 1); } }
+  function morcegos(c, t, n, sd) { for (let i = 0; i < n; i++) { const x = (hash(i + sd) * 600 + t * (24 + hash(i) * 20) + Math.sin(t * 3 + i) * 30) % 560 - 40, y = 50 + hash(i * 4 + sd) * 70 + Math.sin(t * 5.3 + i * 2) * 10, f = Math.floor(t * 14 + i) % 3;
+    R(c, x, y, 2, 2, '#121018'); if (f === 0) { R(c, x - 3, y - 2, 3, 1, '#121018'); R(c, x + 2, y - 2, 3, 1, '#121018'); } else if (f === 1) { R(c, x - 3, y, 3, 1, '#121018'); R(c, x + 2, y, 3, 1, '#121018'); } else { R(c, x - 2, y + 1, 2, 2, '#121018'); R(c, x + 2, y + 1, 2, 2, '#121018'); } } }
+  function mosca(c, t, sd, cx, cy) { const x = cx + Math.sin(t * 3.1 + sd) * 14 + Math.sin(t * 11 + sd) * 4, y = cy + Math.sin(t * 2.3 + sd * 2) * 8 + Math.cos(t * 13) * 2; R(c, x, y, 1, 1, '#1a1a1a'); if (Math.floor(t * 30) % 2) R(c, x - 1, y - 1, 3, 1, 'rgba(220,230,240,.6)'); }
+  function neblina(c, t, camL, k) { for (let i = 0; i < 7; i++) { const w = 120 + hash(i) * 140, x = ((hash(i * 3) * 700 + t * (4 + i) - camL * .6) % 760 + 760) % 760 - 160, y = 186 + i * 4; R(c, x, y, w, 4, `rgba(230,236,244,${(.09 * k).toFixed(3)})`); R(c, x + 20, y - 2, w - 40, 2, `rgba(230,236,244,${(.06 * k).toFixed(3)})`); } }
+  function cadente(c, t, sd) { const per = 9 + hash(sd) * 5, q = (t % per) / per; if (q > .08) return; const k = q / .08, x = 80 + hash(Math.floor(t / per) + sd) * 300 + k * 90, y = 20 + hash(Math.floor(t / per) * 3) * 40 + k * 30;
+    for (let i = 0; i < 12; i++) R(c, x - i * 3, y - i, 3, 1, `rgba(255,255,240,${((1 - i / 12) * (1 - k)).toFixed(2)})`); }
+  function mariposas(c, t, L, camL, k) { cada(camL, L.passo, L.ini, 40, (sx, j) => { const ox = L.tipo === 'lampiao' ? 6 : L.tipo === 'poste' ? 10 : 0, oy = L.tipo === 'lampiao' ? 8 : L.tipo === 'poste' ? 10 : 6;
+    for (let i = 0; i < 3; i++) { const a = t * (3 + i) + i * 2 + j, x = sx + ox + Math.cos(a) * (5 + i * 3), y = L.y + oy + Math.sin(a * 1.3) * (4 + i * 2); c.globalAlpha = k; R(c, x, y, 1, 1, '#f4ecd8'); if (Math.floor(t * 20 + i) % 2) R(c, x - 1, y, 3, 1, 'rgba(244,236,216,.5)'); c.globalAlpha = 1; } }); }
+  const RUA = new Set([91, 92, 93, 95]), MATO = new Set([111, 97]);
+  function vidaFundo(c, s, t, camL, n, hd) { const qq = qual(); if (qq === 'low' || n === 99) return; const meio = qq === 'medium' ? .5 : 1, ni = s?.night || 0, h = s?.h ?? 12, w = clima(), chuva = (w.rain || 0) > .3, L = LAMP[n];
+    if (hd.fora) {
+      const manha = h > 4.8 && h < 9 ? 1 - Math.abs(h - 6.6) / 2.4 : 0, tarde = h > 16 && h < 19.2 ? 1 - Math.abs(h - 17.8) / 1.6 : 0;
+      if (manha > 0) neblina(c, t, camL, manha * (MATO.has(n) ? 1.3 : .8));
+      if (ni < .4 && !chuva) { const cor = ni > .2 || tarde > .3 ? '#2a1e28' : '#24242c'; bando(c, t, camL, n, Math.round((5 + (n % 3) * 2) * meio) + 1, tarde > .2 ? -1 : 1, 40 + (n % 4) * 8, cor, 8); if (meio === 1) bando(c, t + 20, camL, n + 7, 3, 1, 70, cor, 10); }
+      if (tarde > 0) poeiraAr(c, t, Math.round(30 * meio * tarde), n + 11, 60, 214, 'rgba(255,214,140,.6)');
+      if (MATO.has(n) && ni < .3 && !chuva) borboletas(c, t, Math.round(5 * meio), n + 3);
+      if (ni > .5) { morcegos(c, t, Math.round((MATO.has(n) ? 5 : 3) * meio), n); if (!chuva) cadente(c, t, n); }
+      if (RUA.has(n) && ni < .5 && meio === 1) mosca(c, t, n, 240, 196);
+    } else {
+      const fachos = ni < .5 ? (1 - ni * 2) : .25; poeiraAr(c, t, Math.round(40 * meio * fachos), n + 21, 30, 210, `rgba(255,244,214,${(.35 + .3 * fachos).toFixed(2)})`);
+      if (meio === 1) { mosca(c, t, n, 180 + (n % 5) * 30, 120); if (n === 96 || n === 90) mosca(c, t + 3, n + 1, 360, 90); }
+    }
+    if (L && ni > .45 && meio === 1) mariposas(c, t, L, camL, cl((ni - .45) * 2)); }
+  for (const [id, hd] of Object.entries(HD)) { const n = Number(id); if (INTER[n]) hd.interact = (hd.interact || []).concat(INTER[n]);
+    const L = LAMP[n], draw0 = hd.draw || hd.extra, chave = hd.draw ? 'draw' : 'extra', luz0 = hd.draw ? hd.lights : hd.luzExtra, chaveLuz = hd.draw ? 'lights' : 'luzExtra';
+    if (!draw0) continue;
+    hd[chave] = (c, s, t, camL) => { draw0(c, s, t, camL); vidaFundo(c, s, t, camL, n, hd);
+      if (L) { const k = acesa(n, s); cada(camL, L.passo, L.ini, 40, (sx, i) => luminaria(c, L, sx, k, t, i)); }
+      if (NATUREZA.has(n) && (s?.night || 0) > .3) vagalumes(c, t, 18, n + 5, 120, 214, cl((s.night - .3) * 2));
+      climaCena(c, s, t, camL, n, hd); };
+    hd[chaveLuz] = (g, s, t, camL) => { luz0?.(g, s, t, camL);
+      if (L) { const k = acesa(n, s); if (k > .05) cada(camL, L.passo, L.ini, 80, (sx) => { const ox = L.tipo === 'lampiao' ? 6 : L.tipo === 'poste' ? 10 : 0, oy = L.tipo === 'lampiao' ? 8 : L.tipo === 'poste' ? 10 : 4; brilho(g, sx + ox, L.y + oy, L.tipo === 'tubo' ? 60 : 44, L.cor || '255,214,130', .5 * k); if (L.tipo !== 'lampiao') for (let j = 0; j < 120; j += 4) R(g, sx + ox - j * .3, L.y + oy + j, j * .6, 4, `rgba(${L.cor || '255,220,150'},${(.06 * k - j * .0004 * k).toFixed(3)})`); }); }
+      if (NATUREZA.has(n) && (s?.night || 0) > .3) vagalumes(g, t, 18, n + 5, 120, 214, cl((s.night - .3) * 2)); }; }
+
+  window.OrigensHDb = { lab98, sede97, acesa, LAMP, INTER };
 })();
