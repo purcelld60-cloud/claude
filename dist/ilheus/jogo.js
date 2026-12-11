@@ -622,12 +622,12 @@
     if (S.flags['falou_' + id] && !n.missao) conversa([fal[fal.length - 1]], null, id); else conversa(fal, depois, id);
   }
   function conversa(linhas, fim, foco) { keys.clear(); P.vx = 0; dlg = { linhas, i: 0, typed: 0, fim, foco }; }
-  function avancarDlg() { if (!dlg) return; const Lh = dlg.linhas[dlg.i]; if (dlg.typed < Lh[1].length) { dlg.typed = Lh[1].length; return; } dlg.i++; dlg.typed = 0; sfx('plim'); if (dlg.i >= dlg.linhas.length) { const f = dlg.fim; dlg = null; dlgFim = performance.now(); f?.(); } }
+  function avancarDlg() { if (!dlg) return; const Lh = dlg.linhas[dlg.i]; if (dlg.typed < Lh[1].length) { dlg.typed = Lh[1].length; return; } dlg.i++; dlg.typed = 0; sfx('plim'); if (dlg.i >= dlg.linhas.length) { const f = dlg.fim; dlg = null; dlgFim = performance.now(); safe(() => balao && balao.esconder()); f?.(); } }
   function viajar(cena, x, depois) { fadeT = 1; keys.clear(); setTimeout(() => { irPara(cena, x); depois?.(); }, 380); }
   function irPara(id, x) { cenaId = id; P.x = clamp(x, 30, largura() - 30); P.y = FLOOR; P.vx = P.vy = 0; P.ground = true; cam = clamp(P.x - W * .36, 0, Math.max(0, largura() - W)); shots.length = 0; vfx.length = 0; fase = noPalco() ? criarFase() : null; if (!fase) hazard = null; S.flags['visitou' + id] = 1;
     if (!ILH) { musica(CFG.musicaCena?.(id, ROTA.find((r) => r.cena === id), S) || BASE_MUS); return; }
     musica(id === 88 ? null : id === 63 ? 'tensao' : (ROTA.find((r) => r.cena === id)?.firma || 0) >= 2 ? 'firma' : 'ilheus'); }
-  function abrirMini(id, fim0, opts) { const fim = (r) => { if (r?.ok) ganharXP(90, null, P.x, P.y - 90); fim0?.(r); }; window.__ilheusToque = toque || safe(() => matchMedia('(pointer: coarse)').matches, false); const j = MINI()?.criar(id, opts); if (!j) { fim?.({ ok: true }); return; } keys.clear(); P.vx = 0; modo = { tipo: 'mini', jogo: j, fim, t: 0 }; }
+  function abrirMini(id, fim0, opts) { const fim = (r) => { if (r?.ok) ganharXP(90, null, P.x, P.y - 90); fim0?.(r); }; window.__ilheusToque = toque || safe(() => matchMedia('(pointer: coarse)').matches, false); safe(() => balao && balao.esconder()); const j = MINI()?.criar(id, opts); if (!j) { fim?.({ ok: true }); return; } keys.clear(); P.vx = 0; modo = { tipo: 'mini', jogo: j, fim, t: 0 }; }
 
   /* ---------- cutscenes ---------- */
   function tocar(id, depois) { if (!id || !RT()?.has?.(id)) { depois?.(); return; } keys.clear(); P.vx = 0; window.__somCutscene = som; const s = RT().create(id, {}); s.preview = true; cut = { s, depois, id }; }
@@ -1023,6 +1023,7 @@
     t += dt; tremor = Math.max(0, tremor - dt * 20); fadeT = Math.max(0, fadeT - dt * 1.6); flashT = Math.max(0, flashT - dt);
     const r = ROTA.find((q) => q.cena === cenaId); if (CFG.relogioC1) andarRelogio(dt, r ? r.hora : 12); safe(() => window.DayTime?.force?.(horaDaCena(r ? r.hora : 12)));
     corDoLugar(r); if (modo) filtroTela(false);
+    if (modo && balao && !dlg) safe(() => balao.esconder());
     if (modo?.tipo === 'mini') { const j = modo.jogo; j.update(dt, { segura: segurando(), aperta, toque: toqueMini }); toqueMini = null; aperta.clear(); c.save(); desenharMundo(); c.restore(); j.draw(c, t); if (j.fim) { const fim = modo.fim, res = j.fim; modo = null; hudVisivel(true); fim?.(res); } atualizarToque(); return; }
     if (modo?.tipo === 'mapa' || modo?.tipo === 'quadro') { atualizarMenuCanvas(); aperta.clear(); if (modo?.tipo === 'mapa') desenharMapa(); else if (modo) desenharQuadro(); atualizarToque(); return; }
     aperta.clear();
