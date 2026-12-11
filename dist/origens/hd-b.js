@@ -19,7 +19,7 @@
   function fora94(c) { const w = larg(.2); R(c, 0, 0, w, LH, '#101828'); for (let i = 0; i < w / 6; i++) { const x = hash(i * 1.9) * w, y = 60 + hash(i * 2.3) * 80; R(c, x, y, 2, 2, '#1a2234'); if (hash(i) > .6) R(c, x, y, 1, 1, pick(['#ffd880', '#f8c060'], i)); }
     for (let x = 0; x < w; x += 50 + Math.floor(hash(x) * 40)) { const h = 30 + hash(x * 2) * 60; R(c, x, 150 - h, 34, h + 70, '#182030'); R(c, x, 150 - h, 2, h + 70, '#222c40'); for (let jy = 154 - h; jy < 210; jy += 8) for (let jx = 4; jx < 30; jx += 7) if (hash(x + jx + jy * 3) > .7) R(c, x + jx, jy, 3, 4, '#e8c070'); } }
   function sala94(c, w) {
-    R(c, 0, 0, w, 212, '#d8e0d0'); ruido(c, 0, 0, w, 212, ['#d0d8c8', '#e0e8d8', '#c8d0c0'], .12, 94); R(c, 0, 120, w, 92, '#7aa890'); azulejo(c, 0, 132, w, 80, '#a8d0c0', '#98c4b2', 8); R(c, 0, 120, w, 12, '#6a9a82'); R(c, 0, 120, w, 1, '#a8c8b8'); R(c, 0, 131, w, 1, '#4a7a62');
+    R(c, 0, 0, w, 212, '#bcc6b4'); ruido(c, 0, 0, w, 212, ['#b4beac', '#c6d0be', '#aab4a2'], .16, 94); for (let y = 16; y < 120; y += 2) R(c, 0, y, w, 1, `rgba(60,70,50,${((y - 16) * .0011).toFixed(3)})`); R(c, 0, 120, w, 92, '#7aa890'); azulejo(c, 0, 132, w, 80, '#a8d0c0', '#98c4b2', 8); R(c, 0, 120, w, 12, '#6a9a82'); R(c, 0, 120, w, 1, '#a8c8b8'); R(c, 0, 131, w, 1, '#4a7a62');
     for (let i = 0; i < w / 40; i++) { const x = hash(i * 3) * w; for (let j = 0; j < 30; j += 2) R(c, x + Math.sin(j) * 1, 90 + j, 2 + hash(i) * 4, 2, `rgba(80,90,60,${(.03 + j * .003).toFixed(3)})`); } // infiltração
     R(c, 0, 0, w, 16, '#c8d0c0'); for (let x = 0; x < w; x += 40) { R(c, x, 0, 40, 16, (x / 40) % 2 ? '#c8d0c0' : '#c0c8b8'); R(c, x, 15, 40, 1, '#a8b0a0'); }
     for (let x = 60; x < w; x += 300) { janela(c, x, 34, 64, 70, '#e8ece6', { folhas: 2 }); for (let k = 0; k < 64; k += 5) R(c, x + k, 34, 4, 12, '#c8c8b0'); R(c, x, 46, 64, 1, '#a8a890'); } // cortina recolhida
@@ -186,7 +186,7 @@
      frutos sob árvores altas), a casa-grande com varanda acesa, a barcaça de secar cacau com telhado de
      correr, cocho de fermentação, cerca, vaga-lumes, sapos e coruja, e os drones da praga piscando vermelho.
      ===================================================================================== */
-  function fundo97(c) { const w = larg(.12); relevo(c, w, 100, 70, (x) => 40 + Math.sin(x * .011) * 16 + Math.sin(x * .037) * 6, { luz: '#2a3a5a', meio: '#22304c', sombra: '#1a263e', crista: '#4a5a80', nevoa: '#2a3a58' }, { nevoa: 30 }); }
+  function fundo97(c, dia) { const w = larg(.12); relevo(c, w, 100, 70, (x) => 40 + Math.sin(x * .011) * 16 + Math.sin(x * .037) * 6, dia ? { luz: '#6a9a6a', meio: '#4a7a58', sombra: '#3a5a48', crista: '#8ab88a', nevoa: '#a8c8d8' } : { luz: '#2a3a5a', meio: '#22304c', sombra: '#1a263e', crista: '#4a5a80', nevoa: '#2a3a58' }, { nevoa: 30 }); }
   function mata97(c) { const w = larg(.4); for (let i = 0; i < w / 34; i++) { const x = i * 34 + hash(i) * 14, sp = arvoreSpr(i % 3 ? 'cacau' : 'jaca', (i % 5) + 1, 1); c.save(); c.filter = 'brightness(.55) saturate(.7) hue-rotate(10deg)'; c.drawImage(sp, Math.round(x - 28), 206 - 72); c.restore(); } for (let x = 0; x < w; x += 2) R(c, x, 200 + Math.round(Math.sin(x * .1) * 2), 2, 12, '#1e3020'); }
   function sede97(c, w) {
     // casa-grande (meio do mapa: mundo 2840 => arte 1420)
@@ -204,7 +204,7 @@
   }
   function d97(c, s, t, camL) {
     HK.sky(c, s, t, camL, {});
-    por(c, camada('97fundo', larg(.12), LH, fundo97), camL, .12);
+    { const dia = (s?.night || 0) < .5; por(c, camada(dia ? '97fundoD' : '97fundo', larg(.12), LH, (g) => fundo97(g, dia)), camL, .12); } // morro da noite ou do dia (o relógio anda)
     por(c, camada('97mata', larg(.4), LH, mata97), camL, .4);
     // drones da praga varrendo o cacau com luz vermelha
     for (let k = 0; k < 4; k++) { const x = ((t * (14 + k * 4) + k * 160 - camL * .4) % 600 + 600) % 600 - 60, y = 70 + Math.sin(t * 1.3 + k) * 12 + k * 10; R(c, x - 6, y, 12, 3, '#2a2a30'); R(c, x - 9, y - 2, 5, 1, '#5a5a62'); R(c, x + 4, y - 2, 5, 1, '#5a5a62'); R(c, x - 1, y + 3, 2, 2, Math.floor(t * 4 + k) % 2 ? '#ff2a2a' : '#6a1a1a'); c.save(); c.globalCompositeOperation = 'lighter'; for (let j = 0; j < 60; j += 3) R(c, x - j * .3, y + 5 + j, j * .6 + 2, 3, `rgba(255,60,40,${(.06 - j * .0008).toFixed(3)})`); c.restore(); }
@@ -305,7 +305,7 @@
   };
   const NATUREZA = new Set([111, 97]);
   const alavanca = (id, ef) => { try { return !!window.Interact?.ligado?.(id, ef); } catch (e) { return false; } };
-  function acesa(id, s) { const L = LAMP[id]; if (!L) return 0; if (alavanca(id, 'luzes')) return 1; const n = cl(((s?.night || 0) - .2) * 2); return L.interno ? Math.max(.55, n) : n; }
+  function acesa(id, s) { const L = LAMP[id]; if (!L) return 0; if (alavanca(id, 'luzes')) return 1; const n = cl(((s?.night || 0) - .2) * 2); return L.interno ? Math.max(.3, n) : n; }
   function clima() { try { return window.Weather?.state?.() || {}; } catch (e) { return {}; } }
   function luminaria(c, L, sx, k, t, i) { const on = k > .05, cor = L.cor || '255,214,130';
     if (L.tipo === 'lampiao') { R(c, sx, L.y - 2, 2, 214 - L.y, '#4a3420'); R(c, sx, L.y - 2, 1, 214 - L.y, '#6a4a2c'); R(c, sx, L.y - 2, 8, 2, '#4a3420'); R(c, sx + 6, L.y, 1, 3, '#2a2a2a'); R(c, sx + 3, L.y + 3, 7, 9, '#2a2a2a'); R(c, sx + 4, L.y + 4, 5, 7, on ? '#ffd870' : '#6a6a60'); if (on) { const fl = Math.floor(t * 9 + i) % 2; R(c, sx + 6, L.y + 6 - fl, 1, 3, '#fff6c0'); } R(c, sx + 3, L.y + 12, 7, 1, '#2a2a2a'); R(c, sx + 2, L.y + 2, 9, 1, '#5a5a5a'); }
@@ -359,8 +359,9 @@
       if (L) { const k = acesa(n, s); cada(camL, L.passo, L.ini, 40, (sx, i) => luminaria(c, L, sx, k, t, i)); }
       if (NATUREZA.has(n) && (s?.night || 0) > .3) vagalumes(c, t, 18, n + 5, 120, 214, cl((s.night - .3) * 2));
       climaCena(c, s, t, camL, n, hd); };
-    hd[chaveLuz] = (g, s, t, camL) => { luz0?.(g, s, t, camL);
-      if (L) { const k = acesa(n, s); if (k > .05) cada(camL, L.passo, L.ini, 80, (sx) => { const ox = L.tipo === 'lampiao' ? 6 : L.tipo === 'poste' ? 10 : 0, oy = L.tipo === 'lampiao' ? 8 : L.tipo === 'poste' ? 10 : 4; brilho(g, sx + ox, L.y + oy, L.tipo === 'tubo' ? 60 : 44, L.cor || '255,214,130', .5 * k); if (L.tipo !== 'lampiao') for (let j = 0; j < 120; j += 4) R(g, sx + ox - j * .3, L.y + oy + j, j * .6, 4, `rgba(${L.cor || '255,220,150'},${(.06 * k - j * .0004 * k).toFixed(3)})`); }); }
+    hd[chaveLuz] = (g, s, t, camL) => { if (luz0) { const ni = s?.night || 0, a0 = g.globalAlpha; g.globalAlpha = a0 * (n === 99 ? 1 : hd.fora ? .35 + .65 * ni : .6 + .4 * ni); try { luz0(g, s, t, camL); } finally { g.globalAlpha = a0; } } // luz própria da cena: forte de noite, discreta de dia
+     
+      if (L) { const k = acesa(n, s); if (k > .05) cada(camL, L.passo, L.ini, 80, (sx) => { const ox = L.tipo === 'lampiao' ? 6 : L.tipo === 'poste' ? 10 : 0, oy = L.tipo === 'lampiao' ? 8 : L.tipo === 'poste' ? 10 : 4; brilho(g, sx + ox, L.y + oy, L.tipo === 'tubo' ? 60 : 44, L.cor || '255,214,130', .5 * k); if (L.tipo === 'poste') for (let j = 0; j < 120; j += 4) R(g, sx + ox - j * .3, L.y + oy + j, j * .6, 4, `rgba(${L.cor || '255,220,150'},${(.06 * k - j * .0004 * k).toFixed(3)})`); }); }
       if (NATUREZA.has(n) && (s?.night || 0) > .3) vagalumes(g, t, 18, n + 5, 120, 214, cl((s.night - .3) * 2)); }; }
 
   window.OrigensHDb = { lab98, sede97, acesa, LAMP, INTER };

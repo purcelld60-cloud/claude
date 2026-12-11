@@ -1064,7 +1064,7 @@
     // na hora dourada a luz esquenta; com chuva tudo esfria e perde brilho; alavanca de luz ligada = bloom no talo
     try { const s = window.DayTime?.state?.() || {}, w = window.Weather?.state?.() || {}, n = s.night || 0, h = s.h ?? 12, ouro = h > 5.5 && h < 8 ? 1 - Math.abs(h - 6.7) / 1.3 : h > 16 && h < 19 ? 1 - Math.abs(h - 17.6) / 1.4 : 0, r = p.outdoor ? w.rain || 0 : 0, alav = window.Interact?.ligado?.(id, 'luzes') || window.Interact?.ligado?.(id, 'flood');
       const fx = o.fx, sb = fx.sombra || [1, 1, 1], lz = fx.luz || [1, 1, 1];
-      fx.bloom = (fx.bloom || 0) + n * .22 + (alav ? .18 : 0) - r * .08; fx.lampadas = Math.min(1.2, (fx.lampadas || 0) + n * .5 + (alav ? .4 : 0));
+      fx.bloom = (fx.bloom || 0) * (fx.lampadas ? .55 + .45 * n : 1) + n * .22 + (alav ? .18 : 0) - r * .08; fx.lampadas = Math.min(1.2, (fx.lampadas || 0) + n * .5 + (alav ? .4 : 0));
       fx.sombra = [sb[0] - n * .06 - r * .04, sb[1] - n * .02, sb[2] + n * .1 + r * .06]; fx.luz = [lz[0] + Math.max(0, ouro) * .1 - r * .05, lz[1] + Math.max(0, ouro) * .02, lz[2] - Math.max(0, ouro) * .1 + r * .04];
       fx.split = (fx.split || 0) + Math.max(0, ouro) * .15 + r * .1; } catch (e) {}
     return o; }

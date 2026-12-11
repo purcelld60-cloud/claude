@@ -976,7 +976,8 @@
     r(c,-27,-47,15,30,ink);r(c,-26,-46,13,28,cor);r(c,-25,-45,3,26,luz);r(c,-16,-45,3,26,som); // botijão da frente
     r(c,-26,-39,13,2,'#e2d4aa');r(c,-26,-27,13,2,'#e2d4aa');r(c,-26,-38,13,1,'#8a7a5a');r(c,-26,-26,13,1,'#8a7a5a'); // cintas
     r(c,-23,-51,6,5,ink);r(c,-22,-50,4,4,'#9aa0a8');r(c,-24,-52,8,2,'#c8ccd2');r(c,-21,-53,2,2,'#e8c24c'); // registro
-    r(c,-14,-50,7,7,ink);r(c,-13,-49,5,5,'#f2efe0');r(c,-11,-48,1,2,'#c8302a');r(c,-11,-46,2,1,'#c8302a'); // manômetro
+    r(c,-14,-50,7,7,ink);r(c,-13,-49,5,5,'#f2efe0');{const ag=o.voo||o.jato?2:Math.floor(frame*1.3)%3;r(c,-11,-47,1,1,'#c8302a');r(c,ag===0?-12:ag===1?-11:-10,-48,1,1,'#c8302a');}r(c,-13,-49,5,1,'#ffffff'); // manômetro com ponteiro tremendo (no talo quando voa)
+    {const q=(frame*.35)%1;if(!o.voo&&!o.jato&&q<.22){const k=q/.22;r(c,-21+Math.round(k*3),-55-Math.round(k*8),2,2,'rgba(235,235,230,.8)');r(c,-20+Math.round(k*5),-58-Math.round(k*11),3,2,`rgba(235,235,230,${(.6*(1-k)).toFixed(2)})`);}} // a válvula solta um fiapo de vapor de vez em quando
     r(c,-13,-35,5,2,'#a85a2a');r(c,-13,-34,5,1,'#e0904a');r(c,-12,-30,4,2,'#a85a2a'); // cano de cobre
     r(c,-30,-24,4,8,ink);r(c,-29,-23,2,6,'#a8aab0'); // aleta de lata
     r(c,-25,-18,10,4,ink);r(c,-24,-17,8,2,'#5a5c62');r(c,-23,-15,6,3,ink);r(c,-22,-15,4,2,'#2a2c30'); // bocal
@@ -1305,6 +1306,8 @@
       if(progress>.4&&progress<.7){r(c,29,-42,11,2,'#f0c786');r(c,35,-37,8,2,'#ebc07c');}
     }
     if(flight&&type==='daroca'){r(c,-22,-57,8,2,'#e5cb94');r(c,-29,-51,9,2,'#d1bd87');}
+    if(type==='daroca'&&LK?.jetpack&&!(attackOn&&attackType==='paper')){const bal=Math.round(Math.sin(frame*6)*(o.moving?1:0));c.save();c.translate(-6,-19+bal); // chave inglesa pendurada no cinto do Edilson, balançando quando anda
+      r(c,-1,0,4,12,P.ink);r(c,0,1,2,10,'#9aa4ae');r(c,0,1,1,10,'#e4ecf2');r(c,-2,10,8,5,P.ink);r(c,-1,11,2,3,'#b8c2cc');r(c,3,11,2,3,'#b8c2cc');r(c,-2,-2,6,3,P.ink);r(c,-1,-1,4,1,'#c8323a');c.restore();}
     if(attackOn&&strike>.5&&(attackType==='punch'||(type==='reeis'&&!o.transformed)||type==='caleb')){
       limb(c,[[26,-49],[35,-45],[42,-37],[43,-29]],2,'#f6d68e');limb(c,[[30,-51],[40,-44],[46,-34]],2,'#fff0b7');
     }

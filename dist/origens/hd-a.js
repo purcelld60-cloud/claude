@@ -273,7 +273,14 @@
   function galpao90(c, w) {
     tijolo(c, 0, 26, w, 186, '#b8644a', 90);
     // reboco que sobrou, manchas de umidade e de graxa
-    for (let i = 0; i < w / 120; i++) { const x = hash(i * 5) * w, ww = 40 + hash(i) * 60, hh = 30 + hash(i * 2) * 50, y = 30 + hash(i * 3) * 80; R(c, x, y, ww, hh, '#d8c8a8'); ruido(c, x, y, ww, hh, ['#c8b898', '#e8d8b8', '#b8a888'], .2, i); for (let k = 0; k < ww; k += 3) R(c, x + k, y + hh - hash(k + i) * 4, 3, 2 + hash(k) * 3, sh('#b8644a', .9)); }
+    // reboco que sobrou: borda irregular coluna por coluna, espessura (luz em cima, sombra embaixo), rachaduras,
+    // tijolo aparecendo nos buracos e mancha de umidade escorrendo
+    for (let i = 0; i < w / 120; i++) { const x0 = Math.round(hash(i * 5) * w), ww = 40 + Math.round(hash(i) * 60), hh = 30 + Math.round(hash(i * 2) * 50), y0 = 30 + Math.round(hash(i * 3) * 80), cor = '#cdbd9c';
+      let tw = hh * .25, bw = hh * .2; for (let k = 0; k < ww; k += 2) { const u = k / ww, ponta = Math.min(1, Math.min(u, 1 - u) * 8); tw = Math.max(0, Math.min(hh * .5, tw + (hash(k * 7 + i) - .5) * 7)); bw = Math.max(0, Math.min(hh * .45, bw + (hash(k * 3 + i * 5) - .5) * 7)); const top = y0 + Math.round(tw + (1 - ponta) * hh * .35), bot = y0 + hh - Math.round(bw + (1 - ponta) * hh * .3); if (bot - top < 3) continue;
+        R(c, x0 + k, top, 2, bot - top, sh(cor, .92 + hash(k + i * 11) * .14)); R(c, x0 + k, top, 2, 1, sh(cor, 1.14)); R(c, x0 + k, bot, 2, 2, 'rgba(40,20,10,.45)'); if (hash(k * 13 + i) > .93) R(c, x0 + k, top + 2 + hash(k) * (bot - top - 4), 2, 3, sh('#b8644a', .85)); }
+      ruido(c, x0 + 4, y0 + 6, ww - 8, hh - 12, ['#c2b292', '#dccaa8', '#b4a484'], .14, i);
+      for (let r2 = 0; r2 < 2; r2++) { let cx = x0 + 6 + hash(i * 9 + r2) * (ww - 12), cy = y0 + hh * .3; for (let j = 0; j < 8; j++) { R(c, cx, cy, 1, 2, '#7a6a52'); cx += Math.round((hash(j + i + r2 * 5) - .5) * 4); cy += 2; } }
+      for (let j = 0; j < 18; j += 2) R(c, x0 + ww * .6 + Math.sin(j * .5), y0 + hh * .55 + j, 3, 2, `rgba(90,70,40,${(.18 - j * .008).toFixed(3)})`); }
     for (let i = 0; i < w / 80; i++) { const x = hash(i * 9 + 1) * w; for (let j = 0; j < 30; j += 2) R(c, x + Math.sin(j * .4) * 2, 150 + j, 4 + hash(i) * 6, 2, `rgba(30,24,16,${(.04 + j * .006).toFixed(3)})`); }
     // telhado: tesouras de madeira e telha vã
     R(c, 0, 0, w, 26, '#3a2a1e'); for (let x = 0; x < w; x += 6) { R(c, x, 2, 5, 6, (x / 6) % 2 ? '#a8543a' : '#984a32'); R(c, x, 8, 5, 6, (x / 6) % 2 ? '#984a32' : '#a8543a'); R(c, x, 14, 5, 6, (x / 6) % 2 ? '#a8543a' : '#884028'); } for (let x = 0; x < w; x += 180) { R(c, x, 20, 180, 4, '#5a3a22'); linha(c, x, 24, x + 90, 2, '#5a3a22', 2); linha(c, x + 180, 24, x + 90, 2, '#5a3a22', 2); R(c, x + 89, 2, 2, 22, '#5a3a22'); }
