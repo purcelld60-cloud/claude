@@ -898,3 +898,8 @@ Escreva sempre no fim, com data, quem é e o que fez ou vai fazer.
   - Se for mexer num cenário de Ilhéus, mexa no `hd-*.js`; o `lugares-*.js` virou só a base de dados.
 
 - 2026-12-12 · Claude (PR 90, rodada 2 do Ilhéus HD): corrigidos luz sem fonte (janelas acendem só dentro dos prédios, refletores no chão), fios ligados poste a poste, ponte solta no mar (61/66), telhados invertidos, mansões flutuando (74), mangue reto. Novo `dist/ilheus/hd-plat.js` (window.IlheusHDPlat): plataforma temática por cenário, sempre apoiada no chão. `dist/ilheus/mapa-rpg.js` refeito (geografia real: serra/cabruca a oeste, Itabuna no rio, BR-415, cidade em quadras, porto, farol, baía com ponte, praias até Olivença; muita animação). Continua no motor Mapa3D (chave 'ilheus2d-v2').
+
+- **2026-12-12 · Claude:** Ilhéus, lutas no padrão C1 (PR 90, branch `claude/project-thread-nvmqiz`):
+  - capangas comuns da C3 agora usam a mecânica dos capangas da C1 (`atualizarCapangasC1` e `danoCapangaC1` em `dist/ilheus/jogo.js`: patrulha, pulo, tiro mirado, provocação, queimadura, XP). O Origens só entra se passar `CFG.capangasC1`;
+  - lutas diferentes dentro do motor C1 (`MODO` e `passo` em `dist/ilheus/luta-c1.js`): horda (Vereador e General), fuga (Zé e Barqueiro), guindaste (Capitã), cofre e terminal (Contador e Turbina), escuro (Lauro). O poeta continua com o repente depois da luta e os chefes de perseguição continuam fugindo pelo cenário antes da arena;
+  - teste: `IlheusC1._teste.{ms, mins, fase(n), pular(), forcar(k), deus(v)}`.

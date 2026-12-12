@@ -146,7 +146,44 @@
     salvarProgressao(); return r; }
   addEventListener('progression-change', (e) => { if (aberto && e.detail?.reason === 'spend') { vidaMaxima(); salvarProgressao(); } });
   /* ----- dano ----- */
-  function danoInimigo(e, n) { if (e.morto) return; n = Math.round(n * BON().damageMultiplier); if (e.st.ia === 'escudo' && e.est !== 'prepara' && e.stun <= 0 && Math.sign(P.x - e.x) === e.dir && n < 40) { e.hit = .12; vfx.push({ tipo: 'bloqueio', x: e.x + e.dir * 16, y: e.y - 40, t: 0, vida: .25 }); return; }
+  /* CAPANGAS NO PADRÃO DA C1 (pedido do Davi, 2026-12-12: "chefes e capangas no padrão C1"): o mesmo damageMinion e o
+     mesmo updateMinions do game.js, copiados: patrulha de ida e volta, pulinho, atirador que carrega a mira e solta o tiro,
+     o rato que corre atrás, dano por encostar, o dash que atravessa e machuca, provocação, número de dano, fogo e choque. */
+  const C1CAP = () => ILH || CFG.capangasC1;
+  const PROVOC = { capanga: ['O CORONEL MANDOU!', 'VOLTA PRA ROÇA!'], capanga2: ['AQUI É TERRA DO CORONEL!'], ambulante: ['OLHA O COCO!', 'É DEZ REAL!'], operario: ['HORA EXTRA!', 'A FIRMA PAGA!'], macaco: ['UH UH AH AH!'], trombadinha: ['PERDEU, PLAYBOY!'], motoqueiro: ['SOBE NA GARUPA!', 'É CORRIDA!'], soldado: ['ALVO À VISTA!'], seguranca: ['ÁREA RESTRITA!'], mafioso: ['A FIRMA NÃO PERDOA!'], pistoleiro: ['TÁ NA MIRA!'], mergulhador: ['VEM PRO FUNDO!'], laboratorista: ['COBAIA NOVA!'], drone: ['ALVO DETECTADO.'], robo: ['PROTOCOLO: ELIMINAR.'], cao: ['AU! AU!'], clone: ['HI HI HI!'], gaivota: ['QUÁ!'], caranguejo: ['TEC TEC!'], vassoura: ['SSSS...'] };
+  const perfilC1 = (e) => { const ia = e.st.ia; return ia === 'tiro' || ia === 'rajada' || ia === 'laser' ? 'thug' : ia === 'voa' || ia === 'bomba' ? 'doodle' : ia === 'rapido' || ia === 'investe' ? 'rat' : ia === 'salta' || ia === 'carang' ? 'pula' : 'anda'; };
+  const tierDe = (e) => clamp(Math.round((e.st.hp || 100) / 60), 1, 4);
+  function danoCapangaC1(e, n, el) { if (e.morto || e.hit > 0) return; n = Math.round(n * BON().damageMultiplier); e.hp -= n; e.hit = .14; const cor = el === 'electric' ? '#a9e7f4' : el === 'fire' ? '#f4ad60' : '#e9c27a';
+    safe(() => window.SceneLife?.impact?.(e.x, (e.y || FLOOR) - 22, cor, n, -P.facing)); safe(() => window.CampaignVfx?.emit?.('hit', { x: e.x, y: (e.y || FLOOR) - 22, dir: P.facing, element: el, damage: n, kind: e.k }));
+    if (el === 'fire') e.burn = 2.5; fxC1(e.x, (e.y || FLOOR) - 20, el === 'electric' ? '#a9e7f4' : el === 'fire' ? '#f4ad60' : '#d2afd9', 7, 75); xpTxt.push({ x: e.x, y: (e.y || FLOOR) - 55, s: '-' + Math.round(n), t: 0, cor: '#ffffff' });
+    if (el === 'electric' && fase) for (const a of alvosVivos()) if (a !== e && Math.abs(a.x - e.x) < 150) { a.hp -= Math.max(3, n * .35); fxC1(a.x, (a.y || FLOOR) - 20, '#b9edf7', 6, 60); if (a.hp <= 0) { a.hit = 0; danoCapangaC1(a, 1); } }
+    if (e.hp <= 0) { e.hp = 0; e.morto = .001; P.papers = Math.min(30, P.papers + 4); P.gas = Math.min(BON().maxGas, P.gas + 8); fxC1(e.x, (e.y || FLOOR) - 20, '#ecd2f0', 15, 120); sfx('plim'); ganharXP(25 + tierDe(e) * 10, null, e.x, (e.y || FLOOR) - 70); } }
+  function atualizarCapangasC1(dt, f) {
+    for (const e of f.inimigos.concat(f.minions)) {
+      if (e.morto) { e.morto += dt; continue; }
+      e.hit = Math.max(0, e.hit - dt); e.golpe = Math.max(0, (e.golpe || 0) - dt); e.x += (e.vx || 0) * dt; e.vx = (e.vx || 0) * Math.pow(.02, dt);
+      if (e.burn > 0) { e.burn -= dt; e.burnTick = (e.burnTick || 0) + dt; if (e.burnTick > .6) { e.burnTick = 0; e.hit = 0; danoCapangaC1(e, 4); if (e.morto) continue; } }
+      if (e.stun > 0) { e.stun -= dt; continue; }
+      if (Math.abs(e.x - P.x) > 650) continue;
+      const pf = e.pf || (e.pf = perfilC1(e)), tier = e.tier || (e.tier = tierDe(e));
+      e.taunt = (e.taunt ?? 1.2 + Math.random() * 2) - dt; if (e.taunt <= 0 && Math.abs(e.x - P.x) < 410) { e.taunt = 5 + tier * .3; const fl = PROVOC[e.k] || ['DA ROÇA PEGOU AR!']; xpTxt.push({ x: e.x, y: (e.y || FLOOR) - (e.st.alto || 60) - 12, s: pick(fl), t: 0, cor: pf === 'thug' ? '#edce9a' : '#e1b6ee', s1: 1 }); }
+      e.tt -= dt; const alcance = e.range || (e.range = e.st.coleira ? 120 : 160);
+      if (pf !== 'thug' && pf !== 'doodle') e.est = 'caca';
+      if (pf === 'rat') { e.dir = Math.sign(P.x - e.x) || e.dir; e.x += e.dir * Math.min(e.st.vel * .55, 170) * dt; e.y = FLOOR; }
+      else if (pf === 'thug' || pf === 'doodle') { e.dir = P.x < e.x ? -1 : 1; e.carrega = e.tt < .4; e.est = e.carrega ? 'prepara' : 'caca';
+        if (pf === 'doodle') { e.y += ((FLOOR - 150 + Math.sin(t * 2 + e.homeX) * 14) - e.y) * Math.min(1, dt * 2); e.x += Math.sin(t * .8 + e.homeX) * 30 * dt; }
+        if (e.tt <= 0) { e.carrega = false; e.golpe = .25; e.tt = pf === 'thug' ? Math.max(1.25, 2.8 - tier * .3) : 2.3; const n = pf === 'thug' ? (e.st.ia === 'rajada' ? 2 : e.k === 'seguranca' ? 3 : 1) : 1, x0 = e.x + e.dir * 14, y0 = (e.y || FLOOR) - (e.st.alto || 60) * .55, a = Math.atan2(P.y - 30 - y0, P.x - x0), v = 185 + tier * 16;
+          for (let i = 0; i < n; i++) { const sp = (i - (n - 1) / 2) * .15; f.projs.push({ tipo: e.st.proj || (pf === 'doodle' ? 'bomba' : 'bala'), x: x0, y: y0, vx: Math.cos(a + sp) * v, vy: Math.sin(a + sp) * v, g: 0, dano: e.st.dano, vida: 4 }); } sfx('whoosh'); } }
+      else { e.x += e.dir * (pf === 'pula' ? 75 : 58) * (e.st.vel > 150 ? 1.3 : 1) * dt; if (Math.abs(e.x - e.homeX) > alcance) { e.x = e.homeX + Math.sign(e.x - e.homeX) * alcance; e.dir *= -1; }
+        if (pf === 'pula' && e.tt <= 0 && (e.y || FLOOR) >= FLOOR) { e.vy = -240; e.tt = 1.5; } }
+      if (pf !== 'doodle') { e.vy = (e.vy || 0) + 760 * dt; e.y = Math.min(FLOOR, (e.y || FLOOR) + e.vy * dt); if (e.y >= FLOOR) e.vy = 0; }
+      const larg = (e.st.larg || 24) * .6 + 12, alto = e.st.alto || 60;
+      if (Math.abs(e.x - P.x) < larg && P.y > (e.y || FLOOR) - alto - 10 && P.y - 60 < (e.y || FLOOR)) { if (P.dash > 0) { if (!P.jaBateu?.has?.(e)) { P.jaBateu?.add?.(e); danoCapangaC1(e, 30); } } else ferir(e.st.dano, e.x); }
+      if (f.arena) e.x = clamp(e.x, f.A[0] + 20, f.A[1] - 20);
+    }
+    f.inimigos = f.inimigos.filter((e) => !e.morto || e.morto < .6); f.minions = f.minions.filter((e) => !e.morto || e.morto < .6);
+  }
+  function danoInimigo(e, n, el) { if (C1CAP()) return danoCapangaC1(e, n, el); if (e.morto) return; n = Math.round(n * BON().damageMultiplier); if (e.st.ia === 'escudo' && e.est !== 'prepara' && e.stun <= 0 && Math.sign(P.x - e.x) === e.dir && n < 40) { e.hit = .12; vfx.push({ tipo: 'bloqueio', x: e.x + e.dir * 16, y: e.y - 40, t: 0, vida: .25 }); return; }
     e.hp -= n; e.hit = .32; e.vx += (e.x < P.x ? -1 : 1) * 60; if (e.hp <= 0) { e.morto = .001; P.papers = Math.min(30, P.papers + 4); P.gas = Math.min(BON().maxGas, P.gas + 8); sfx('plim'); ganharXP(10 + Math.round((e.max || 60) / 12), null, e.x, (e.y || FLOOR) - 70); if (Math.random() < .2 && fase) fase.curas.push({ x: e.x, pego: false, solta: true }); } }
   function danoChefe(n, tipo) { const f = fase; if (!f?.K || f.vencido) return; const B = f.B; if (!f.arena && !B.fugindo) return; if (B.oculto) return;
     if (B.escudo) { vfx.push({ tipo: 'bloqueio', x: B.x, y: B.y - B.alto / 2, t: 0, vida: .3 }); if (Math.random() < .3) aviso(f.slug === 'contador' ? 'O COFRE PROTEGE ELE! ABRA O COFRE!' : f.slug === 'turbina' || f.K.terminal ? 'ESCUDO DE DRONE! HACKEIE O TERMINAL!' : 'ELE TÁ PROTEGIDO! DERRUBE OS CAPANGAS!'); return; }
@@ -158,7 +195,7 @@
   const limparAtaques = (f) => { f.marcas.length = 0; f.linhas.length = 0; f.quedas.length = 0; f.ondas.length = 0; };
 
   /* ----- IA dos inimigos comuns ----- */
-  function atualizarInimigos(dt, f) {
+  function atualizarInimigos(dt, f) { if (C1CAP()) return atualizarCapangasC1(dt, f);
     const todos = f.inimigos.concat(f.minions), w = DIF().windup || 1;
     for (const e of todos) {
       if (e.morto) { e.morto += dt; continue; }
@@ -1080,7 +1117,7 @@
     else px(c, '?', 38, y + 16, '#7a6a5a', { s: 3 }); }
   function desenharHud() {
     if (topo) hudPoderC1(); else hudProprio();
-    for (const x of xpTxt) { x.t += 1 / 60; c.globalAlpha = clamp(1.4 - x.t, 0, 1); px(c, x.s, x.x - cam, x.y - x.t * 40, '#7af0ff', { s: 2, sombra: '#0a1a2a' }); c.globalAlpha = 1; } for (let i = xpTxt.length - 1; i >= 0; i--) if (xpTxt[i].t > 1.4) xpTxt.splice(i, 1);
+    for (const x of xpTxt) { x.t += 1 / 60; c.globalAlpha = clamp(1.4 - x.t, 0, 1); px(c, x.s, x.x - cam, x.y - x.t * 40, x.cor || '#7af0ff', { s: x.s1 || 2, sombra: '#0a1a2a' }); c.globalAlpha = 1; } for (let i = xpTxt.length - 1; i >= 0; i--) if (xpTxt[i].t > 1.4) xpTxt.splice(i, 1);
     const f = fase; const comBarraC1 = bossC1(f); if (!comBarraC1 && f?.K && (f.arena || f.B.fugindo) && !f.vencido) { const B = f.B, w = 520, x = (W - w) / 2, y = H - 54; R(x - 4, y - 18, w + 8, 40, '#1c1408dd'); px(c, f.K.nome, x, y - 13, '#ffe9b0', { s: 2, align: 'left' }); px(c, B.fugindo ? 'FUGINDO! ALCANCE ELE!' : f.K.titulo, x + w, y - 12, B.fugindo ? '#ff8a5a' : '#c8a878', { s: 1, align: 'right' });
       R(x, y, w, 12, '#1a0e0a'); R(x + 1, y + 1, (w - 2) * clamp(B.hp / B.max, 0, 1), 10, f.K.cor); R(x + 1, y + 1, (w - 2) * clamp(B.hp / B.max, 0, 1), 3, 'rgba(255,255,255,.35)'); if (B.escudo) R(x + 1, y + 1, w - 2, 10, 'rgba(120,220,255,.35)');
       for (let i = 0; i < f.barras.length; i++) R(x + i * 14, y + 15, 10, 4, i < f.barras.length - B.barra ? '#ffd24a' : '#3a2a1a');

@@ -261,7 +261,7 @@
     const K = LORE()[o.slug] || {};
     skin = { kit: k.kit, vida: k.vida || 1, dano: k.dano || 1, corpo: k.corpo || 1, efeito: 'ilheus', cor: K.cor || '#e8c24c', slug: o.slug,
       nome: o.nome || K.nome || o.slug, lugar: o.lugar || ARENAS[k.arena]?.placa?.[0] || K.titulo || 'Ilhéus', rotulo: 'ILHÉUS', nomeY: Math.round((K.alto || 88) * (K.escala || 1.3) * (k.corpo || 1) + 44), kinds, golpe, aviso: (kd) => k.golpes[kd]?.nome || AVISO_C1[kd] || null };
-    aoFim = fimCb; chefe = null;
+    aoFim = fimCb; chefe = null; MS = null;
     try { dispatchEvent(new CustomEvent('controls-capture', { detail: { active: false } })); } catch (e) {}
     let ok = false; entrando = true;
     try { ok = !!window.Game.startSandboxBoss(k.kit); } catch (e) { ok = false; console.warn('[ilheus-c1]', e); } finally { entrando = false; }
@@ -288,7 +288,9 @@
   // o vilão: o mesmo desenho dele no capítulo 3 (gente.js), no tamanho da luta
   function desenharChefe(ctx, x, y, o = {}) {
     const K = LORE()[skin?.slug] || {}; if (!K.arte) return; const esc = (K.escala || 1.3) * (skin?.corpo || 1) * (o.scale || 1);
-    try { window.Art.drawCharacter(ctx, K.arte, x, y, { ...o, scale: esc, bossPhase: o.bossPhase }); } catch (e) {}
+    const sobe = MS && MS.modo === 'guindaste' && MS.estado === 'sobe' && MS.e?.hp > 0, dy = sobe ? -230 : 0;
+    if (sobe) { const c0 = c; c = ctx; R(x - 2, 0, 4, y - 230 - (K.alto || 88) * esc, '#2a2a2a'); R(x - 10, y - 236, 20, 8, '#e8b020'); R(x - 40, y - 230, 80, 10, '#c84a2a'); R(x - 40, y - 230, 80, 2, '#e86a4a'); for (let k = 0; k < 8; k++) R(x - 36 + k * 10, y - 228, 2, 7, '#8a2a1a'); c = c0; }
+    try { window.Art.drawCharacter(ctx, K.arte, x, y + dy, { ...o, scale: esc, bossPhase: o.bossPhase }); } catch (e) {}
   }
 
   /* ---------- mapas de pixel dos tiros ('#' contorno, 1 sombra, 2 cor, 3 luz, 4 detalhe) ---------- */
@@ -686,16 +688,76 @@
   }
   const ruinaO = (M) => ({ camera: CAM, home: HOME, fz: FZ, t: T, cor: M.cor || '#ffd24a', slug: skin.slug, meia: M.meia || 430, lite: !!window.Graphics?.isLite?.() });
   function frente(ctx, camera, time, arena) {
-    if (!skin) return; c = ctx; const ar = ARENAS[CH[skin.slug]?.arena];
+    if (!skin) return; try { const e0 = MS?.e, K0 = LORE()[skin.slug] || {}; if (e0) extrasChefe(ctx, e0.x - camera, e0.y, (K0.alto || 88) * (K0.escala || 1.3) * (skin.corpo || 1)); escuroFrente(ctx, camera); } catch (e) {} c = ctx; const ar = ARENAS[CH[skin.slug]?.arena];
     CAM = camera; T = time; HOME = arena?.homeX ?? (camera + W / 2); FZ = chefe?.phase || 1;
     const M = window.MotorArena; if (M && M.slug === skin.slug && M.cena != null) { c.save(); try { c.translate(0, 0); window.ArenaRuina?.frente(c, ruinaO(M)); } catch (e) {} c.restore(); return; }
     if (!ar?.frente) return;
     c.save(); c.imageSmoothingEnabled = false; try { ar.frente(); } catch (e) {} c.restore();
   }
 
+  /* ======================================================================
+     LUTAS DIFERENTES (pedido do Davi, 2026-12-12: "quero também lutas diferentes por meio de minigames, fugas e etc").
+     Tudo dentro do motor da C1 (mesmos poderes, mesma barra, mesma interface); o que muda é a regra da luta:
+       · horda (Vereador, General): a guarda do chefe só cai quando a leva de capangas morre; aí ele fica tonto e apanha.
+       · fuga (Zé do Moto-Táxi, Barqueiro): ele foge quando você chega perto; só apanha quando tropeça no próprio rastro.
+       · guindaste (Capitã): ela sobe no guindaste e despeja contêiner no seu pé; quando desce, fica tonta.
+       · cofre (Contador) e terminal (Turbina): o chefe está protegido; bata no cofre / no terminal para abrir a guarda.
+       · escuro (Lauro): o iate apaga as luzes; só a sua lanterna e os relâmpagos mostram onde ele está.
+     ====================================================================== */
+  const MODO = { vereador: 'horda', general: 'horda', ze: 'fuga', barqueiro: 'fuga', capita: 'guindaste', contador: 'cofre', turbina: 'cofre', lauro: 'escuro' };
+  const HORDA = { vereador: [['c3i_seguranca', 'anda'], ['c3i_capanga', 'anda'], ['c3i_mafioso', 'thug', 'pistol']], general: [['c3i_soldado', 'thug', 'carbine'], ['c3i_soldado', 'anda'], ['c3i_capanga2', 'rat']] };
+  let MS = null, ULT = null;
+  const tela = (A, s, cor) => A.floating?.(A.player.x, A.player.y - 130, s, cor || '#ffe070');
+  function trava(e, s = .25) { e.damageLock = Math.max(e.damageLock || 0, s); }
+  function tonto(e, A, seg, msg) { e.state = 'recover'; e.stateTimer = seg; e.damageLock = 0; A.tremor?.(6); A.fx?.(e.x, e.y - 60, '#fff6a0', 18, 140); if (msg) tela(A, msg, '#a8ff8a'); }
+  let ULT_A = null;
+  function passo(dt, A, e) { ULT_A = A;
+    if (!skin || !e || e.hp <= 0) return; const modo = MODO[skin.slug]; ULT = A; if (!modo) return;
+    if (!MS || MS.e !== e) MS = { e, modo, t: 0, leva: 0, escudo: modo === 'horda' || modo === 'cofre', estado: 'chao', tt: modo === 'guindaste' ? 9 : 0, prox: 6, objs: [], flash: 0 };
+    const M = MS, b = A.arena?.bounds || [e.x - 430, e.x + 430], P = A.player; M.t += dt; M.flash = Math.max(0, M.flash - dt);
+    if (modo === 'horda') {
+      const vivos = A.minions().filter((m) => m.summoned && !m.dead && m.horda).length;
+      if (M.escudo) { trava(e); if (!vivos) { if (M.leva > 0) { M.escudo = false; M.aberto = 9; tonto(e, A, 3.2, 'A GUARDA CAIU! BATE AGORA!'); } else M.chama = (M.chama ?? 1.2) - dt; }
+        if (!vivos && M.escudo && M.chama <= 0) { M.chama = null; M.leva++; const L = HORDA[skin.slug] || HORDA.vereador, n = 2 + Math.min(3, M.leva + (e.phase || 1) - 1);
+          for (let i = 0; i < n; i++) { const [arte, tipo, arma] = L[i % L.length], x = i % 2 ? b[1] - 40 - i * 18 : b[0] + 40 + i * 18, hp = 46 + (e.phase || 1) * 10;
+            const m = A.capanga?.({ x, type: tipo === 'thug' ? 'thug' : tipo === 'rat' ? 'rat' : 'doodle', kind: tipo === 'anda' ? 0 : 1, arteC2: arte, weapon: arma, tier: Math.min(4, 1 + (e.phase || 1)), hp, max: hp, damage: 8 + (e.phase || 1) * 2, speed: tipo === 'rat' ? 120 : 70, range: 160, life: 999, dir: i % 2 ? -1 : 1, provocation: skin.slug === 'general' ? 'SIM, SENHOR GENERAL!' : 'VOTE NO HOMEM!' }); if (m) m.horda = 1; }
+          tela(A, 'LEVA ' + M.leva + '! DERRUBE TODOS PRA ABRIR A GUARDA', '#ffb070'); A.beep?.(160, .2, 'sawtooth', .03); } }
+      else { M.aberto -= dt; if (M.aberto <= 0) { M.escudo = true; M.chama = .6; tela(A, 'A GUARDA FECHOU! VEM MAIS GENTE', '#ff8a6a'); } } }
+    else if (modo === 'cofre') {
+      const alvo = A.minions().find((m) => m.cofre && !m.dead);
+      if (M.escudo) { trava(e); if (!alvo) { if (M.criou) { M.escudo = false; M.criou = false; M.aberto = 10; tonto(e, A, 3, skin.slug === 'contador' ? 'O COFRE ABRIU! O DINHEIRO SUMIU! BATE NELE!' : 'TERMINAL HACKEADO! O ESCUDO CAIU!'); } else { const x = e.x < (b[0] + b[1]) / 2 ? b[1] - 70 : b[0] + 70, hp = 70 + (e.phase || 1) * 15;
+          const m = A.capanga?.({ x, type: 'doodle', kind: 0, hp, max: hp, damage: 3, speed: 0, range: 0, life: 999, dir: 1, provocation: skin.slug === 'contador' ? 'CLIQUE... CLIQUE...' : 'ACESSO NEGADO', arteC2: 'c3_cofre', arteC2fn: (ctx, mm, t) => desenharCofre(ctx, mm, t, skin.slug) }); if (m) { m.cofre = 1; M.criou = true; tela(A, skin.slug === 'contador' ? 'ELE TÁ PROTEGIDO! ARROMBE O COFRE!' : 'ESCUDO DE DRONE! QUEBRE O TERMINAL!', '#ffe070'); } } } }
+      else { M.aberto -= dt; if (M.aberto <= 0) { M.escudo = true; tela(A, 'A GUARDA FECHOU DE NOVO!', '#ff8a6a'); } } }
+    else if (modo === 'fuga') {
+      M.prox -= dt; const perto = Math.abs(P.x - e.x) < 190;
+      if (e.state !== 'recover') { trava(e, .1); if (perto) { const d = P.x < e.x ? 1 : -1, alvoX = d > 0 ? b[1] - 50 : b[0] + 50; e.x += clamp(alvoX - e.x, -1, 1) * 420 * dt; if (Math.abs(alvoX - e.x) < 6) { e.x = d > 0 ? b[0] + 60 : b[1] - 60; A.fx?.(e.x, e.y - 40, '#ffffff', 14, 120); } if (Math.random() < dt * 4) A.fx?.(e.x - d * 20, e.y - 6, '#d8c8a8', 4, 60); }
+        if (M.prox <= 0) { M.prox = 7 - Math.min(2, (e.phase || 1)); tonto(e, A, 2.6, skin.slug === 'ze' ? 'O PNEU FUROU! ALCANCE ELE!' : 'O BARCO ENCALHOU! ALCANCE ELE!'); } } }
+    else if (modo === 'guindaste') {
+      M.tt -= dt;
+      if (M.estado === 'chao' && M.tt <= 0 && e.state !== 'recover') { M.estado = 'sobe'; M.tt = 7 + (e.phase || 1); M.drop = .6; tela(A, 'ELA SUBIU NO GUINDASTE! CUIDADO COM OS CONTÊINERES', '#ffb070'); }
+      if (M.estado === 'sobe') { trava(e); e.state = 'firing'; e.stateTimer = .3; M.drop -= dt;
+        if (M.drop <= 0) { M.drop = Math.max(.55, 1.1 - (e.phase || 1) * .15); const x = clamp(P.x + (Math.random() - .5) * 60, b[0] + 30, b[1] - 30); A.mina?.(x, 'c3areia', .8, 54); A.tiro?.({ type: 'enemyBullet', dono: DONO, variante: 'saco', x, y: -40, vx: 0, vy: 520, delay: .35, damage: 16, life: 2 }); }
+        if (M.tt <= 0) { M.estado = 'chao'; M.tt = 11; tonto(e, A, 3, 'ELA DESCEU TONTA! BATE AGORA!'); A.tremor?.(10); } } }
+    else if (modo === 'escuro') { M.prox -= dt; if (M.prox <= 0) { M.prox = 4 + Math.random() * 4; M.flash = .18; A.beep?.(70, .3, 'sawtooth', .04); } M.px = P.x; M.py = P.y; M.ex = e.x; M.ey = e.y; }
+  }
+  function desenharCofre(ctx, m, t, slug) { const c0 = c; c = ctx; const x = Math.round(m.x), y = Math.round(m.y), pisca = m.hit > 0;
+    if (slug === 'contador') { R(x - 26, y - 56, 52, 56, INK); R(x - 24, y - 54, 48, 52, pisca ? '#ffffff' : '#5a5e66'); R(x - 24, y - 54, 48, 4, '#8a8e96'); R(x - 20, y - 48, 40, 40, '#4a4e56'); R(x - 6, y - 36, 12, 12, '#c8a040'); R(x - 2, y - 32, 4, 4, INK); for (let k = 0; k < 4; k++) R(x + 12, y - 44 + k * 8, 4, 4, '#2a2e36'); txt('$', x, y - 66 + Math.round(Math.sin(t * 4) * 2), '#e8c24c', { s: 2 }); }
+    else { R(x - 20, y - 70, 40, 70, INK); R(x - 18, y - 68, 36, 66, pisca ? '#ffffff' : '#2a3a4a'); R(x - 14, y - 62, 28, 22, '#0a1a10'); for (let k = 0; k < 4; k++) R(x - 12, y - 58 + k * 5, 6 + ((Math.floor(t * 6) + k) % 4) * 5, 2, '#3aff6a'); R(x - 12, y - 32, 24, 6, Math.floor(t * 3) % 2 ? '#ff3a2a' : '#5a1a1a'); R(x - 2, y - 84, 4, 14, '#8a8e96'); R(x - 6, y - 88, 12, 4, Math.floor(t * 4) % 2 ? '#ff3a2a' : '#8a2a2a'); }
+    R(x - 16, y - 92 - 6, 32, 4, '#1a1010'); R(x - 15, y - 97, 30 * clamp(m.hp / (m.max || 1), 0, 1), 2, '#e8c24c'); c = c0; }
+  // escudo em volta do chefe (horda e cofre) e o guindaste com a Capitã lá em cima
+  function extrasChefe(ctx, x, y, alto) { const M = MS; if (!M || !skin || M.e?.hp <= 0) return; const c0 = c; c = ctx; const T2 = performance.now() / 1000;
+    if (M.escudo) { const r = Math.round(alto * .62), cy = y - alto * .5, rx = r * .78; for (let j = -r; j <= r; j += 4) { const w = Math.round(rx * Math.sqrt(Math.max(0, 1 - (j / r) ** 2))); R(x - w, cy + j, w * 2, 4, 'rgba(120,200,255,.10)'); R(x - w - 2, cy + j, 4, 4, 'rgba(170,230,255,.7)'); R(x + w - 2, cy + j, 4, 4, 'rgba(170,230,255,.7)'); }
+      for (let a = 0; a < 6; a++) { const an = a / 6 * TAU + T2 * 1.6; R(Math.round(x + Math.cos(an) * rx) - 3, Math.round(cy + Math.sin(an) * r) - 3, 6, 6, '#ffffff'); } txt(M.modo === 'cofre' ? (skin.slug === 'contador' ? 'PROTEGIDO PELO COFRE' : 'ESCUDO DE DRONE') : 'GUARDA FECHADA', x, Math.round(y + 26), '#bfe8ff'); }
+    c = c0; }
+  function escuroFrente(ctx, camera) { const M = MS; if (!M || M.modo !== 'escuro' || !skin || M.e?.hp <= 0 || M.flash > 0) return; const lite = !!window.Graphics?.isLite?.();
+    let cv = escuroFrente.cv; if (!cv) { cv = escuroFrente.cv = document.createElement('canvas'); cv.width = W / 4; cv.height = H / 4; } const g = cv.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, cv.width, cv.height); g.fillStyle = 'rgba(4,4,12,.93)'; g.fillRect(0, 0, cv.width, cv.height);
+    g.globalCompositeOperation = 'destination-out'; const furo = (x, y, r, a) => { for (let k = 3; k >= 0; k--) { g.globalAlpha = a * (k === 0 ? 1 : .35); const rr = r * (1 + k * .18); for (let j = -rr; j <= rr; j++) { const w = Math.round(Math.sqrt(Math.max(0, rr * rr - j * j))); g.fillRect(Math.round(x - w), Math.round(y + j), w * 2, 1); } } g.globalAlpha = 1; };
+    furo((M.px - camera) / 4, (M.py - 40) / 4, 30, 1); furo((M.ex - camera) / 4, (M.ey - 70) / 4, 5 + Math.sin(performance.now() / 300) * 1.5, .8); furo(W / 8, (FLOOR + 30) / 4, 4, .3);
+    ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(cv, 0, 0, W, H); ctx.restore();
+    if (!lite) { ctx.save(); ctx.fillStyle = '#ff3a2a'; const ex = Math.round(M.ex - camera), ey = Math.round(M.ey - 96); ctx.fillRect(ex - 8, ey, 4, 3); ctx.fillRect(ex + 4, ey, 4, 3); ctx.restore(); } }
   function fumaca(particles, p) { if (!particles || !p || Math.random() > .35 || particles.length > 140) return; particles.push({ x: p.x, y: p.y + 3, vx: (Math.random() - .5) * 50, vy: (Math.random() - .5) * 50, life: .4, max: .4, color: '#bed970', size: 3 }); }
   const modulo = Object.freeze({ get skin() { return skin; }, tem: (slug) => !!CH[slug], iniciar, kinds, golpe, aviso: (k) => skin?.aviso?.(k) || null,
-    desenharChefe, desenharFundo, frente, tiro: () => false, fumaca, CH, ARENAS, _teste: { get nIni() { return nIni; }, forcar: (k) => { forcado = k || null; }, deus: (v) => { deus = !!v; }, get chefe() { return chefe; }, golpes: L } });
+    desenharChefe, desenharFundo, frente, passo, tiro: () => false, fumaca, CH, MODO, ARENAS, _teste: { get ms() { return MS && { modo: MS.modo, escudo: MS.escudo, leva: MS.leva, estado: MS.estado, t: MS.t }; }, get nIni() { return nIni; }, get mins() { return ULT_A ? ULT_A.minions().filter((m) => !m.dead).map((m) => ({ x: Math.round(m.x), y: Math.round(m.y), hp: m.hp, cofre: !!m.cofre, horda: !!m.horda, arte: m.arteC2 })) : []; }, get bounds() { return ULT_A?.arena?.bounds; }, fase: (n) => ULT_A?.__fase?.(n), pular: () => { if (MS) { MS.tt = 0; MS.prox = 0; } }, forcar: (k) => { forcado = k || null; }, deus: (v) => { deus = !!v; }, get chefe() { return chefe; }, golpes: L } });
   window.IlheusC1 = modulo;
   window.LutasC1 = (window.LutasC1 || []).concat(modulo);
 })();
