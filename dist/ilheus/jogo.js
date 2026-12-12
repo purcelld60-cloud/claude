@@ -949,7 +949,7 @@
     safe(desenharExtras);
     // vida da C1 no chão (scene-life.js): anel do pouso e rastro do dash atrás do herói; a grama e a poeira vão na frente
     const vidaC1 = CFG.vidaC1 && !f?.arena ? { scene: cenaId, player: { x: P.x, y: P.y, vx: P.vx, vy: P.vy, ground: P.ground, facing: P.facing, anim: P.anim, attack: P.attack || 0, attackType: P.attackType }, camera: cam, time: t, arena: false, dashing: P.dash > 0 } : null;
-    if (vidaC1) { safe(() => window.OrigensHDKit?.registrarVida?.()); const dtv = Math.min(.05, Math.max(0, t - (desenharMundo.tv ?? t))); desenharMundo.tv = t; safe(() => window.SceneLife?.update?.(dtv, vidaC1)); safe(() => window.HdMaps?.touch?.(cenaId, P.x, P.y, P.vx, P.vy)); safe(() => window.SceneLife?.drawBack?.(c, vidaC1)); }
+    if (vidaC1) { safe(() => window.OrigensHDKit?.registrarVida?.()); safe(() => window.IlheusHDVida?.registrarVida?.()); const dtv = Math.min(.05, Math.max(0, t - (desenharMundo.tv ?? t))); desenharMundo.tv = t; safe(() => window.SceneLife?.update?.(dtv, vidaC1)); safe(() => window.HdMaps?.touch?.(cenaId, P.x, P.y, P.vx, P.vy)); safe(() => window.SceneLife?.drawBack?.(c, vidaC1)); }
     if (cenaId === 63) for (const it of CASA()) if (!S.flags['pegou_' + it.id] && it.id !== 'nota') brilho(it.x, FLOOR - 50, '#ffe24a');
     if (f?.arena) for (const tm of f.terminais) { R(tm.x - 22, FLOOR - 70, 44, 70, '#2a2e34'); R(tm.x - 18, FLOOR - 66, 36, 26, f.B.escudo ? (Math.sin(t * 6) > 0 ? '#5ae85a' : '#1a5a2a') : '#3a3a3a'); R(tm.x - 18, FLOOR - 34, 36, 4, '#5a5a62'); if (tm.tipo === 'cofre') { X.disco(c, tm.x, FLOOR - 18, 8, '#6a6a72', 2); R(tm.x - 1, FLOOR - 26, 2, 6, '#c8c8d0'); } }
     // curas
@@ -1194,7 +1194,7 @@
      brilha), marca de queimado quando o jato passa rente ao chão, anel de poeira no pouso pesado e vento nas costas na corrida. */
   const pegadas = []; let passoX = 0, pisou = 1, vyAntes = 0, cenaPegadas = null;
   function rastros(dt) { if (cenaPegadas !== cenaId) { cenaPegadas = cenaId; pegadas.length = 0; }
-    const chuva = safe(() => window.Weather?.state?.().rain || 0, 0), fora = !!safe(() => window.OrigensHD?.[cenaId]?.fora, false);
+    const chuva = safe(() => window.Weather?.state?.().rain || 0, 0), fora = !!safe(() => window.OrigensHD?.[cenaId]?.fora || window.IlheusHD?.[cenaId]?.fora, false);
     if (P.ground && Math.abs(P.vx) > 40) { passoX += Math.abs(P.vx) * dt; if (passoX > 22) { passoX = 0; pisou = -pisou; pegadas.push({ x: P.x + pisou * 4, t, d: P.facing, mol: chuva > .2 || P.lento > 0, f: fora }); if (pegadas.length > 60) pegadas.shift(); } }
     if (P.ground && vyAntes > 520) { for (let k = 0; k < 10; k++) { const d = k % 2 ? 1 : -1; particulas.push({ k: 'fumo', x: P.x + d * rnd(4, 12), y: FLOOR - 3, vx: d * rnd(90, 200), vy: rnd(-50, -15), life: rnd(.35, .6), max: .6, size: rnd(4, 6), cresce: rnd(10, 16), color: fora ? pick(['#b8a07a', '#a08a66']) : pick(['#b8b4ac', '#9a968e']) }); } }
     vyAntes = P.ground ? 0 : P.vy;
@@ -1486,5 +1486,6 @@ html body .c3j .pausa .placa{background:none;border:0;box-shadow:none;padding:0;
   window[GLOBAL] = API; (window.DaRocaMotores = window.DaRocaMotores || []).push(API); return API;
   };
   window.IlheusMotor = criarMotor;
-  criarMotor({});
+  // Ilhéus com os cenários HD (ilheus/hd-*.js): grama e poeira da C1, clima da C1, relógio da C1 e a frente própria de cada cena
+  criarMotor({ vidaC1: true, climaC1: true, relogioC1: true, frente: (c, id, cam, t) => window.IlheusHDVida?.frente?.(c, id, cam, t) });
 })();
