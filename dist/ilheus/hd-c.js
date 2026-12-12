@@ -72,7 +72,7 @@
     cada(camL, 240, 60, 20, (sx, i) => { if (hash(i * 3) < .4) return; const bate = Math.sin(t * 5 + i) > 0; figurante(c, sx, 210, t * 2, i + 770, { roupas: ['#e86a8a', '#f2c94c', '#4aa8c8'] }); R(c, sx + 4, bate ? 196 : 200, 8, 4, pick(['#f2efe6', '#3a6ab8', '#c84a3a'], i)); R(c, sx - 14, 208, 10, 6, '#c8a878'); R(c, sx - 13, 207, 8, 2, '#f2efe6');
       linha(c, sx + 20, 182, sx + 90, 184, '#e8e2d2'); for (let k = 0; k < 6; k++) { const bal = Math.round(Math.sin(t * 2.4 + k + i) * 1.5); R(c, sx + 24 + k * 11 + bal, 183, 7, 9 + (k % 2) * 3, pick(['#c84a3a', '#f2efe6', '#3a6ab8', '#e8c040', '#8a4aa8', '#3a8a5a'], k + i)); } R(c, sx + 20, 182, 1, 32, '#6a4a2a'); R(c, sx + 90, 184, 1, 30, '#6a4a2a'); });
   }
-  HD[77] = { draw: d77, lights: (g, s, t, camL) => { const n = noiteK(s); cada(camL, 60, 20, 30, (sx, i) => { if (hash(i * 3) > .5) brilho(g, sx, 128, 10, '255,210,140', .4 * n); }, .25); },
+  HD[77] = { draw: d77, lights: () => {},
     fora: true, mato: true, agua: [146, 204], poeira: '#8a7a5a', lamp: { tipo: 'poste', passo: 300, ini: 150, y: 160 },
     interact: [['puddle', 1800, 80], ['lever', 4400, 'luzes']] };
 
@@ -80,14 +80,27 @@
      78 · MANGUEZAL (17h48, pôr do sol): mangue-vermelho com raízes em arco, canais de água refletindo o céu laranja,
      lama escura com tocas, guaiamuns azuis saindo das tocas, garças, catador de caranguejo, passarela de madeira.
      ===================================================================================== */
-  function mangue(c, x, base, h, sd) { const tr = '#5a4232'; for (let k = 0; k < 7; k++) { const dx = (k - 3) * (4 + hash(k + sd) * 3), alt = 14 + hash(k * 3 + sd) * 10; for (let j = 0; j <= 10; j++) { const u = j / 10, px2 = x + dx * u * 1.6, py = base - alt + Math.sin(u * Math.PI) * -6 + u * alt; R(c, px2, py, 2, 2, j % 4 ? tr : sh(tr, 1.3)); } }
-    for (let j = 0; j < h; j++) { R(c, x - 2, base - 14 - j, 4, 1, tr); R(c, x - 2, base - 14 - j, 1, 1, sh(tr, 1.35)); } arvoreMata(c, x, base - h + 10, h * .9, sd, { tronco: tr, copa: ['#1e4a2a', '#2e5e2e', '#3e7a3a', '#5a9a4a'] }); }
+  // mangue-vermelho: tronco torto que sobe de um "joelho" de raízes; raízes-escora saindo do tronco em arco até a lama;
+  // galhos tortos com raízes aéreas pendendo; copa larga e baixa, de folha brilhante
+  function mangue(c, x, base, h, sd) { const tr = '#5a4232', trl = '#7a5a44', trs = '#3a2a1e', lean = (hash(sd) - .5) * 14, topo = base - h;
+    const tronco = (u) => [x + lean * u * u, base - 16 - u * (h - 26)];
+    // raízes-escora: arcos do tronco (entre 6 e 22 px de altura) até a lama, para os dois lados
+    const nr = 5 + Math.floor(hash(sd * 3) * 3); for (let k = 0; k < nr; k++) { const lado = k % 2 ? 1 : -1, alt = 6 + hash(k + sd) * 16, alcance = 10 + hash(k * 5 + sd) * 18, [ox, oy] = [x + lean * .02, base - 14 - alt * .4];
+      for (let j = 0; j <= 14; j++) { const u = j / 14, px2 = ox + lado * alcance * u, py = oy - Math.sin(u * Math.PI * .85) * alt * .8 + u * (base - oy); R(c, px2, py, 2, 2, j % 5 === 0 ? trl : tr); R(c, px2, py + 2, 2, 1, trs); } R(c, ox + lado * alcance - 1, base - 1, 4, 1, trs); }
+    // tronco (fica mais fino para cima), casca com nós
+    for (let j = 0; j <= h - 16; j++) { const u = j / (h - 16), [tx, ty] = tronco(u), ww = Math.max(2, Math.round(5 - u * 3)); R(c, tx - ww / 2, ty, ww, 1, tr); R(c, tx - ww / 2, ty, 1, 1, trl); R(c, tx + ww / 2 - 1, ty, 1, 1, trs); if (j % 11 === 5) R(c, tx - 1, ty, 2, 1, trs); }
+    // galhos tortos e raízes aéreas
+    const [cx, cy] = tronco(1); for (let k = 0; k < 4; k++) { const lado = k % 2 ? 1 : -1, len = 12 + hash(k * 7 + sd) * 14, by = cy + 6 + k * 4; for (let j = 0; j < len; j++) R(c, cx + lado * j, by - j * .5 + Math.sin(j * .4 + k) * 1.2, 2, 1, tr);
+      const ax = cx + lado * len * .7; if (hash(k + sd * 9) > .35) for (let j = 0; j < base - by - 4; j += 2) R(c, ax + Math.sin(j * .15 + k) * 1.5, by - len * .35 + j, 1, 2, j % 6 ? trs : tr); }
+    // copa larga e baixa
+    const P = ['#1e4a2a', '#2e5e2e', '#3e7a3a', '#5a9a4a'], rx = h * .42 + 8, ry = h * .2 + 4; for (let i = 0; i < 26; i++) { const a = hash(i * 3.1 + sd) * Math.PI * 2, r = Math.sqrt(hash(i * 7.3 + sd)), bx = cx + Math.cos(a) * rx * r, by2 = cy + Math.sin(a) * ry * r * .8 - 2, br = 4 + hash(i + sd) * 5; oval(c, bx, by2 + 1, br + 1, br * .7 + 1, P[0]); oval(c, bx, by2, br, br * .7, P[1 + (i % 2)]); R(c, bx - br * .4, by2 - br * .5, Math.max(1, br * .6), 1, P[3]); }
+    for (let i = 0; i < 18; i++) R(c, cx - rx + hash(i * 9 + sd) * rx * 2, cy - ry * .6 + hash(i * 4 + sd) * ry * 1.2, 1, 1, '#8ac06a'); }
   function d78(c, s, t, camL) { HK.sky(c, s, t, camL, {});
     por(c, camada('longe', larg(.08), LH, (g, w) => mataCamada(g, w, 150, 18, { luz: '#5a7a5a', meio: '#4a6a4e', sombra: '#3a5a42', crista: '#6a8a6a' }, 78, { passo: 22, h: 26, var: 14, cores: ['#2a4a3a', '#3a5e46', '#4e7a52', '#6a9466'] })), camL, .08);
     mar(c, s, t, camL, 150, 206, MAR.lagoa, { k: .3 });
-    por(c, camada('meio', larg(.5), LH, (g, w) => { for (let i = 0; i < w / 50; i++) { const x = i * 50 + hash(i) * 24; mangue(g, x, 190, 40 + hash(i * 3) * 24, i + 78); } for (let x = 0; x < w; x++) R(g, x, 188 + Math.round(Math.sin(x * .05) * 2), 1, 4, '#3a2e24'); }), camL, .5);
+    por(c, camada('meio', larg(.5), LH, (g, w) => { for (let i = 0; i < w / 50; i++) { const x = i * 50 + hash(i) * 24; mangue(g, x, 190, 34 + hash(i * 3) * 20, i + 78); } for (let x = 0; x < w; x++) R(g, x, 188 + Math.round(Math.sin(x * .05) * 2), 1, 4, '#3a2e24'); }), camL, .5);
     for (let k = 0; k < 4; k++) { const sx = 200 + k * 460 - camL * .5; if (visivel(sx, 20)) garca(c, sx, 188, t, k + 7); }
-    por(c, camada('perto', W(), LH, (g, w) => { for (let i = 0; i < w / 160; i++) { const x = 40 + i * 160 + hash(i * 5) * 60; mangue(g, x, 212, 70 + hash(i) * 30, i + 90); }
+    por(c, camada('perto', W(), LH, (g, w) => { for (let i = 0; i < w / 160; i++) { const x = 40 + i * 160 + hash(i * 5) * 60; mangue(g, x, 212, 60 + hash(i) * 26, i + 90); }
       // passarela de madeira (por trás do herói)
       R(g, 0, 196, w, 4, '#8a6440'); R(g, 0, 196, w, 1, '#b08a5a'); for (let x = 0; x < w; x += 6) R(g, x, 196, 1, 4, '#5a3e26'); for (let x = 10; x < w; x += 40) { R(g, x, 200, 3, 14, '#5a3e26'); R(g, x, 180, 2, 16, '#6a4a2a'); } R(g, 0, 182, w, 2, '#6a4a2a'); }), camL, 1);
     por(c, camada('chao', W(), LH, (g, w) => { chao(g, 'lama', 78, {}); for (let i = 0; i < w / 30; i++) { const x = hash(i * 3.1) * w, y = 222 + hash(i * 1.3) * 40; oval(g, x, y, 3, 2, '#1a1410'); R(g, x - 2, y - 2, 4, 1, '#5a4a3a'); } for (let i = 0; i < w / 90; i++) { const x = hash(i * 5.7) * w, y = 230 + hash(i * 2.9) * 30; R(g, x, y, 30, 3, 'rgba(120,150,170,.45)'); R(g, x + 4, y, 12, 1, 'rgba(255,220,180,.4)'); } }), camL, 1);
@@ -143,7 +156,7 @@
     { const per = W() + 200, wx = (t * 40) % per - 100, sx = wx - camL; if (visivel(sx, 80)) { figurante(c, sx, 222, t * 6, 18, { esc: .8 }); const px2 = sx - 50 + Math.sin(t * 1.3) * 8, py = 90 + Math.sin(t * .9) * 10; linha(c, sx + 3, 206, px2, py + 8, 'rgba(240,240,240,.6)'); for (let j = 0; j < 8; j++) R(c, px2 - Math.abs(4 - j), py + j, Math.abs(4 - j) * 2 + 1, 1, j < 4 ? '#e84a3a' : '#f2c94c'); for (let k = 0; k < 4; k++) R(c, px2 + Math.sin(t * 4 + k) * 2, py + 9 + k * 3, 2, 2, pick(['#3a6ab8', '#e8e2d2'], k)); } cachorro(c, sx - 24, 222, t * 2, 3, '#c8a070'); }
     cada(camL, 180, 40, 20, (sx, i) => { if (hash(i * 3) < .5) return; figurante(c, sx + Math.sin(t * .2 + i) * 10, 220, t, i + 810); });
   }
-  HD[80] = { draw: d80, lights: (g, s, t, camL) => { const n = noiteK(s); cada(camL, 600, 450, 20, (sx) => brilho(g, sx, 204, 30, '255,150,60', .5 + .2 * n)); cada(camL, 90, 40, 30, (sx, i) => { if (hash(i * 7) > .5) brilho(g, sx, 190, 12, '255,210,140', .4 * n); }); },
+  HD[80] = { draw: d80, lights: (g, s, t, camL) => { const n = noiteK(s); cada(camL, 600, 450, 20, (sx) => brilho(g, sx, 204, 30, '255,150,60', .5 + .2 * n)); },
     fora: true, agua: [124, 186], poeira: '#e2c890', lamp: { tipo: 'gambiarra', passo: 240, ini: 120, y: 160 },
     interact: [['grass', 3900, 160], ['lever', 4500, 'luzes']] };
 

@@ -38,6 +38,7 @@
     por(c, camada('meio', W(), LH, (g, w) => { palacio(g, P83.PALACIO, 212);
       for (let i = 0; i < w / 220; i++) { const x = 100 + i * 220; if (Math.abs(x - P83.PALACIO - 160) < 220) continue; R(g, x - 2, 90, 4, 122, '#8a8478'); for (let j = 0; j < 122; j += 6) R(g, x - 2, 90 + j, 4, 1, '#6a665c'); for (let k = 0; k < 9; k++) { const a = -Math.PI + k * Math.PI / 8; for (let j = 0; j < 22; j++) R(g, x + Math.cos(a) * j * 1.3, 90 + Math.sin(a) * j * .6 + j * j * .03, 2, 1, j % 3 ? '#2e5a3a' : '#3e7a4a'); } }
       { const x = P83.PALACIO - 200; R(g, x - 30, 200, 60, 12, '#c8c0b0'); R(g, x - 30, 200, 60, 1, '#e8e2d6'); R(g, x - 26, 202, 52, 4, '#3a5a7a'); R(g, x - 4, 176, 8, 24, '#c8c0b0'); R(g, x - 12, 174, 24, 4, '#c8c0b0'); } }), camL, 1);
+    { const bx = P83.PALACIO + 20 - camL; for (let k = 0; k < 5; k++) if (visivel(bx + k * 70, 20)) X.refletor(c, bx + k * 70, 213); }
     // chafariz jorrando
     { const sx = P83.PALACIO - 200 - camL; if (visivel(sx, 40)) for (let k = 0; k < 14; k++) { const u = ((t * 1.2 + k / 14) % 1), d = (k % 2 ? 1 : -1) * u * 16; R(c, sx + d, 172 - Math.sin(u * Math.PI) * 14 + u * 26, 1, 2, 'rgba(200,220,255,.8)'); } }
     por(c, camada('chao', W(), LH, (g, w) => { chao(g, 'paralelepipedo', 83, {}); for (let j = 0; j < 58; j++) R(g, 0, 212 + j, w, 1, `rgba(10,16,30,${(.25 + j / 58 * .15).toFixed(3)})`); for (let i = 0; i < w / 70; i++) { const x = hash(i * 3.7) * w, y = 222 + hash(i * 1.9) * 40; oval(g, x, y, 14 + hash(i) * 16, 3, 'rgba(60,80,110,.7)'); } }), camL, 1);
@@ -66,7 +67,7 @@
     por(c, camada('conves', W(), LH, (g, w) => { const x = I84.CABINE; R(g, 0, 196, w, 16, '#f2efe6'); R(g, 0, 196, w, 1, '#ffffff'); R(g, 0, 208, w, 4, '#2a3a5a');
       R(g, x - 160, 110, 320, 86, '#f2efe6'); R(g, x - 160, 110, 320, 2, '#ffffff'); R(g, x + 156, 110, 4, 86, '#c8c8c0'); for (let k = 0; k < 7; k++) { R(g, x - 150 + k * 44, 122, 38, 40, '#14202e'); R(g, x - 150 + k * 44, 122, 38, 2, '#2a3a4e'); } R(g, x - 180, 102, 360, 8, '#e8e2d6'); R(g, x - 80, 80, 160, 22, '#f2efe6'); for (let k = 0; k < 4; k++) R(g, x - 70 + k * 36, 84, 30, 12, '#14202e'); R(g, x - 4, 50, 3, 30, '#c8c8d0'); R(g, x - 14, 56, 24, 2, '#c8c8d0'); txt(g, 'CACAU DOURADO I', x, 168, '#c8a020', { s: 1 });
       for (let x2 = 0; x2 < w; x2 += 10) { R(g, x2, 180, 1, 16, '#c8ccd4'); } R(g, 0, 180, w, 2, '#e8ecf2'); R(g, 0, 188, w, 1, '#a8acb4');
-      { const jx = x - 420; R(g, jx - 40, 186, 80, 10, '#e8e2d6'); R(g, jx - 36, 188, 72, 4, '#2a8ab0'); R(g, jx - 36, 188, 72, 1, '#6ad0f0'); }
+      for (let bx = 40; bx < w; bx += 120) { R(g, bx - 1, 190, 3, 6, '#3a3e44'); R(g, bx - 2, 188, 5, 2, '#fff2c0'); R(g, bx - 2, 187, 5, 1, '#5a5e64'); } { const jx = x - 420; R(g, jx - 40, 186, 80, 10, '#e8e2d6'); R(g, jx - 36, 188, 72, 4, '#2a8ab0'); R(g, jx - 36, 188, 72, 1, '#6ad0f0'); }
       { const mx = x + 300; R(g, mx - 20, 176, 40, 3, '#f2efe6'); R(g, mx - 1, 179, 3, 17, '#c8c8d0'); for (let k = 0; k < 3; k++) { R(g, mx - 14 + k * 10, 168, 3, 8, '#1a3a1a'); R(g, mx - 13 + k * 10, 165, 1, 3, '#c8a020'); } R(g, mx + 30, 186, 10, 2, '#5a3a20'); R(g, mx + 30, 172, 2, 14, '#5a3a20'); } }), camL, 1);
     // cabine iluminada: silhueta do Patrão andando atrás do vidro
     { const sx = I84.CABINE - camL; if (visivel(sx, 180)) { for (let k = 0; k < 7; k++) R(c, sx - 148 + k * 44, 124, 34, 36, 'rgba(255,214,140,.28)'); const px2 = sx - 100 + ((t * 10) % 200); R(c, px2, 130, 10, 30, 'rgba(10,8,6,.75)'); R(c, px2 + 2, 124, 6, 6, 'rgba(10,8,6,.75)'); } }
@@ -77,8 +78,8 @@
     { const sx = I84.CABINE - camL; if (visivel(sx, 420)) { const ang = Math.sin(t * .4) * .9; c.save(); c.globalCompositeOperation = 'lighter'; for (let j = 0; j < 300; j += 3) { const x = sx + Math.sin(ang) * j * 1.2, y = 58 + j * .3, ww = 4 + j * .14; R(c, x - ww / 2, y, ww, 3, `rgba(255,250,220,${(.12 * (1 - j / 300)).toFixed(3)})`); } c.restore(); } }
     por(c, camada('chao', W(), LH, (g, w) => { chao(g, 'deck', 84, {}); }), camL, 1);
   }
-  HD[84] = { draw: d84, lights: (g, s, t, camL) => { const sx = I84.CABINE - camL; if (visivel(sx, 220)) { brilho(g, sx, 140, 150, '255,214,140', .5); brilho(g, sx, 58, 16, '255,250,220', .8); } const jx = I84.CABINE - 420 - camL; if (visivel(jx, 60)) brilho(g, jx, 188, 40, '80,200,255', .45); cada(camL, 120, 40, 30, (bx) => brilho(g, bx, 196, 14, '255,230,180', .4)); },
-    luzFixa: true, fora: true, agua: [132, 206], semAves: true, lamp: { tipo: 'orla', passo: 260, ini: 130, y: 172, semPoste: true },
+  HD[84] = { draw: d84, lights: (g, s, t, camL) => { const sx = I84.CABINE - camL; if (visivel(sx, 220)) { brilho(g, sx, 140, 150, '255,214,140', .5); brilho(g, sx, 58, 16, '255,250,220', .8); } const jx = I84.CABINE - 420 - camL; if (visivel(jx, 60)) brilho(g, jx, 188, 40, '80,200,255', .45); cada(camL, 120, 40, 30, (bx) => brilho(g, bx, 189, 14, '255,230,180', .45)); },
+    luzFixa: true, fora: true, agua: [132, 206], semAves: true, lamp: { tipo: 'orla', passo: 260, ini: 130, y: 174, apoio: 180, semPoste: true },
     interact: [['puddle', 2800, 70], ['lever', 4400, 'luzes']] };
 
   /* =====================================================================================
@@ -101,9 +102,10 @@
     // relâmpago acendendo a sala, correntes balançando, ratos
     for (let k = 0; k < 8; k++) { const sx = 60 + k * 220 - camL; if (visivel(sx, 20)) { const bal = Math.round(Math.sin(t * .8 + k) * 3); for (let y = 20; y < 110; y += 3) R(c, sx + Math.round(bal * (y - 20) / 90), y, 2, 2, '#5a5a62'); R(c, sx + bal - 3, 110, 8, 6, '#6a6a72'); } }
     for (let k = 0; k < 2; k++) { const per = W() + 100, wx = (t * (70 + k * 20) + k * 500) % per, sx = wx - camL; if (visivel(sx, 10)) { R(c, sx, 224, 6, 3, '#3a3a3e'); R(c, sx + 6, 223, 2, 2, '#3a3a3e'); R(c, sx - 4, 225, 4, 1, '#5a4a4a'); } }
+    for (let k = 0; k < 4; k++) { const sx = 260 + k * 480 - camL; if (visivel(sx, 30)) { R(c, sx, 18, 1, 16, '#2a2a2e'); R(c, sx - 6, 34, 13, 4, '#3a3e44'); R(c, sx - 7, 38, 15, 1, '#5a5e64'); R(c, sx - 2, 39, 5, 2, Q(t, 7 + k) % 11 > 1 ? '#fff2c0' : '#5a5a50'); } }
     if (flash(t, 85)) { c.fillStyle = 'rgba(200,210,255,.18)'; c.fillRect(0, 0, LW, LH); }
   }
-  HD[85] = { draw: d85, lights: (g, s, t, camL) => { if (flash(t, 85)) for (let x = 30; x < W(); x += 160) { const sx = x + 35 - camL; if (visivel(sx, 80)) brilho(g, sx, 80, 70, '200,210,255', .6); } for (let k = 0; k < 4; k++) { const sx = 260 + k * 480 - camL; if (visivel(sx, 60) && Q(t, 7 + k) % 11 > 1) brilho(g, sx, 40, 50, '255,220,150', .35); } },
+  HD[85] = { draw: d85, lights: (g, s, t, camL) => { if (flash(t, 85)) for (let x = 30; x < W(); x += 160) { const sx = x + 35 - camL; if (visivel(sx, 80)) brilho(g, sx, 80, 70, '200,210,255', .6); } for (let k = 0; k < 4; k++) { const sx = 260 + k * 480 - camL; if (visivel(sx, 60) && Q(t, 7 + k) % 11 > 1) brilho(g, sx, 41, 50, '255,220,150', .45); } },
     luzFixa: true, firma: { outdoors: false }, interact: [['lever', 4600, 'luzes']] };
 
   /* =====================================================================================
@@ -149,7 +151,7 @@
     if (flash(t, 87, 5)) { c.fillStyle = 'rgba(210,220,255,.15)'; c.fillRect(0, 0, LW, LH); }
   }
   HD[87] = { draw: d87, lights: (g, s, t, camL) => { for (let x = 100; x < W(); x += 320) { const sx = x + 1 - camL; if (visivel(sx, 30) && Q(t, 1.5) % 2) brilho(g, sx, 78, 16, '255,40,40', .7); } const hx = T87.HELI - camL; if (visivel(hx, 120)) for (let k = 0; k < 10; k++) brilho(g, hx - 91 + k * 20, 195, 8, '255,220,80', Q(t, 3) % 10 === k ? .8 : .25); },
-    luzFixa: true, fora: true, chuva: 1, chaoY: 213, semAves: true, lamp: { tipo: 'tubo', passo: 300, ini: 150, y: 170, semPoste: true },
+    luzFixa: true, fora: true, chuva: 1, chaoY: 213, semAves: true, lamp: { tipo: 'tubo', passo: 300, ini: 150, y: 180, apoio: 188, semPoste: true },
     interact: [['puddle', 1600, 90], ['lever', 3200, 'luzes']] };
 
   /* =====================================================================================

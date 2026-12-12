@@ -24,11 +24,13 @@
     if (L.tipo === 'colonial') { R(c, sx - 1, y, 3, base - y, '#24282e'); R(c, sx, y, 1, base - y, '#5a6068'); R(c, sx - 3, base - 6, 7, 6, '#1e2228'); R(c, sx - 3, base - 6, 7, 1, '#5a6068'); for (let j = 0; j < 4; j++) R(c, sx - 2 + j % 2, y + 12 + j * 8, 1, 1, '#4a5058');
       R(c, sx - 4, y - 12, 9, 2, '#1e2228'); R(c, sx - 3, y - 10, 7, 9, '#24282e'); R(c, sx - 2, y - 9, 5, 7, on ? '#ffe8a0' : '#9a9a8a'); if (on) R(c, sx - 1, y - 8, 2, 4, '#fffbe0'); R(c, sx - 4, y - 1, 9, 1, '#1e2228'); R(c, sx - 1, y - 15, 3, 3, '#1e2228'); }
     else if (L.tipo === 'orla') { R(c, sx - 1, y, 3, base - y, '#e8e4d8'); R(c, sx - 1, y, 1, base - y, '#ffffff'); R(c, sx + 1, y, 1, base - y, '#a8a498'); R(c, sx - 3, base - 5, 7, 5, '#c8c4b8'); for (const d of [-1, 1]) { R(c, sx + (d < 0 ? -10 : 2), y - 1, 9, 2, '#e8e4d8'); R(c, sx + (d < 0 ? -12 : 9), y - 2, 4, 4, '#3a3e44'); R(c, sx + (d < 0 ? -11 : 10), y + 1, 2, 1, on ? '#fff6c0' : '#a8a8a0'); } }
-    else if (L.tipo === 'poste') { R(c, sx, y, 3, base - y, '#6a6a6a'); R(c, sx, y, 1, base - y, '#9a9a9a'); R(c, sx - 6, y + 4, 15, 2, '#5a5a5a'); R(c, sx + 7, y + 6, 6, 3, '#3a3a40'); R(c, sx + 8, y + 9, 4, 2, on ? '#fff2b0' : '#7a7a70'); fio(c, sx - 6, y + 5, sx - 70, y + 10, 5, '#1a1a1a'); }
+    else if (L.tipo === 'poste') { R(c, sx, y, 3, base - y, '#6a6a6a'); R(c, sx, y, 1, base - y, '#9a9a9a'); R(c, sx - 6, y + 4, 15, 2, '#5a5a5a'); R(c, sx + 7, y + 6, 6, 3, '#3a3a40'); R(c, sx + 8, y + 9, 4, 2, on ? '#fff2b0' : '#7a7a70'); if (L.fios !== false && L.passo <= 340) { fio(c, sx - 6, y + 5, sx - L.passo + 8, y + 5, Math.round(L.passo * .05), '#1a1a1a'); fio(c, sx - 6, y + 2, sx - L.passo + 8, y + 2, Math.round(L.passo * .06), '#24242a'); } R(c, sx - 7, y + 4, 2, 2, '#c8c8c0'); R(c, sx + 7, y + 4, 2, 2, '#c8c8c0'); }
     else if (L.tipo === 'lampiao') { R(c, sx, y - 2, 2, base - y, '#4a3420'); R(c, sx, y - 2, 1, base - y, '#6a4a2c'); R(c, sx, y - 2, 8, 2, '#4a3420'); R(c, sx + 6, y, 1, 3, '#2a2a2a'); R(c, sx + 3, y + 3, 7, 9, '#2a2a2a'); R(c, sx + 4, y + 4, 5, 7, on ? '#ffd870' : '#6a6a60'); if (on) R(c, sx + 6, y + 6 - (Math.floor(t * 9 + i) % 2), 1, 3, '#fff6c0'); }
     else if (L.tipo === 'gambiarra') { for (let x = -L.passo / 2; x < L.passo / 2; x += 2) { const u = (x + L.passo / 2) / L.passo, yy = y + Math.round(Math.sin(u * Math.PI) * 10); R(c, sx + x, yy, 2, 1, '#2a2a2a'); if (Math.round(x) % 14 === 0) R(c, sx + x, yy + 1, 2, 2, on && (Math.floor(t * 2) + Math.round(x) / 14 + i) % 4 ? pick(['#ffe39a', '#ff9a9a', '#9ad8ff', '#a8ff9a'], Math.round(x) + i) : '#8a8478'); } }
     else { R(c, sx - 12, y, 24, 3, '#5a5e66'); R(c, sx - 12, y, 24, 1, '#8a8e96'); R(c, sx - 10, y + 3, 20, 2, on ? (k > .9 ? '#ffffff' : '#e8f4f0') : '#7a7e80'); if (on && k < .9 && Math.floor(t * 13 + i * 7) % 23 === 0) R(c, sx - 10, y + 3, 20, 2, '#7a7e80'); } }
-  const lampOff = (L) => L.tipo === 'colonial' ? [0, -6] : L.tipo === 'orla' ? [0, 0] : L.tipo === 'poste' ? [10, 10] : L.tipo === 'lampiao' ? [6, 8] : L.tipo === 'gambiarra' ? [0, 6] : [0, 4];
+  // luminária sem poste (balizador no guarda-corpo, arandela na parede): a luz sempre sai de uma peça desenhada
+  function arandela(c, L, sx, k, t, i) { const on = k > .05, y = L.y, ap = L.apoio ?? y + 10; R(c, sx - 1, y + 3, 2, Math.max(0, ap - y - 3), '#3a3e44'); R(c, sx - 3, y - 2, 7, 5, '#2a2e34'); R(c, sx - 2, y - 1, 5, 3, on ? '#fff2c0' : '#7a7a72'); R(c, sx - 3, y - 3, 7, 1, '#5a5e64'); R(c, sx - 3, ap, 7, 1, '#5a5e64'); }
+  const lampOff = (L) => L.semPoste ? [0, 0] : L.tipo === 'colonial' ? [0, -6] : L.tipo === 'orla' ? [0, 0] : L.tipo === 'poste' ? [10, 10] : L.tipo === 'lampiao' ? [6, 8] : L.tipo === 'gambiarra' ? [0, 6] : [0, 4];
 
   /* ---------------- clima no chão ---------------- */
   function climaCena(c, s, t, camL, hd) { const w = clima(), r = hd.fora ? w.rain || 0 : 0, neve = hd.fora ? w.cover || 0 : 0, y0 = hd.chaoY || 213;
@@ -74,9 +76,9 @@
   function aplicar() { const CC = window.CampanhaCenarios, DEFS = window.IlheusDefs || {}; if (!CC?.registrar) return;
     for (const [sid, hd] of Object.entries(HD)) { const id = Number(sid), reg = DEFS[id]; if (!hd.draw || !reg || aplicadas.has(id)) continue; aplicadas.add(id);
       const d = reg.d, L = hd.lamp;
-      const draw = (c, s, t, camL) => { X.cena(id); if (hd.agua) window.__c3Agua = { id, y: hd.agua }; else if (window.__c3Agua?.id === id) window.__c3Agua = null;
+      const draw = (c, s, t, camL) => { X.cena(id); X.CUR.ni = (hd.fora || hd.janelas) && hd.janelas !== false ? cl(((s?.night || 0) - .15) * 1.6) : 0; X.CUR.t = t; X.CUR.janDens = hd.janDens; if (hd.agua) window.__c3Agua = { id, y: hd.agua }; else if (window.__c3Agua?.id === id) window.__c3Agua = null;
         hd.draw(c, s, t, camL); vidaFundo(c, s, t, camL, id, hd);
-        if (L && !L.semPoste) { const k = acesa(id, s); cada(camL, L.passo, L.ini, 40, (sx, i) => luminaria(c, L, sx, k, t, i)); }
+        if (L) { const k = acesa(id, s); cada(camL, L.passo, L.ini, 40, (sx, i) => L.semPoste ? arandela(c, L, sx, k, t, i) : luminaria(c, L, sx, k, t, i)); }
         try { X.firmaHD(c, s, t, camL, id, hd.firma || {}); } catch (e) {}
         climaCena(c, s, t, camL, hd); };
       const lights = (g, s, t, camL) => { X.cena(id); if (hd.lights) { const ni = s?.night || 0, a0 = g.globalAlpha; g.globalAlpha = a0 * (hd.luzFixa ? 1 : hd.fora ? .35 + .65 * ni : .6 + .4 * ni); try { hd.lights(g, s, t, camL); } finally { g.globalAlpha = a0; } }

@@ -31,9 +31,16 @@
   // cache por cena: guarda as camadas da cena atual e da anterior; o resto vai embora (memória do celular)
   const CACHE = new Map(); let antes = 0;
   function cena(id) { if (CUR.id !== id) { const velho = CUR.id; antes = velho; CUR.id = id; CUR.W = largDe(id); for (const k of [...CACHE.keys()]) { const cid = Number(k.split(':')[0]); if (cid !== id && cid !== antes) CACHE.delete(k); } } return CUR; }
-  const camada = (chave, w, h, build) => { const k = CUR.id + ':' + chave; let cv = CACHE.get(k); if (cv) return cv; const [cv2, c] = mk(Math.max(1, Math.ceil(w)), h); try { build(c, cv2.width, h); } catch (e) { window.__ilheusHDErro = e; console.warn('IlheusHD', chave, e); } CACHE.set(k, cv2); return cv2; };
+  let COLETA = null; // janelas desenhadas durante a montagem da camada (acendem de noite, exatamente onde estão)
+  const janelaReg = (x, y, w, h) => { if (COLETA) COLETA.push([Math.round(x), Math.round(y), Math.round(w), Math.round(h)]); };
+  const camada = (chave, w, h, build) => { const k = CUR.id + ':' + chave; let cv = CACHE.get(k); if (cv) return cv; const [cv2, c] = mk(Math.max(1, Math.ceil(w)), h); COLETA = []; try { build(c, cv2.width, h); } catch (e) { window.__ilheusHDErro = e; console.warn('IlheusHD', chave, e); } cv2.jan = COLETA; COLETA = null; CACHE.set(k, cv2); return cv2; };
+  const camadasDaCena = () => { const out = []; for (const [k, cv] of CACHE) if (Number(k.split(':')[0]) === CUR.id) out.push(cv); return out; };
   const larg = (k) => Math.ceil(LW + (CUR.W - LW) * k) + 4;
-  const por = (c, cv, camL, k, y = 0) => { const sx = Math.max(0, Math.min(cv.width - LW, Math.round(camL * k))); c.drawImage(cv, sx, 0, LW, cv.height, 0, y, LW, cv.height); };
+  const por = (c, cv, camL, k, y = 0) => { cv.k = k; cv.py = y; const sx = Math.max(0, Math.min(cv.width - LW, Math.round(camL * k))); c.drawImage(cv, sx, 0, LW, cv.height, 0, y, LW, cv.height); if (cv.jan?.length && CUR.ni > .03) acender(c, cv, sx, y); };
+  // janelas acesas de noite, desenhadas logo depois da camada delas (o que vem na frente cobre, como tem que ser)
+  function acender(c, cv, ofs, py) { const ni = CUR.ni, dens = CUR.janDens ?? .45, t = CUR.t || 0;
+    for (const [x, y, w, h] of cv.jan) { const sx = x - ofs; if (sx < -w || sx > LW) continue; const q = hash(x * .137 + y * .71 + CUR.id * 3.1); if (q > dens) continue; const tv = q < dens * .12, cor = tv ? (Math.floor(t * 6 + x) % 3 ? '120,170,255' : '170,200,255') : q < dens * .5 ? '255,214,140' : '255,190,110';
+      R(c, sx, y + py, w, h, `rgba(${cor},${(.85 * ni).toFixed(3)})`); R(c, sx + 1, y + py + 1, Math.max(1, w - 2), Math.max(1, Math.round(h * .4)), `rgba(255,248,224,${(.5 * ni).toFixed(3)})`); if (w > 4) R(c, sx + Math.round(w / 2), y + py, 1, h, `rgba(60,40,20,${(.4 * ni).toFixed(3)})`); } }
   const visivel = (sx, m = 60) => sx > -m && sx < LW + m;
   const cada = (camL, passo, ini, m, fn, k = 1) => { const c0 = camL * k, a = Math.floor((c0 - ini - m) / passo); for (let i = Math.max(0, a); i < 9999; i++) { const wx = ini + i * passo; if (wx > CUR.W * Math.max(k, .2) + m + 400) break; const sx = wx - c0; if (sx > LW + m) break; if (sx > -m) fn(sx, i, wx); } };
   const noiteK = (s) => cl(((s?.night || 0) - .12) * 1.4);
@@ -91,8 +98,9 @@
     for (let i = 0; i < w / 18; i++) { const x = Math.floor(hash(i * 5.3 + sd + 9) * w), y = topo(x); oval(c, x, y + 2, 3 + hash(i) * 3, 3, sh(P.mato, .82)); R(c, x - 1, y, 2, 1, sh(P.mato, 1.15)); }
   }
   // prédios distantes: blocos claros com janelinhas (de noite as janelas acendem via janelasNoite)
+  let SKY_ULT = null; // último skyline desenhado: as janelas da noite só acendem DENTRO dos prédios
   function skyline(c, w, base, P, sd = 0, o = {}) {
-    const lista = [];
+    const lista = []; SKY_ULT = { c, base, lista };
     for (let x = -10; x < w + 10;) { const bw = 12 + Math.floor(hash(x * .7 + sd) * 22), bh = (o.min || 18) + Math.floor(hash(x * 1.3 + sd) * (o.var || 40)), cor = pick(P.predios, Math.floor(hash(x + sd * 3) * 9));
       R(c, x, base - bh, bw, bh, cor); R(c, x, base - bh, 1, bh, sh(cor, 1.1)); R(c, x + bw - 2, base - bh, 2, bh, sh(cor, .82)); R(c, x, base - bh, bw, 1, sh(cor, 1.2));
       for (let yy = base - bh + 3; yy < base - 3; yy += 4) for (let xx = x + 2; xx < x + bw - 3; xx += 3) R(c, xx, yy, 1, 2, sh(cor, .72));
@@ -102,9 +110,13 @@
   }
   // janelas acesas à noite numa camada guardada (desenhada só quando escuro)
   function janelasNoite(c, w, base, sd, dens = .35, o = {}) {
+    const cor = (x, y) => pick(['#ffd88a', '#fff0c0', '#ffc070', '#c8e0ff'], x + y);
+    if (SKY_ULT && SKY_ULT.c === c && SKY_ULT.base === base) { for (const [bx, bw, bh] of SKY_ULT.lista) for (let yy = base - bh + 3; yy < base - 3; yy += 4) for (let xx = bx + 2; xx < bx + bw - 3; xx += 3) if (hash(xx * 1.3 + yy * 7.1 + sd) < dens) R(c, xx, yy, 1, 2, cor(xx, yy)); return; }
     for (let x = 0; x < w; x += 3) for (let y = base - (o.alt || 60); y < base - 3; y += 4) if (hash(x * 1.3 + y * 7.1 + sd) < dens * (y > base - (o.alt || 60) * .6 ? 1 : .5)) R(c, x, y, 1, 2, pick(['#ffd88a', '#fff0c0', '#ffc070', '#c8e0ff'], x + y));
   }
 
+  // refletor de chão (ilumina fachada e estátua): caixinha escura com a lente acesa; a luz da cena sai dele
+  function refletor(c, x, y, on = 1) { R(c, x - 3, y - 4, 7, 4, '#24282e'); R(c, x - 3, y - 4, 7, 1, '#4a5058'); R(c, x - 2, y - 5, 5, 1, on ? '#fff6d0' : '#7a7a72'); R(c, x - 1, y, 1, 2, '#24282e'); R(c, x + 1, y, 1, 2, '#24282e'); }
   /* ============================== CONSTRUÇÕES ============================== */
   // telhado colonial de telha capa-e-canal
   function telhado(c, x, y, w, h, cor = '#a8482a', o = {}) { for (let j = 0; j < h; j++) { const ww = o.duasAguas ? w - j * 2 : w, xx = o.duasAguas ? x + j : x; R(c, xx, y + j, ww, 1, j % 3 === 2 ? sh(cor, .72) : cor); for (let i = (j % 6 < 3 ? 0 : 2); i < ww; i += 4) R(c, xx + i, y + j, 1, 1, j % 3 === 0 ? sh(cor, 1.22) : sh(cor, .86)); } R(c, x - 1, y + h, w + 2, 1, 'rgba(0,0,0,.35)'); }
@@ -131,7 +143,7 @@
           R(c, jx - 1, jy - 2, 12, jh + 4, moldura); R(c, jx, jy, 10, jh + 2, o.porta || '#5a3a24'); R(c, jx + 4, jy, 2, jh + 2, sh(o.porta || '#5a3a24', .6)); R(c, jx + 1, jy + 1, 3, jh, sh(o.porta || '#5a3a24', 1.2)); R(c, jx + 6, jy + 1, 3, jh, sh(o.porta || '#5a3a24', 1.1)); R(c, jx, jy, 10, 4, '#2a2620'); for (let k = 1; k < 10; k += 3) R(c, jx + k, jy + 1, 1, 2, '#8a8478'); R(c, jx + 3, jy + jh * .55, 1, 2, '#e8c870'); R(c, jx + 6, jy + jh * .55, 1, 2, '#e8c870');
           R(c, jx - 2, jy + jh + 2, 14, 2, '#a8a094'); continue; }
         // janela com veneziana (aberta ou fechada) e verga em arco de degrau
-        R(c, jx - 1, jy - 3, 12, jh + 4, moldura); R(c, jx + 1, jy - 4, 8, 1, moldura); R(c, jx, jy, 10, jh, '#1e2228'); R(c, jx + 1, jy + 1, 3, jh - 2, '#3a4a5a'); R(c, jx + 1, jy + 1, 1, 3, 'rgba(255,255,255,.35)');
+        janelaReg(jx, jy, 10, jh); R(c, jx - 1, jy - 3, 12, jh + 4, moldura); R(c, jx + 1, jy - 4, 8, 1, moldura); R(c, jx, jy, 10, jh, '#1e2228'); R(c, jx + 1, jy + 1, 3, jh - 2, '#3a4a5a'); R(c, jx + 1, jy + 1, 1, 3, 'rgba(255,255,255,.35)');
         const ven = o.venezianas || pick(['#3a7a4a', '#2a5a8a', '#7a3a2a', '#3a6a7a', '#6a4a8a'], sd + j), fechada = hash(sd * 7 + j + a * 3) > .55;
         if (fechada) { R(c, jx, jy, 10, jh, ven); for (let k = 1; k < jh; k += 2) R(c, jx, jy + k, 10, 1, sh(ven, .75)); R(c, jx + 4, jy, 2, jh, sh(ven, .6)); }
         else { R(c, jx - 4, jy, 3, jh, ven); R(c, jx + 11, jy, 3, jh, ven); for (let k = 1; k < jh; k += 2) { R(c, jx - 4, jy + k, 3, 1, sh(ven, .72)); R(c, jx + 11, jy + k, 3, 1, sh(ven, .72)); } }
@@ -148,16 +160,16 @@
   function casinha(c, x, base, w, h, cor, sd = 0, o = {}) {
     const topo = base - h; R(c, x - 1, topo - 1, w + 2, h + 1, sh(cor, .5)); reboco(c, x, topo, w, h, cor, sd); R(c, x, topo, w, 2, sh(cor, 1.15));
     R(c, x, base - 6, w, 6, o.barra || sh(cor, .75)); for (let i = 0; i < w; i += 3) R(c, x + i, base - 6, 1, 1, sh(cor, .6));
-    const tel = o.telha || '#a8482a'; for (let j = 0; j < 12; j++) { R(c, x - 4 + j, topo - 12 + j, w + 8 - j * 2, 1, j === 0 ? sh(tel, 1.25) : j % 3 === 2 ? sh(tel, .72) : tel); }
+    const tel = o.telha || '#a8482a', th = Math.min(14, Math.round(w * .28)); for (let j = 0; j < th; j++) { const u = (j + 1) / th, ww = Math.max(4, Math.round((w + 10) * u)), xx = x + Math.round((w - ww) / 2); R(c, xx, topo - th + j, ww, 1, j % 3 === 2 ? sh(tel, .72) : tel); R(c, xx, topo - th + j, 1, 1, sh(tel, 1.3)); R(c, xx + ww - 1, topo - th + j, 1, 1, sh(tel, .6)); for (let i = (j % 2) * 2; i < ww; i += 4) R(c, xx + i, topo - th + j, 1, 1, sh(tel, j % 3 ? 1.12 : .85)); } R(c, x + Math.round(w / 2) - 1, topo - th - 1, 3, 1, sh(tel, .55));
     R(c, x - 5, topo, w + 10, 2, sh(tel, .55));
     const dx = x + Math.round(w * .62); R(c, dx - 1, base - 22, 12, 22, sh(cor, .55)); R(c, dx, base - 21, 10, 21, o.porta || '#5a3a24'); R(c, dx, base - 21, 10, 1, sh(o.porta || '#5a3a24', 1.3)); R(c, dx + 7, base - 11, 1, 2, '#e8c870');
-    const jx = x + 6; R(c, jx - 1, topo + 10, 14, 12, '#f2efe6'); R(c, jx, topo + 11, 12, 10, '#24282e'); R(c, jx + 1, topo + 12, 4, 8, '#4a5a6a'); R(c, jx + 6, topo + 11, 1, 10, '#f2efe6'); R(c, jx - 2, topo + 22, 16, 2, '#d8d2c6');
+    const jx = x + 6; janelaReg(jx, topo + 11, 12, 10); R(c, jx - 1, topo + 10, 14, 12, '#f2efe6'); R(c, jx, topo + 11, 12, 10, '#24282e'); R(c, jx + 1, topo + 12, 4, 8, '#4a5a6a'); R(c, jx + 6, topo + 11, 1, 10, '#f2efe6'); R(c, jx - 2, topo + 22, 16, 2, '#d8d2c6');
     if (o.varal) { linha(c, x + w + 4, topo + 6, x + w + 40, topo + 8, '#e8e2d2'); }
     for (let j = 0; j < 6; j++) R(c, x, base - 6 + j, w, 1, `rgba(0,0,0,${(j / 6 * .3).toFixed(3)})`);
   }
   // prédio moderno (orla, aeroporto): vidro espelhado com reflexo do céu
   function predio(c, x, base, w, h, cor, sd = 0, o = {}) { const topo = base - h; R(c, x - 1, topo - 1, w + 2, h + 1, sh(cor, .5)); reboco(c, x, topo, w, h, cor, sd);
-    for (let y = topo + 4; y < base - 8; y += 9) { R(c, x + 2, y + 6, w - 4, 2, sh(cor, .85)); for (let xx = x + 4; xx < x + w - 6; xx += 7) { R(c, xx, y, 5, 6, o.vidro || '#4a6a8a'); R(c, xx, y, 2, 2, 'rgba(255,255,255,.35)'); R(c, xx + 4, y, 1, 6, 'rgba(0,0,0,.25)'); } }
+    for (let y = topo + 4; y < base - 8; y += 9) { R(c, x + 2, y + 6, w - 4, 2, sh(cor, .85)); for (let xx = x + 4; xx < x + w - 6; xx += 7) { janelaReg(xx, y, 5, 6); R(c, xx, y, 5, 6, o.vidro || '#4a6a8a'); R(c, xx, y, 2, 2, 'rgba(255,255,255,.35)'); R(c, xx + 4, y, 1, 6, 'rgba(0,0,0,.25)'); } }
     R(c, x, topo, w, 2, sh(cor, 1.2)); R(c, x + w - 3, topo, 3, h, sh(cor, .75)); }
 
   /* ============================== NATUREZA ============================== */
@@ -326,7 +338,7 @@
   window.IlheusHDKit = Object.freeze({
     O, OA, HK, LW, LH, TAU, R, B, hash, mk, mix, sh, cl, pick, disco, oval, linha, fio, ruido, degrade, brilho, fumaca, capim, arvore, passaros, vagalumes, borboletas, poeiraAr, txt,
     relevo, arvoreSpr, figurante, reboco, azulejo, janela, ventilador, lampadaTeto, cartaz, tijolo, cachorro, urubu,
-    CUR, cena, camada, larg, por, visivel, cada, noiteK, qual, lite, sol,
+    CUR, cena, camada, camadasDaCena, janelaReg, refletor, larg, por, visivel, cada, noiteK, qual, lite, sol,
     MAR, marFundo, marVivo, arrebentacao, ilha, morroCasas, skyline, janelasNoite,
     telhado, sobrado, casinha, predio, coqueiro, sprArv, arvoreMata, cacaueiro, pedra, gaivotas, garca, caranguejo,
     barco, navio, guardaSol, cadeiraPraia, barraca, bandeirinhas, poste, lixeira, banco, carro, onibus, chao, meioFio,
