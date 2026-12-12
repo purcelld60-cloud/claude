@@ -714,7 +714,7 @@
     c.save(); c.imageSmoothingEnabled = false;
     // a luta no LUGAR do vilão (pedido da Andrea, 2026-12-11): o motor manda a cena e o centro em window.MotorArena
     const M = window.MotorArena, lugar = M && M.slug === skin.slug && M.cena != null && window.Art?.drawScene, b = (window.ArenaC1Info?.limites(skin.kit) || window.WorldData?.arenaBounds?.[skin.kit]) || [-430, 430];
-    let foi = false; if (lugar) try { window.Art.drawScene(ctx, M.cena, Math.round(M.centro - HOME + camera), time); try { window.ArenaRuina?.fundo(c, ruinaO(M)); } catch (e) {} /* sem escurecer fora da cerca; o lugar quebra a cada fase */ for (const bb of b) window.CercaArena?.(c, HOME + bb - camera, FLOOR + 2, 1, M.cor, time); foi = true; } catch (e) { foi = false; }
+    let foi = false; if (lugar) try { window.Art.drawScene(ctx, M.cena, Math.round(M.centro - HOME + camera), time); try { window.ArenaRuina?.fundo(c, ruinaO(M)); } catch (e) {} /* sem escurecer fora da cerca; o lugar quebra a cada fase */ const oP = { ...ruinaO(M), arena: k.arena, b, placa: ar.placa }; try { window.ArenaRuina?.palco?.(c, oP); } catch (e) {} for (const bb of b) window.CercaArena?.(c, HOME + bb - camera, FLOOR + 2, 1, M.cor, time); try { window.ArenaRuina?.placaLugar?.(c, oP); } catch (e) {} foi = true; } catch (e) { foi = false; }
     if (!foi) { R(0, 0, W, FLOOR, ar.base || '#2a2a30');
     try { ar.fundo(); } catch (e) { console.warn('[ilheus-c1] arena', k.arena, e); }
     // o nome do lugar numa placa pendurada no alto, que se mexe com o fundo
@@ -735,7 +735,7 @@
   }
 
   /* ======================================================================
-     LUTAS DIFERENTES (pedido do Davi, 2026-12-12: "quero também lutas diferentes por meio de minigames, fugas e etc").
+     LUTAS DIFERENTES (pedido da Andrea, 2026-12-12: "quero também lutas diferentes por meio de minigames, fugas e etc").
      Tudo dentro do motor da C1 (mesmos poderes, mesma barra, mesma interface); o que muda é a regra da luta:
        · horda (Vereador, General): a guarda do chefe só cai quando a leva de capangas morre; aí ele fica tonto e apanha.
        · fuga (Zé do Moto-Táxi, Barqueiro): ele foge quando você chega perto; só apanha quando tropeça no próprio rastro.
