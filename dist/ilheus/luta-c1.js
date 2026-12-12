@@ -222,7 +222,7 @@
       dado: g('DADO VICIADO! PULA', (e, A) => L.rasante(e, A, 'dado', { h: 16, v: 300 })),
       baralho: g('O BARALHO VOLTA! ELE VOLTA', (e, A) => L.volta(e, A, 'carta')) },
       fases: [['cartas', 'roleta', 'dash'], ['fichas', 'cartas', 'roleta', 'dash', 'dado'], ['baralho', 'roleta', 'cartas', 'dash', 'fichas', 'dado']] },
-    general: { kit: 'giant', vida: .9, arena: 'fabrica', golpes: {
+    general: { kit: 'reeisBoss', vida: .9, arena: 'fabrica', golpes: {
       artilharia: g('ARTILHARIA! SAIA DAS COLUNAS', (e, A) => L.lancas(e, A, 'c3fogo', { alt: 220 })),
       granadas: g('GRANADA! SAIA DE ONDE ELA CAI', (e, A) => L.arco(e, A, 'granadaC3', 'c3fogo', { n: 3 })),
       rajada: g('RAJADA NAS DUAS ALTURAS! PULE A DE BAIXO', (e, A) => L.alturas(e, A, 'balaC3', { v: 300, passo: .2 })),
@@ -243,7 +243,7 @@
       distintivo: g('DISTINTIVO BUMERANGUE! ELE VOLTA', (e, A) => L.volta(e, A, 'distintivo')),
       conves: g('O IATE BALANÇOU! PULE A ONDA', (e, A) => L.anel(e, A, 'c3mar')) },
       fases: [['algemas', 'dash', 'tiros'], ['lanterna', 'algemas', 'dash', 'distintivo', 'tiros'], ['conves', 'lanterna', 'algemas', 'dash', 'distintivo', 'tiros']] },
-    colosso: { kit: 'giant', vida: 1.2, corpo: 1.15, arena: 'torre', golpes: {
+    colosso: { kit: 'reeisBoss', vida: 1.2, corpo: 1.15, arena: 'torre', golpes: {
       punho: g('PUNHO-FOGUETE! SAIA DO ALVO', (e, A) => L.pilar(e, A, 'c3choque', { alt: 220, r: 50 })),
       misseis: g('MÍSSEIS DO PEITO! SAIA DE ONDE ELES CAEM', (e, A) => L.arco(e, A, 'missilC3', 'c3fogo', { n: 3 })),
       laser: g('LASER DO OLHO! SAIA DAS COLUNAS', (e, A) => L.lancas(e, A, 'c3laser')),
@@ -260,7 +260,7 @@
     const k = CH[o.slug]; nIni++; if (!k || skin || !window.Game?.startSandboxBoss) return false;
     const K = LORE()[o.slug] || {};
     skin = { kit: k.kit, vida: k.vida || 1, dano: k.dano || 1, corpo: k.corpo || 1, efeito: 'ilheus', cor: K.cor || '#e8c24c', slug: o.slug,
-      nome: o.nome || K.nome || o.slug, lugar: o.lugar || ARENAS[k.arena]?.placa?.[0] || K.titulo || 'Ilhéus', rotulo: 'ILHÉUS', nomeY: Math.round((K.alto || 88) * (K.escala || 1.3) * (k.corpo || 1) + 44), kinds, golpe, aviso: (kd) => k.golpes[kd]?.nome || AVISO_C1[kd] || null };
+      nome: o.nome || K.nome || o.slug, lugar: o.lugar || ARENAS[k.arena]?.placa?.[0] || K.titulo || 'Ilhéus', rotulo: 'ILHÉUS', nomeY: Math.round((K.alto || 88) * (K.escala || 1.3) * (k.corpo || 1) + 44), kinds, golpe, aviso: (kd) => k.golpes[kd]?.nome || GEN[kd]?.nome || AVISO_C1[kd] || null };
     aoFim = fimCb; chefe = null; MS = null;
     try { dispatchEvent(new CustomEvent('controls-capture', { detail: { active: false } })); } catch (e) {}
     let ok = false; entrando = true;
@@ -276,8 +276,47 @@
     const r = d.result, cb = aoFim; aoFim = null;
     setTimeout(() => { skin = null; window.DayTime?.force?.(null); try { window.Game.exitSandbox(); } catch (x) {} cb?.(r === 'won' ? 'venceu' : r === 'retreat' ? 'recuou' : 'perdeu'); }, r === 'won' ? 900 : 500);
   });
-  function kinds(fase, e) { chefe = e; const k = CH[skin?.slug]; if (!k) return null; return forcado ? [forcado] : k.fases[clamp(fase, 1, k.fases.length) - 1]; }
-  function golpe(e, A) { chefe = e; if (deus && A?.player) A.player.inv = 6; const k = CH[skin?.slug]; const gk = k?.golpes[e.kind]; if (!gk) return false; try { return !!gk.fn(e, A); } catch (x) { console.warn('[ilheus-c1] golpe', e.kind, x); return false; } }
+  /* ---------- golpes de coincidência e invocação (skill luta-padrao-c1) ----------
+     Todo chefe ganha, com a própria arte: BANDO na fase 2 (capangas) e dois combos na fase 3.
+     A arte e o estilo saem de um ensaio seco dos golpes do próprio chefe. */
+  const MAT = {};
+  function materiais(slug) { if (MAT[slug]) return MAT[slug]; const k = CH[slug], arts = [], ests = [];
+    const fake = new Proxy({ arena: { bounds: [-430, 430] }, player: { x: 120, y: FLOOR }, FLOOR,
+      tiro: (o) => { if (o?.variante) arts.push(o.variante); return o; }, perigo: (o) => { const h = { ...o }; ests.push(h); return h; },
+      mina: () => { const h = {}; ests.push(h); return h; }, pilar: () => { const h = {}; ests.push(h); return h; }, leque: () => [], capanga: () => null, minions: () => [] }, { get: (t, n) => n in t ? t[n] : () => null });
+    const sk = skin; for (const nm in k.golpes) { try { k.golpes[nm].fn({ x: 0, y: FLOOR, phase: 1, targetX: 120, hp: 1, max: 1 }, fake); } catch (x) {} } skin = sk;
+    const est = ests.map((h) => h.estilo).filter(Boolean);
+    return (MAT[slug] = { art: arts[0] || 'carteira', art2: arts.find((a) => a !== arts[0]) || arts[0] || 'carteira', est: est[0] || 'c3choque', est2: est.find((a) => a !== est[0]) || est[0] || 'c3choque' }); }
+  const GEN = {
+    bando: g('CHAMOU O BANDO! DERRUBE OS CAPANGAS', (e, A) => { const b = B(A, e), f = e.phase || 1, L2 = HORDA[skin.slug] || HORDA.vereador;
+      for (let i = 0; i < 2; i++) { const [arte, tipo, arma] = L2[i % L2.length], hp = 40 + f * 8; A.capanga?.({ x: i ? b[1] - 60 : b[0] + 60, type: tipo === 'thug' ? 'thug' : 'doodle', kind: 1, arteC2: arte, weapon: arma, tier: Math.min(4, f + 1), hp, max: hp, damage: 9, speed: 80, range: 150, life: 9, dir: i ? -1 : 1, provocation: 'É O BANDO DO CHEFE!' }); }
+      A.fx(e.x, e.y - 60, skin.cor, 16, 120); A.beep(200, .2, 'square', .02); return fim(e, .6); }),
+    // 2 colunas nas laterais + onda: fica no meio e pula
+    cerco: g('CERCO! FIQUE NO MEIO E PULE A ONDA', (e, A) => { const b = B(A, e), m = materiais(skin.slug), cx = (b[0] + b[1]) / 2;
+      for (const x of [b[0] + 110, b[1] - 110]) { const h = A.pilar(x, 'word', .8, 260, 110, 16); if (h) { h.dono = DONO; h.estilo = m.est; } }
+      A.perigo({ x: e.x, type: 'ring', r: 0, delay: 1.35, speed: 230 + (e.phase || 1) * 12, maxR: 850, damage: 14, dono: DONO, estilo: m.est2 });
+      A.floating?.(cx, FLOOR - 150, 'FIQUE NO MEIO!', '#9cff8a'); A.tremor(5); A.beep(90, .25, 'sawtooth', .025); return fim(e, 1.2); }),
+    // leque + eco no mesmo alvo 0,8 s depois
+    eco: g('ECO! DESVIE DO LEQUE DUAS VEZES', (e, A) => { const m = materiais(skin.slug), p = mao(e), tx = e.targetX ?? e.x, ty = FLOOR - 30;
+      for (let w = 0; w < 2; w++) { const n = 5 + w * 2, v = 240 + w * 30, base = Math.atan2(ty - p.y, tx - p.x);
+        for (let i = 0; i < n; i++) { const an = base + (i - (n - 1) / 2) * .15; tiro(A, { x: p.x, y: p.y, vx: Math.cos(an) * v, vy: Math.sin(an) * v, delay: w * .8, variante: w ? m.art2 : m.art, damage: 13, life: 4 }); } }
+      A.fx(p.x, p.y, skin.cor, 12, 100); A.beep(180, .1, 'square', .02); return fim(e, 1.1); }),
+    // colunas em todas as faixas menos uma, marcada em verde
+    faixa: g('FAIXA SEGURA! ENTRE NA FAIXA VERDE', (e, A) => { const b = B(A, e), m = materiais(skin.slug), n = 7, w = (b[1] - b[0]) / n, livre = Math.floor(Math.random() * n);
+      for (let i = 0; i < n; i++) { const x = b[0] + (i + .5) * w; if (i === livre) { A.floating?.(x, FLOOR - 120, 'FAIXA SEGURA', '#7dff7a'); A.fx?.(x, FLOOR - 10, '#7dff7a', 14, 80); continue; } const h = A.pilar(x, 'word', 1.2, 300, w / 2 - 6, 17); if (h) { h.dono = DONO; h.estilo = m.est; } }
+      A.beep(520, .2, 'triangle', .02); return fim(e, 1.3); }),
+    // fogo cruzado das bordas, baixo (pula) e alto (fica no chão), em compasso
+    cruzado: g('FOGO CRUZADO! PULE OS TIROS BAIXOS', (e, A) => { const b = B(A, e), m = materiais(skin.slug), v = 250 + (e.phase || 1) * 15;
+      for (let i = 0; i < 4; i++) { const lado = i % 2, alto = i >= 2; tiro(A, { x: lado ? b[1] - 10 : b[0] + 10, y: alto ? FLOOR - 120 : FLOOR - 20, vx: (lado ? -1 : 1) * v, vy: 0, delay: .5 + Math.floor(i / 2) * .7, variante: alto ? m.art2 : m.art, damage: 14, life: 5 }); }
+      A.beep(240, .15, 'sawtooth', .02); return fim(e, 1.1); }),
+  };
+  const LISTAS = {};
+  function listas(slug) { if (LISTAS[slug]) return LISTAS[slug]; const k = CH[slug], i = Object.keys(CH).indexOf(slug), f = k.fases.map((l) => [...l]);
+    if (f[1] && !MODO[slug]) f[1].push('bando');
+    if (f[2]) { const [a, b] = i % 2 ? ['faixa', 'eco'] : ['cerco', 'cruzado']; f[2].splice(1, 0, a); f[2].push(b); }
+    return (LISTAS[slug] = f); }
+  function kinds(fase, e) { chefe = e; const k = CH[skin?.slug]; if (!k) return null; const f = listas(skin.slug); return forcado ? [forcado] : f[clamp(fase, 1, f.length) - 1]; }
+  function golpe(e, A) { chefe = e; if (deus && A?.player) A.player.inv = 6; const k = CH[skin?.slug]; const gk = k?.golpes[e.kind] || GEN[e.kind]; if (!gk) return false; try { return !!gk.fn(e, A); } catch (x) { console.warn('[ilheus-c1] golpe', e.kind, x); return false; } }
 
   /* ======================================================================
      DESENHO
