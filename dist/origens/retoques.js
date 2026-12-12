@@ -1,7 +1,7 @@
 /* Da Roça Origens · retoques do elenco.
    Cada personagem de carne e osso do Origens usa o corpo da Campanha 2 (mesmo esqueleto, mesma altura, mesmo
    contorno). Por cima dele este arquivo desenha o que conta a história de cada um: o óculos de solda e o cinto de
-   ferramenta do Edilson, o cata-vento do Edilsinho, o crachá da faculdade, a fita métrica da Rosa, o relógio de
+   ferramenta do Edilson, o cata-vento do Edilsinho, o crachá da faculdade, a fita métrica da Luciana, o relógio de
    ouro e o cravo do Augusto, o rolo de fio do Raimundo, as medalhas do Major, o estetoscópio da Doutora Lúcia...
    Tudo em bloco de pixel com contorno, no mesmo quadro de coordenadas do corpo (pés em 0, cabeça de -61 a -40,
    olho em x 3, nuca em x -12) e acompanhando o balanço do tronco (respirar, andar, corcunda).

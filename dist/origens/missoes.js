@@ -21,7 +21,7 @@
     { id: 'o_prof_preso', ref: 'o_prof', nome: 'Prof. Valdomiro', cena: 98, x: 1500,
       falas: [f('o_prof', 'Edilson?! Ele me trouxe pra cá há dois meses. Queria que eu calculasse como copiar uma mente inteira pra uma válvula.', 'shock'), f('o_prof', 'Eu errei as contas de propósito. Por isso a primeira cópia saiu... daquele jeito.', 'sad'), f('o_edilson', 'O senhor sempre disse pra eu tomar cuidado com quem bate palma alto demais.'), f('o_prof', 'E tu não me ouviu. Ninguém ouve. Derruba o P-0 que a porta da minha cela abre junto.')] },
     { id: 'o_raimundo_fogo', ref: 'o_raimundo', nome: 'Raimundo', cena: 99, x: 520,
-      falas: [f('o_raimundo', 'Os três aprendizes tão lá dentro! Eu tiro eles pela janela dos fundos. Tu vai atrás do Augusto!', 'shock'), f('o_edilson', 'Raimundo... se eu não voltar, cuida da Rosa.', 'sad'), f('o_raimundo', 'Tu vai voltar. E se não voltar, eu cuido dela e do menino a vida inteira. Palavra de Panamá.', 'sad')] }
+      falas: [f('o_raimundo', 'Os três aprendizes tão lá dentro! Eu tiro eles pela janela dos fundos. Tu vai atrás do Augusto!', 'shock'), f('o_edilson', 'Raimundo... se eu não voltar, cuida da Luciana.', 'sad'), f('o_raimundo', 'Tu vai voltar. E se não voltar, eu cuido dela e do menino a vida inteira. Palavra de Panamá.', 'sad')] }
   ];
   if (!O.NPCS.some((n) => n.id === NOVOS[0].id)) O.NPCS.push(...NOVOS);
 
@@ -34,9 +34,9 @@
     o_augusto_feira: 'Provocar o Edilson antes da luta contra o DOURADO-1.',
     o_augusto: 'Tentar convencer o sócio a vender o motor pro general. Primeira pista de que ele mente.',
     o_raimundo: 'Ligar os fios da lanterna de mina (minigame de fiação). Prêmio: LANTERNA-RAIO. Depois pede os fusíveis (bico Fusíveis da Coelba).',
-    o_rosa: 'Pedir socorro pela tecelagem em chamas e cobrar o café prometido (bico O café da Rosa).',
+    o_rosa: 'Pedir socorro pela tecelagem em chamas e cobrar o café prometido (bico O café da Luciana).',
     o_raimundo2: 'Contar que viu o carro do Augusto no ferro-velho de madrugada.',
-    o_ze_sucata: 'Abrir o cofre com a senha 1989 (minigame do cofre). Prêmio: REDE MAGNÉTICA.',
+    o_ze_sucata: 'Abrir o cofre com a senha 1989 (minigame do cofre). Prêmio: ÍMÃ DE FERRADURA.',
     o_paulinha_q: 'Entregar o chinelo dourado da Rainha. Prêmio: CHINELO DA RAINHA.',
     o_lucia: 'Remendar o Edilson (vida máxima +20) e pedir pra levar os remédios pro Seu Bené (bico Remédio pra fazenda).',
     o_rosa2: 'Costurar o macacão (vida máxima +20) e receber o café prometido.',
@@ -68,8 +68,8 @@
       lembra: 'Três fusíveis, cabeludo. Itabuna, ferro-velho e onde mais tiver robô.',
       itens: [{ cena: 91, x: 2300, tipo: 'fusivel', rotulo: 'PEGAR O FUSÍVEL' }, { cena: 92, x: 1300, tipo: 'fusivel', rotulo: 'PEGAR O FUSÍVEL' }, { cena: 93, x: 600, tipo: 'fusivel', rotulo: 'PEGAR O FUSÍVEL' }],
       entregaFala: [f('o_raimundo', 'Três fusíveis, e os três com a marca "D.R." raspada por baixo. Teu sócio quer apagar a cidade pra dizer que a culpa é tua.', 'sad'), f('o_edilson', 'Então a demonstração não pode falhar. De jeito nenhum.', 'taunted')] },
-    { id: 'o_cafe', nome: 'O café da Rosa', quem: 'o_rosa', entrega: 'o_rosa2', xp: 200, vida: 10,
-      dica: 'Ache um pacote de café na festa da subestação e leve pra Rosa no hospital.',
+    { id: 'o_cafe', nome: 'O café da Luciana', quem: 'o_rosa', entrega: 'o_rosa2', xp: 200, vida: 10,
+      dica: 'Ache um pacote de café na festa da subestação e leve pra Luciana no hospital.',
       pedido: [f('o_rosa', 'Tu me deve um café, cabeludo de macacão. E não é café de garrafa térmica de oficina, não.', 'smug'), f('o_edilson', 'Café bom de verdade? Onde eu acho isso?', 'confused'), f('o_rosa', 'Na festa de Ilhéus vende o melhor café da Bahia. Te espero. Se demorar, eu cobro juros.', 'happy')],
       lembra: 'O café da festa de Ilhéus! Tô esperando, viu?',
       itens: [{ cena: 93, x: 1700, tipo: 'cafe', rotulo: 'COMPRAR O CAFÉ' }],
