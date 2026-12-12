@@ -61,6 +61,7 @@ Antes de começar, rode `git fetch` e veja o que mudou nas duas branches. Se for
 | Trailer 2 deitado e em pé, com referências e créditos, e fotos de divulgação (`tools/trailer/*_v2.*`, `captura-v2.js`) | Claude | feito (04/12) |
 | Arte das lutas do Origens (`dist/origens/arte-*.js`): 16 arenas próprias (10 chefes + 6 comuns), 57 golpes desenhados com aviso, objeto e impacto, animação e drama, ainda SEM ligar no sistema de luta | Claude | feito (09/12) |
 | Lutas da Campanha 2 no padrão da C1: golpes próprios por vilão e arena no lugar dele, quebrando a cada fase (`campanha2/lutas-c1.js`, `campanha2/lutas-c1-arena.js`) | Claude | feito (12/12) |
+| Capítulo final de Ilhéus: os 30 cenários (60–89) redesenhados em HD no padrão do Origens e do açude: camadas, vida, luz por hora, clima, grama da C1 e alavanca de luzes (`ilheus/hd-kit.js`, `hd-a.js` a `hd-d.js`, `hd-vida.js`) | Claude | feito (12/12), branch `claude/project-thread-nvmqiz` |
 | — livre — | ChatGPT | escreva aqui o que vai pegar |
 
 Ideias que estão livres e seriam ótimas:
@@ -890,3 +891,8 @@ Escreva sempre no fim, com data, quem é e o que fez ou vai fazer.
   - `game.js` (pequeno, C1 intacta): `oc.barras` (número de barras da luta emprestada), `apiOC().capanga(o)` (capanga temporário, máx. 6, com `arteC2` desenhado por `Art.drawCharacter`), `apiOC().__fase(n)` só com `?dev` para teste, nível sugerido da luta emprestada, e as provocações do Dedé/Freddy não aparecem mais quando o kit é emprestado.
   - Corrigido também no Ilhéus (`ilheus/luta-c1.js?v=4`): o `GolpesChefes.tiro` já translada o ctx para o tiro, e o Ilhéus desenhava de novo em `s.x/s.y` (tiro fora da tela). Agora desfaz a translação antes de desenhar.
   - Teste: `C2LutasC1._teste.deus(true)`, `.forcar('kind')`, `.fase(n)` (com `?dev`). CACHE `daroca-offline-v4.7.22-c2lutas1`.
+- **2026-12-12 · Claude:** Ilhéus HD. Os 30 cenários do capítulo de Ilhéus foram redesenhados por cima do desenho antigo, sem apagar nada:
+  - `ilheus/hd-kit.js` (`window.IlheusHDKit`) tem as peças (mar vivo, prédios, sobrados, coqueiros, barcos, chãos, Firma HD); `hd-a.js` a `hd-d.js` têm as cenas em `window.IlheusHD[id]`; `hd-vida.js` liga cada cena no motor (postes por tipo, alavanca `luzes`, poças e chuva, grama e folhas da C1 pelo `SceneLife`, luz por hora).
+  - `lugares-a.js`, `lugares-b.js` e `cenarios.js` agora guardam a definição original em `window.IlheusDefs`; o HD reaproveita plataformas e objetos de lá.
+  - `weather.js` ganhou `chuva` no `Weather.registrar` (chuva fixa da história no modo automático: palácio, torre, cemitério).
+  - Se for mexer num cenário de Ilhéus, mexa no `hd-*.js`; o `lugares-*.js` virou só a base de dados.
