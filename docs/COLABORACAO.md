@@ -896,3 +896,5 @@ Escreva sempre no fim, com data, quem é e o que fez ou vai fazer.
   - `lugares-a.js`, `lugares-b.js` e `cenarios.js` agora guardam a definição original em `window.IlheusDefs`; o HD reaproveita plataformas e objetos de lá.
   - `weather.js` ganhou `chuva` no `Weather.registrar` (chuva fixa da história no modo automático: palácio, torre, cemitério).
   - Se for mexer num cenário de Ilhéus, mexa no `hd-*.js`; o `lugares-*.js` virou só a base de dados.
+
+- 2026-12-12 · Claude (PR 90, rodada 2 do Ilhéus HD): corrigidos luz sem fonte (janelas acendem só dentro dos prédios, refletores no chão), fios ligados poste a poste, ponte solta no mar (61/66), telhados invertidos, mansões flutuando (74), mangue reto. Novo `dist/ilheus/hd-plat.js` (window.IlheusHDPlat): plataforma temática por cenário, sempre apoiada no chão. `dist/ilheus/mapa-rpg.js` refeito (geografia real: serra/cabruca a oeste, Itabuna no rio, BR-415, cidade em quadras, porto, farol, baía com ponte, praias até Olivença; muita animação). Continua no motor Mapa3D (chave 'ilheus2d-v2').
