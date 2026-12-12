@@ -126,7 +126,7 @@
       [-1, 1].forEach((lado, n) => { const bx = o.home + lado * 280, x = o.sx(bx), k = fz >= 3 ? clamp((o.dq - .3 - n * 1.4) / 2.4, 0, 1) : 0;
         grande(x, FLOOR, () => { predio(0, 0, 64, 110, cores[(o.arena.length + n) % 3], '#5a7a9a', k, fz >= 2 ? 1 : 0, t, noite); if (fz === 2 && n === 0) pessoa(-12, -72, 3, t, 'acena', 1); if (k > 0 && k < 1) poeira(0, 0, k, 50); });
         if (fz >= 2 && k < 1) fumo(x + 30, FLOOR - 160, t + n, 5, 110);
-        if (k >= 1) { for (let i = 0; i < 10; i++) { const w = 24 + hsh(i, 1) * 30; R(x - 80 + i * 16, FLOOR - 12 - hsh(i, 2) * 30, w, 14 + hsh(i, 3) * 12, i % 2 ? '#7a746c' : '#a49c90'); } chama(x - 24, FLOOR - 24, 44, t); chama(x + 34, FLOOR - 30, 34, t + 1); fumo(x, FLOOR - 50, t, o.lite ? 4 : 7, 180, 1.5); } });
+        if (k >= 1) { for (let i = 0; i < 10; i++) { const w = 24 + hsh(i, 1) * 30; R(x - 80 + i * 16, FLOOR - 12 - hsh(i, 2) * 30, w, 14 + hsh(i, 3) * 12, i % 2 ? '#7a746c' : '#a49c90'); } chama(x - 24, FLOOR - 24, 44, t); chama(x + 34, FLOOR - 30, 34, t + 1); fumo(x, FLOOR - 50, t, o.lite ? 3 : 4, 180, 1.5); } });
       carro(o.sx(o.home - 80), FLOOR, '#c83a2a', fz >= 2, t); carro(o.sx(o.home + 120), FLOOR, '#3a6ac8', fz >= 3, t + .5);
       if (fz <= 1) passeio(o, o.home, o.lite ? 5 : 8, 900, FLOOR); else { fuga(o, o.home - 280, o.lite ? 4 : 6, 480, FLOOR, 'panico', 5); fuga(o, o.home + 280, o.lite ? 4 : 6, 480, FLOOR, 'panico', 6); } },
 
@@ -145,8 +145,8 @@
 
     mata(o) { const fz = o.fz, t = o.t, n = o.lite ? 7 : 11, fogo = fz >= 3 ? clamp(o.dq / 4, 0, 1) : 0;
       for (let i = 0; i < n; i++) { const wx = o.home + (i - (n - 1) / 2) * 120, x = o.sx(wx), q = Math.abs(i - (n - 1) / 2) / ((n - 1) / 2), queima = fogo > 0 ? clamp((fogo - (1 - q) * .6) * 3, 0, 1) : 0;
-        grandeEm(x, FLOOR, () => arvore(x, FLOOR, 1 + hsh(i, 2) * .3, t, queima >= 1 ? 1 : queima > .3 ? .5 : 0, fz >= 2 ? 1 : 0)); if (queima > .1) { chama(x, FLOOR - 70, 44, t + i, Math.min(1, queima * 1.5)); chama(x, FLOOR - 10, 30, t + i + 2, Math.min(1, queima)); fumo(x, FLOOR - 110, t + i, 3, 140, 1.3); } }
-      if (fz >= 2) passaros(o, o.lite ? 5 : 9, o.home, FLOOR - 80, t);
+        grandeEm(x, FLOOR, () => arvore(x, FLOOR, 1 + hsh(i, 2) * .3, t, queima >= 1 ? 1 : queima > .3 ? .5 : 0, fz >= 2 ? 1 : 0)); if (queima > .1) { chama(x, FLOOR - 70, 44, t + i, Math.min(1, queima * 1.5)); chama(x, FLOOR - 10, 30, t + i + 2, Math.min(1, queima)); if (i % 3 === 0) fumo(x, FLOOR - 110, t + i, 3, 140, 1.3); } }
+      if (fz >= 2) passaros(o, o.lite ? 3 : 5, o.home, FLOOR - 80, t);
       // bicho correndo (capivara) e gente fugindo
       if (fz >= 2) for (let i = 0; i < 3; i++) { const d = i % 2 ? 1 : -1, x = o.sx(o.home) + d * wrap(t * 110 + i * 170, 520); R(x - 10, FLOOR - 12, 20, 10, INK); R(x - 8, FLOOR - 10, 16, 6, '#8a5a3a'); R(x + d * 8, FLOOR - 14, 6, 6, '#8a5a3a'); R(x - 6, FLOOR - 4, 2, 4, INK); R(x + 4, FLOOR - 4, 2, 4, INK); }
       if (fz <= 1) passeio(o, o.home, o.lite ? 2 : 4, 700, FLOOR, 9); else fuga(o, o.home, o.lite ? 3 : 6, 520, FLOOR, 'panico', 9); },
@@ -176,7 +176,7 @@
         if (!cai || k < 1) { R(lx - 1, 0, 2, 120 + yk * 0, cai && k > 0 ? 'rgba(0,0,0,0)' : '#3a3a3a'); R(lx - 16, 120 + yk, 32, 10, INK); R(lx - 14, 122 + yk, 28, 6, a === 'laboratorio' ? '#9ae8ff' : '#e8c24c'); SOMA(() => A(.18, () => R(lx - 30, 128 + yk, 60, 30, a === 'laboratorio' ? '#5af0ff' : '#ffd27a'))); }
         else { for (let j = 0; j < 6; j++) R(lx - 30 + j * 12, FLOOR - 6 - hsh(j, 4) * 8, 6, 4, j % 2 ? '#e8c24c' : '#f0f0e8'); if (Q(t, 10) % 3) SOMA(() => { for (let j = 0; j < 4; j++) R(lx - 10 + hsh(j, Q(t, 10)) * 20, FLOOR - 10 - hsh(Q(t, 10), j) * 20, 2, 2, '#fff2a0'); }); } }
       // o que voa das prateleiras: garrafas (bar), fichas e moedas (cassino), frascos (laboratório)
-      if (fz >= 2) { const n = o.lite ? 4 : 8, col = a === 'cassino' ? ['#e8c24c', '#d83a2a', '#2a8a4a'] : a === 'laboratorio' ? ['#5af07a', '#9ae8ff', '#e85ab8'] : ['#3a8a4a', '#8a5a2a', '#c8d8e8'];
+      if (fz >= 2) { const n = o.lite ? 2 : 3, col = a === 'cassino' ? ['#e8c24c', '#d83a2a', '#2a8a4a'] : a === 'laboratorio' ? ['#5af07a', '#9ae8ff', '#e85ab8'] : ['#3a8a4a', '#8a5a2a', '#c8d8e8'];
         for (let i = 0; i < n; i++) { const q = wrap(t * .6 + hsh(i, 1), 1), x = o.sx(o.home + (hsh(i, 2) - .5) * 800), y = 160 + q * q * (FLOOR - 160); if (q > .92) { R(x - 6, FLOOR - 4, 12, 2, col[i % 3]); continue; } R(x - 2, y - 6, 4, 8, INK); R(x - 1, y - 5, 2, 6, col[i % 3]); } }
       if (a === 'laboratorio' && fz >= 2) { const x = o.sx(o.home - 220); R(x - 16, FLOOR - 70, 32, 70, INK); R(x - 14, FLOOR - 68, 28, 66, fz >= 3 ? '#1a3a2a' : '#3a8a6a'); if (fz >= 3) { R(x - 30, FLOOR - 4, 60, 4, '#5af07a'); for (let i = 0; i < 4; i++) R(x - 12 + i * 8, FLOOR - 60 + (i % 2) * 20, 4, 4, '#c8f8ff'); } }
       // porta da saída com luz: o povo foge por ela

@@ -38,14 +38,14 @@
     for (let i = 0; i < 8; i++) add(2, 'racha', { len: 90 + r() * 140 });
     for (let i = 0; i < 6; i++) add(2, 'chamusco', { y: FLOOR + 10 + r() * 30, w: 80 + r() * 90, h: 12 + r() * 10 }); // queimado no CHÃO (no ar ficava mancha flutuando no céu)
     for (let i = 0; i < 3; i++) add(2, 'oleo', { w: 40 + r() * 50 });
-    for (let i = 0; i < 3; i++) add(2, 'entulho', { w: 70 + r() * 60, h: 24 + r() * 20, mat: MATS[Math.floor(r() * MATS.length)], fumaca: i < 1 }); // pouco entulho: o fundo conta o desastre do lugar (ArenaEventos)
-    for (let i = 0; i < 18; i++) add(2, 'sucata', { tipo2: r() < .45 ? 'engrenagem' : r() < .6 ? 'parafuso' : 'placa' });
-    for (let i = 0; i < 2; i++) add(2, 'viga', { dir: r() < .5 ? -1 : 1, h: 120 + r() * 60 });
+    for (let i = 0; i < 2; i++) add(2, 'entulho', { w: 70 + r() * 60, h: 24 + r() * 20, mat: MATS[Math.floor(r() * MATS.length)], fumaca: i < 1 }); // pouco entulho: o fundo conta o desastre do lugar (ArenaEventos)
+    for (let i = 0; i < 4; i++) add(2, 'sucata', { tipo2: r() < .45 ? 'engrenagem' : r() < .6 ? 'parafuso' : 'placa' });
+    for (let i = 0; i < 1; i++) add(2, 'viga', { dir: r() < .5 ? -1 : 1, h: 120 + r() * 60 });
     for (let i = 0; i < 8; i++) add(3, 'racha', { len: 130 + r() * 180, acesa: true });
     for (let i = 0; i < 6; i++) add(3, 'chamusco', { y: FLOOR + 12 + r() * 34, w: 100 + r() * 110, h: 14 + r() * 12 });
-    for (let i = 0; i < 3; i++) add(3, 'entulho', { w: 80 + r() * 70, h: 30 + r() * 26, mat: MATS[Math.floor(r() * MATS.length)], fogo: i < 2, fumaca: i >= 1 });
-    for (let i = 0; i < 10; i++) add(3, 'sucata', { tipo2: r() < .5 ? 'engrenagem' : 'placa' });
-    for (let i = 0; i < 2; i++) add(3, 'viga', { dir: r() < .5 ? -1 : 1, h: 140 + r() * 70 });
+    for (let i = 0; i < 2; i++) add(3, 'entulho', { w: 80 + r() * 70, h: 30 + r() * 26, mat: MATS[Math.floor(r() * MATS.length)], fogo: i < 2, fumaca: i >= 1 });
+    for (let i = 0; i < 3; i++) add(3, 'sucata', { tipo2: r() < .5 ? 'engrenagem' : 'placa' });
+    for (let i = 0; i < 1; i++) add(3, 'viga', { dir: r() < .5 ? -1 : 1, h: 140 + r() * 70 });
     for (let i = 0; i < 1; i++) add(3, 'poste', { dir: r() < .5 ? -1 : 1 });
     for (const e of L) if (e.tipo === 'entulho') e.blocos = monte(e, rng('m|' + slug + '|' + e.x));
     L.sort((a, b) => ordem(a) - ordem(b)); cache.set(k, L); return L; }
@@ -121,17 +121,17 @@
     const sx = (wx) => Math.round((W / 2 + (wx - o.camera - W / 2) * PAR) / 2) * 2; let salvo = false;
     try {
       // o acontecimento do lugar (prédio caindo, tubarão, jacaré, mata pegando fogo...) fica mais ao fundo que o entulho
-      for (const e of L) { if (e.fz > fz) continue; if (e.tipo === 'racha' || e.tipo === 'oleo' || e.tipo === 'chamusco') continue; const x = sx(o.home + e.x); if (x < -260 || x > W + 260) continue; const k = kQueda(e, t), cair = (1 - ease(k)) * 460;
+      for (const e of L) { if (e.fz > fz) continue; if (e.tipo === 'racha' || e.tipo === 'oleo' || e.tipo === 'chamusco') continue; const x = sx(o.home + e.x); if (x < -260 || x > W + 260) continue; const k = kQueda(e, t), cair = e.tipo === 'viga' ? (1 - ease(k)) * 460 : 0; // só a viga desaba; o resto já está lá (sem chuva de coisas caindo)
         if (e.tipo === 'viga') viga(x, e, k, t);
         else if (e.tipo === 'poste') poste(x, e, k, t);
-        else if (e.tipo === 'entulho') { entulho(x, e, cair); if (k >= 1) { if (e.fogo) fogo(x, e.w * .7, FLOOR - e.h * .6, t, 1, o.lite); if (e.fumaca || e.fogo) fumaca(x, FLOOR - e.h, t + e.s * 9, o.lite ? 4 : 7, e.fogo ? 380 : 300); } }
+        else if (e.tipo === 'entulho') { entulho(x, e, cair); if (k >= 1) { if (e.fogo) fogo(x, e.w * .7, FLOOR - e.h * .6, t, 1, o.lite); if (e.fumaca || e.fogo) fumaca(x, FLOOR - e.h, t + e.s * 9, o.lite ? 2 : 3, e.fogo ? 260 : 200); } }
         else if (e.tipo === 'sucata') sucata(x, e, cair); }
       // poeira e cinza (fase 2), brasa (fase 3): também só no fundo
-      if (fz >= 2) { const n = (o.lite ? 5 : 10) * (fz - 1);
+      if (fz >= 2) { const n = (o.lite ? 2 : 4) * (fz - 1);
         for (let i = 0; i < n; i++) { const q = (t * (.05 + hsh(i, 1) * .06) + hsh(i, 2)) % 1, x = ((hsh(i, 3) * W + Math.sin(t * .7 + i) * 30 - o.camera * .15) % W + W) % W, y = FLOOR - q * 380;
           if (fz >= 3 && i % 2 === 0) SOMA(() => A(.8 * (1 - q), () => R(x, y, 2, 2, i % 4 ? '#ff9a2a' : cor))); else A(.4 * (1 - q), () => R(x, FLOOR - ((1 - q) * 380), 2, 2, '#b8ac98')); } }
       // na troca de fase os pedaços novos desabam lá atrás, com poeira no pé
-      const dq = t - st.tc; if (st.tc > -9 && dq > .55 && dq < 1.6) { const q = clamp((dq - .55) / 1, 0, 1); for (let i = 0; i < (o.lite ? 6 : 12); i++) { const x = (i + .5) * (W / (o.lite ? 6 : 12)) + Math.sin(i * 3.1) * 20, r = Math.round((8 + q * 20 * (.6 + hsh(i, 3) * .6)) / 2) * 2;
+      const dq = t - st.tc; if (st.tc > -9 && dq > .55 && dq < 1.6) { const q = clamp((dq - .55) / 1, 0, 1); for (let i = 0; i < (o.lite ? 3 : 5); i++) { const x = (i + .5) * (W / (o.lite ? 3 : 5)) + Math.sin(i * 3.1) * 20, r = Math.round((8 + q * 20 * (.6 + hsh(i, 3) * .6)) / 2) * 2;
         A(.45 * (1 - q), () => bolota(x, FLOOR - r - q * 24, r, '#a8987a', '#c8b89a', '#8a7a62')); } }
       // névoa fria por cima de tudo que foi desenhado: fica claramente ATRÁS da luta
       c.globalCompositeOperation = 'source-atop'; c.globalAlpha = .26; c.fillStyle = '#8a98aa'; c.fillRect(0, 0, W, FLOOR + 4);
