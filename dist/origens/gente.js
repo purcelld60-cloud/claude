@@ -376,7 +376,7 @@
     o_sentinela: sentinela, o_olho: olho, o_cao2: cao2, o_escudeiro: escudeiro, o_atirador: atirador, o_b_carcereiro: carcereiro, o_b_patrulheiro: patrulheiro, o_b_maquinista: maquinista, o_b_reator: reator, o_b_cacador: cacador, o_b_mk2: mk2, o_b_infinito: infinito };
   const NOMES = { o_robo89: 'Robô de Lata', o_robotv: 'Robô-TV', o_aranha: 'Aranha de Sucata', o_drone89: 'Drone 89', o_sentinela: 'Sentinela', o_olho: 'Olho-Vigia', o_cao2: 'Cão-Robô', o_escudeiro: 'Escudeiro', o_atirador: 'Atirador' };
 
-  /* ---------- o clone do Edilson e a Rosa grávida (tinta por cima do traço da Campanha 2) ---------- */
+  /* ---------- o clone do Edilson e a Luciana grávida (tinta por cima do traço da Campanha 2) ---------- */
   const [ocv, oc] = (() => { const cv = document.createElement('canvas'); cv.width = 200; cv.height = 220; const k = cv.getContext('2d', { willReadFrequently: true }); k.imageSmoothingEnabled = false; return [cv, k]; })();
   const cache = new Map();
   function camada(base, o, pos) { const key = base + '|' + (o.facing < 0 ? -1 : 1) + '|' + (o.emotion || '') + '|' + (o.anim || '') + '|' + (o.moving ? 'm' : '') + (o.attack ? 'a' : '') + '|' + Math.floor((+o.frame || 0) * 4) % 8;
@@ -391,21 +391,24 @@
     cx.save(); cx.imageSmoothingEnabled = false; if (Number.isFinite(o.opacity)) cx.globalAlpha *= o.opacity; cx.drawImage(img, Math.round(x - 100 * sc + gl), Math.round(y - 190 * sc), 200 * sc, 220 * sc);
     if (gl) { cx.globalAlpha *= .5; cx.drawImage(img, 0, 120, 200, 10, Math.round(x - 100 * sc - gl * 2), Math.round(y - 70 * sc), 200 * sc, 10 * sc); } cx.restore();
     const pc = c; cx.save(); c = cx; cx.translate(Math.round(x), Math.round(y)); cx.scale(2 * sc, 2 * sc); try { brilho(0, -30, 12, '42,200,255', .06); } finally { c = pc; cx.restore(); } }
-  function gravida(cx, x, y, o) { const img = camada('o_rosa_g_base', o, (k) => {
-      // acha o corpo e põe a barriga redonda de grávida na frente, em blocos de 2 px (o mesmo traço da Campanha 2)
-      const d = k.getImageData(40, 60, 120, 135), p = d.data; let top = 999, bot = -1, minx = 999, maxx = -1; for (let j = 0; j < 135; j++) for (let i = 0; i < 120; i++) if (p[(j * 120 + i) * 4 + 3] > 0) { top = Math.min(top, j); bot = Math.max(bot, j); }
-      if (top >= 999) return; const H = bot - top, cy = 60 + top + Math.round(H * .6);
-      for (let i = 0; i < 120; i++) if (p[((cy - 60 - 1) * 120 + i) * 4 + 3] > 0) { minx = Math.min(minx, i); maxx = Math.max(maxx, i); }
-      const dir = o.facing < 0 ? -1 : 1, frente = 40 + Math.round((minx + maxx) / 2) + dir * 4, B = 2;
-      const pin = (xx, yy, w, h, col) => { k.fillStyle = col; k.fillRect(xx, yy, w, h); };
-      const rows = [[-4, 2], [-3, 3], [-2, 4], [-1, 4], [0, 5], [1, 5], [2, 4], [3, 4], [4, 3], [5, 2]];
-      const larg = (n) => n * B; for (const [j, wv] of rows) { const w = larg(wv) + 6, x0 = dir > 0 ? frente - 6 : frente - w + 6; pin(x0 - (dir > 0 ? 0 : B), cy + j * B - 1, w + B, B + 2, '#2a1a12'); }
-      for (const [j, wv] of rows) { const w = larg(wv) + 6, x0 = dir > 0 ? frente - 6 : frente - w + 6, cor = j < 1 ? '#f2a83a' : '#3a6ab8', esc = j < 1 ? '#c8822a' : '#2a4e8a', luz = j < 1 ? '#ffd08a' : '#5a8ad8';
-        pin(x0, cy + j * B, w, B, cor); pin(dir > 0 ? x0 + w - B : x0, cy + j * B, B, B, esc); if (j > 2) pin(x0, cy + j * B, w, 1, esc); if (j === -3 || j === -2) pin(dir > 0 ? x0 + w - B * 3 : x0 + B * 2, cy + j * B, B, B, luz); }
-      pin(dir > 0 ? frente - 6 : frente - 4, cy + 1, 10, B, '#c8822a'); pin(dir > 0 ? frente - 6 : frente - 4, cy + 1, 10, 1, '#f2efe6');
-    });
-    const sc = o.scale || 1; cx.save(); cx.imageSmoothingEnabled = false; if (Number.isFinite(o.opacity)) cx.globalAlpha *= o.opacity; cx.drawImage(img, Math.round(x - 100 * sc), Math.round(y - 190 * sc), 200 * sc, 220 * sc); cx.restore(); }
-  window.CampanhaPersonagens.registrar('o_rosa_g_base', { name: 'Rosa', skin: '#a8704a', shade: '#7c5034', build: 'slim', h: .94, top: '#f2a83a', topKind: 'tee', skirt: '#3a6ab8', shoes: '#c84a3a', hair: { style: 'long', color: '#1c1410' }, earrings: '#e8c24c', scarf: '#c83a5a', mood: 'happy' });
+  // kit de forma redonda em degraus de 2 px para a Luciana (barriga, manta, cabecinha do bebê)
+  function corpoLuciana(k, o, fr) { const d = k.getImageData(40, 60, 120, 135), p = d.data; let top = 999, bot = -1; for (let j = 0; j < 135; j++) for (let i = 0; i < 120; i++) if (p[(j * 120 + i) * 4 + 3] > 0) { top = Math.min(top, j); bot = Math.max(bot, j); }
+    if (top >= 999) return null; const H = bot - top, yy = 60 + top + Math.round(H * fr); let minx = 999, maxx = -1; for (let i = 0; i < 120; i++) if (p[((yy - 60) * 120 + i) * 4 + 3] > 0) { minx = Math.min(minx, i); maxx = Math.max(maxx, i); }
+    return { top: 60 + top, bot: 60 + bot, H, yy, meio: 40 + Math.round((minx + maxx) / 2), meia: Math.round((maxx - minx) / 2), dir: o.facing < 0 ? -1 : 1 }; }
+  const pinK = (k) => (xx, yy, w, h, col) => { k.fillStyle = col; k.fillRect(Math.round(xx), Math.round(yy), w, h); };
+  // linhas de uma elipse em degraus: [dy, meia-largura] de 2 em 2 px
+  const elipse = (rx, ry, e = 2.6) => { const out = []; for (let dy = -ry; dy < ry; dy += 2) { const q = Math.abs((dy + 1) / ry); out.push([dy, Math.max(2, Math.round(rx * Math.pow(Math.max(0, 1 - Math.pow(q, e)), 1 / e) / 2) * 2)]); }
+    for (let i = 1; i < out.length - 1; i++) if (out[i][1] > out[i - 1][1] && out[i][1] > out[i + 1][1]) out[i][1] = Math.max(out[i - 1][1], out[i + 1][1]); return out; };
+  // a Luciana grávida e com o bebê: o corpo da Campanha 2 desenha a barriga e o colo DENTRO do tronco (S.gravida / S.bebe em
+  // campanha2/personagens.js), com as mãos posando por cima, em vez de colar um desenho por fora
+  function gravida(cx, x, y, o) { return baseDraw(cx, 'o_rosa_g_base', x, y, o); }
+  function rosaBebe(cx, x, y, o) { const t = +o.frame || 0; baseDraw(cx, 'o_rosa_b_base', x, y, { ...o, moving: false });
+    // o sono do bebê: um "z" de pixel subindo devagar
+    const sc = o.scale || 1, q = (t * .35) % 1, dir = o.facing < 0 ? -1 : 1, u = Math.max(1, Math.round(sc)); cx.save(); cx.globalAlpha *= Math.max(0, 1 - q) * .9; cx.fillStyle = '#eef4ff';
+    const zx = Math.round(x + dir * 22 * sc + q * 6 * dir * sc), zy = Math.round(y - 52 * sc - q * 14 * sc);
+    cx.fillRect(zx, zy, 6 * u, 2 * u); cx.fillRect(zx + 4 * u, zy + 2 * u, 2 * u, 2 * u); cx.fillRect(zx + 2 * u, zy + 4 * u, 2 * u, 2 * u); cx.fillRect(zx, zy + 6 * u, 6 * u, 2 * u); cx.restore(); }
+  window.CampanhaPersonagens.registrar('o_rosa_b_base', { name: 'Luciana', bebe: true, skin: '#efc6a9', shade: '#c2977c', build: 'slim', h: .94, top: '#f2a83a', topKind: 'tee', skirt: '#3a6ab8', shoes: '#c84a3a', hair: { style: 'long', color: '#1c1410' }, earrings: '#e8c24c', scarf: '#c83a5a', mood: 'happy' });
+  window.CampanhaPersonagens.registrar('o_rosa_g_base', { name: 'Luciana', gravida: true, skin: '#efc6a9', shade: '#c2977c', build: 'slim', h: .94, top: '#f2a83a', topKind: 'tee', skirt: '#3a6ab8', shoes: '#c84a3a', hair: { style: 'long', color: '#1c1410' }, earrings: '#e8c24c', scarf: '#c83a5a', mood: 'happy' });
 
   // Paulinha: o cacheado longo, caindo atrás dos ombros (por trás do corpo, com destination-over)
   function paulinha(cx, x, y, o) { const img = camada('o_paulinha', o, (k) => {
@@ -422,6 +425,7 @@
     if (type === 'o_paulinha') return paulinha(cx, x, y, o);
     if (type === 'o_b_outro') return outro(cx, x, y, o);
     if (type === 'o_rosa_gravida') return gravida(cx, x, y, o);
+    if (type === 'o_rosa_bebe') return rosaBebe(cx, x, y, o);
     const f = DESENHO[type]; if (!f) return baseDraw(cx, type, x, y, o);
     const sc = (o.scale || 1) * 2; cx.save(); cx.imageSmoothingEnabled = false; cx.translate(Math.round(x), Math.round(y)); cx.scale((o.facing < 0 ? -1 : 1) * sc, sc);
     if (Number.isFinite(o.opacity)) cx.globalAlpha *= o.opacity; const pc = c, ph = HIT; c = cx; HIT = !!o.hit;

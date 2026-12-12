@@ -5,7 +5,7 @@ const keys=['vigor','forca','gas','agilidade'];
 const defaults=()=>({level:1,xp:0,totalXP:0,points:0,stats:{vigor:0,forca:0,gas:0,agilidade:0},rewards:[]});
 let state=defaults();
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
-const dev=()=>!!window.DAROCA_DEV; // MODO DESENVOLVEDOR: pontos infinitos e atributos sem o teto de 40 (o save guarda o número real)
+const dev=()=>!!window.DAROCA_DEV&&window.DAROCA_DEV_PONTOS!==false; // MODO DESENVOLVEDOR: pontos infinitos e atributos sem o teto de 40 (o save guarda o número real)
 const TETO=40,TETO_DEV=1e9;const teto=()=>dev()?TETO_DEV:TETO;
 const need=level=>level>=50?0:Math.floor(60+level*35+Math.pow(level,1.5)*12);
 function getState(){return{level:state.level,xp:state.xp,totalXP:state.totalXP,points:dev()?999:state.points,infinito:dev(),teto:dev()?null:TETO,nextXP:need(state.level),stats:{...state.stats}};}

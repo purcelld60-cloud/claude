@@ -16,7 +16,12 @@
     jorge: { kit: 'nicolas', vida: 2 }
   };
   let skin = null, aoFim = null, camBase = 0, cam0 = null, entrando = false;
+  // 2026-12-12 (Andrea: "conserte as lutas da campanha 2 ... vários ataques personalizados ... arena personalizada"):
+  // as 9 lutas agora são as do padrão da C1 em lutas-c1.js (window.C2LutasC1). A coreografia antiga da Conquista
+  // (combate-chefes.js) só volta com ?conquista=antiga, para comparar.
+  const antiga = /[?&]conquista=antiga/.test(location.search);
   function iniciar(o = {}, fim) {
+    if (!antiga && !skin && window.C2LutasC1?.tem?.(o.slug)) return window.C2LutasC1.iniciar(o, fim);
     const k = KIT[o.slug]; if (!k || skin || !window.Game?.startSandboxBoss || !window.ConquistaCombate?.chefes[o.slug]) return false;
     const fase=window.CampanhaFases.FASES[o.slug];
     const lugar=window.CampanhaCenarios?.lista.find(d=>d.id===o.cena)?.nome;

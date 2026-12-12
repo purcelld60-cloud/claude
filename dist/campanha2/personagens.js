@@ -19,6 +19,8 @@
   /* ---------- mesmas primitivas de art.js ---------- */
   const r = (c, x, y, w, h, color) => { c.fillStyle = color; c.fillRect(Math.round(x), Math.round(y), Math.ceil(w), Math.ceil(h)); };
   function poly(c, points, color) { c.fillStyle = color; c.beginPath(); points.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); c.fill(); }
+  // oval sem fresta (linhas que se sobrepõem 1 unidade): para formas grandes desenhadas com escala quebrada
+  function ovalC(c, x, y, rx, ry, color) { for (let yy = -ry; yy < ry; yy++) { const ww = Math.round(Math.sqrt(Math.max(0, 1 - ((yy + .5) / ry) ** 2)) * rx); r(c, x - ww, y + yy, ww * 2, 2, color); } }
   function oval(c, x, y, rx, ry, color, p = 3) { for (let yy = -ry; yy < ry; yy += p) { const ww = Math.sqrt(Math.max(0, 1 - (yy / ry) * (yy / ry))) * rx; r(c, x - ww, y + yy, ww * 2, p, color); } }
   function limb(c, points, width, color) {
     for (let i = 1; i < points.length; i++) {
@@ -237,6 +239,9 @@
       if (p === 'game') { Rh = [wide + 2, -29]; L = [wide - 6, -29]; }
       if (p === 'relaxed') { Rh = [wide + 4, -20]; L = [-wide - 3, -20]; }
     }
+    // Origens (Andrea): grávida = mão na barriga; com bebê = braços em berço na frente do peito
+    if (S.gravida && !moving && !attack) { Rh = [wide + 7, -31]; L = [-wide - 3, -24]; }
+    if (S.bebe && !attack) { Rh = [wide + 3, -26]; L = [-wide + 4, -27]; }
     if (attack) { Rh = [wide + 10 + Math.round(strike * 12), -34 - Math.round(strike * 6)]; L = [-wide + 1, -34]; }
     if (o.duelo===2 && attack) {
       Rh=air?[wide+9,-39]:[wide-3,-25]; L=air?[-wide-9,-38]:[-wide+1,-24];
@@ -305,6 +310,12 @@
     if (S.chain) { r(c, -5, -40, 12, 1, S.chain); r(c, -3, -39, 8, 2, S.chain); r(c, 0, -37, 3, 3, S.chain); }
     if (S.collar) { const cc = S.collar; poly(c, [[-7, -42], [0, -42], [-1, -37], [-5, -38]], cc); poly(c, [[1, -42], [8, -42], [6, -38], [2, -37]], cc); r(c, 0, -37, 1, 17, shadeHex(S.top, .8)); for (const yb of [-35, -30, -25]) r(c, 1, yb, 1, 1, '#f6f6f0'); } // camisa social: gola e botões
     if (S.skirt) { poly(c, [[-wide, -21], [wide, -21], [wide + 4, -10], [-wide - 4, -10]], OUT); poly(c, [[-wide + 1, -20], [wide - 1, -20], [wide + 2, -11], [-wide - 2, -11]], S.skirt); }
+    if (S.gravida) { // barriga de grávida saindo do PRÓPRIO tronco (mesma camiseta, contorno, sombra e luz do corpo)
+      const gx = wide - 2, gy = -27; ovalC(c, gx, gy, 12, 11, OUT); r(c, -wide + 2, gy - 12, gx + wide - 2, 22, top); ovalC(c, gx, gy - 1, 10, 9, top);
+      r(c, gx - 8, gy + 4, 17, 2, shadeHex(top, .78)); r(c, gx - 6, gy + 6, 13, 2, shadeHex(top, .66)); r(c, gx + 2, gy - 8, 4, 2, shadeHex(top, 1.3)); r(c, gx + 5, gy - 6, 3, 4, shadeHex(top, 1.22));
+      r(c, gx + 1, gy + 1, 2, 2, shadeHex(top, .7));
+      if (S.skirt) { r(c, -wide, -19, wide + gx + 2, 2, OUT); r(c, -wide + 1, -18, wide + gx, 1, shadeHex(S.skirt, 1.2)); }
+    }
     // cabeça (mesmas medidas dos personagens atuais)
     r(c, -4, -45, 10, 8, shade); r(c, -3, -45, 8, 8, skin);
     if (S.scarf) { r(c, -9, -45, 20, 6, shadeHex(S.scarf, .7)); r(c, -8, -45, 18, 4, S.scarf); r(c, -10, -41, 5, 9, S.scarf); r(c, -9, -36, 3, 1, '#f2e8d8'); }
@@ -339,6 +350,15 @@
     }
     if (S.headset) { r(c, -14, -63, 28, 3, S.headset); r(c, -15, -58, 5, 9, S.headset); limb(c, [[-12, -51], [-2, -45], [6, -44]], 2, S.headset); r(c, 5, -45, 3, 2, '#5ae0d0'); }
     hand(1);
+    if (S.bebe) { // o bebê no colo, enrolado na manta, deitado no braço da frente com a cabeça pra frente (abaixo do queixo)
+      const bx = 2, by = -29, M = S.bebe === true ? '#9ab8e8' : S.bebe, pele = S.bebePele || '#d8a07a';
+      ovalC(c, bx, by, 13, 7, '#26324a'); ovalC(c, bx, by - 1, 11, 5, M); r(c, bx - 10, by + 2, 20, 2, shadeHex(M, .78)); r(c, bx - 8, by - 5, 14, 2, shadeHex(M, 1.18));
+      for (let k = 0; k < 5; k++) r(c, bx - 9 + k * 4, by - 3 + (k % 2) * 3, 2, 2, '#eef4ff'); r(c, bx + 4, by - 5, 2, 9, shadeHex(M, 1.3)); // bolinhas e a dobra da manta
+      const hx = bx + 11, hy = by - 3; ovalC(c, hx, hy, 6, 6, '#6a4430'); ovalC(c, hx, hy, 5, 5, pele); r(c, hx - 3, hy + 2, 7, 2, shadeHex(pele, .82)); r(c, hx - 2, hy - 4, 2, 2, shadeHex(pele, 1.12));
+      r(c, hx - 3, hy - 6, 6, 2, '#1c1410'); r(c, hx + 1, hy - 8, 2, 2, '#1c1410'); r(c, hx, hy - 1, 2, 1, '#3a2418'); r(c, hx + 3, hy - 1, 2, 1, '#3a2418'); r(c, hx + 1, hy + 1, 3, 2, '#e88a7a');
+      r(c, bx - 2, by - 7, 4, 3, pele); r(c, bx - 2, by - 7, 4, 1, shadeHex(pele, 1.12)); // mãozinha pra fora
+      r(c, bx + 2, by + 3, 10, 5, LINE); r(c, bx + 3, by + 4, 8, 3, skin); r(c, bx - 12, by + 1, 6, 5, LINE); r(c, bx - 11, by + 2, 4, 3, skin); // as mãos da mãe segurando por baixo
+    }
     if (S.item && !attack && !o.reach && o.item !== false) item(c, S, Rh[0], Rh[1], t, o);
     if (o.dash) { r(c, -39, -45, 16, 2, '#d7b184'); r(c, -48, -31, 21, 2, '#aa8a78'); }
     if (o.hit) { c.save(); c.globalAlpha *= .5; r(c, -wide - 6, -66, wide * 2 + 13, 65, '#ffe7bd'); c.restore(); }

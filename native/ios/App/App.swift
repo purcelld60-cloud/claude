@@ -95,6 +95,11 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKUIDele
         webView.scrollView.isScrollEnabled = false
         webView.scrollView.bounces = false
         webView.scrollView.contentInsetAdjustmentBehavior = .never
+        // sem zoom: toque duplo ou pinça em botão não pode ampliar a tela do jogo
+        webView.scrollView.minimumZoomScale = 1
+        webView.scrollView.maximumZoomScale = 1
+        webView.scrollView.bouncesZoom = false
+        webView.scrollView.pinchGestureRecognizer?.isEnabled = false
         webView.allowsLinkPreview = false
         webView.navigationDelegate = self
         webView.uiDelegate = self
