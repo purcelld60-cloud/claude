@@ -392,7 +392,7 @@
   function geo(e, face) {
     let b = window.Golpes?.chefe?.(e) || { x0: e.x - 17, y0: e.y - 70, x1: e.x + 17, y1: e.y };
     if (e.type === 'igor') { const sc = e.igorScale || 1; b = { x0: e.x - 30 * sc, y0: e.y - 92 * sc, x1: e.x + 30 * sc, y1: e.y }; }
-    const meia = (b.x1 - b.x0) / 2, alto = b.y1 - b.y0, M = PONTA[e.type], esc = e.type === 'marco' && e.rage ? 1.4 : 1;
+    const meia = (b.x1 - b.x0) / 2, alto = b.y1 - b.y0, M = PONTA[e.efeito || e.type], esc = e.type === 'marco' && e.rage ? 1.4 : 1;
     const g = { b, meia, alto, topo: b.y0, pe: e.y, mao: M ? { x: e.x + face * M[0] * esc, y: e.y - M[1] * esc } : { x: e.x + face * 30, y: e.y - 42 }, boca: { x: e.x + face * meia * .45, y: b.y0 + alto * .15 } };
     if (e.type === 'nikolas') { const n = window.NikolasFx?.geo?.(e, face); if (n) g.boca = n.boca; }
     if (e.type === 'igor') g.boca = { x: e.x + face * meia * .1, y: b.y0 + alto * .33 }; // boca do Igor fica mais baixa (cabeça grande)
@@ -571,25 +571,25 @@
     const u = pts[Math.min(n, pts.length) - 1]; if (u && n < pts.length) { px(ox + u[0] * face * e - 2, oy + u[1] * e - 2, 4, 4, '#ffffff'); }
   }
 
-  const temCorpo = (e) => !!(e && EFEITO[e.type] && !e.conquista);
+  const temCorpo = (e) => !!(e && EFEITO[e.efeito || e.type] && !e.conquista); // e.efeito: um chefe emprestado de outra campanha usa os efeitos próprios (Origens)
   // de onde o golpe sai (impactos.js desenha a carga e a saída ali): mão, boca ou nariz; no avanço, o meio do corpo
   const SAIDA = { igor: 'boca', menezes: 'boca', dede: 'boca', nikolas: 'nariz' };
-  function origem(e, g) { if (/dash|belly|roll|charge/i.test(String(e.kind || ''))) return { x: e.x, y: g.pe - g.alto * .5 }; const k = SAIDA[e.type]; return k ? g[k] : g.mao; }
+  function origem(e, g) { if (/dash|belly|roll|charge/i.test(String(e.kind || ''))) return { x: e.x, y: g.pe - g.alto * .5 }; const k = SAIDA[e.efeito || e.type]; return k ? g[k] : g.mao; }
   // o Kaique desenha a própria mira (laser vermelho até o alvo); o game.js então não risca a linha genérica
   const mira = (e) => !!(e && e.type === 'kaique' && !e.conquista && e.state === 'windup' && e.kind !== 'dash' && e.kind !== 'monitorReload');
   // chamado pelo boss-fx.js a cada quadro (dt do jogo); face = lado em que o chefe olha
   function atualiza(dt, e, face) {
     if (!temCorpo(e) || e.hp <= 0) return;
-    dt = clamp(Number(dt) || 0, 0, .05); const m = memo(e), fx = EFEITO[e.type], L = leve();
+    dt = clamp(Number(dt) || 0, 0, .05); const m = memo(e), fx = EFEITO[e.efeito || e.type], L = leve();
     m.face = face || m.face || 1;
     const g = geo(e, m.face);
     if (e.state === 'windup' && m.est !== 'windup') { m.sem = (m.sem + 1) % 9973; m.disparou = false; }
     const atirou = e.visualAttackAt != null && e.visualAttackAt !== m.atk;
-    if (atirou || (m.est === 'windup' && e.state !== 'windup' && e.state !== 'dashing' && !m.disparou)) { fx.solta?.(m, e, g, m.face, L); m.pos = 0; m.disparou = true; m.posG = g; const o = origem(e, g); window.Impactos?.solta?.(o.x, o.y, m.face, e.type); }
+    if (atirou || (m.est === 'windup' && e.state !== 'windup' && e.state !== 'dashing' && !m.disparou)) { fx.solta?.(m, e, g, m.face, L); m.pos = 0; m.disparou = true; m.posG = g; const o = origem(e, g); window.Impactos?.solta?.(o.x, o.y, m.face, e.efeito || e.type); }
     // pouso da barriga do Igor e fim do avanço: impacto no chão (só desenho)
     if (m.est !== e.state && window.Impactos) {
-      if (m.est === 'bellyAir') window.Impactos.bate(e.x, CHAO, { tipo: 'chao', forca: 3, tema: e.type, largura: g.meia * 1.6 });
-      else if (m.est === 'dashing' || m.est === 'bellyRolling') window.Impactos.bate(e.x + (e.dashDir || m.face) * g.meia * .6, CHAO, { tipo: 'chao', forca: 1, tema: e.type });
+      if (m.est === 'bellyAir') window.Impactos.bate(e.x, CHAO, { tipo: 'chao', forca: 3, tema: e.efeito || e.type, largura: g.meia * 1.6 });
+      else if (m.est === 'dashing' || m.est === 'bellyRolling') window.Impactos.bate(e.x + (e.dashDir || m.face) * g.meia * .6, CHAO, { tipo: 'chao', forca: 1, tema: e.efeito || e.type });
     }
     m.atk = e.visualAttackAt; m.est = e.state; m.pos += dt;
     if (e.state === 'windup') fx.carga?.(m, e, g, clamp(1 - (e.stateTimer || 0) / (e.windupDuration || 1), 0, 1), dt, m.face, L);
@@ -606,9 +606,9 @@
   function corpo(c, e, t, camada) {
     if (!c || !temCorpo(e) || e.hp <= 0) return;
     const m = memC.get(e); if (!m) return;
-    const fx = EFEITO[e.type], L = leve(); ctx = c; c.save();
+    const fx = EFEITO[e.efeito || e.type], L = leve(); ctx = c; c.save();
     try {
-      if (e.state === 'windup' && camada === 'frente' && window.Impactos) { const g = geo(e, m.face), o = origem(e, g); window.Impactos.carga(c, o.x, o.y, clamp(1 - (e.stateTimer || 0) / (e.windupDuration || 1), 0, 1), e.type, t); ctx = c; }
+      if (e.state === 'windup' && camada === 'frente' && window.Impactos) { const g = geo(e, m.face), o = origem(e, g); window.Impactos.carga(c, o.x, o.y, clamp(1 - (e.stateTimer || 0) / (e.windupDuration || 1), 0, 1), e.efeito || e.type, t); ctx = c; }
       if (e.state === 'windup' && fx.veCarga) { const g = geo(e, m.face); fx.veCarga(e, g, clamp(1 - (e.stateTimer || 0) / (e.windupDuration || 1), 0, 1), t, m.face, L, camada, m); c.globalAlpha = 1; }
       if (camada === 'frente') {
         const dura = fx.dura || .22;
@@ -618,5 +618,5 @@
     } finally { c.restore(); }
   }
 
-  window.GolpesChefes = Object.freeze({ tiro, cuida, pilar, aviso, atualiza, corpo, temCorpo, mira, TIROS, PILAR, EFEITO });
+  window.GolpesChefes = Object.freeze({ tiro, cuida, pilar, aviso, atualiza, corpo, temCorpo, mira, TIROS, PILAR, EFEITO, PONTA, SAIDA, PECA, COR_AVISO });
 })();

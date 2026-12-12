@@ -5,6 +5,15 @@ name: Gerar APK (Android e Android TV)
 # ("Instalar apps desconhecidos"). Não usa senhas nem keystore.
 on:
   workflow_dispatch:
+    inputs:
+      dev:
+        description: 'APK de DESENVOLVEDOR: tudo liberado (campanhas, capítulos, chefes e cutscenes)'
+        type: boolean
+        default: false
+      pontos_infinitos:
+        description: 'No APK dev, deixar os pontos de atributo infinitos (desmarque para tudo liberado SEM pontos infinitos)'
+        type: boolean
+        default: true
   push:
     branches: [main, 'claude/**']
     paths: ['dist/**', 'native/android/**', '.github/workflows/android.yml', '.github/scripts/**']
@@ -13,7 +22,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: android-${{ github.ref }}
+  group: android-${{ github.ref }}-${{ inputs.dev && 'dev' || 'normal' }}
   cancel-in-progress: true
 
 jobs:
@@ -37,6 +46,17 @@ jobs:
       - name: Lista de músicas (dist/musicas)
         run: python3 .github/scripts/musicas.py
 
+      - name: Modo desenvolvedor (só quando pedido)
+        if: ${{ inputs.dev }}
+        run: |
+          sed -i 's/window.DAROCA_DEV = false;/window.DAROCA_DEV = true;/' dist/dev-mode.js
+          grep -n "DAROCA_DEV = true" dist/dev-mode.js
+      - name: Sem pontos infinitos no APK dev
+        if: ${{ inputs.dev && !inputs.pontos_infinitos }}
+        run: |
+          sed -i 's/window.DAROCA_DEV_PONTOS = true;/window.DAROCA_DEV_PONTOS = false;/' dist/dev-mode.js
+          grep -n "DAROCA_DEV_PONTOS = false" dist/dev-mode.js
+
       - name: Colocar o jogo e o ícone dentro do app
         run: |
           mkdir -p native/android/app/src/main/assets native/android/app/src/main/res/drawable-nodpi
@@ -53,7 +73,9 @@ jobs:
       - name: Nomear o APK
         run: |
           DATA=$(date -u +%Y%m%d)
-          NOME="DaRoca-${VERSAO}-${DATA}-b${{ github.run_number }}.apk"
+          SUF="${{ inputs.dev && (inputs.pontos_infinitos && '-dev' || '-dev-liberado') || '' }}"
+          NOME="DaRoca-${VERSAO}-${DATA}-b${{ github.run_number }}${SUF}.apk"
+          echo "SUF=$SUF" >> "$GITHUB_ENV"
           APK=$(ls native/android/app/build/outputs/apk/release/*.apk | head -1)
           cp "$APK" "$NOME"
           cp "$APK" DaRoca.apk
@@ -69,7 +91,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "android-b${{ github.run_number }}" "$NOME" DaRoca.apk \
+          gh release create "android-b${{ github.run_number }}${SUF}" "$NOME" DaRoca.apk \
             --target "${{ github.sha }}" \
-            --title "Da Roça Android ${VERSAO} (build ${{ github.run_number }})" \
+            --title "Da Roça Android ${VERSAO} (build ${{ github.run_number }})${SUF}" \
             --notes "APK para Android e Android TV. Baixe DaRoca.apk e instale (permita instalar apps desconhecidos)."
