@@ -433,7 +433,8 @@
     if (registrado) return; const G = window.Golpes, GC = window.GolpesChefes, I = window.Impactos; if (!G || !GC) return; registrado = true;
     for (const est of ESTILOS) { if (G.CHAO_ESTILO && !G.CHAO_ESTILO[est]) G.CHAO_ESTILO[est] = chaoEstilo(est); if (G.CRISTA && !G.CRISTA[est]) G.CRISTA[est] = cristaEstilo(est);
       if (GC.PILAR && !GC.PILAR[est]) GC.PILAR[est] = pilarEstilo(est); if (GC.COR_AVISO) GC.COR_AVISO[est] = PAL[est][2]; }
-    if (GC.TIROS && !GC.TIROS[DONO]) GC.TIROS[DONO] = { enemyBullet: (s, t) => desenharTiro(s, t) };
+    // o GolpesChefes.tiro já transladou o ctx para (s.x, s.y): desfaz (antes o tiro saía desenhado no dobro da posição, fora da tela)
+    if (GC.TIROS && !GC.TIROS[DONO]) GC.TIROS[DONO] = { enemyBullet: (s, t) => { if (!X) return; c = X; c.save(); c.translate(-Math.round(s.x), -Math.round(s.y)); try { desenharTiro(s, t); } finally { c.restore(); } } };
     if (I?.TEMAS && !I.TEMAS.ilheus) I.TEMAS.ilheus = { cor: '#e8c24c', clara: '#fff6c0', escura: '#3a2a0a', pecas: ['faisca', 'pedra', 'faisca'] };
   }
 
