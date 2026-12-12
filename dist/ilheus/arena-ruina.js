@@ -38,15 +38,15 @@
     for (let i = 0; i < 8; i++) add(2, 'racha', { len: 90 + r() * 140 });
     for (let i = 0; i < 6; i++) add(2, 'chamusco', { y: FLOOR + 10 + r() * 30, w: 80 + r() * 90, h: 12 + r() * 10 }); // queimado no CHÃO (no ar ficava mancha flutuando no céu)
     for (let i = 0; i < 3; i++) add(2, 'oleo', { w: 40 + r() * 50 });
-    for (let i = 0; i < 7; i++) add(2, 'entulho', { w: 90 + r() * 80, h: 30 + r() * 30, mat: MATS[Math.floor(r() * MATS.length)], fumaca: i < 2 });
+    for (let i = 0; i < 3; i++) add(2, 'entulho', { w: 70 + r() * 60, h: 24 + r() * 20, mat: MATS[Math.floor(r() * MATS.length)], fumaca: i < 1 }); // pouco entulho: o fundo conta o desastre do lugar (ArenaEventos)
     for (let i = 0; i < 18; i++) add(2, 'sucata', { tipo2: r() < .45 ? 'engrenagem' : r() < .6 ? 'parafuso' : 'placa' });
     for (let i = 0; i < 2; i++) add(2, 'viga', { dir: r() < .5 ? -1 : 1, h: 120 + r() * 60 });
     for (let i = 0; i < 8; i++) add(3, 'racha', { len: 130 + r() * 180, acesa: true });
     for (let i = 0; i < 6; i++) add(3, 'chamusco', { y: FLOOR + 12 + r() * 34, w: 100 + r() * 110, h: 14 + r() * 12 });
-    for (let i = 0; i < 7; i++) add(3, 'entulho', { w: 120 + r() * 100, h: 46 + r() * 40, mat: MATS[Math.floor(r() * MATS.length)], fogo: i < 5, fumaca: i >= 4 });
+    for (let i = 0; i < 3; i++) add(3, 'entulho', { w: 80 + r() * 70, h: 30 + r() * 26, mat: MATS[Math.floor(r() * MATS.length)], fogo: i < 2, fumaca: i >= 1 });
     for (let i = 0; i < 10; i++) add(3, 'sucata', { tipo2: r() < .5 ? 'engrenagem' : 'placa' });
     for (let i = 0; i < 2; i++) add(3, 'viga', { dir: r() < .5 ? -1 : 1, h: 140 + r() * 70 });
-    for (let i = 0; i < 2; i++) add(3, 'poste', { dir: r() < .5 ? -1 : 1 });
+    for (let i = 0; i < 1; i++) add(3, 'poste', { dir: r() < .5 ? -1 : 1 });
     for (const e of L) if (e.tipo === 'entulho') e.blocos = monte(e, rng('m|' + slug + '|' + e.x));
     L.sort((a, b) => ordem(a) - ordem(b)); cache.set(k, L); return L; }
   const ordem = (e) => ({ chamusco: 0, racha: 1, oleo: 2, viga: 3, poste: 3, entulho: 4, sucata: 5 })[e.tipo] ?? 6;
@@ -109,39 +109,45 @@
   function sync(o) { const fz = clamp(o.fz | 0 || 1, 1, 3); if (st.slug !== o.slug || fz < st.fz) { st.slug = o.slug; st.fz = fz; st.tc = -9; } else if (fz > st.fz) { st.fz = fz; st.tc = o.t; } st.t = o.t; return fz; }
   const kQueda = (e, t) => (e.fz === st.fz && st.tc > -9 ? clamp((t - st.tc) / .7, 0, 1) : 1);
 
-  function fundo(ctx, o) { if (!ctx || !o) return; const fz = sync(o); if (fz < 2) return; c = ctx; const t = o.t, cor = o.cor || '#ffd24a', L = estragos(o.slug || 'x', o.meia || 430);
-    c.save(); c.imageSmoothingEnabled = false;
+  /* SÓ NO FUNDO (pedido 2026-12-12: "o cenário destruído ... ocorre apenas no fundo da batalha sem atrapalhar a luta
+     na primeira camada"): tudo é desenhado numa tela à parte, empurrado para trás (base 44 px acima do chão da luta,
+     parallax 0,8, névoa fria por cima) e colado ANTES dos atores. Nada de rachadura/óleo/queimado no chão da luta
+     (confundiria com o aviso de golpe) e nada cai ou passa na frente do herói e do chefe. */
+  const RECUO = 44, PAR = .8;
+  let tela = null, tc2 = null, tela2 = null;
+  function fundo(ctx, o) { if (!ctx || !o) return; const fz = sync(o), EV = o.arena && window.ArenaEventos; if (!EV && fz < 2 && !(st.tc > -9 && o.t - st.tc < 1.6)) return; const t = o.t, cor = o.cor || '#ffd24a', L = estragos(o.slug || 'x', o.meia || 430);
+    if (!tela) { tela = document.createElement('canvas'); tela.width = W; tela.height = FLOOR + 4; tc2 = tela.getContext('2d'); }
+    c = tc2; c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, W, FLOOR + 4); c.imageSmoothingEnabled = false;
+    const sx = (wx) => Math.round((W / 2 + (wx - o.camera - W / 2) * PAR) / 2) * 2; let salvo = false;
     try {
-      for (const e of L) { if (e.fz > fz) continue; const x = Math.round(o.home + e.x - o.camera); if (x < -260 || x > W + 260) continue; const k = kQueda(e, t), cair = (1 - ease(k)) * 460;
-        if (e.tipo === 'racha') racha(x, e, ease(k), t, cor);
-        else if (e.tipo === 'chamusco') chamusco(x, e, ease(k));
-        else if (e.tipo === 'oleo') oleo(x, e, ease(k), t);
-        else if (e.tipo === 'viga') viga(x, e, k, t);
+      // o acontecimento do lugar (prédio caindo, tubarão, jacaré, mata pegando fogo...) fica mais ao fundo que o entulho
+      for (const e of L) { if (e.fz > fz) continue; if (e.tipo === 'racha' || e.tipo === 'oleo' || e.tipo === 'chamusco') continue; const x = sx(o.home + e.x); if (x < -260 || x > W + 260) continue; const k = kQueda(e, t), cair = (1 - ease(k)) * 460;
+        if (e.tipo === 'viga') viga(x, e, k, t);
         else if (e.tipo === 'poste') poste(x, e, k, t);
-        else if (e.tipo === 'entulho') { entulho(x, e, cair); if (k >= 1) { if (e.fogo) fogo(x, e.w * .7, FLOOR - e.h * .6, t, 1, o.lite); if (e.fumaca || e.fogo) fumaca(x, FLOOR - e.h, t + e.s * 9, o.lite ? 4 : 8, e.fogo ? 380 : 300); } }
+        else if (e.tipo === 'entulho') { entulho(x, e, cair); if (k >= 1) { if (e.fogo) fogo(x, e.w * .7, FLOOR - e.h * .6, t, 1, o.lite); if (e.fumaca || e.fogo) fumaca(x, FLOOR - e.h, t + e.s * 9, o.lite ? 4 : 7, e.fogo ? 380 : 300); } }
         else if (e.tipo === 'sucata') sucata(x, e, cair); }
-      // fase 3: luz de alarme na cor do vilão pulsando por cima (soma, não escurece)
-      if (fz >= 3) { const a = .05 + .04 * Math.max(0, Math.sin(t * 4)); SOMA(() => A(a, () => { for (let y = 0; y < FLOOR; y += 4) A(1 - y / FLOOR, () => R(0, y, W, 4, cor)); })); }
-    } finally { c.restore(); } }
-
-  function frente(ctx, o) { if (!ctx || !o) return; const fz = sync(o); c = ctx; const t = o.t, cor = o.cor || '#ffd24a'; c.save(); c.imageSmoothingEnabled = false;
-    try {
-      // a troca de fase: pedaços caem do alto e a poeira sobe do chão
-      const dq = t - st.tc; if (st.tc > -9 && dq >= 0 && dq < 1.6) { const n = o.lite ? 10 : 22;
-        for (let i = 0; i < n; i++) { const t0 = hsh(i, st.fz) * .5, q = clamp((dq - t0) / .7, 0, 1); if (q <= 0 || q >= 1) continue; const x = hsh(st.fz, i) * W, y = -20 + q * q * (FLOOR + 20), s = 4 + Math.round(hsh(i, 7) * 4) * 2, p = PAL[MATS[i % MATS.length]];
-          R(x - s / 2 - 2, y - s / 2 - 2, s + 4, s + 4, p[0]); R(x - s / 2, y - s / 2, s, s, p[1]); R(x - s / 2, y - s / 2, s, 2, p[3]); }
-        if (dq > .55) { const q = clamp((dq - .55) / 1, 0, 1); for (let i = 0; i < (o.lite ? 8 : 18); i++) { const x = (i + .5) * (W / (o.lite ? 8 : 18)) + Math.sin(i * 3.1) * 20, s = Math.round((14 + q * 46 * (.6 + hsh(i, 3) * .6)) / 2) * 2;
-          A(.5 * (1 - q), () => R(x - s / 2, FLOOR - s * .6 - q * 30, s, s * .7, i % 2 ? '#8a7a62' : '#a8987a')); } } }
-      if (fz < 2) return;
-      // poeira e cinza no ar (fase 2), brasa subindo (fase 3)
-      const n = (o.lite ? 6 : 14) * (fz - 1);
-      for (let i = 0; i < n; i++) { const q = (t * (.05 + hsh(i, 1) * .06) + hsh(i, 2)) % 1, x = ((hsh(i, 3) * W + Math.sin(t * .7 + i) * 30 - o.camera * .15) % W + W) % W, y = FLOOR - q * 420;
-        if (fz >= 3 && i % 2 === 0) SOMA(() => A(.85 * (1 - q), () => R(x, y, 2, 2, i % 4 ? '#ff9a2a' : cor)));
-        else A(.4 * (1 - q), () => R(x, FLOOR - ((1 - q) * 420), 2, 2, '#b8ac98')); }
-      // fase 3: de vez em quando um pedaço se solta do alto e bate no chão
-      if (fz >= 3 && !o.lite) { const ciclo = 2.6, j = Math.floor(t / ciclo), q = (t % ciclo) / .8; if (q < 1) { const x = 80 + hsh(j, 9) * (W - 160), y = -10 + q * q * (FLOOR + 10); R(x - 6, y - 6, 12, 12, '#3a3632'); R(x - 4, y - 4, 8, 8, '#7a746c'); R(x - 4, y - 4, 8, 2, '#cfc6b6'); }
-        else if (q < 1.6) { const x = 80 + hsh(j, 9) * (W - 160), k = (q - 1) / .6; for (let i = 0; i < 5; i++) A(.5 * (1 - k), () => R(x - 20 + i * 10, FLOOR - 4 - k * 18 - (i % 2) * 6, 6, 6, '#a8987a')); } }
-    } finally { c.restore(); } }
+      // poeira e cinza (fase 2), brasa (fase 3): também só no fundo
+      if (fz >= 2) { const n = (o.lite ? 5 : 10) * (fz - 1);
+        for (let i = 0; i < n; i++) { const q = (t * (.05 + hsh(i, 1) * .06) + hsh(i, 2)) % 1, x = ((hsh(i, 3) * W + Math.sin(t * .7 + i) * 30 - o.camera * .15) % W + W) % W, y = FLOOR - q * 380;
+          if (fz >= 3 && i % 2 === 0) SOMA(() => A(.8 * (1 - q), () => R(x, y, 2, 2, i % 4 ? '#ff9a2a' : cor))); else A(.4 * (1 - q), () => R(x, FLOOR - ((1 - q) * 380), 2, 2, '#b8ac98')); } }
+      // na troca de fase os pedaços novos desabam lá atrás, com poeira no pé
+      const dq = t - st.tc; if (st.tc > -9 && dq > .55 && dq < 1.6) { const q = clamp((dq - .55) / 1, 0, 1); for (let i = 0; i < (o.lite ? 6 : 12); i++) { const x = (i + .5) * (W / (o.lite ? 6 : 12)) + Math.sin(i * 3.1) * 20, r = Math.round((8 + q * 20 * (.6 + hsh(i, 3) * .6)) / 2) * 2;
+        A(.45 * (1 - q), () => bolota(x, FLOOR - r - q * 24, r, '#a8987a', '#c8b89a', '#8a7a62')); } }
+      // névoa fria por cima de tudo que foi desenhado: fica claramente ATRÁS da luta
+      c.globalCompositeOperation = 'source-atop'; c.globalAlpha = .26; c.fillStyle = '#8a98aa'; c.fillRect(0, 0, W, FLOOR + 4);
+      c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+      // o acontecimento do lugar (prédio caindo, tubarão, jacaré, mata pegando fogo...) fica ATRÁS do entulho, com névoa mais leve para ser lido
+      if (EV) { if (!tela2) { tela2 = document.createElement('canvas'); tela2.width = W; tela2.height = FLOOR + 4; } const c2 = tela2.getContext('2d'); c2.setTransform(1, 0, 0, 1, 0, 0); c2.globalAlpha = 1; c2.globalCompositeOperation = 'source-over'; c2.clearRect(0, 0, W, FLOOR + 4); c2.imageSmoothingEnabled = false;
+        EV.desenhar(c2, { arena: o.arena, fz, t, dq: st.tc > -9 ? t - st.tc : 99, sx, home: o.home, camera: o.camera, lite: o.lite, cor });
+        c2.globalCompositeOperation = 'source-atop'; c2.globalAlpha = .1; c2.fillStyle = '#8a98aa'; c2.fillRect(0, 0, W, FLOOR + 4); c2.globalAlpha = 1; c2.globalCompositeOperation = 'source-over';
+        c.globalCompositeOperation = 'destination-over'; c.drawImage(tela2, 0, 0); c.globalCompositeOperation = 'source-over'; }
+      ctx.save(); salvo = true; ctx.imageSmoothingEnabled = false; ctx.drawImage(tela, 0, -RECUO);
+      // fase 3: luz de alarme na cor do vilão no céu do fundo (soma, não escurece; para antes do chão da luta)
+      if (fz >= 3) { const a = .04 + .03 * Math.max(0, Math.sin(t * 4)); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = cor; for (let y = 0; y < FLOOR - RECUO; y += 4) { ctx.globalAlpha = a * (1 - y / FLOOR); ctx.fillRect(0, y, W, 4); } }
+      ctx.restore(); salvo = false;
+    } catch (x) { if (salvo) ctx.restore(); } }
+  // a frente não desenha mais nada por cima da luta (fica só para compatibilidade com quem chama)
+  function frente(ctx, o) { if (ctx && o) sync(o); }
 
   /* ---------- PALCO (skill arte-padrao-c1): torcida atrás da cerca, refletor em cada mourão com feixe em degraus
      na cor do vilão (luz só de fonte visível), poça de luz no chão onde o feixe bate, placa do lugar; piora por fase

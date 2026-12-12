@@ -725,7 +725,7 @@
     for (const [px0, py, pw] of PL) { const x = Math.round(HOME + px0 - camera); if (x > W + 10 || x + pw < -10) continue; plataforma(ar.plat, x, py, pw); }
     c.restore(); return true;
   }
-  const ruinaO = (M) => ({ camera: CAM, home: HOME, fz: FZ, t: T, cor: M.cor || '#ffd24a', slug: skin.slug, meia: M.meia || 430, lite: !!window.Graphics?.isLite?.() });
+  const ruinaO = (M) => ({ camera: CAM, home: HOME, fz: FZ, t: T, cor: M.cor || '#ffd24a', slug: skin.slug, arena: CH[skin.slug]?.arena, meia: M.meia || 430, lite: !!window.Graphics?.isLite?.() });
   function frente(ctx, camera, time, arena) {
     if (!skin) return; try { const e0 = MS?.e, K0 = LORE()[skin.slug] || {}; if (e0) extrasChefe(ctx, e0.x - camera, e0.y, (K0.alto || 88) * (K0.escala || 1.3) * (skin.corpo || 1)); escuroFrente(ctx, camera); } catch (e) {} c = ctx; const ar = ARENAS[CH[skin.slug]?.arena];
     CAM = camera; T = time; HOME = arena?.homeX ?? (camera + W / 2); FZ = chefe?.phase || 1;
