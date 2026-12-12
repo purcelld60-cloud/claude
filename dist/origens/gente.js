@@ -399,54 +399,16 @@
   // linhas de uma elipse em degraus: [dy, meia-largura] de 2 em 2 px
   const elipse = (rx, ry, e = 2.6) => { const out = []; for (let dy = -ry; dy < ry; dy += 2) { const q = Math.abs((dy + 1) / ry); out.push([dy, Math.max(2, Math.round(rx * Math.pow(Math.max(0, 1 - Math.pow(q, e)), 1 / e) / 2) * 2)]); }
     for (let i = 1; i < out.length - 1; i++) if (out[i][1] > out[i - 1][1] && out[i][1] > out[i + 1][1]) out[i][1] = Math.max(out[i - 1][1], out[i + 1][1]); return out; };
-  function gravida(cx, x, y, o) { const img = camada('o_rosa_g_base', o, (k) => {
-      // A BARRIGA (Andrea: "melhore a arte"): camiseta esticada por cima de uma barriga redonda que sai pra frente, sombra embaixo,
-      // brilho no alto, a barra da camiseta subindo e a mão da Luciana apoiada em cima. Tudo em degraus de 2 px.
-      const C = corpoLuciana(k, o, .62); if (!C) return; const pin = pinK(k), dir = C.dir;
-      const bx = C.meio + dir * 7, by = C.yy + 2, rx = 13, ry = 11, L = elipse(rx, ry);
-      const TEE = ['#2a1a12', '#c8822a', '#f2a83a', '#ffd08a', '#fff0c8'];
-      for (const [dy, w] of L) pin(bx - w - 2, by + dy - (dy === -ry ? 2 : 0), w * 2 + 4, 2 + (dy >= ry - 2 ? 2 : 0), TEE[0]); // contorno
-      for (const [dy, w] of L) { const q = (dy + ry) / (ry * 2);
-        pin(bx - w, by + dy, w * 2, 2, TEE[2]);
-        if (q > .62) pin(bx - w, by + dy, w * 2, 2, q > .85 ? TEE[1] : '#dc9530'); // sombra embaixo
-        pin(dir > 0 ? bx - w : bx + w - 4, by + dy, 4, 2, TEE[1]); // lado de trás na sombra
-        if (q > .12 && q < .5) pin(bx + dir * (w - 8) - (dir > 0 ? 0 : 4), by + dy, 4, 2, TEE[3]); } // luz do lado de frente
-      pin(bx + dir * Math.round(rx * .45) - 2, by - ry + 6, 4, 4, TEE[4]); pin(bx + dir * Math.round(rx * .45) + dir * 4 - 1, by - ry + 4, 2, 2, TEE[3]); // brilho
-      // costura e umbigo marcando a camiseta, a barra subindo e a saia por baixo
-      pin(bx + dir * 4 - 1, by + 2, 2, 2, TEE[1]); for (let i = -rx + 4; i < rx - 4; i += 6) pin(bx + i, by + ry - 4, 4, 2, '#b8721e');
-      pin(bx - rx + 2, by + ry, rx * 2 - 4, 4, '#2a1a12'); pin(bx - rx + 4, by + ry, rx * 2 - 8, 2, '#3a6ab8'); pin(bx - rx + 4, by + ry + 2, rx * 2 - 8, 2, '#2a4e8a');
-    });
-    const sc = o.scale || 1; cx.save(); cx.imageSmoothingEnabled = false; if (Number.isFinite(o.opacity)) cx.globalAlpha *= o.opacity; cx.drawImage(img, Math.round(x - 100 * sc), Math.round(y - 190 * sc), 200 * sc, 220 * sc); cx.restore(); }
-  // a Luciana com o Da Roça bebê no colo (final do Origens): o bebê deitado no braço dela, enrolado numa manta azul de bolinha com a
-  // dobra virada, cabecinha redonda com topete preto, olhinho fechado, bochecha rosada e a mãozinha pra fora; a outra mão dela por cima
-  function rosaBebe(cx, x, y, o) { const t = +o.frame || 0, img = camada('o_rosa_b_base', { ...o, frame: 0 }, (k) => {
-      const C = corpoLuciana(k, o, .58); if (!C) return; const pin = pinK(k), dir = C.dir;
-      const OUT = '#26324a', M = ['#26324a', '#6a8ac8', '#9ab8e8', '#c8dcf8', '#eef4ff'], PELE = ['#6a4430', '#b07a56', '#d8a07a', '#ecc09a'];
-      const mx = C.meio + dir * 2, my = C.yy + 4, rx = 15, ry = 7, L = elipse(rx, ry);
-      // braço de baixo segurando (sai do lado de trás e abraça por baixo)
-      pin(mx - rx, my + ry - 6, rx * 2, 8, '#7a5040'); pin(mx - rx + 2, my + ry - 4, rx * 2 - 4, 4, '#efc6a9'); pin(mx - rx + 2, my + ry - 4, rx * 2 - 4, 2, '#fbe0cc');
-      // a manta
-      for (const [dy, w] of L) pin(mx - w - 2, my + dy - (dy === -ry ? 2 : 0), w * 2 + 4, 2 + (dy >= ry - 2 ? 2 : 0), OUT);
-      for (const [dy, w] of L) { const q = (dy + ry) / (ry * 2); pin(mx - w, my + dy, w * 2, 2, q > .7 ? M[1] : M[2]); if (q < .3) pin(mx - w + 2, my + dy, w * 2 - 4, 2, M[3]);
-        for (let i = -w + 2; i < w - 2; i += 6) if (((i + dy * 3) / 2 & 3) === 0) pin(mx + i, my + dy, 2, 2, M[4]); }
-      // dobra da manta virada perto da cabeça (a borda clara)
-      const fx = mx + dir * Math.round(rx * .45); for (let j = -ry + 2; j < ry - 2; j += 2) pin(fx - 1, my + j, 4, 2, j % 4 ? M[4] : M[3]); pin(fx - 2, my - ry + 2, 2, ry * 2 - 4, M[1]);
-      // a cabecinha na ponta da frente, deitada no braço
-      const hx = mx + dir * (rx - 2), hy = my - 3, H = elipse(7, 7);
-      for (const [dy, w] of H) pin(hx - w - 2, hy + dy - (dy === -7 ? 2 : 0), w * 2 + 4, 2 + (dy >= 5 ? 2 : 0), PELE[0]);
-      for (const [dy, w] of H) { pin(hx - w, hy + dy, w * 2, 2, PELE[2]); if (dy > 2) pin(hx - w, hy + dy, w * 2, 2, PELE[1]); if (dy < -2) pin(hx - w + 2, hy + dy, 2, 2, PELE[3]); }
-      pin(hx - 2, hy - 7, 6, 2, '#1c1410'); pin(hx + dir * 2, hy - 9, 2, 2, '#1c1410'); // topetinho
-      pin(hx - 4, hy - 1, 2, 2, '#3a2418'); pin(hx + 2, hy - 1, 2, 2, '#3a2418'); // olhinhos fechados
-      pin(hx - 5, hy + 1, 2, 2, '#e88a7a'); pin(hx + 3, hy + 1, 2, 2, '#e88a7a'); pin(hx - 1, hy + 2, 2, 2, '#a8604a'); // bochechas e boquinha
-      // mãozinha pra fora da manta
-      const bx2 = mx + dir * Math.round(rx * .1); pin(bx2 - 3, my - ry - 1, 6, 6, PELE[0]); pin(bx2 - 2, my - ry, 4, 4, PELE[2]); pin(bx2 - 2, my - ry, 2, 2, PELE[3]);
-    });
-    const sc = o.scale || 1, emb = Math.round(Math.sin(t * 1.6) * 1); cx.save(); cx.imageSmoothingEnabled = false; if (Number.isFinite(o.opacity)) cx.globalAlpha *= o.opacity; cx.drawImage(img, Math.round(x - 100 * sc), Math.round(y - 190 * sc + emb), 200 * sc, 220 * sc);
+  // a Luciana grávida e com o bebê: o corpo da Campanha 2 desenha a barriga e o colo DENTRO do tronco (S.gravida / S.bebe em
+  // campanha2/personagens.js), com as mãos posando por cima, em vez de colar um desenho por fora
+  function gravida(cx, x, y, o) { return baseDraw(cx, 'o_rosa_g_base', x, y, o); }
+  function rosaBebe(cx, x, y, o) { const t = +o.frame || 0; baseDraw(cx, 'o_rosa_b_base', x, y, { ...o, moving: false });
     // o sono do bebê: um "z" de pixel subindo devagar
-    const q = (t * .35) % 1, dir = o.facing < 0 ? -1 : 1; cx.globalAlpha *= Math.max(0, 1 - q) * .9; cx.fillStyle = '#eef4ff'; const zx = Math.round(x + dir * 18 * sc + q * 6 * dir * sc), zy = Math.round(y - 56 * sc - q * 16 * sc), u = Math.max(1, Math.round(sc));
+    const sc = o.scale || 1, q = (t * .35) % 1, dir = o.facing < 0 ? -1 : 1, u = Math.max(1, Math.round(sc)); cx.save(); cx.globalAlpha *= Math.max(0, 1 - q) * .9; cx.fillStyle = '#eef4ff';
+    const zx = Math.round(x + dir * 22 * sc + q * 6 * dir * sc), zy = Math.round(y - 52 * sc - q * 14 * sc);
     cx.fillRect(zx, zy, 6 * u, 2 * u); cx.fillRect(zx + 4 * u, zy + 2 * u, 2 * u, 2 * u); cx.fillRect(zx + 2 * u, zy + 4 * u, 2 * u, 2 * u); cx.fillRect(zx, zy + 6 * u, 6 * u, 2 * u); cx.restore(); }
-  window.CampanhaPersonagens.registrar('o_rosa_b_base', { name: 'Luciana', skin: '#efc6a9', shade: '#c2977c', build: 'slim', h: .94, top: '#f2a83a', topKind: 'tee', skirt: '#3a6ab8', shoes: '#c84a3a', hair: { style: 'long', color: '#1c1410' }, earrings: '#e8c24c', scarf: '#c83a5a', mood: 'happy' });
-  window.CampanhaPersonagens.registrar('o_rosa_g_base', { name: 'Luciana', skin: '#efc6a9', shade: '#c2977c', build: 'slim', h: .94, top: '#f2a83a', topKind: 'tee', skirt: '#3a6ab8', shoes: '#c84a3a', hair: { style: 'long', color: '#1c1410' }, earrings: '#e8c24c', scarf: '#c83a5a', mood: 'happy' });
+  window.CampanhaPersonagens.registrar('o_rosa_b_base', { name: 'Luciana', bebe: true, skin: '#efc6a9', shade: '#c2977c', build: 'slim', h: .94, top: '#f2a83a', topKind: 'tee', skirt: '#3a6ab8', shoes: '#c84a3a', hair: { style: 'long', color: '#1c1410' }, earrings: '#e8c24c', scarf: '#c83a5a', mood: 'happy' });
+  window.CampanhaPersonagens.registrar('o_rosa_g_base', { name: 'Luciana', gravida: true, skin: '#efc6a9', shade: '#c2977c', build: 'slim', h: .94, top: '#f2a83a', topKind: 'tee', skirt: '#3a6ab8', shoes: '#c84a3a', hair: { style: 'long', color: '#1c1410' }, earrings: '#e8c24c', scarf: '#c83a5a', mood: 'happy' });
 
   // Paulinha: o cacheado longo, caindo atrás dos ombros (por trás do corpo, com destination-over)
   function paulinha(cx, x, y, o) { const img = camada('o_paulinha', o, (k) => {
