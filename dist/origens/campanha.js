@@ -40,7 +40,7 @@
         111: [falar('o_vo_antonio', 'o Seu Antônio'), { txt: 'Conserte a fiação do cata-vento', npc: 'o_vo_antonio', ok: () => pod('catavento') }, { txt: 'Siga pela estrada (direita)', chefe: true, ok: () => false }],
         112: [falar('o_raimundo_jovem', 'o Raimundo'), falar('o_prof', 'o Prof. Valdomiro'), robos, chefe('o DOURADO-1')],
         90: [falar('o_augusto', 'o Augusto'), { txt: 'Monte a lanterna com o Raimundo', npc: 'o_raimundo', ok: () => pod('lanterna') }, { txt: 'Saia da oficina (direita)', chefe: true, ok: () => false }],
-        91: [falar('o_rosa', 'a Rosa'), robos, chefe('o BOMBEIRO R-1')],
+        91: [falar('o_rosa', 'a Luciana'), robos, chefe('o BOMBEIRO R-1')],
         92: [falar('o_raimundo2', 'o Raimundo'), { txt: 'Abra o cofre do Zé Sucata', npc: 'o_ze_sucata', ok: () => pod('ima') }, robos, chefe('o SUCATÃO')],
         93: [{ txt: 'Pegue o chinelo com a Paulinha', npc: 'o_paulinha_q', ok: () => pod('chinelo') || fl('o_paulinha_q') }, robos, chefe('a TORRE-RAIO')],
         94: [falar('o_lucia', 'a Dra. Lúcia'), robos, chefe('o DOUTOR AÇO')],
@@ -62,7 +62,7 @@
         const b = document.createElement('button'); b.type = 'button'; b.dataset.openOrigens = ''; b.innerHTML = '<b>🔧 ORIGENS · SEU EDILSON</b><small>Roça, 1974 · Ilhéus, 1990</small>'; b.addEventListener('click', (e) => { e.preventDefault(); abrirPainel(); }); lista.appendChild(b); } }, semMunicao: 'AS CHAVES ACABARAM! ELAS VOLTAM SOZINHAS. DESVIA DOS GOLPES ENQUANTO ISSO!',
     shader: (id, t, base) => C.shader(id, t, base),
     frente: (c, id, cam, t) => C.frente(c, id, cam, t),
-    desmaio: ['A Dona Lia mandou um cuscuz pelo ônibus de Itabuna. Bora de novo?', 'A Rosa costurou o macacão de novo. Bora?', 'A Paulinha te arrastou pelo colarinho: "Levanta, cabeludo!"'],
+    desmaio: ['A Dona Lia mandou um cuscuz pelo ônibus de Itabuna. Bora de novo?', 'A Luciana costurou o macacão de novo. Bora?', 'A Paulinha te arrastou pelo colarinho: "Levanta, cabeludo!"'],
     liberada: () => /[?&]origens\b/.test(location.search) || !!window.DAROCA_DEV || revelada() || !!window.Ilheus?.zerou?.()
   });
 })();

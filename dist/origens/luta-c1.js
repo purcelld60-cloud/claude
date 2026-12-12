@@ -326,8 +326,8 @@
   const PLAT = [[-350, 384, 155], [-155, 320, 150], [35, 256, 150], [225, 320, 145]]; // as mesmas plataformas da arena do Reeis (world.js)
   const PUBLICO = Array.from({ length: 64 }, (_, i) => ({ fila: i % 4, x: Math.floor(i / 4) * 64 + (i % 4) * 16 + hsh(i) * 10, pele: ['#f0c8a0', '#c68a5e', '#8a5a3a', '#5a3a22', '#e0b088'][(hsh(i * 3) * 5) | 0], roupa: ['#c83a2a', '#3a6ab8', '#e8c020', '#5a9a4a', '#f2efe6', '#8a4ab8', '#e87a2a'][(hsh(i * 7) * 7) | 0], cabelo: ['#16100c', '#3a2414', '#6a4a2a', '#c8a050', '#1a1a1a'][(hsh(i * 11) * 5) | 0], fala: hsh(i * 13) }));
   function fase() { return chefe?.phase || 1; }
-  function plataformas() { return window.WorldData?.arenaPlatforms?.[skin?.kit] || PLAT; }
-  function limites() { return window.WorldData?.arenaBounds?.[skin?.kit] || [-430, 430]; }
+  function plataformas() { return (window.ArenaC1Info?.plataformas(skin?.kit) || window.WorldData?.arenaPlatforms?.[skin?.kit]) || PLAT; }
+  function limites() { return (window.ArenaC1Info?.limites(skin?.kit) || window.WorldData?.arenaBounds?.[skin?.kit]) || [-430, 430]; }
   function desenharFundo(ctx, camera, time, arena) {
     if (!skin) return false; X = ctx; c = ctx; registrar();
     if (def && def.fundo !== fundoDourado) { const home = arena?.homeX ?? (camera + W / 2); c.save(); c.imageSmoothingEnabled = false; try { def.fundo(U, camera, time, home, fase(), arena); } finally { c.restore(); } return true; }

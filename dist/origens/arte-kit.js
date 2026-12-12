@@ -189,7 +189,8 @@
     SOMA(() => { for (let i = 0; i < n + 1; i++) { const lado = i === 0 ? -1 : i === 1 ? 1 : 0, ox = lado ? 240 + lado * 220 : 240, alvo = 240 + Math.sin(t * (.5 + i * .17) + i * 2) * 150, col = i === 2 ? '#ffffff' : cor;
       for (let j = 0; j < CH; j += 3) { const k = j / CH, x = ox + (alvo - ox) * k, w = 4 + k * 38; A_((.05 + .05 * (1 - k)) * (o.holofote ?? 1) * (fz >= 3 && hsh(Q(t, 8), i) < .15 ? .2 : 1), () => R(x - w / 2, j, w, 3, col)); } }
       A_(.13, () => { for (let j = 0; j < 6; j++) R(0, CH - 4 + j * 2, LW, 2, cor); }); A_(.09, () => ell(240 + Math.sin(t * .5) * 150, CH + 2, 30, 4, '#ffffff')); });
-    // vinheta em faixas
+    // vinheta em faixas (desligada na luta no lugar do vilão: a Andrea não quer o fim da arena escurecido)
+    if (o.vinheta === false) return;
     const v = .42 + (fz - 1) * .08; for (let i = 0; i < 8; i++) { const a = v * (1 - i / 8) * .5; A_(a, () => { R(0, i * 3, LW, 3, '#06040a'); R(0, LH - (i + 1) * 3, LW, 3, '#06040a'); R(i * 3, 0, 3, LH, '#06040a'); R(LW - (i + 1) * 3, 0, 3, LH, '#06040a'); }); } }
 
   /* ---------------------------------------------------------------- drama (placas da C1) */

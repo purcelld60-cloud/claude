@@ -671,22 +671,24 @@
     CAM = camera; T = time; HOME = arena?.homeX ?? (camera + W / 2); FZ = chefe?.phase || 1;
     c.save(); c.imageSmoothingEnabled = false;
     // a luta no LUGAR do vilão (pedido da Andrea, 2026-12-11): o motor manda a cena e o centro em window.MotorArena
-    const M = window.MotorArena, lugar = M && M.slug === skin.slug && M.cena != null && window.Art?.drawScene, b = window.WorldData?.arenaBounds?.[skin.kit] || [-430, 430];
-    let foi = false; if (lugar) try { window.Art.drawScene(ctx, M.cena, Math.round(M.centro - HOME + camera), time); c.save(); c.fillStyle = 'rgba(6,4,12,.5)'; const x0 = Math.round(HOME + b[0] - camera), x1 = Math.round(HOME + b[1] - camera); if (x0 > 0) c.fillRect(0, 0, x0, H); if (x1 < W) c.fillRect(x1, 0, W - x1, H); c.restore(); for (const bb of b) window.CercaArena?.(c, HOME + bb - camera, FLOOR + 2, 1, M.cor, time); foi = true; } catch (e) { foi = false; }
+    const M = window.MotorArena, lugar = M && M.slug === skin.slug && M.cena != null && window.Art?.drawScene, b = (window.ArenaC1Info?.limites(skin.kit) || window.WorldData?.arenaBounds?.[skin.kit]) || [-430, 430];
+    let foi = false; if (lugar) try { window.Art.drawScene(ctx, M.cena, Math.round(M.centro - HOME + camera), time); try { window.ArenaRuina?.fundo(c, ruinaO(M)); } catch (e) {} /* sem escurecer fora da cerca; o lugar quebra a cada fase */ for (const bb of b) window.CercaArena?.(c, HOME + bb - camera, FLOOR + 2, 1, M.cor, time); foi = true; } catch (e) { foi = false; }
     if (!foi) { R(0, 0, W, FLOOR, ar.base || '#2a2a30');
     try { ar.fundo(); } catch (e) { console.warn('[ilheus-c1] arena', k.arena, e); }
     // o nome do lugar numa placa pendurada no alto, que se mexe com o fundo
     if (ar.placa) { const x = Math.round(W / 2 + OFF(.4) % 10); R(x - 1, 0, 2, 124, '#2a2a2a'); placa(x, 124, ar.placa[0], ar.placa[1], '#fff4c0'); }
     CHAO[ar.chao[0]]?.(ar.chao[1] || []);
     bordas(ar.borda, b); }
-    const PL = window.WorldData?.arenaPlatforms?.[skin.kit] || [];
+    const PL = (window.ArenaC1Info?.plataformas(skin.kit) || window.WorldData?.arenaPlatforms?.[skin.kit]) || [];
     for (const [px0, py, pw] of PL) { const x = Math.round(HOME + px0 - camera); if (x > W + 10 || x + pw < -10) continue; plataforma(ar.plat, x, py, pw); }
     c.restore(); return true;
   }
+  const ruinaO = (M) => ({ camera: CAM, home: HOME, fz: FZ, t: T, cor: M.cor || '#ffd24a', slug: skin.slug, meia: M.meia || 430, lite: !!window.Graphics?.isLite?.() });
   function frente(ctx, camera, time, arena) {
-    if (!skin) return; c = ctx; const ar = ARENAS[CH[skin.slug]?.arena]; if (!ar?.frente) return;
+    if (!skin) return; c = ctx; const ar = ARENAS[CH[skin.slug]?.arena];
     CAM = camera; T = time; HOME = arena?.homeX ?? (camera + W / 2); FZ = chefe?.phase || 1;
-    const M = window.MotorArena; if (M && M.slug === skin.slug && M.cena != null) return;
+    const M = window.MotorArena; if (M && M.slug === skin.slug && M.cena != null) { c.save(); try { c.translate(0, 0); window.ArenaRuina?.frente(c, ruinaO(M)); } catch (e) {} c.restore(); return; }
+    if (!ar?.frente) return;
     c.save(); c.imageSmoothingEnabled = false; try { ar.frente(); } catch (e) {} c.restore();
   }
 

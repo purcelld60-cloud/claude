@@ -144,10 +144,10 @@
     laboratorio(x, y, w, t) { K.bloco(x, y, w, 3, ['#14181c', '#2a3038', '#4a525c', '#8a949e']); A_(.6 + .3 * Math.sin(t * 4 + x), () => R(x, y - 1, w, 1, '#2ac8e8')); for (let k = 3; k < w; k += 8) R(x + k, y + 3, 2, 2, '#1a2028'); },
     oficina(x, y, w, t) { K.bloco(x, y, w, 4, MAD); for (let k = 4; k < w; k += 20) R(x + k, y - 4, 8, 4, '#4a4e56'); if (Q(t, 6) % 2) R(x + w / 2, y - 2, 2, 2, '#ffb040'); }
   };
-  function plataformas(id, t, home, ox0) { const arte = PLAT[id] || PLAT.fabrica, lista = window.WorldData?.arenaPlatforms?.[OC.skin?.kit] || [[-350, 384, 155], [-155, 320, 150], [35, 256, 150], [225, 320, 145]];
+  function plataformas(id, t, home, ox0) { const arte = PLAT[id] || PLAT.fabrica, lista = (window.ArenaC1Info?.plataformas(OC.skin?.kit) || window.WorldData?.arenaPlatforms?.[OC.skin?.kit]) || [[-350, 384, 155], [-155, 320, 150], [35, 256, 150], [225, 320, 145]];
     for (const [px0, py, pw] of lista) { const x = Math.round((home + px0 - ox0) / 2), y = Math.round(py / 2), w = Math.round(pw / 2);
       for (const lx of [3, w - 6]) { K.bloco(x + lx, y + 4, 3, CH - y - 4, ACO, { tex: .02 }); } K.ao(x + 2, CH, w - 4, .35, 4); arte(x, y, w, t); } }
-  function limites(home, ox0, cor) { const b = window.WorldData?.arenaBounds?.[OC.skin?.kit] || [-430, 430];
+  function limites(home, ox0, cor) { const b = (window.ArenaC1Info?.limites(OC.skin?.kit) || window.WorldData?.arenaBounds?.[OC.skin?.kit]) || [-430, 430];
     for (const bx0 of b) { const x = Math.round((home + bx0 - ox0) / 2); K.bloco(x - 2, CH - 30, 4, 30, ACO, { tex: .02 }); K.bloco(x - 4, CH - 33, 8, 4, ['#3a2a0a', '#8a6a14', cor, '#ffffff']); K.ao(x - 4, CH, 8, .4, 3); } }
 
   // ======================================================================
@@ -207,7 +207,7 @@
     if (!slug) return; A = api; player = api.player; chefe = e; T += dt; K.impactosPasso(dt); caixas.length = 0;
     for (const s of tiros) if (s.life > 0 && s.arte?.chao && s.vy > 0 && s.y >= FLOOR - 4) { s.life = 0; s.fimImp = 1; K.bate(baixoX(s.x), CH, { tipo: 'chao', forca: s.arte.forca, tema: s.arte.tema, largura: s.arte.largura / 1 }); }
     tiros = tiros.filter((s) => s.life > 0);
-    { const bb = window.WorldData?.arenaBounds?.[OC.skin?.kit] || [-430, 430], l0 = baixoX(CASA + bb[0]) - 20, l1 = baixoX(CASA + bb[1]) + 20;
+    { const bb = (window.ArenaC1Info?.limites(OC.skin?.kit) || window.WorldData?.arenaBounds?.[OC.skin?.kit]) || [-430, 430], l0 = baixoX(CASA + bb[0]) - 20, l1 = baixoX(CASA + bb[1]) + 20;
       for (const a of andantes) { a.x += a.vx * dt; if (a.x < l0 || a.x > l1 || T - a.t0 > a.vida) a.morto = 1; else acerta(a.x - a.meia, a.x + a.meia, a.y - a.alto, a.y, { forca: a.forca }, a.p); }
       andantes = andantes.filter((a) => !a.morto);
       for (const f of enfeites) { f.vy += f.g * dt; f.x += f.vx * dt; f.y += f.vy * dt; if (f.y > CH) { f.y = CH; f.vy *= -.3; f.vx *= .6; } } enfeites = enfeites.filter((f) => T - f.t0 < f.vida); }
@@ -232,7 +232,7 @@
       else if (tt < tG + tR) { p.fase = 'rec'; p.tt = tt - tG; p.dur = tR; p.k = clamp(p.tt / tR, 0, 1); }
       else p.fase = 'fim'; } }
   function pose(I, e) { // salto (sobe em arco e cai no alvo travado) e sumiço (some, aparece do lado do herói e volta a ser atingível)
-    const b = window.WorldData?.arenaBounds?.[OC.skin?.kit] || [-430, 430], lo = CASA + b[0] + 70, hi = CASA + b[1] - 70;
+    const b = (window.ArenaC1Info?.limites(OC.skin?.kit) || window.WorldData?.arenaBounds?.[OC.skin?.kit]) || [-430, 430], lo = CASA + b[0] + 70, hi = CASA + b[1] - 70;
     for (const p of I.partes) {
       if (p.g.pose === 'salto' && p.fase === 'golpe') { const S = p.S; if (S.__x0 == null) { S.__x0 = e.x; S.__x1 = clamp(mundoX(I.hx), lo, hi); }
         const k = clamp(p.k / .8, 0, 1); e.x = S.__x0 + (S.__x1 - S.__x0) * (1 - Math.pow(1 - k, 2)); e.y = FLOOR - Math.sin(k * Math.PI) * 180; if (k >= 1) e.y = FLOOR; }
@@ -256,15 +256,17 @@
   // centro da arena no cenário; aí o fundo é o PRÓPRIO cenário onde o vilão estava (mesma câmera, mesma hora, mesma vida),
   // com a mesma cerca listrada que subiu na transição. Plataformas, golpes, palco e efeitos continuam os da arte da luta.
   const noLugar = () => { const M = window.MotorArena; return M && M.slug === slug && M.cena != null && window.Art?.drawScene ? M : null; };
-  function fundoLugar(ctx, M, camera, home) { const sc = Math.round(M.centro - home + camera);
+  // 2026-12-12 (Andrea): sem escurecer o lado de fora da cerca, arena maior (ArenaC1Info) e o lugar se destruindo a cada fase (ArenaRuina)
+  const ruinaO = (M, camera, home, fz) => ({ camera, home, fz, t: T, cor: M.cor || INI.cor || '#ffd24a', slug, meia: M.meia || 430, lite: K.lite() });
+  function fundoLugar(ctx, M, camera, home, fz) { const sc = Math.round(M.centro - home + camera);
     window.Art.drawScene(ctx, M.cena, sc, T);
-    const b = window.WorldData?.arenaBounds?.[OC.skin?.kit] || [-430, 430];
-    ctx.save(); ctx.fillStyle = 'rgba(6,4,12,.5)'; const x0 = Math.round(home + b[0] - camera), x1 = Math.round(home + b[1] - camera); if (x0 > 0) ctx.fillRect(0, 0, x0, H); if (x1 < W) ctx.fillRect(x1, 0, W - x1, H); ctx.restore();
+    const b = (window.ArenaC1Info?.limites(OC.skin?.kit) || window.WorldData?.arenaBounds?.[OC.skin?.kit]) || [-430, 430];
+    try { window.ArenaRuina?.fundo(ctx, ruinaO(M, camera, home, fz)); } catch (x) { window.__ruinaErro = x; }
     for (const bb of b) window.CercaArena?.(ctx, home + bb - camera, FLOOR + 2, 1, M.cor || INI.cor || '#ffd24a', T); }
   function fundo(U, camera, time, home, fz, arena) {
     telas(); CASA = home; const ctx = U.c, Aa = ARENA; if (!Aa) return; registrarTiros();
     const cam = camBaixo(camera), Ev = ev(cam, fz), s = Ev.s, t = T, M = noLugar();
-    if (M) try { fundoLugar(ctx, M, camera, home); } catch (x) { window.__lugarErro = x; }
+    if (M) try { fundoLugar(ctx, M, camera, home, fz); } catch (x) { window.__lugarErro = x; }
     bx.setTransform(1, 0, 0, 1, 0, 0); bx.clearRect(0, 0, LW, LH); const ant = K.usar(bx);
     try {
       if (!M) { if (Aa.ceu) Aa.ceu(s, t, fz, Ev); else K.ceu(s, t); }
@@ -280,7 +282,7 @@
     } finally { K.usar(ant); bx.setTransform(1, 0, 0, 1, 0, 0); }
     ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(cvB, 0, 0, W, H);
     // luz ambiente do lugar (piora a cada fase) só no cenário: placas e avisos da C1 continuam legíveis
-    const amb = M ? [1, 1, 1] : Aa.fora ? s.amb : (Aa.amb ? Aa.amb(s, fz) : [.9, .9, .95]), esc = 1 - (fz - 1) * (M ? .07 : .12); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = f2c([amb[0] * esc, amb[1] * esc, amb[2] * esc]); ctx.fillRect(0, 0, W, H);
+    const amb = M ? [1, 1, 1] : Aa.fora ? s.amb : (Aa.amb ? Aa.amb(s, fz) : [.9, .9, .95]), esc = M ? 1 : 1 - (fz - 1) * .12; ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = f2c([amb[0] * esc, amb[1] * esc, amb[2] * esc]); ctx.fillRect(0, 0, W, H);
     ctx.restore();
   }
   function frente(U, camera, time, home, fz) {
@@ -294,12 +296,13 @@
       const M = noLugar(); K.impactosDesenha(); fx.setTransform(1, 0, 0, 1, 0, 0); if (!M) Aa.frente?.(t, cam, fz, Ev);
       K.usar(gx); gx.setTransform(1, 0, 0, 1, 0, 0); gx.clearRect(0, 0, LW, LH); if (!M) Aa.luzes?.(t, cam, fz, Ev); gx.setTransform(1, 0, 0, 1, -cam, 0); for (const fn of fila.luz) try { fn(); } catch (x) {} gx.setTransform(1, 0, 0, 1, 0, 0);
       if (!M && Aa.fora && s.sunT != null && s.night < .5) { const lado = s.sunT < .5 ? 0 : LW / 2; A_(.08 * (1 - s.night), () => R(lado, 0, LW / 2, CH, f2c(s.sun))); }
-      K.usar(ux); ux.setTransform(1, 0, 0, 1, 0, 0); ux.clearRect(0, 0, LW, LH); if (!M) Aa.particula?.(t, fz, Ev); K.palco(t, INI.cor || '#ffd24a', fz, { holofote: Aa.holofote ?? 1 });
+      K.usar(ux); ux.setTransform(1, 0, 0, 1, 0, 0); ux.clearRect(0, 0, LW, LH); if (!M) Aa.particula?.(t, fz, Ev); K.palco(t, INI.cor || '#ffd24a', fz, { holofote: Aa.holofote ?? 1, vinheta: !M });
     } finally { K.usar(ant); }
     const forca = Aa.fora ? clamp((s.night - .12) * 1.4, 0, 1) : 1;
     ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(cvF, 0, 0, W, H);
     ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.max(.25, forca); ctx.drawImage(cvG, 0, 0, W, H); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     ctx.drawImage(cvU, 0, 0, W, H);
+    { const M = noLugar(); if (M) try { window.ArenaRuina?.frente(ctx, ruinaO(M, camera, home, fz)); } catch (x) { window.__ruinaErro = x; } }
     if (HITBOX && caixas.length) { ctx.translate(-Math.round(camera), 0); ctx.strokeStyle = '#ff2a6a'; ctx.lineWidth = 2; for (const [a, b, c2, d] of caixas) ctx.strokeRect(a, b, c2 - a, d - b); }
     ctx.restore();
   }

@@ -366,7 +366,7 @@
   function lutaC1(f) {
     const L = LC1(); if (!L?.iniciar) return false;
     aberto = false; cancelAnimationFrame(raf); keys.clear(); joyX = 0; joyA = 0; safe(devolverTopo); box.hidden = true; musica(null); salvar();
-    const Xc = enc?.f === f ? enc.Xc : centroLuta(f); window.MotorArena = { cena: cenaId, centro: Xc, cor: f.K.fx || f.K.cor || '#ffd24a', slug: f.slug };
+    const Xc = enc?.f === f ? enc.Xc : centroLuta(f); window.MotorArena = { cena: cenaId, centro: Xc, meia: MEIA, cor: f.K.fx || f.K.cor || '#ffd24a', slug: f.slug };
     let ok = false; try { ok = !!L.iniciar({ slug: f.slug, nome: f.K.nome, hora: R0().hora, heroi: HEROI(), visual: VIS(), cena: cenaId, centro: Xc }, (r) => voltarDaLutaC1(f, r)); } catch (e) { ok = false; console.warn('[motor] luta C1', e); }
     if (!ok) { window.MotorArena = null; aberto = true; box.hidden = false; window.dispatchEvent(new CustomEvent('controls-capture', { detail: { active: true } })); safe(controlesC1); last = 0; raf = requestAnimationFrame(quadro); return false; }
     emLutaC1 = true; return true;
@@ -415,8 +415,11 @@
   const ALIADOS = new Set(['o_paulinha', 'o_lucia', 'o_bene', 'o_prof', 'o_chinelo_ouro', 'o_raimundo', 'o_rosa', 'o_antonio', 'reeis', 'c3_tia_paulinha']);
   const ehHeroi = (q) => q === HEROI() || (/^o_edilson/.test(q) && /^o_edilson/.test(HEROI()));
   const encTrava = () => !!enc && (enc.fase === 've' || enc.fase === 'fala' || enc.fase === 'fecha' || enc.fase === 'luta');
-  const MEIA = 430; // metade da arena da C1 (WorldData.arenaBounds dos kits reeisBoss/giant: -430..430)
-  function centroLuta(f) { const lo = W / 2, hi = Math.max(lo, largura() - W / 2); return Math.round(clamp((P.x + f.B.x) / 2 + 40, lo, hi)); }
+  // ARENA MAIOR (Andrea, 2026-12-12): a C1 tem meia-largura 430; aqui a cerca abre até 720 (1,5 tela) se o cenário couber,
+  // e a câmera da luta segue o herói (game.js: arena.larga). Sem escurecer nada fora da cerca.
+  const meiaLuta = () => Math.max(430, Math.min(720, Math.floor(largura() / 2) - 60));
+  let MEIA = 430;
+  function centroLuta(f) { MEIA = meiaLuta(); const lo = Math.min(MEIA + 60, largura() / 2), hi = Math.max(lo, largura() - MEIA - 60); return Math.round(clamp((P.x + f.B.x) / 2 + 40, lo, hi)); }
   function atoresDe(f, linhas) { const out = [], ja = new Set(); let na = 0, nv = 0;
     for (const [q] of linhas) { if (ja.has(q) || ehHeroi(q) || q === f.K.arte) continue; ja.add(q);
       const npc = npcsAqui().find((n) => (n.id === q || n.ref === q) && Math.abs(n.x - P.x) < 700); if (npc) continue;
@@ -469,7 +472,7 @@
       R(x - 14, y - 2, 28, 34, '#1c1408'); R(x - 12, y, 24, 30, '#fff4e0'); R(x - 4, y + 4, 8, 14, '#d8342a'); R(x - 4, y + 21, 8, 6, '#d8342a'); R(x - 4, y + 32, 8, 6, '#1c1408'); R(x - 2, y + 32, 4, 4, '#fff4e0');
       if (e.t < .3) { c.globalAlpha = .6 * (1 - e.t / .3); for (const [dx, dy] of [[-26, -6], [22, -8], [-22, 18], [20, 16]]) R(x + dx, y + dy, 6, 4, '#fff4e0'); c.globalAlpha = 1; } }
     const k = kCerca(e); if (k <= 0) return;
-    const L0 = e.Xc - MEIA, L1 = e.Xc + MEIA, esc = .5 * Math.min(1, k); c.fillStyle = `rgba(6,4,12,${esc.toFixed(3)})`; c.fillRect(Math.round(cam) - 40, 0, Math.max(0, L0 - cam + 40), FLOOR + 120); c.fillRect(L1, 0, Math.max(0, cam + W + 40 - L1), FLOOR + 120);
+    const L0 = e.Xc - MEIA, L1 = e.Xc + MEIA; // sem escurecer fora da cerca (Andrea não quer o fim da arena escuro)
     for (const x of [L0, L1]) cercaArena(c, x, FLOOR + 2, k, cor, t);
     if (e.fase === 'fecha' && e.t > .3 && e.t < .95) for (const x of [L0, L1]) for (let i = 0; i < 4; i++) { const q = ((e.t - .3) * 3 + i * .25) % 1; R(x - 18 + i * 10, FLOOR - q * 26, 4, 4, '#8a7a62'); } }
   function desenharEncTela() { const e = enc; if (!e || e.f !== fase) return; const f = e.f;
@@ -726,9 +729,13 @@
       return `<li>${st === 2 ? '✔' : st === 1 ? '▶' : '·'} <b>${b.nome}</b> — ${st === 0 ? 'fale com ' + nm : st === 2 ? 'concluído' : b.dica + (tot > 1 ? ` (${n}/${tot})` : '')}</li>`; }).join('');
     const feitos = XB().filter((b) => S.bicos[b.id] === 2).length;
     return `<p><b>Bicos (missões secundárias):</b> ${feitos}/${XB().length}</p><ul class="c3-bicos">${li}</ul>` + (!E.MARCAS.length ? '' : `<p><b>Mistério · A Rota da Luz:</b> marcas de engrenagem com raio riscadas pela cidade (${S.marcas.length}/${E.MARCAS.length})</p><p><b>Mistério · O Homem do Panamá:</b> um senhor de chapéu aparece de longe e some, deixando cartas (${S.cartas.length}/${E.CARTAS.length})</p>`); }
-  function falarCom(n) { if (falarBico(n)) return;
-    const fal = n.falas.map(([q, tx, em]) => [q, tx, em]), id = n.id;
-    const depois = () => { S.flags['falou_' + id] = 1;
+  // a conversa da HISTÓRIA vem antes do bico (bug da Dona Rosa: o bico dela tomava a primeira conversa, o 'falou_o_rosa' nunca
+  // marcava e a etapa não fechava). Primeira vez: fala da história, marca, e só então oferece o bico na sequência.
+  function falarCom(n) { const id = n.id, primeira = !S.flags['falou_' + id] && (n.falas || []).length;
+    if (!primeira && falarBico(n)) return;
+    const fal = n.falas.map(([q, tx, em]) => [q, tx, em]);
+    const depois = () => { depois0(); salvar(); if (primeira && !dlg && !modo) falarBico(n); };
+    const depois0 = () => { S.flags['falou_' + id] = 1;
       if (n.poder && !S.poderes.includes(n.poder)) { if (!n.mini) { conversa(n.ganhou || [[n.id, 'Toma. É teu.']], () => ganharPoder(n.poder)); return; }
         abrirMini(n.mini, (r) => r?.ok ? conversa(n.ganhou || [[n.id, 'Isso! Toma, é teu.']], () => ganharPoder(n.poder)) : conversa(n.perdeu || [[n.id, 'Quase! Fala comigo de novo pra tentar.']]), n.miniOpts); return; }
       if (n.flag && !S.flags[n.flag]) { S.flags[n.flag] = 1; if (n.aviso) aviso(n.aviso); if (n.vida) { P.max += n.vida; P.hp = P.max; } salvar(); }
@@ -765,7 +772,7 @@
   function voltarDoDesmaio() { morto = false; modo = null; P.hp = P.max; P.inv = 1.5; P.raiz = P.semPoder = 0; const cp = S.flags.cp; if (cp && cp.etapa === S.etapa) irPara(ROTA[cp.etapa].cena, cp.x); else irPara(cenaId, Math.max(200, P.x - 500)); salvar(); }
   function telaFim() { if (CFG.telaFim) { CFG.telaFim(IN); return; } painelHtml(`<h2>CONTINUA...</h2><p>O Seu Edilson está VIVO. Mas o Patrão era o Augusto Dourado, virou sinal e tomou as máquinas do mundo. Com a válvula, o Da Roça voltou pra 1989: a missão agora é estragar a carreira do próprio pai.</p><p>Ilhéus agora é tua: no menu, MAPA leva a cada lugar. Pistas, páginas e fotos que faltarem continuam lá.</p><button type="button" data-a="ok">▶ CONTINUAR PASSEANDO</button><button type="button" data-a="sair">VOLTAR AO MENU</button>`, (a) => { if (a === 'sair') fechar(); }); }
   function aviso(txt) { avisos.push({ txt, t: 0 }); if (avisos.length > 3) avisos.shift(); }
-  function objetivoNovo(txt) { const o = box?.querySelector('.obj'); if (!o) return; o.querySelector('span').textContent = txt; o.classList.remove('novo'); void o.offsetWidth; o.classList.add('novo'); sfx('plim'); }
+  function objetivoNovo(txt) { const o = box?.querySelector('.obj'); if (!o) return; o.querySelector('span').textContent = txt; o.classList.remove('novo'); void o.offsetWidth; o.classList.add('novo'); sfx('plim'); if (objAberto === false) box.querySelector('.c3-obj-btn')?.classList.add('alert'); }
   function painelHtml(html, cb) { box.querySelector('.pausa')?.remove(); const el = document.createElement('div'); el.className = 'pausa'; el.innerHTML = `<div class="placa">${html}</div>`; el.addEventListener('click', (e) => { const a = e.target.closest('button')?.dataset.a; if (!a) return; el.remove(); cb?.(a); }); box.querySelector('.tela').appendChild(el); setTimeout(() => el.querySelector('button')?.focus(), 30); return el; }
   const visitados = () => new Set(ROTA.map((r) => r.cena).filter((id) => S.flags['visitou' + id]));
   const podeViajar = () => (S.flags.mapa || S.flags.zerou) && !fase?.arena && !hazard?.ativo;
@@ -1297,7 +1304,7 @@ html body .c3j .pausa .placa{background:none;border:0;box-shadow:none;padding:0;
     txt += `.c3j>#c3GameShell.c3-c1-shell.game-shell{position:fixed!important;inset:0!important;width:auto!important;height:auto!important;min-height:0!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;outline:0!important;overflow:visible!important;pointer-events:none!important;z-index:4!important;transform:none!important;filter:none!important}
 .c3j>.c3-c1-shell .touch-controls{pointer-events:auto;transition:opacity .25s}#c3GameShell .game-topbar{pointer-events:auto}#c3GameShell #travelBtn{display:none!important}
 .c3j.cena>.c3-c1-shell .touch-controls,.c3j.dialogo>.c3-c1-shell .touch-controls :is(.move-joystick,.touch-btn:not([data-action="interact"])){opacity:0!important;pointer-events:none!important}
-.c3j.c1-botoes .toque{display:none!important}.c3j.c1-topo .menu{display:none!important}.c3j.c1-topo .obj{top:clamp(54px,13%,80px)!important}.c3j .obj i{float:right;font-style:normal;color:#e8c66a;margin-left:1em}
+.c3j.c1-botoes .toque{display:none!important}.c3j.c1-topo .menu{display:none!important}.c3j.c1-topo .obj{top:clamp(54px,13%,80px)!important}.c3j.obj-fechado .obj{display:none!important}.c3j .obj i{float:right;font-style:normal;color:#e8c66a;margin-left:1em}
 .c3j .c3-c1-shell .c3-boss{z-index:6;pointer-events:none}.c3j.chefe .obj{display:none!important}.c3j .c3-c1-shell .c3-boss[hidden]{display:none!important}.c3j .c3-c1-shell .c2-poder-btn img{width:46%;height:auto;image-rendering:pixelated}.c3j.c2-editando .c3-c1-shell .touch-controls *{pointer-events:auto}`;
     const st = document.createElement('style'); st.id = 'c3C1BotoesCss'; st.textContent = txt; document.head.appendChild(st);
   }
@@ -1350,11 +1357,20 @@ html body .c3j .pausa .placa{background:none;border:0;box-shadow:none;padding:0;
   function levarTopo(w) {
     const shell = document.getElementById('gameShell'), bar = topo?.el || shell?.querySelector('.game-topbar'); if (!bar || !w) return;
     if (!topo) { topo = { el: bar, pai: bar.parentNode, prox: bar.nextSibling, txt: {} }; for (const id of ['hpValue', 'paperValue', 'gasPercent', 'stageName']) { const e = document.getElementById(id); if (e) topo.txt[id] = e.textContent; } topo.gasW = document.getElementById('gasFill')?.style.width || ''; }
-    w.appendChild(bar); box.classList.add('c1-topo'); topoAtualizar();
+    w.appendChild(bar); box.classList.add('c1-topo'); botaoObjetivos(bar); topoAtualizar();
   }
+  // OBJETIVOS (Andrea: "no celular os objetivos tão muito grandes"): um botão igual ao DADOS/INVENTÁRIO da C1 que abre e fecha a placa.
+  // No celular começa FECHADA; objetivo novo acende a bolinha do botão em vez de cobrir a tela. No PC começa aberta.
+  let objAberto = null;
+  function botaoObjetivos(bar) { bar.querySelector('.c3-obj-btn')?.remove(); const dir = bar.querySelector('.hud-min-right'); if (!dir) { box.classList.remove('obj-fechado'); return; }
+    if (objAberto === null) objAberto = !(grosso || innerWidth < 900);
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'hud-btn c3-obj-btn'; b.innerHTML = 'OBJETIVOS<span class="hud-dot"></span>'; b.setAttribute('aria-label', 'Abrir ou fechar os objetivos');
+    const inv = [...dir.querySelectorAll('.hud-btn')].find((e) => /INVENT/.test(e.textContent)); dir.insertBefore(b, inv ? inv.nextSibling : dir.firstChild);
+    const pinta = () => { box.classList.toggle('obj-fechado', !objAberto); b.setAttribute('aria-expanded', objAberto ? 'true' : 'false'); if (objAberto) b.classList.remove('alert'); };
+    b.addEventListener('pointerdown', (e) => e.stopPropagation()); b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); safe(() => window.HudMinimal?.close?.()); objAberto = !objAberto; pinta(); sfx('plim'); }); pinta(); }
   function devolverTopo() {
     if (!topo) return; try { topo.pai.insertBefore(topo.el, topo.prox && topo.prox.parentNode === topo.pai ? topo.prox : null); } catch (e) { try { topo.pai.appendChild(topo.el); } catch (e2) {} }
-    for (const [id, v] of Object.entries(topo.txt)) { const e = document.getElementById(id); if (e) e.textContent = v; } const gf = document.getElementById('gasFill'); if (gf) gf.style.width = topo.gasW; safe(() => window.HudMinimal?.close?.()); topo = null; box?.classList.remove('c1-topo');
+    for (const [id, v] of Object.entries(topo.txt)) { const e = document.getElementById(id); if (e) e.textContent = v; } const gf = document.getElementById('gasFill'); if (gf) gf.style.width = topo.gasW; safe(() => window.HudMinimal?.close?.()); topo.el.querySelector('.c3-obj-btn')?.remove(); topo = null; box?.classList.remove('c1-topo', 'obj-fechado');
   }
   const pôr = (id, v) => { const e = document.getElementById(id); if (e && e.textContent !== v) e.textContent = v; };
   function topoAtualizar() {
