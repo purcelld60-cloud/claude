@@ -195,6 +195,14 @@
     c.globalAlpha = 1;
   }
 
+  // ondinhas andando na água: tracinhos claros e escuros em fileiras, mais curtos e juntos lá no fundo
+  function ondas(c, s, t, camL, y0, y1, scene, soVao) {
+    const w = LW(), dia = Math.max(sol(s), .35), V = soVao ? vaos(scene).map(([a, b]) => [a - camL, b - camL]) : null;
+    for (let y = y0 + 2, r = 0; y < y1 - 1; y += 3, r++) { const k = (y - y0) / (y1 - y0), passo = 14 + Math.round(k * 22), len = 3 + Math.round(k * 6), off = ((t * (6 + r % 3 * 3) * (r % 2 ? 1 : -1) - camL * (soVao ? 1 : .9) + r * 37) % passo + passo) % passo;
+      for (let x = -passo + off; x < w; x += passo) { const xx = Math.round(x + hash(r * 13 + Math.floor((x - off) / passo)) * 6); if (V && !noVao(V, xx, len)) continue; c.globalAlpha = (.18 + k * .2) * dia; R(c, xx, y, len, 1, '#e8f6ff'); c.globalAlpha = (.12 + k * .12); R(c, xx + 2, y + 1, len, 1, '#1c4660'); } }
+    c.globalAlpha = 1;
+  }
+
   /* ------------------------------------------------------------ o que roda por cima de cada cenário */
   function depois(scene) {
     const C = CFG[scene];
@@ -208,7 +216,7 @@
       if (C.reflexo) reflexo(c, scene, C.reflexo, camL);
       if (calmo()) return;
       if (C.nuvem) nuvens(c, s, t, camL);
-      if (C.agua) agua(c, s, t, camL, C.agua[0], C.agua[1]);
+      if (C.agua) { ondas(c, s, t, camL, C.agua[0], C.agua[1], scene, scene === 0); agua(c, s, t, camL, C.agua[0], C.agua[1]); }
       if (C.aves) aves(c, s, t);
       if (C.ar) ar(c, C.ar, s, t, camL, scene);
       if (C.vagalume) vagalumes(c, s, t, camL, true);
