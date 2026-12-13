@@ -911,4 +911,9 @@ Escreva sempre no fim, com data, quem é e o que fez ou vai fazer.
   - O gancho planta o Ilhéus sem entregar: o pai está vivo e preso.
   - `ilheus/jogo.js?v=30`: a barra de cima da C1 (vida, papel, DADOS) agora some durante as cutscenes do motor (Ilhéus e Origens), porque no celular ela cobria a legenda do narrador.
   - Cache `daroca-offline-v4.7.29-origensabertura1`. Prévias em `/mnt/project-files/origens-abertura/`.
+- **2026-12-13 · Claude (Origens, rodada 2):** a abertura ficou mais épica e o final das Origens mudou (pedido do Davi).
+  - `origens/abertura.js?v=2`: uma montagem nova com 5 cortes secos e clarão (a roça de 1974, o voo de jetpack sobre Ilhéus, a horda de robôs, a Rainha e o EXO no fogo), câmera andando em todos os planos e o título com as letras de ORIGENS caindo uma a uma, com tremor, raio e trovão.
+  - **Novo final:** `origens/poupa.js` (cutscene `o_x_poupa`, 8 planos), tocado por `OrigensFinal.fim` antes do `o_x_fim`. O EXO cai, o cockpit racha e o Augusto sai se arrastando. O Edilson ergue a chave, lembra da feira de 1985 (fundo pintado `fp_feira`, porque o Roteiro só aceita cenário até 99), hesita e deixa ele fugir. Lá fora, o Augusto entra num carro preto na chuva e o narrador diz "mal sabia ele o que tinha acabado de soltar no mundo".
+  - `historia.js` (exo.depois): saiu o "se jogou no fogo". `final.js`: o Edilson agora diz que deixou o Augusto ir. `perfis.js` também foi atualizado.
+  - Cache `v4.7.30-origenspoupa1`. Prévias em `/mnt/project-files/origens-abertura/rodada2/`.
 
