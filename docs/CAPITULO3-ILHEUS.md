@@ -19,6 +19,9 @@ O Da Roça volta pra roça e encontra a casa revirada. O pai, **Seu Edilson**, s
 | `gente.js` | Pessoas da história e chefes novos. Também tem as máquinas desenhadas à mão: drone, robô, cão, jacaré, tubarão, vassoura-mãe, aranha, Marretas, boneco, Colosso e helicóptero. Para o funeral, `luto:<id>` veste qualquer personagem de preto. Ainda tem a coleira e o guarda-chuva. |
 | `lugares-a.js` | Cenários 63 a 75. Inclui a casa da roça por dentro, as rodoviárias, a Praia do Cristo, a ponte, o Bar Vesúbio, a Rua Jorge Amado, o mercado, o porto, o armazém, o farol, os Milionários e Olivença. |
 | `lugares-b.js` | Cenários 76 a 89. Também desenha a **camada da Firma**: outdoors, câmeras, SUVs e drones, e o mascote que olha para o herói. Ela fica mais sombria conforme a história avança. |
+| `hd-kit.js` | Kit dos cenários HD (`window.IlheusHDKit`): mar vivo com reflexo do sol e da lua, sobrados, prédios, coqueiros, barcos, chãos, Firma HD e cache de camadas por cena |
+| `hd-a.js` a `hd-d.js` | Os 30 cenários redesenhados em HD (`window.IlheusHD[id]`): A = 60–67, B = 68–75, C = 76–82, D = 83–89 |
+| `hd-vida.js` | Liga o HD no motor: postes por tipo, alavanca `luzes`, poças e chuva, grama/folhas da C1, vida de fundo por hora e frente em parallax. Se o HD de uma cena faltar, o desenho antigo continua |
 | `lore.js` | A história inteira em dados: a rota de 30 cenários, os 25 chefes (golpes, falas e confissões), as 30 pistas, as 50 pessoas e os 7 poderes |
 | `cinema.js` | As cutscenes montadas em tempo de execução (ids `c3_x_*`) e os fundos pintados (nota fiscal, ônibus, 1989, TV, céu de chuva). Também tem os efeitos (explosão, coleira, pista, CONTINUA). |
 | `minigames.js` | Fiação, acarajé, pescaria, vôlei, quebra-cacau, jangada, hackear drone, duelo de repente e cofre |

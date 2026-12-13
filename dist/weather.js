@@ -14,7 +14,7 @@
     { id: 'neve', label: 'NEVE', text: 'Uma frente fria impossível: neve na Bahia.' },
     { id: 'vento', label: 'VENTO', text: 'Rajadas com folhas e poeira voando.' }
   ];
-  const OUTDOOR = [0, 1, 3, 4, 5, 7, 9], DUSTY = { 3: 1, 5: 1, 7: 1 };
+  const OUTDOOR = [0, 1, 3, 4, 5, 7, 9], DUSTY = { 3: 1, 5: 1, 7: 1 }, CHUVA = {}; // CHUVA[id]: chuva da história (Ilhéus: funeral, tempestade), só no AUTOMÁTICO
   let mode = 'auto'; try { const v = localStorage.getItem(KEY); if (MODES.some((m) => m.id === v)) mode = v; } catch (e) {}
   const hash = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
   // estado suavizado (0..1) de cada fenômeno
@@ -31,7 +31,7 @@
   }
   function update(t, scene) {
     const dt = Math.max(0, Math.min(.1, t - lastT)); lastT = t;
-    if (mode === 'auto') target = pickAuto(t, scene);
+    if (mode === 'auto') { target = pickAuto(t, scene); if (CHUVA[scene] != null) target = { rain: CHUVA[scene], snow: 0, wind: .55, dust: 0 }; }
     else if (mode === 'sol') target = { rain: 0, snow: 0, wind: .1, dust: 0 };
     else if (mode === 'chuva') target = { rain: 1, snow: 0, wind: .4, dust: 0 };
     else if (mode === 'neve') target = { rain: 0, snow: 1, wind: .25, dust: 0 };
@@ -109,5 +109,5 @@
   }
   function next() { const i = MODES.findIndex((m) => m.id === mode); mode = MODES[(i + 1) % MODES.length].id; try { localStorage.setItem(KEY, mode); } catch (e) {} return mode; }
   const cur = () => MODES.find((m) => m.id === mode) || MODES[0];
-  window.Weather = Object.freeze({ draw: (c, o) => { try { draw(c, o || {}); } catch (e) {} }, state: () => ({ ...st }), next, mode: () => mode, label: () => cur().label, describe: () => cur().text, set: (m) => { if (MODES.some((x) => x.id === m)) { mode = m; try { localStorage.setItem(KEY, mode); } catch (e) {} } } });
+  window.Weather = Object.freeze({ registrar: (id, o = {}) => { id = Number(id); if (!Number.isFinite(id)) return; if (!OUTDOOR.includes(id)) OUTDOOR.push(id); if (o.poeira) DUSTY[id] = 1; if (o.chuva != null) CHUVA[id] = o.chuva; }, draw: (c, o) => { try { draw(c, o || {}); } catch (e) {} }, state: () => ({ ...st }), next, mode: () => mode, label: () => cur().label, describe: () => cur().text, set: (m) => { if (MODES.some((x) => x.id === m)) { mode = m; try { localStorage.setItem(KEY, mode); } catch (e) {} } } });
 })();

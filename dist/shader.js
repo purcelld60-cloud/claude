@@ -40,6 +40,7 @@ uniform vec3 hiTint;
 uniform float grain;
 uniform float ca;
 uniform float lamps;
+uniform vec3 grade;
 float lum(vec3 c){return dot(c,vec3(.299,.587,.114));}
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 vec3 at(vec2 p){return texture2D(img,(floor(p)+.5)/res).rgb;}
@@ -97,9 +98,11 @@ void main(){
   // (C3) grão de filme em blocos de 2px
   if(grain>0.){float gr=hash(floor(uv*res/2.)+floor(t*24.)*7.)-.5;col+=gr*grain;}
   vec2 v=uv-.5;col*=1.-dot(v,v)*(.55+night*.25);
+  // (motor das campanhas novas) a cor do lugar: saturação, contraste e brilho, que antes era um filtro CSS na tela toda (caro no iPhone)
+  if(grade.x>0.){col=clamp(col,0.,1.);col=mix(vec3(lum(col)),col,grade.x);col=(col-.5)*grade.y+.5;col*=grade.z;}
   gl_FragColor=vec4(clamp(col,0.,1.),1.);
 }`;
-  const NAMES = ['img', 'res', 'sun', 'rays', 'golden', 'rim', 'warm', 't', 'ldir', 'relief', 'fogCol', 'fogY', 'fogAmt', 'water', 'heat', 'night', 'wet', 'dof', 'bloom', 'split', 'shTint', 'hiTint', 'grain', 'ca', 'lamps'];
+  const NAMES = ['img', 'res', 'sun', 'rays', 'golden', 'rim', 'warm', 't', 'ldir', 'relief', 'fogCol', 'fogY', 'fogAmt', 'water', 'heat', 'night', 'wet', 'dof', 'bloom', 'split', 'shTint', 'hiTint', 'grain', 'ca', 'lamps', 'grade'];
   function init(w, h) {
     try {
       glCanvas = document.createElement('canvas'); glCanvas.width = w; glCanvas.height = h; glCanvas.className = 'shader-layer'; glCanvas.setAttribute('aria-hidden', 'true');
@@ -167,7 +170,7 @@ void main(){
       const wa0 = outdoor && (s.agua !== undefined ? s.agua : WATER[scene]), wa = typeof wa0 === 'function' ? (() => { try { return wa0(Number(s.camera) || 0); } catch (e) { return null; } })() : wa0; gl.uniform3f(loc.water, wa ? 1 : 0, wa ? wa[0] : 0, wa ? wa[1] : 0);
       const midday = k && !k.moon ? Math.max(0, k.up - .55) * 2.2 : 0; gl.uniform1f(loc.heat, s.calorFixo != null ? +s.calorFixo || 0 : outdoor && (s.calor ?? HOT[scene]) ? (s.calor ?? HOT[scene]) * midday * (1 - (wx.rain || 0)) : 0); // calorFixo: ondulação mesmo sem sol (o incêndio do Origens)
       gl.uniform1f(loc.night, night); gl.uniform1f(loc.wet, wx.rain || 0); gl.uniform1f(loc.dof, outdoor ? .35 : 0);
-      const fx = s.fx || {}; gl.uniform1f(loc.bloom, fx.bloom || 0); gl.uniform1f(loc.split, fx.split || 0); const st = fx.sombra || [1, 1, 1], ht = fx.luz || [1, 1, 1]; gl.uniform3f(loc.shTint, st[0], st[1], st[2]); gl.uniform3f(loc.hiTint, ht[0], ht[1], ht[2]); gl.uniform1f(loc.grain, fx.grao || 0); gl.uniform1f(loc.ca, fx.ca || 0); gl.uniform1f(loc.lamps, fx.lampadas || 0);
+      const fx = s.fx || {}; gl.uniform1f(loc.bloom, fx.bloom || 0); gl.uniform1f(loc.split, fx.split || 0); const st = fx.sombra || [1, 1, 1], ht = fx.luz || [1, 1, 1]; gl.uniform3f(loc.shTint, st[0], st[1], st[2]); gl.uniform3f(loc.hiTint, ht[0], ht[1], ht[2]); gl.uniform1f(loc.grain, fx.grao || 0); gl.uniform1f(loc.ca, fx.ca || 0); gl.uniform1f(loc.lamps, fx.lampadas || 0); const gd = fx.cor; gl.uniform3f(loc.grade, gd ? gd[0] : 0, gd ? gd[1] : 1, gd ? gd[2] : 1);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       return true;
     } catch (e) { broken = true; hide(); return false; }
