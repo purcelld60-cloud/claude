@@ -28,7 +28,7 @@
     lutaC1: window.OrigensC1 || null,
     semPeido: 'O EDILSON NÃO TEM PEIDO. CHAMA A PAULINHA!', semDash: 'O TURBO DA JETPACK AINDA TÁ ESFRIANDO...',
     nomeHeroi: () => 'EDILSON', musicaBase: 'ilheus',
-    abertura: { cena: O.ROTA[0].cena, x: 200 },
+    abertura: { cena: O.ROTA[0].cena, x: 200, cut: 'o_x_abertura' }, // o narrador antes da roça (origens/abertura.js)
     parceiro: { modo: 'reeis', flag: 'paulinha', nome: 'PAULINHA', botao: 'PAULINHA', arte: 'o_paulinha', cor: '#ff4aa0',
       grito: 'OHHHH PAULINHAAA!', aviso: 'OHHHH PAULINHAAA! LÁ VEM A RAINHA!', carga: 'O PODER DA RAINHA!' },
     // O GUIA de cada etapa (Andrea: "bloqueie partes e em cima tenha um pequeno guia do que fazer"): até cumprir os passos,
