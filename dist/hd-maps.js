@@ -369,14 +369,46 @@
   // ------------------------------------------------------------------------------- peças comuns: cidade, chão, refletor
   const cities = {};
   function city(seed, baseY) { // prédios ao longe (camada fixa) + janelas acesas (para a noite)
+    // Retocado: os mesmos prédios nos mesmos lugares, agora com uma fileira mais longe atrás, fachada com reboco,
+    // cornija, faixas de andar, janelas com moldura e peitoril, varandas, caixa-d'água, antena, ar-condicionado,
+    // telhado de barro nos baixinhos e copas de árvore na base. Tudo some na névoa de baixo, como antes.
     const key = seed + ':' + baseY; if (cities[key]) return cities[key];
-    const D = mk(TILE, 196), L = mk(TILE, 196), COL = ['#8fa5b5', '#7d94a8', '#9ab0bd', '#8799ad'];
-    let x = 0, i = 0; while (x < TILE - 8) { const bw = 12 + Math.round(hash(i + seed) * 20), bh = 18 + Math.round(hash(i + seed + 40) * 52), w = Math.min(bw, TILE - x), y = baseY - bh, col = COL[i % 4];
-      R(D[1], x, y, w, 196 - y, col); R(D[1], x, y, 1, bh, 'rgba(255,255,255,.22)'); R(D[1], x + w - 2, y, 2, bh, 'rgba(20,40,70,.22)'); R(D[1], x, y, w, 1, 'rgba(255,255,255,.3)');
-      if (hash(i + seed + 80) > .6) { R(D[1], x + 3, y - 4, 5, 4, '#6f8597'); R(D[1], x + 3, y - 4, 5, 1, '#a9bcc8'); } if (hash(i + seed + 90) > .7) R(D[1], x + w - 5, y - 7, 1, 7, '#5f7587');
-      for (let wy = 3; wy < bh - 3; wy += 5) for (let wx = 2; wx < w - 3; wx += 4) { R(D[1], x + wx, y + wy, 2, 3, 'rgba(40,70,100,.42)'); if (hash(i * 31 + wx * 7 + wy + seed) > .6) { R(L[1], x + wx, y + wy, 2, 3, hash(wx + wy + i) > .5 ? '#ffd98a' : '#ffeebc'); } }
+    const D = mk(TILE, 196), L = mk(TILE, 196), d = D[1], COL = ['#8fa5b5', '#7d94a8', '#9ab0bd', '#8799ad'], WARM = ['#c8b890', '#c4a090', '#a0aab0', '#b8a8bc', '#96a8b4', '#c8c0a0'];
+    const sh = (v, k) => css(mix(v, k > 0 ? [1, 1, 1] : [.08, .14, .24], Math.abs(k)));
+    // fileira de trás: mais baixa, mais clara e mais fria
+    { let x = 0, i = 0; while (x < TILE - 6) { const w = Math.min(10 + Math.round(hash(i + seed + 500) * 16), TILE - x), bh = 10 + Math.round(hash(i + seed + 540) * 30), y = baseY - bh - 6;
+      R(d, x, y, w, 196 - y, '#b4c6d0'); R(d, x, y, w, 1, '#d2e0e6'); R(d, x + w - 1, y, 1, bh, '#a4b8c4');
+      for (let wy = 3; wy < bh; wy += 4) for (let wx = 2; wx < w - 2; wx += 3) if (hash(i * 17 + wx + wy * 3 + seed) > .35) R(d, x + wx, y + wy, 1, 2, 'rgba(70,100,125,.28)');
+      if (hash(i + seed + 560) > .7) R(d, x + 2, y - 3, 4, 3, '#a2b6c2');
+      x += w + 1; i++; } }
+    let x = 0, i = 0; while (x < TILE - 8) { const bw = 12 + Math.round(hash(i + seed) * 20), bh = 18 + Math.round(hash(i + seed + 40) * 52), w = Math.min(bw, TILE - x), y = baseY - bh;
+      const cv = mix(hexv(COL[i % 4]), hexv(WARM[(i * 5 + seed) % 6]), .45), col = css(cv), hi = sh(cv, .28), lo = sh(cv, -.16), lo2 = sh(cv, -.3);
+      R(d, x, y, w, 196 - y, col);
+      // reboco: manchas e pontinhos
+      for (let k = 0; k < w * bh / 9; k++) { const px = x + Math.floor(hash(i * 97 + k + seed) * w), py = y + Math.floor(hash(i * 89 + k * 3 + seed) * bh); R(d, px, py, 1, 1, k % 3 ? 'rgba(30,50,70,.10)' : 'rgba(255,255,255,.12)'); }
+      for (let k = 0; k < 2; k++) if (hash(i * 7 + k + seed + 600) > .6) { const px = x + 2 + Math.floor(hash(i + k + seed + 610) * (w - 4)); for (let yy = 0; yy < 6 + hash(i + k) * 10; yy++) R(d, px + (yy % 3 === 2 ? 1 : 0), y + 4 + yy, 1, 1, 'rgba(40,50,60,.16)'); }
+      // luz à esquerda, sombra pontilhada à direita
+      R(d, x, y, 1, bh, 'rgba(255,255,255,.26)'); R(d, x + w - 2, y, 2, bh, lo); for (let yy = y; yy < y + bh; yy += 2) R(d, x + w - 3, yy + ((yy >> 1) & 1), 1, 1, lo);
+      // cornija em cima e faixas de andar
+      R(d, x - 1, y, w + 2, 2, hi); R(d, x - 1, y + 2, w + 2, 1, lo2);
+      const andar = 10 + (i % 3) * 2; for (let fy = y + andar; fy < y + bh - 4; fy += andar) { R(d, x, fy, w, 1, lo); R(d, x, fy - 1, w, 1, 'rgba(255,255,255,.12)'); }
+      // janelas com moldura e peitoril; algumas com varanda
+      const varanda = hash(i + seed + 70) > .62;
+      for (let wy = 4; wy < bh - 3; wy += 5) for (let wx = 2; wx < w - 3; wx += 4) {
+        const k = hash(i * 31 + wx * 7 + wy + seed); R(d, x + wx, y + wy, 2, 3, k > .82 ? 'rgba(200,225,240,.55)' : 'rgba(34,58,86,.5)'); R(d, x + wx, y + wy, 2, 1, 'rgba(20,34,52,.35)'); R(d, x + wx, y + wy + 3, 2, 1, 'rgba(255,255,255,.22)');
+        if (k > .6) R(L[1], x + wx, y + wy, 2, 3, hash(wx + wy + i) > .5 ? '#ffd98a' : '#ffeebc'); }
+      if (varanda) for (let wy = 9; wy < bh - 4; wy += 10) { R(d, x + 1, y + wy, w - 2, 1, lo2); for (let vx = x + 1; vx < x + w - 1; vx += 2) R(d, vx, y + wy - 1, 1, 1, lo); }
+      // topo: caixa-d'água, antena, ar-condicionado ou telhado de barro
+      const tp = hash(i + seed + 80);
+      if (bh < 30 && hash(i + seed + 84) > .4) { for (let k = 0; k < 5; k++) R(d, x + k, y - 5 + k, w - k * 2, 1, k === 0 ? '#c28468' : k % 2 ? '#a8664c' : '#b87458'); }
+      else if (tp > .55) { R(d, x + 3, y - 5, 6, 5, '#5f8fb0'); R(d, x + 3, y - 5, 6, 1, '#9cc0d8'); R(d, x + 8, y - 4, 1, 4, '#466e8a'); R(d, x + 2, y - 6, 8, 1, '#4a6f88'); }
+      else if (tp > .3) { R(d, x + 3, y - 4, 5, 4, '#6f8597'); R(d, x + 3, y - 4, 5, 1, '#a9bcc8'); }
+      if (hash(i + seed + 90) > .6) { R(d, x + w - 5, y - 9, 1, 9, '#5f7587'); R(d, x + w - 7, y - 7, 5, 1, '#5f7587'); R(d, x + w - 6, y - 4, 3, 1, '#6f8597'); }
+      if (hash(i + seed + 95) > .7 && bh > 26) { const ay = y + 6 + Math.floor(hash(i + seed + 96) * (bh - 14)); R(d, x + w - 1, ay, 3, 2, '#9aaab4'); R(d, x + w - 1, ay, 3, 1, '#c4d0d6'); }
       x += w + (hash(i + seed + 120) > .7 ? 3 : 0); i++; }
-    for (let xx = 0; xx < TILE; xx++) for (let yy = baseY - 10; yy < 196; yy += 2) if (((xx + yy) & 3) === 0) R(D[1], xx, yy, 1, 1, 'rgba(200,225,230,.35)');
+    // copas de árvore e muros na base dos prédios
+    for (let tx = 0; tx < TILE; tx += 5 + Math.floor(hash(tx + seed) * 7)) { const r = 3 + Math.floor(hash(tx + seed + 3) * 4), ty = baseY - 2 - Math.floor(hash(tx + seed + 5) * 3); ell(d, tx, ty, r + 1, r, '#7d9a90'); ell(d, tx - 1, ty - 1, r - 1, r - 1, '#92ae9e'); R(d, tx - 1, ty - r + 1, 2, 1, '#a8c2b0'); }
+    for (let xx = 0; xx < TILE; xx++) for (let yy = baseY - 10; yy < 196; yy += 2) if (((xx + yy) & 3) === 0) R(d, xx, yy, 1, 1, 'rgba(200,225,230,.35)');
     return (cities[key] = [D[0], L[0]]);
   }
   function floodlight(c, x, top, lamps) { R(c, x, top, 4, 220 - top, '#4b6260'); R(c, x, top, 1, 220 - top, '#7a918c'); R(c, x + 3, top, 1, 220 - top, '#33474a'); const w = lamps * 6 + 4; R(c, x + 2 - w / 2 - 1, top - 9, w + 2, 10, '#27383a'); R(c, x + 2 - w / 2, top - 8, w, 8, '#3e5354'); for (let k = 0; k < lamps; k++) { R(c, x + 4 - w / 2 + k * 6, top - 7, 5, 5, '#e9d8a2'); R(c, x + 4 - w / 2 + k * 6, top - 7, 5, 1, '#fff6d0'); } for (let y = top + 14; y < 214; y += 22) R(c, x - 1, y, 6, 1, '#33474a'); }
@@ -513,6 +545,17 @@
       if (seed % 4 === 0) { const gx = x + 5, gy = y + h - 16, col = ['#e84a8a', '#3ad0c0', '#f2d24a', '#8a5ae8'][seed % 4 + (seed >> 2) % 3 > 3 ? 0 : (seed >> 2) % 4]; for (let k = 0; k < 16; k++) R(c, gx + k, gy + Math.round(Math.sin(k * .9) * 3) + 4, 2, 2, col); R(c, gx + 2, gy + 1, 3, 8, col); R(c, gx + 10, gy, 2, 9, col); } }
   }
   const FV_BACK = [];
+  // morro distante (retoque): encosta coberta de casinhas miúdas, azulada pela distância, entre a serra e as fileiras
+  let FV_FAR = null;
+  function buildFavelaFar() { const T = 960, D = mk(T, 230), L = mk(T, 230), d = D[1];
+    const top = (x) => 34 + Math.round(Math.sin(x / T * Math.PI * 2) * 10 + Math.sin(x / T * Math.PI * 6 + 1) * 5);
+    for (let x = 0; x < T; x++) R(d, x, top(x), 1, 230 - top(x), '#8e9aa8');
+    const COR = ['#b4a69c', '#a8b0b4', '#bca0a0', '#a4aab8', '#c0b49c', '#9eaab0'];
+    for (let row = 0; row < 16; row++) for (let x = (row % 2) * 4; x < T; x += 7 + Math.floor(hash(x + row * 97) * 4)) { const y = top(x) + 2 + row * 7 + Math.floor(hash(x * 3 + row) * 3), w = 5 + Math.floor(hash(x + row) * 4), h = 4 + Math.floor(hash(x * 7 + row) * 3), cor = COR[Math.floor(hash(x + row * 13) * COR.length)];
+      if (y > 200) continue; R(d, x, y, w, h, cor); R(d, x, y, w, 1, '#d0ccc8'); R(d, x + w - 1, y, 1, h, 'rgba(40,50,70,.2)'); if (hash(x + row * 5) > .4) { R(d, x + 1, y + 2, 1, 1, '#5a6a7a'); if (hash(x * 11 + row) > .45) R(L[1], x + 1, y + 2, 1, 1, '#ffd98a'); } if (hash(x + row * 3) > .8) R(d, x + 1, y - 2, 3, 2, '#7a9ab0'); }
+    // névoa por cima: longe é claro e frio
+    for (let y = 20; y < 230; y += 2) { d.fillStyle = `rgba(190,206,220,${.4 - (y - 20) / 210 * .1})`; d.fillRect(0, y, T, 2); }
+    return [D[0], L[0]]; }
   function buildFavelaBack(n, step, y0, yv, w, hBase, hv, haze, sd) { const T = Math.round(n * step), D = mk(T, 230), L = mk(T, 230); for (let i = 0; i < n; i++) { const yy = y0 + (i % (yv > 20 ? 4 : 3)) * (yv > 20 ? 15 : 8), h = hBase + (i % 3) * hv; R(D[1], Math.round(i * step), yy + h - 2, Math.round(step) + 1, 230, css(mix([.45, .42, .4], [.62, .7, .72], haze))); } for (let i = 0; i < n; i++) { const yy = y0 + (i % (yv > 20 ? 4 : 3)) * (yv > 20 ? 15 : 8); fHouse(D[1], L[1], i * step, yy, w, hBase + (i % 3) * hv, i + sd, haze); } return [D[0], L[0]]; }
   const FV_SIGNS = []; { for (let x = 435, i = 0; x < 3600; x += 450, i++) FV_SIGNS.push([x, i]); }
   const fvHouse = (i) => ({ x: i * 105, y: 136 + (i % 2) * 14, w: 94, h: 82 - (i % 2) * 14 });
@@ -537,6 +580,7 @@
     if (!FV_BACK.length) { FV_BACK.push(buildFavelaBack(10, 90.5, 47, 30, 87, 58, 8, .5, 20), buildFavelaBack(12, 79.5, 100, 8, 75, 64, 0, .25, 8)); }
     const sun = sunInfo(s), la = Math.min(1, Math.abs(sun.lean) * 1.3) * sun.str;
     sky(c, s, t, camL); tile(c, far[0], camL * .04, .04); if (la > .03) { c.globalAlpha = la; tile(c, far[sun.lean >= 0 ? 3 : 4][0], camL * .04, .04); c.globalAlpha = 1; }
+    if (!FV_FAR) FV_FAR = buildFavelaFar(); tile(c, FV_FAR[0], camL * .1 + 140, .1);
     tile(c, FV_BACK[0][0], camL * .2, .2); tile(c, FV_BACK[1][0], camL * .48, .48);
     c.drawImage(mids[5][0], camL, 0, LW, LH, 0, 0, LW, LH);
     // sol nas fachadas, sombra das lajes e dos postes
@@ -550,7 +594,7 @@
     for (let i = 0; i < 2; i++) { const kx = ((300 + i * 420 - camL * .3) % 700 + 700) % 700 - 60, ky = 34 + i * 18 + Math.sin(t * .9 + i * 2) * 8, col = i ? '#e84a4a' : '#f2d24a'; for (let k = 0; k < 5; k++) { R(c, kx - k, ky - 4 + k, k * 2 + 1, 1, col); R(c, kx - (4 - k), ky + 1 + k, (4 - k) * 2 + 1, 1, col); } for (let k = 0; k < 14; k++) R(c, kx + Math.round(Math.sin(t * 4 + k * .6) * 2), ky + 6 + k, 1, 1, k % 3 ? '#e8e0d0' : '#3a7fd0'); }
   }
   function favelaText(c, camera) { c.save(); c.translate(-Math.round(camera), 0); c.textAlign = 'center'; c.textBaseline = 'middle'; for (const [x, i] of FV_SIGNS) { if (x * 2 < camera - 200 || x * 2 > camera + 1160) continue; c.font = '16px Pixel, monospace'; c.fillStyle = '#b0dfc5'; const tx = i > 4 ? ['ALTO DO', 'MORRO'] : ['RESPEITA', 'A RESENHA']; c.fillText(tx[0], x * 2 + 64, 310); c.fillText(tx[1], x * 2 + 64, 328); c.font = '8px Pixel, monospace'; c.fillStyle = '#e8d9a0'; c.fillText('GABRIEL REEIS', x * 2 + 64, 352); } c.restore(); }
-  function favelaLights(g, s, t, camL) { if (s.night <= .12) return; const a = cl((s.night - .12) * 1.4); g.globalAlpha = a * .4; tile(g, FV_BACK[0][1], camL * .2, .2); g.globalCompositeOperation = 'destination-out'; g.globalAlpha = 1; tile(g, FV_BACK[1][0], camL * .48, .48); g.globalCompositeOperation = 'source-over'; g.globalAlpha = a * .5; tile(g, FV_BACK[1][1], camL * .48, .48); g.globalCompositeOperation = 'destination-out'; g.globalAlpha = 1; g.drawImage(mids[5][0], camL, 0, LW, 219, 0, 0, LW, 219); g.globalCompositeOperation = 'source-over'; g.globalAlpha = a * .6; g.drawImage(mids[5][1], camL, 0, LW, LH, 0, 0, LW, LH); g.globalAlpha = 1;
+  function favelaLights(g, s, t, camL) { if (s.night <= .12) return; const a = cl((s.night - .12) * 1.4); if (FV_FAR) { g.globalAlpha = a * .45; tile(g, FV_FAR[1], camL * .1 + 140, .1); g.globalCompositeOperation = 'destination-out'; g.globalAlpha = 1; tile(g, FV_BACK[0][0], camL * .2, .2); g.globalCompositeOperation = 'source-over'; } g.globalAlpha = a * .4; tile(g, FV_BACK[0][1], camL * .2, .2); g.globalCompositeOperation = 'destination-out'; g.globalAlpha = 1; tile(g, FV_BACK[1][0], camL * .48, .48); g.globalCompositeOperation = 'source-over'; g.globalAlpha = a * .5; tile(g, FV_BACK[1][1], camL * .48, .48); g.globalCompositeOperation = 'destination-out'; g.globalAlpha = 1; g.drawImage(mids[5][0], camL, 0, LW, 219, 0, 0, LW, 219); g.globalCompositeOperation = 'source-over'; g.globalAlpha = a * .6; g.drawImage(mids[5][1], camL, 0, LW, LH, 0, 0, LW, LH); g.globalAlpha = 1;
     for (let x = Math.floor(camL / 195) * 195 - 195; x < camL + LW + 195; x += 195) { const sx = x - camL + 12, _l = lightAdd(x - camL + 12, 90, a, 60), gr = g.createLinearGradient(0, 90, 0, 262); gr.addColorStop(0, `rgba(255,206,130,${.34 * a})`); gr.addColorStop(1, `rgba(255,206,130,${.04 * a})`); g.fillStyle = gr; g.beginPath(); g.moveTo(sx - 3, 90); g.lineTo(sx + 4, 90); g.lineTo(sx + 58, 262); g.lineTo(sx - 56, 262); g.closePath(); g.fill(); const b = g.createRadialGradient(sx, 90, 1, sx, 92, 24); b.addColorStop(0, `rgba(255,226,160,${.85 * a})`); b.addColorStop(1, 'rgba(255,226,160,0)'); g.fillStyle = b; g.fillRect(sx - 26, 64, 52, 52); g.save(); g.translate(sx, 230); g.scale(1, .28); const p = g.createRadialGradient(0, 0, 0, 0, 0, 62); p.addColorStop(0, `rgba(255,206,130,${.32 * a})`); p.addColorStop(1, 'rgba(255,206,130,0)'); g.fillStyle = p; g.fillRect(-62, -62, 124, 124); g.restore(); } }
 
   // ------------------------------------------------------------------------------- PÁTIO (mapa 9), com referências a Taylor Swift
@@ -705,8 +749,37 @@
   // ------------------------------------------------------------------------------- PRAÇA CAMACAN (mapa 4)
   let plazaBack = null;
   const PZ_FOUNT = [525, 2115], PZ_KIOSK = [985, 2515], PZ_LAMPS = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => 350 + i * 325);
-  function buildPlazaBack() { const T = 956, D = mk(T, 196), L = mk(T, 196); for (let i = 0; i < 7; i++) { const x = Math.round(i * 136.5), h = Math.round(35 + hash(i + 83) * 30), y = 125 - h, col = ['#bfd3d2', '#c9d6c8', '#b5cad0', '#d0d2c0'][i % 4]; R(D[1], x, y, 110, h, col); R(D[1], x, y, 110, 1, '#eef4ee'); R(D[1], x + 3, y + 4, 104, 4, '#e2ece6'); R(D[1], x, y, 2, h, 'rgba(255,255,255,.3)'); R(D[1], x + 106, y, 4, h, 'rgba(30,60,80,.18)'); for (let r2 = 0; r2 * 17 + 12 < h - 6; r2++) for (let k = 0; k < 6; k++) { const wx = x + 8 + k * 17, wy = y + 12 + r2 * 17; R(D[1], wx, wy, 9, 12, '#7b9da5'); R(D[1], wx, wy, 9, 4, '#b8d8dd'); R(D[1], wx + 4, wy, 1, 12, '#e2ece6'); if (hash(i * 9 + k + r2 * 5) > .5) { L[1].fillStyle = '#ffe2a0'; L[1].fillRect(wx, wy, 9, 12); } } if (i % 2) { R(D[1], x + 20, y - 6, 14, 6, '#8faeb0'); R(D[1], x + 70, y - 10, 1, 10, '#6f8f92'); } R(D[1], x, 121, 110, 4, '#8faeb0'); }
-    for (let x = 0; x < T; x += 9) { ell(D[1], x + 4, 124, 6, 4, x % 18 ? '#5f9a6a' : '#4f8a5c'); } R(D[1], 0, 126, T, 4, '#6f9a7a'); return [D[0], L[0]]; }
+  function buildPlazaBack() { // casario da beira-rio: os mesmos 7 prédios, agora com fachada colorida, platibanda, sacada e telhado
+    const T = 956, D = mk(T, 196), L = mk(T, 196), d = D[1];
+    const FAC = [['#bfd3d2', '#e6d39a'], ['#c9d6c8', '#e8b8a8'], ['#b5cad0', '#a8c8e0'], ['#d0d2c0', '#f0e2c0']];
+    // fileira de trás: torres claras e frias entre os prédios
+    for (let k = 0; k < 14; k++) { const x = Math.round(k * 70 + hash(k + 700) * 30), w = 22 + Math.round(hash(k + 701) * 18), h = 40 + Math.round(hash(k + 702) * 34), y = 125 - h - 8;
+      R(d, x, y, w, 196 - y, '#c4d4da'); R(d, x, y, w, 1, '#e0eaee'); R(d, x + w - 2, y, 2, h, '#b2c4cc'); for (let wy = y + 4; wy < 120; wy += 5) for (let wx = x + 2; wx < x + w - 3; wx += 4) R(d, wx, wy, 2, 2, 'rgba(90,120,140,.22)'); }
+    for (let i = 0; i < 7; i++) { const x = Math.round(i * 136.5), h = Math.round(35 + hash(i + 83) * 30), y = 125 - h, [c0, c1] = FAC[i % 4], col = css(mix(hexv(c0), hexv(c1), .55)), cv = mix(hexv(c0), hexv(c1), .55);
+      const lo = css(mix(cv, [.1, .18, .26], .18)), lo2 = css(mix(cv, [.1, .18, .26], .34)), hi = css(mix(cv, [1, 1, 1], .4));
+      R(d, x, y, 110, h, col);
+      for (let k = 0; k < 520; k++) R(d, x + Math.floor(hash(i * 977 + k) * 110), y + Math.floor(hash(i * 911 + k * 3) * h), 1, 1, k % 3 ? 'rgba(40,50,60,.08)' : 'rgba(255,255,255,.14)');
+      // platibanda com cornija e frisos
+      R(d, x - 2, y - 4, 114, 4, hi); R(d, x - 2, y - 4, 114, 1, '#ffffff'); R(d, x - 2, y, 114, 2, lo2); for (let k = 0; k < 110; k += 6) R(d, x + k, y - 3, 3, 2, lo);
+      R(d, x + 3, y + 4, 104, 3, 'rgba(255,255,255,.35)'); R(d, x, y, 2, h, 'rgba(255,255,255,.3)'); R(d, x + 105, y, 5, h, 'rgba(30,60,80,.2)'); for (let yy = y; yy < y + h; yy += 2) R(d, x + 104, yy + ((yy >> 1) & 1), 1, 1, 'rgba(30,60,80,.14)');
+      // faixa do andar e janelas com moldura, peitoril e veneziana
+      for (let r2 = 0; r2 * 17 + 12 < h - 6; r2++) { const wy = y + 12 + r2 * 17; R(d, x + 2, wy + 14, 106, 1, lo); if (r2 > 0 && i % 2 === 0) { R(d, x + 6, wy + 12, 98, 2, lo2); for (let k = 0; k < 98; k += 3) R(d, x + 6 + k, wy + 9, 1, 3, lo2); R(d, x + 6, wy + 9, 98, 1, lo2); }
+        for (let k = 0; k < 6; k++) { const wx = x + 8 + k * 17, aceso = hash(i * 9 + k + r2 * 5) > .5;
+          R(d, wx - 1, wy - 1, 11, 14, lo2); R(d, wx, wy, 9, 12, '#6b8d98'); R(d, wx, wy, 9, 4, '#b8d8dd'); R(d, wx + 1, wy + 5, 2, 6, 'rgba(255,255,255,.2)'); R(d, wx + 4, wy, 1, 12, '#e2ece6');
+          if (hash(i * 13 + k * 3 + r2) > .72) { R(d, wx - 3, wy, 3, 12, i % 2 ? '#3a7a6a' : '#5a7aa8'); R(d, wx + 9, wy, 3, 12, i % 2 ? '#3a7a6a' : '#5a7aa8'); for (let yy = wy + 1; yy < wy + 12; yy += 2) { R(d, wx - 3, yy, 3, 1, 'rgba(0,0,0,.2)'); R(d, wx + 9, yy, 3, 1, 'rgba(0,0,0,.2)'); } }
+          R(d, wx - 2, wy + 12, 13, 2, hi); R(d, wx - 2, wy + 13, 13, 1, lo);
+          if (aceso) { L[1].fillStyle = '#ffe2a0'; L[1].fillRect(wx, wy, 9, 12); } } }
+      // térreo com toldo listrado e porta (comércio da beira-rio)
+      const tc = ['#c84a3a', '#2f6a8a', '#3a8a5a', '#d89a2a'][i % 4]; for (let k = 0; k < 110; k += 6) { R(d, x + k, y + h - 12, 6, 4, (k / 6) % 2 ? tc : '#f0ead8'); R(d, x + k, y + h - 8, 6, 1, 'rgba(0,0,0,.25)'); }
+      // telhado, caixa-d'água e antena
+      if (i % 2) { R(d, x + 20, y - 10, 14, 6, '#5f8fb0'); R(d, x + 20, y - 10, 14, 1, '#9cc0d8'); R(d, x + 18, y - 11, 18, 1, '#4a6f88'); R(d, x + 70, y - 14, 1, 10, '#6f8f92'); R(d, x + 67, y - 11, 7, 1, '#6f8f92'); }
+      else { for (let k = 0; k < 6; k++) R(d, x + 10 + k * 2, y - 10 + k, 90 - k * 4, 1, k % 2 ? '#a8664c' : '#c07a5a'); R(d, x + 10, y - 10, 90, 1, '#d89a7a'); }
+      if (hash(i + 90) > .4) { R(d, x + 88, y + 20, 8, 5, '#c0c8cc'); R(d, x + 88, y + 20, 8, 1, '#e8eef0'); R(d, x + 89, y + 25, 1, 3, '#7a8a90'); }
+      R(d, x, 121, 110, 4, '#8faeb0'); R(d, x, 121, 110, 1, '#b0cccc'); }
+    // árvores da beira-rio com luz em cima
+    for (let x = 0; x < T; x += 9) { ell(d, x + 4, 124, 6, 4, x % 18 ? '#5f9a6a' : '#4f8a5c'); R(d, x + 2, 120, 3, 1, '#8ac08a'); }
+    for (let x = 6; x < T; x += 46) { ell(d, x, 116, 9, 8, '#4a8a5a'); ell(d, x - 2, 114, 6, 5, '#62a26e'); R(d, x - 4, 109, 4, 1, '#8cc48e'); R(d, x, 122, 2, 4, '#5a4a3a'); }
+    R(d, 0, 126, T, 4, '#6f9a7a'); R(d, 0, 126, T, 1, '#8ab894'); return [D[0], L[0]]; }
   function buildPlazaMid() {
     const W = worldW(4), [cv, c] = mk(W, LH);
     // calçadão em pedra portuguesa
@@ -1214,14 +1287,20 @@
   const MAPS = { 0: { draw: farm, text: farmText, lights: farmLights }, 2: { draw: gym, text: gymText, lights: gymLights, amb: gymAmb }, 3: { draw: court, text: courtText, lights: courtLights }, 7: { draw: field, text: fieldText, lights: fieldLights }, 5: { draw: favela, text: favelaText, lights: favelaLights }, 9: { draw: patio, text: patioText, lights: patioLights }, 1: { draw: school, text: schoolText, lights: schoolLights }, 4: { draw: plaza, text: plazaText, lights: plazaLights }, 6: { draw: ink, text: inkText, lights: inkLights, amb: () => [1, 1, 1] }, 8: { draw: bigodon, text: bigodonText, lights: bigodonLights, amb: roomAmb(.62) }, 10: { draw: rayssa, text: rayssaText, lights: rayssaLights, amb: roomAmb(.6) } };
   const handles = (scene) => !!MAPS[scene] && (MAPS[scene].always || !window.Graphics?.isLite?.()) && !!window.DayTime;
   // Fases registradas de fora (Campanha 2, cenas 12+). Não substitui as fases da campanha original.
+  // Retoques da C1 (c1-retoque.js): camadas extras por cima de cada cenário (textura, vida, reflexo) e luzes extras.
+  // Não troca o desenho original: só soma por cima. { depois(c, s, t, camL), luzes(g, s, t, camL) }
+  const RET = {};
+  function retocar(scene, def) { scene = Number(scene); if (!Number.isFinite(scene) || !def) return false; RET[scene] = def; return true; }
+  const retDepois = (scene, c, s, t, camL) => { const r = RET[scene]; if (r?.depois) try { r.depois(c, s, t, camL); } catch (e) { window.__hdRetoqueErro = e; } };
+  const retLuzes = (scene, g, s, t, camL) => { const r = RET[scene]; if (r?.luzes) try { r.luzes(g, s, t, camL); } catch (e) { window.__hdRetoqueErro = e; } };
   function register(scene, def) { scene = Number(scene); if (!(scene >= 12) || !def || typeof def.draw !== 'function') return false; MAPS[scene] = def; return true; }
   // Ferramentas de desenho do mesmo estilo, para os cenários novos (pixels de arte 482x270, chão em y=220).
-  const kit = Object.freeze({ LW, LH, FLOOR, R, ell, mk, hash, cl, css, mix, dither, limb, sky: (c, s, t, camL, arc) => sky(c, s, t, camL, arc), haze, tile, tree, bush, fence, slant, sunInfo, sunWall, board, win, bench, lampPost, lampGlow, paving, city, buildFar: () => (far || (far = buildFar())), shadeAdd: (a, b, k, l) => shadeAdd(a, b, k, l), lightAdd: (x, top, a, reach) => lightAdd(x, top, a, reach) });
+  const kit = Object.freeze({ LW, LH, FLOOR, R, ell, mk, hash, cl, css, mix, dither, limb, sky: (c, s, t, camL, arc) => sky(c, s, t, camL, arc), haze, tile, tree, bush, fence, slant, sunInfo, sunWall, board, win, bench, lampPost, lampGlow, paving, city, buildFar: () => (far || (far = buildFar())), shadeAdd: (a, b, k, l) => shadeAdd(a, b, k, l), lightAdd: (x, top, a, reach) => lightAdd(x, top, a, reach), luzesAtuais: () => LIGHTS.filter((L) => !L.patch).map((L) => ({ x: L.x, top: L.top, a: L.a, reach: L.reach })), worldW: (n) => worldW(n), largura: () => LW });
   let lastCam = 0, lastT = 0;
   function draw(c, scene, camera, t) {
     if (!handles(scene)) return false;
     const s = window.DayTime.state(), camL = Math.floor(camera / 2), sub = Math.round(camera) - camL * 2;
-    lc.clearRect(0, 0, LW, LH); SHADE = []; shadeCam = camL; shadeScene = scene; TREES = []; treeCam = camL; treeScene = scene; MAPS[scene].draw(lc, s, t, camL); { const dt = Math.max(0, Math.min(.1, t - lastLeafT)); lastLeafT = t; leavesDraw(lc, camL, t, dt); }
+    lc.clearRect(0, 0, LW, LH); SHADE = []; shadeCam = camL; shadeScene = scene; TREES = []; treeCam = camL; treeScene = scene; MAPS[scene].draw(lc, s, t, camL); retDepois(scene, lc, s, t, camL); { const dt = Math.max(0, Math.min(.1, t - lastLeafT)); lastLeafT = t; leavesDraw(lc, camL, t, dt); }
     c.save(); c.imageSmoothingEnabled = false; c.drawImage(low, -sub, 0, LW * 2, LH * 2); c.restore();
     lastCam = camera; lastT = t; MAPS[scene].text?.(c, camera); return true;
   }
@@ -1253,7 +1332,7 @@
     const s = window.DayTime.state(), camL = Math.floor(lastCam / 2), sub = Math.round(lastCam) - camL * 2;
     c.save(); c.globalCompositeOperation = 'multiply'; c.fillStyle = css(MAPS[scene].amb ? MAPS[scene].amb(s) : s.amb); c.fillRect(0, 0, 960, 540);
     if (!MAPS[scene].amb) dirLight(c, s);
-    LIGHTS = []; lightCam = camL; lightScene = scene; if (MAPS[scene].lights) { lg.clearRect(0, 0, LW, LH); MAPS[scene].lights(lg, s, lastT, camL); c.globalCompositeOperation = 'lighter'; c.imageSmoothingEnabled = false; c.drawImage(lightCv, -sub, 0, LW * 2, LH * 2); }
+    LIGHTS = []; lightCam = camL; lightScene = scene; if (MAPS[scene].lights || RET[scene]?.luzes) { lg.clearRect(0, 0, LW, LH); MAPS[scene].lights?.(lg, s, lastT, camL); retLuzes(scene, lg, s, lastT, camL); c.globalCompositeOperation = 'lighter'; c.imageSmoothingEnabled = false; c.drawImage(lightCv, -sub, 0, LW * 2, LH * 2); }
     c.restore();
   }
   // ------------------------------------------------------------------------------- camadas (Roblox)
@@ -1282,14 +1361,14 @@
     const amb0 = MAPS[scene].amb ? MAPS[scene].amb(s) : s.amb, amb = [cl(amb0[0]), cl(amb0[1]), cl(amb0[2])];
     try {
       SHADE = []; shadeCam = camW; shadeScene = scene; TREES = []; treeCam = camW; treeScene = scene;
-      MAPS[scene].draw(g, s, t, camW);
+      MAPS[scene].draw(g, s, t, camW); retDepois(scene, g, s, t, camW);
       { const dt = Math.max(0, Math.min(.4, t - lastLeafT)); lastLeafT = t; leavesDraw(g, camW, t, dt); }
       for (const k of marca) g[k] = orig[k];
       // luz da hora como no finish(): o meio é multiplicado pela cor ambiente e recebe as luzes somadas; o céu, a
       // névoa e os fundos repetidos são multiplicados pela placa de vídeo (ImageColor3 com a mesma cor)
       multiplicar(g, VW, LH, amb);
       CAMS.lg.clearRect(0, 0, VW, LH);
-      if (MAPS[scene].lights) { LIGHTS = []; lightCam = camW; lightScene = scene; MAPS[scene].lights(CAMS.lg, s, t, camW); luzes = true; }
+      if (MAPS[scene].lights || RET[scene]?.luzes) { LIGHTS = []; lightCam = camW; lightScene = scene; MAPS[scene].lights?.(CAMS.lg, s, t, camW); retLuzes(scene, CAMS.lg, s, t, camW); luzes = true; }
       if (luzes) { g.globalCompositeOperation = 'lighter'; g.drawImage(CAMS.luz, 0, 0); g.globalCompositeOperation = 'source-over'; }
     } finally { LW = lw; for (const k of marca) g[k] = orig[k]; }
     const fundo = GRAV.fundo; GRAV = null; lastCam = camera; lastT = t;
@@ -1304,5 +1383,5 @@
   const ambienteDe = (scene) => { try { const s = window.DayTime.state(), a = MAPS[scene].amb ? MAPS[scene].amb(s) : s.amb; return [cl(a[0]), cl(a[1]), cl(a[2])]; } catch (e) { return [1, 1, 1]; } };
   const camadas = Object.freeze({ pode: (scene) => podeCamadas(Number(scene)), desenhar: desenharCamadas, margem: () => CAMS.M,
     texto: (c, scene, camera) => { try { MAPS[Number(scene)]?.text?.(c, Number(camera) || 0); } catch (e) {} }, ambiente: (scene) => ambienteDe(Number(scene)), multiplicar });
-  window.HdMaps = Object.freeze({ camadas, register, kit, leaves: () => ({ caindo: LEAVES.length, balancando: RUSTLE.size }), touch: (scene, x, y, vx, vy) => { try { touch(Number(scene), +x || 0, +y || 0, +vx || 0, +vy || 0); } catch (e) {} }, lightsAt: (scene, x) => { try { return lightsAt(Number(scene), Number(x) || 0); } catch (e) { return []; } }, shadeAt: (scene, x) => { try { return shadeAt(Number(scene), Number(x) || 0); } catch (e) { return { k: 0, leaves: false }; } }, sun: () => { try { return sunInfo(window.DayTime.state()); } catch (e) { return { lean: 0, str: 0 }; } }, drawRoom: (c, id, t) => { try { return drawRoom(c, id, Number(t) || 0); } catch (e) { window.__hdMapsError = e; return false; } }, arenaHandles, drawArena: (c, type, camera, t, homeX) => { try { drawArena(c, type, Number(camera) || 0, Number(t) || 0, Number(homeX) || 0); return true; } catch (e) { window.__hdMapsError = e; return false; } }, arenaFront: (c, type, camera, t, homeX, blend) => { try { arenaFront(c, type, Number(camera) || 0, Number(t) || 0, Number(homeX) || 0, blend); } catch (e) { window.__hdMapsError = e; } }, handles, darkness: (c, scene, camera, t, hx, hy, facing) => { try { darkness(c, Number(scene), Number(camera) || 0, Number(t) || 0, Number(hx) || 0, Number(hy) || 0, facing); } catch (e) {} }, draw: (c, scene, camera, t) => { try { return draw(c, Number(scene), Number(camera) || 0, Number(t) || 0); } catch (e) { window.__hdMapsError = e; return false; } }, finish: (c, scene) => { try { finish(c, Number(scene)); } catch (e) {} }, maps: Object.keys(MAPS).map(Number) });
+  window.HdMaps = Object.freeze({ camadas, register, retocar, kit, leaves: () => ({ caindo: LEAVES.length, balancando: RUSTLE.size }), touch: (scene, x, y, vx, vy) => { try { touch(Number(scene), +x || 0, +y || 0, +vx || 0, +vy || 0); } catch (e) {} }, lightsAt: (scene, x) => { try { return lightsAt(Number(scene), Number(x) || 0); } catch (e) { return []; } }, shadeAt: (scene, x) => { try { return shadeAt(Number(scene), Number(x) || 0); } catch (e) { return { k: 0, leaves: false }; } }, sun: () => { try { return sunInfo(window.DayTime.state()); } catch (e) { return { lean: 0, str: 0 }; } }, drawRoom: (c, id, t) => { try { return drawRoom(c, id, Number(t) || 0); } catch (e) { window.__hdMapsError = e; return false; } }, arenaHandles, drawArena: (c, type, camera, t, homeX) => { try { drawArena(c, type, Number(camera) || 0, Number(t) || 0, Number(homeX) || 0); return true; } catch (e) { window.__hdMapsError = e; return false; } }, arenaFront: (c, type, camera, t, homeX, blend) => { try { arenaFront(c, type, Number(camera) || 0, Number(t) || 0, Number(homeX) || 0, blend); } catch (e) { window.__hdMapsError = e; } }, handles, darkness: (c, scene, camera, t, hx, hy, facing) => { try { darkness(c, Number(scene), Number(camera) || 0, Number(t) || 0, Number(hx) || 0, Number(hy) || 0, facing); } catch (e) {} }, draw: (c, scene, camera, t) => { try { return draw(c, Number(scene), Number(camera) || 0, Number(t) || 0); } catch (e) { window.__hdMapsError = e; return false; } }, finish: (c, scene) => { try { finish(c, Number(scene)); } catch (e) {} }, maps: Object.keys(MAPS).map(Number) });
 })();

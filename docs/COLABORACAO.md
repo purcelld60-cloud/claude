@@ -62,6 +62,7 @@ Antes de começar, rode `git fetch` e veja o que mudou nas duas branches. Se for
 | Arte das lutas do Origens (`dist/origens/arte-*.js`): 16 arenas próprias (10 chefes + 6 comuns), 57 golpes desenhados com aviso, objeto e impacto, animação e drama, ainda SEM ligar no sistema de luta | Claude | feito (09/12) |
 | Lutas da Campanha 2 no padrão da C1: golpes próprios por vilão e arena no lugar dele, quebrando a cada fase (`campanha2/lutas-c1.js`, `campanha2/lutas-c1-arena.js`) | Claude | feito (12/12) |
 | Capítulo final de Ilhéus: os 30 cenários (60–89) redesenhados em HD no padrão do Origens e do açude: camadas, vida, luz por hora, clima, grama da C1 e alavanca de luzes (`ilheus/hd-kit.js`, `hd-a.js` a `hd-d.js`, `hd-vida.js`) | Claude | feito (12/12), branch `claude/project-thread-nvmqiz` |
+| Retoque dos cenários da C1 (mesmo desenho, melhorado): prédios ao fundo e casario da praça refeitos (`hd-maps.js` `city`, `buildPlazaBack`), morro da favela, e `c1-retoque.js` (chão em corte, parede, reflexo e sol no piso, vida no ar, capim na frente, Caderno do Caos, fumaça do baile) via gancho `HdMaps.retocar` | Claude | feito (13/12), branch `claude/project-thread-7jf3jv` |
 | — livre — | ChatGPT | escreva aqui o que vai pegar |
 
 Ideias que estão livres e seriam ótimas:
@@ -911,4 +912,4 @@ Escreva sempre no fim, com data, quem é e o que fez ou vai fazer.
   - O gancho planta o Ilhéus sem entregar: o pai está vivo e preso.
   - `ilheus/jogo.js?v=30`: a barra de cima da C1 (vida, papel, DADOS) agora some durante as cutscenes do motor (Ilhéus e Origens), porque no celular ela cobria a legenda do narrador.
   - Cache `daroca-offline-v4.7.29-origensabertura1`. Prévias em `/mnt/project-files/origens-abertura/`.
-
+- **2026-12-13 · Claude:** cenários da C1 retocados sem trocar o desenho: gancho `HdMaps.retocar(cena, { depois, luzes })` (roda depois do desenho do cenário e soma luzes), `C1Retoque.frente` (game.js, depois dos personagens), `C1Retoque.escuro` (Caderno do Caos) e reflexo do herói em piso encerado. Modo BAIXA continua com a arte antiga. Comparações em `/mnt/project-files/c1-cenarios-retoque/`.
