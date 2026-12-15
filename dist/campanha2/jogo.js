@@ -359,7 +359,7 @@
   const coberto = () => !!(window.CampanhaOficina?.aberta?.() || window.Fliperama?.isOpen?.() || window.DarocaLook?.isOpen?.() || window.CampanhaPoderes?.muralAberto?.() || window.Mapa3D?.aberto?.() || window.CampanhaLoja?.aberta?.());
   const ocupado = () => coberto() || !!window.CampanhaMoradores?.aberto?.() || !!box?.querySelector('.escolha');
   function teclaDown(e) {
-    if (!aberto || coberto() || window.CampanhaMoradores?.aberto?.() || window.CampanhaAliados?.ocupado?.()) return; const k = e.code;
+    if (!aberto || window.ControlSettingsUI?.isOpen?.() || window.RocaOpcoes?.aberto?.() || coberto() || window.CampanhaMoradores?.aberto?.() || window.CampanhaAliados?.ocupado?.()) return; const k = e.code;
     if (box.querySelector('.escolha')) { if (/^Digit[1-3]$/.test(k)) box.querySelectorAll('.escolha .ops button')[Number(k.slice(5)) - 1]?.click(); e.stopImmediatePropagation(); return; }
     if (cut) { if (['Space', 'Enter', 'KeyE', 'ArrowRight'].includes(k) && !e.repeat) avancarCut(); if (k === 'Escape') pularCut(); e.preventDefault(); e.stopImmediatePropagation(); return; }
     if (morto) { e.stopImmediatePropagation(); return; }
@@ -377,8 +377,8 @@
   }
   const TECLAS_PADRAO = { ArrowLeft: ['left'], KeyA: ['left'], ArrowRight: ['right'], KeyD: ['right'], Space: ['jump'], KeyW: ['jump'], ArrowUp: ['jump'], KeyJ: ['paper'], KeyK: ['fart'], KeyL: ['dash'], ShiftLeft: ['dash'], ShiftRight: ['dash'], KeyE: ['interact'], Enter: ['interact'], KeyU: ['poder1'], KeyI: ['poder2'] };
   const DA_C1 = { up: 'jump', vehicle: 'poder1', bivolt: 'poder2' }, USADAS = new Set(['left', 'right', 'jump', 'paper', 'fart', 'dash', 'interact', 'poder1', 'poder2']);
-  function acoesDaTecla(k) { let a = []; try { a = window.ControlSettings?.getActionsForCode?.(k) || []; } catch (e) { a = []; } a = a.map((x) => DA_C1[x] || x).filter((x) => USADAS.has(x)); if (k === 'KeyU' || k === 'KeyI') a.push(TECLAS_PADRAO[k][0]); if (!a.length && !window.ControlSettings) a = TECLAS_PADRAO[k] || []; return [...new Set(a)]; }
-  function teclaUp(e) { if (!aberto) return; const k = e.code; for (const a of acoesDaTecla(k)) { if (a === 'left' || a === 'right') keys.delete(a); else if (a === 'jump') { keys.delete('jump'); TR()?.acao?.('jump', false, P); } else if (a === 'paper' || a === 'fart' || a === 'poder1' || a === 'poder2') TR()?.acao?.(a, false, P); } }
+  function acoesDaTecla(k) { let a = []; try { a = window.ControlSettings?.getActionsForCode?.(k) || []; } catch (e) { a = []; } a = a.map((x) => DA_C1[x] || x).filter((x) => USADAS.has(x)); if (!a.length && !window.ControlSettings) a = TECLAS_PADRAO[k] || []; return [...new Set(a)]; }
+  function teclaUp(e) { if (!aberto || window.ControlSettingsUI?.isOpen?.() || window.RocaOpcoes?.aberto?.()) return; const k = e.code; for (const a of acoesDaTecla(k)) { if (a === 'left' || a === 'right') keys.delete(a); else if (a === 'jump') { keys.delete('jump'); TR()?.acao?.('jump', false, P); } else if (a === 'paper' || a === 'fart' || a === 'poder1' || a === 'poder2') TR()?.acao?.(a, false, P); } }
   function hudVisivel(v) { if (hud) hud.style.visibility = v ? 'visible' : 'hidden'; const bar = box?.querySelector('.c2-treino-wrap'); if (bar) bar.style.visibility = v ? 'visible' : 'hidden'; box.querySelector('.pular').hidden = v; }
   function objetivoNovo(txt) { const o = box?.querySelector('.obj'); if (!o) return; o.querySelector('span').textContent = txt; o.classList.remove('novo'); void o.offsetWidth; o.classList.add('novo'); sfx('plim'); }
   function aviso(txt) { const a = box?.querySelector('.avisos'); if (!a) return; const d = document.createElement('div'); d.textContent = txt; a.appendChild(d); setTimeout(() => d.remove(), 2600); }
@@ -399,21 +399,30 @@
     box.querySelector('.tela').appendChild(el); setTimeout(() => el.querySelector('button')?.focus(), 30);
   }
   // opções: hora do dia, clima, qualidade e posição dos botões no celular
+  // no PC não tem botão de toque: no lugar de "mudar botões de lugar" entra a troca de teclas (a mesma da campanha 1, vale em todas)
+  const noPC = () => !!window.DaRocaPC?.ehPC?.() && !!window.ControlSettingsUI;
+  function abrirTeclas(depois) { keys.clear(); if (window.ControlSettingsUI?.open) window.ControlSettingsUI.open(depois); else depois(); }
   const HORAS = { manha: 8.2, tarde: 13.5, por: 17.7, noite: 22 };
   function opcoes() {
+    // as MESMAS opções da campanha 1 (hora do dia, clima, qualidade, som, volumes, controles e teclas, dificuldade)
+    if (window.RocaOpcoes?.abrir) { box.querySelector('.pausa')?.remove(); keys.clear();
+      window.RocaOpcoes.abrir({ titulo: 'Campanha 2', depois: () => pausar(true), somLigado: () => som, som: () => { som = !som; window.__somCutscene = som; },
+        botoes: () => { hudVisivel(true); window.CampanhaBotoes?.editar?.(box.querySelector('.tela'), () => opcoes()); } });
+      return; }
     box.querySelector('.pausa')?.remove(); const el = document.createElement('div'); el.className = 'pausa';
     const DT = window.DayTime, WX = window.Weather, GX = window.Graphics;
     const linhas = () => `<h2>OPÇÕES</h2>
       ${DT ? `<button type="button" data-o="hora">HORA DO DIA: <span class="val">${DT.mode() === 'auto' ? 'DA HISTÓRIA' : DT.label()}</span></button>` : ''}
       ${WX ? `<button type="button" data-o="clima">CLIMA: <span class="val">${WX.label()}</span></button>` : ''}
       ${GX ? `<button type="button" data-o="qualidade">QUALIDADE: <span class="val">${GX.label()}</span></button>` : ''}
-      <button type="button" data-o="botoes">MUDAR BOTÕES DE LUGAR</button>
+      ${noPC() ? '<button type="button" data-o="teclas">TROCAR TECLAS</button>' : '<button type="button" data-o="botoes">MUDAR BOTÕES DE LUGAR</button>'}
       <button type="button" data-o="voltar">◀ VOLTAR</button>
       <p>${DT?.mode() === 'auto' ? 'Hora do dia: segue a história.' : 'Hora do dia fixa: ' + DT?.label?.() + '.'} ${WX ? 'Clima: ' + WX.describe() : ''}<br>${GX ? 'Qualidade: ' + GX.describe() : ''}</p>`;
     const desenhar = (foco) => { el.innerHTML = linhas(); setTimeout(() => (el.querySelector(`[data-o="${foco}"]`) || el.querySelector('button'))?.focus(), 20); };
     el.addEventListener('click', (e) => { const o = e.target.closest('button')?.dataset.o; if (!o) return;
       if (o === 'voltar') { pausar(true); return; }
       if (o === 'hora') DT?.next?.(); if (o === 'clima') WX?.next?.(); if (o === 'qualidade') GX?.toggle?.();
+      if (o === 'teclas') { el.hidden = true; abrirTeclas(() => { el.hidden = false; desenhar('teclas'); }); return; }
       if (o === 'botoes') { el.hidden = true; hudVisivel(true); window.CampanhaBotoes?.editar?.(box.querySelector('.tela'), () => { el.hidden = false; desenhar('botoes'); }); return; }
       sfx('plim'); desenhar(o); });
     desenhar(); box.querySelector('.tela').appendChild(el);

@@ -210,5 +210,85 @@
  window.addEventListener('difficulty-change',render);window.addEventListener('chapter-ended',()=>{unlock();render();});window.addEventListener('sandbox-change',render);
  document.getElementById('soundBtn')?.addEventListener('click',()=>requestAnimationFrame(render));
  render();
+
+ /* As OPÇÕES da campanha 1, as MESMAS (os mesmos botões, com os mesmos ouvintes), emprestadas para as outras campanhas
+    (Campanha 2, Ilhéus, Origens e o que vier). A página de opções sai da pausa da C1, vai para uma camada por cima da
+    campanha que pediu e volta para o lugar quando fecha. O CSS da pausa da C1 é copiado trocando os ids. */
+ let emprestado=null,cssEmprestado=false;
+ const SHELL_ID='rocaOpcoesShell',PAUSA_ID='rocaOpcoesPausa';
+ function copiarCss(){
+  if(cssEmprestado)return;cssEmprestado=true;let txt='';
+  const troca=sel=>sel.replace(/#gameShell(?![\w.-])/g,'#'+SHELL_ID).replace(/#pauseScreen/g,'#'+PAUSA_ID);
+  const regra=r=>{
+   if(r.selectorText!==undefined){if(!r.selectorText.includes('#pauseScreen')||/#gameShell\./.test(r.selectorText))return '';return troca(r.selectorText)+'{'+r.style.cssText+'}\n';}
+   if(r.cssRules&&r.conditionText!==undefined){const dentro=[...r.cssRules].map(regra).join('');return dentro?'@media '+r.conditionText+'{'+dentro+'}\n':'';}
+   return '';
+  };
+  for(const sheet of document.styleSheets){try{for(const r of sheet.cssRules)txt+=regra(r);}catch{}}
+  txt+='#'+SHELL_ID+'{position:fixed;inset:0;z-index:2147483600;display:flex;align-items:center;justify-content:center}#'+SHELL_ID+'[hidden]{display:none!important}#'+PAUSA_ID+'{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#06080cd8}#'+PAUSA_ID+' .roca-pagina[hidden]{display:none!important}';
+  const st=document.createElement('style');st.id='rocaOpcoesCss';st.textContent=txt;document.head.append(st);
+ }
+ function abrirEmprestado(opts={}){
+  if(emprestado)return true;copiarCss();
+  const casca=document.createElement('section');casca.id=SHELL_ID;casca.setAttribute('role','dialog');casca.setAttribute('aria-modal','true');casca.setAttribute('aria-label','Opções');
+  const fundo=document.createElement('div');fundo.id=PAUSA_ID;fundo.className='modal-overlay';
+  const caixa=document.createElement('div');caixa.className=modal.className+' na-opcoes';
+  const cab=document.createElement('header');cab.className='rp-header';cab.innerHTML='<h2>OPÇÕES</h2><p>'+(opts.titulo||'As mesmas da campanha 1.')+'</p>';
+  const corpo=document.createElement('div');corpo.className='rp-body';
+  const pe=document.createElement('footer');pe.className='rp-footer';pe.innerHTML=footer.innerHTML;
+  const marca=document.createComment('opcoes-da-roca');paginaOpcoes.before(marca);
+  corpo.append(paginaOpcoes);paginaOpcoes.hidden=false;caixa.append(cab,corpo,pe);fundo.append(caixa);casca.append(fundo);document.body.append(casca);
+  emprestado={casca,marca,opts};render();const mover=document.querySelector('#ranchTouchLayoutBtn b');if(mover)mover.textContent='MUDAR BOTÕES DE LUGAR';somEmprestado();
+  casca.addEventListener('click',clicarEmprestado,true);
+  requestAnimationFrame(()=>paginaOpcoes.querySelector('button:not([hidden])')?.focus({preventScroll:true}));
+  return true;
+ }
+ function fecharEmprestado(depois=true){
+  if(!emprestado)return;const {casca,marca,opts}=emprestado;emprestado=null;
+  marca.replaceWith(paginaOpcoes);paginaOpcoes.hidden=true;casca.remove();window.Game?.releaseInputs?.();
+  if(depois)try{opts.depois?.();}catch{}
+ }
+ // o SOM das opções liga e desliga o som da campanha que pediu (cada campanha tem a sua trilha)
+ function somEmprestado(){const o=emprestado?.opts;if(!o||typeof o.somLigado!=='function')return;const on=!!o.somLigado();audio.querySelector('b').textContent=on?'SOM LIGADO':'SOM DESLIGADO';audio.setAttribute('aria-pressed',String(on));}
+ function clicarEmprestado(event){
+  if(!emprestado)return;
+  if(event.target.closest('#ranchAudioBtn')&&typeof emprestado.opts.som==='function'){event.preventDefault();event.stopImmediatePropagation();try{emprestado.opts.som();}catch{}somEmprestado();return;}
+  if(event.target.closest('#ranchOptionsBackBtn')){event.preventDefault();event.stopImmediatePropagation();fecharEmprestado();return;}
+  if(event.target.closest('#ranchTouchLayoutBtn')){event.preventDefault();event.stopImmediatePropagation();const botoes=emprestado.opts.botoes;if(typeof botoes==='function'){fecharEmprestado(false);botoes();}return;}
+ }
+ window.addEventListener('keydown',event=>{if(!emprestado||window.ControlSettingsUI?.isOpen?.())return;if(event.code==='Escape'){event.preventDefault();event.stopImmediatePropagation();fecharEmprestado();}},true);
+ // a placa de PAUSA da roça (a da C1 e da C2) também para a pausa de outra campanha: copia as regras de ".c2j .pausa" para a raiz pedida
+ const estilos=new Set();
+ function estiloPausa(raiz){
+  if(!raiz||estilos.has(raiz))return;estilos.add(raiz);let txt='';
+  const regra=r=>{if(r.selectorText!==undefined)return r.selectorText.includes('.c2j .pausa')?r.selectorText.replace(/\.c2j \.pausa/g,raiz+' .pausa')+'{'+r.style.cssText+'}\n':'';if(r.cssRules&&r.conditionText!==undefined){const d=[...r.cssRules].map(regra).join('');return d?'@media '+r.conditionText+'{'+d+'}\n':'';}return '';};
+  for(const sheet of document.styleSheets){try{for(const r of sheet.cssRules)txt+=regra(r);}catch{}}
+  const st=document.createElement('style');st.textContent=txt;document.head.append(st);
+ }
+ /* A PAUSA da campanha 1 (a mesma placa: cabeçalho, botões grandes com ícone e descrição, rodapé) emprestada para
+    as campanhas do motor novo (Ilhéus, Origens). Cada campanha passa os seus itens; a aparência é a da C1.
+    RocaOpcoes.pausa({titulo, local, itens:[{id,titulo,desc,icone,acao}], texto, voltar}) */
+ let pausaAberta=null;
+ function abrirPausa(opts={}){
+  fecharPausa(false);copiarCss();
+  const casca=document.createElement('section');casca.id=SHELL_ID;casca.className='roca-pausa-emprestada';casca.setAttribute('role','dialog');casca.setAttribute('aria-modal','true');casca.setAttribute('aria-label','Pausa');
+  const fundo=document.createElement('div');fundo.id=PAUSA_ID;fundo.className='modal-overlay';
+  const caixa=document.createElement('div');caixa.className=modal.className.replace(/\bna-opcoes\b/g,'').trim();
+  const cab=document.createElement('header');cab.className='rp-header';cab.innerHTML='<h2></h2><p></p>';cab.querySelector('h2').textContent=opts.titulo||'PAUSA';cab.querySelector('p').textContent=opts.local||'A resenha pode esperar um cadinho.';
+  const corpo=document.createElement('div');corpo.className='rp-body';
+  const pagina=document.createElement('div');pagina.className='roca-pagina';
+  if(opts.texto){const tx=document.createElement('div');tx.className='rp-texto';tx.innerHTML=opts.texto;tx.style.cssText='font:13px/1.55 Arial,sans-serif;color:#f6ead0;text-align:left;max-height:52vh;overflow:auto;padding:4px 6px';pagina.append(tx);}
+  const principais=document.createElement('div');principais.className='rp-main-actions';const util=document.createElement('div');util.className='rp-utility';
+  for(const it of opts.itens||[]){if(!it)continue;const b=makeButton('rpx-'+it.id,it.titulo,it.desc||'',it.icone||'controls',(e)=>{e.preventDefault();e.stopImmediatePropagation();if(it.fecha!==false)fecharPausa(false);try{it.acao?.();}catch{}});if(it.desligado)b.disabled=true;(it.canto?util:principais).append(b);}
+  pagina.append(principais);if(util.childElementCount)pagina.append(util);corpo.append(pagina);
+  const pe=document.createElement('footer');pe.className='rp-footer';pe.innerHTML=footer.innerHTML;
+  caixa.append(cab,corpo,pe);fundo.append(caixa);casca.append(fundo);document.body.append(casca);
+  pausaAberta={casca,opts};
+  requestAnimationFrame(()=>casca.querySelector('button:not([disabled])')?.focus({preventScroll:true}));
+  return true;
+ }
+ function fecharPausa(chamaVoltar=true){if(!pausaAberta)return;const {casca,opts}=pausaAberta;pausaAberta=null;casca.remove();window.Game?.releaseInputs?.();if(chamaVoltar)try{opts.voltar?.();}catch{}}
+ window.addEventListener('keydown',event=>{if(!pausaAberta||emprestado||window.ControlSettingsUI?.isOpen?.())return;if(event.code==='Escape'||event.code==='KeyP'){event.preventDefault();event.stopImmediatePropagation();fecharPausa(true);}},true);
+ window.RocaOpcoes=Object.freeze({estiloPausa,abrir:abrirEmprestado,fechar:fecharEmprestado,aberto:()=>!!emprestado||!!pausaAberta,pausa:abrirPausa,fecharPausa,pausaAberta:()=>!!pausaAberta});
  window.RanchPause=Object.freeze({open,close,render,mostrarPagina,openSandbox,closeSandbox,isSandboxUnlocked,bosses});
 })();

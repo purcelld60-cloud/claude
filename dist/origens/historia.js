@@ -56,7 +56,7 @@
     catavento: { nome: 'GIRO DO CATA-VENTO', usa: 'arraia', cor: '#8ae07a', recarga: 6, dica: 'O cata-vento da roça preso nas costas: gira e acerta tudo em volta.', de: 'o Seu Antônio' },
     lanterna: { nome: 'LANTERNA-RAIO', usa: 'faisca', cor: '#7ae8ff', recarga: 4, dica: 'Lanterna de mineiro com bobina: o raio pula de robô em robô.', de: 'a bancada da oficina' },
     macarico: { nome: 'MAÇARICO A GÁS', usa: 'pimenta', cor: '#ff8a2a', recarga: 5, dica: 'Corta lata, solda cano e assa robô. Chama azul na frente.', de: 'o incêndio da tecelagem' },
-    ima: { nome: 'REDE MAGNÉTICA', usa: 'rede', cor: '#5ac8e8', recarga: 6, dica: 'Uma rede de cobre com ímã: gruda e prende quem tiver metal.', de: 'o cofre do Zé Sucata' },
+    ima: { nome: 'ÍMÃ DE FERRADURA', usa: 'ima', cor: '#d8322a', recarga: 6, dica: 'Um ímã de ferradura do tamanho de um botijão: crava no chão, puxa toda a lataria pra perto e solta um pulso.', de: 'o cofre do Zé Sucata' },
     pararaio: { nome: 'PARA-RAIOS DE BOLSO', usa: 'escudo', cor: '#ffe24a', recarga: 9, dica: 'Puxa a energia de tudo pra antena: bloqueia qualquer golpe por 2,5 s.', de: 'a noite em que Ilhéus brilhou' },
     fuscao: { nome: 'FUSCÃO A GÁS', usa: 'carona', cor: '#ffd24a', recarga: 16, dica: 'O primeiro carro a gás de casca de cacau. Atravessa a tela atropelando tudo.', de: 'o porto de Ilhéus' },
     chinelo: { nome: 'CHINELO DA RAINHA', usa: 'chinelo', cor: '#ff4aa0', recarga: 5, dica: 'O chinelo dourado da Paulinha: vai, acerta todo mundo e volta.', de: 'Paulinha' }
@@ -100,7 +100,11 @@
       depois: [f('o_b_p0', 'Tá... frio... Edilson... ele vai... terminar... o corpo... final...'), f('o_edilson', 'Paulinha, a oficina. Ele vai atrás do motor original na oficina. HOJE.', 'shock'), f('o_paulinha', 'Então a gente chega antes. Tu dirige. EU dirijo. Sei lá. Corre!', 'taunted')] }),
     exo: C({ nome: 'AUGUSTO DOURADO', titulo: 'EXO-DOURADO · O SÓCIO', arte: 'o_b_exo', escala: 1, cor: '#e8c24c', fx: '#ffd24a', alto: 150, larg: 64, barras: [760, 820, 880], tipo: 'arena', proj: 'luz', final: true,
       golpes: [['investida', 'misseis', 'laser'], ['punho', 'laser', 'misseis', 'canhao', 'investida'], ['canhao', 'punho', 'drones', 'misseis', 'salto', 'laser']], falas: ['ISSO É NOSSO, SÓCIO!', 'VOCÊ DEU DE GRAÇA O QUE ERA MEU!', 'QUEIMA! QUEIMA TUDO!', 'EU NÃO VOU MORRER POBRE!'],
-      intro: [f('o_b_exo', 'Tu deu o motor de graça pro mundo, Edilson. O MEU motor. Metade era meu! Metade da glória! Metade do DINHEIRO!'), f('o_edilson', 'Metade era teu, Augusto. Tu podia ter ficado com a metade boa: a luz. Escolheu a outra.', 'sad'), f('o_b_exo', 'Eu escolhi VIVER. Rico. Pra sempre. E se a oficina queimar com tu dentro... melhor ainda.'), f('o_paulinha', 'Primeiro passa por mim, almofadinha de lata!', 'taunted')] })
+      intro: [f('o_b_exo', 'Tu deu o motor de graça pro mundo, Edilson. O MEU motor. Metade era meu! Metade da glória! Metade do DINHEIRO!'), f('o_edilson', 'Metade era teu, Augusto. Tu podia ter ficado com a metade boa: a luz. Escolheu a outra.', 'sad'), f('o_b_exo', 'Eu escolhi VIVER. Rico. Pra sempre. E se a oficina queimar com tu dentro... melhor ainda.'), f('o_paulinha', 'Primeiro passa por mim, almofadinha de lata!', 'taunted')],
+      // o fim da luta final (Andrea, 2026-12-11): o Augusto some no fogo e o Edilson entende que vão voltar atrás da família dele
+      depois: [f('o_b_exo', 'O motor... era pra ser... MEU...'), f('o_edilson', 'Augusto, me dá a mão! O teto vai cair!', 'shock'), f('o_b_exo', 'Tu sempre quis salvar todo mundo, Edilson. Até quem não quer ser salvo.'),
+        f('o_paulinha', 'ELE SE JOGOU NO FOGO! Cabeludo, sai daí, AGORA!', 'shock'), f('o_edilson', 'Ele... sumiu nas chamas.', 'sad'),
+        f('o_edilson', 'Paulinha. Se o Augusto não morreu, a turma dele volta. E volta atrás de quem eu amo.', 'sad'), f('o_paulinha', 'Então vai pra casa, cabeludo. A Rosa e o menino tão te esperando.', 'sad')] })
   };
   const O_ROTA = [
     { cena: 111, nome: 'A roça da família · 1974', hora: 7.2, firma: 0, heroi: 'o_edilson_moleque', parceiro: false, obj: 'A seca tá matando o cacau do Seu Antônio. Conserte o cata-vento e faça a bomba d\'água funcionar.', especial: 'livre', inimigos: [], cut: 'o_x_roca', requer: 'catavento', requerFala: 'Sem água o pai perde a roça. Primeiro o cata-vento.' },

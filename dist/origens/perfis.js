@@ -70,7 +70,7 @@
       frase: 'Eu vou ficar de olho nele. Sempre. Prometo.' }),
     P('o_ze_sucata', { nome: 'Zé Sucata', quando: '1989', papel: 'Dono do ferro-velho',
       personalidade: 'Resmungão, esquecido e esperto pra negócio. Fala com as sucatas como se fossem gente.',
-      historia: 'Um homem de jaleco pagou pra ele juntar dez carcaças "pra arte". A arte levantou e começou a andar. No cofre dele tem a rede magnética que o Augusto largou, e a senha é o ano.',
+      historia: 'Um homem de jaleco pagou pra ele juntar dez carcaças "pra arte". A arte levantou e começou a andar. No cofre dele tem o ímã de ferradura que o Augusto largou, e a senha é o ano.',
       detalhe: 'Barba branca, regata suja, óculos de solda, ímã pendurado no pescoço e um toco de cigarro.',
       frase: 'Arte de quê, que agora ela anda?!' }),
     P('o_lucia', { nome: 'Doutora Lúcia', quando: '1989', papel: 'Médica do Hospital São José',
