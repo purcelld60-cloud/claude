@@ -19,7 +19,7 @@
       atores: [{ quem: 'o_rosa_bebe', x: X + 40, olhando: -1 }, { quem: 'o_edilson', x: X - 30, olhando: 1, anim: 'suor' }],
       efeitos: ['chuva', { tipo: 'vinheta', forca: .7 }], sons: [{ som: 'coracao', t: .3 }],
       falas: [f('o_edilson', 'Oi, meu filho. Tu nem sabe o tamanho da confusão que teu pai arrumou.', 'sad'),
-        f('o_edilson', 'Luciana... o Augusto não morreu naquele fogo. Eu sinto. A turma dele vai voltar atrás do motor. E atrás de quem eu amo.', 'sad'),
+        f('o_edilson', 'Luciana... eu tive o Augusto na minha mão e deixei ele ir. Ele vai voltar atrás do motor. E atrás de quem eu amo.', 'sad'),
         f('o_rosa_bebe', 'Então a gente foge junto. Nós três.', 'shock'),
         f('o_edilson', 'Se eu ficar perto, eles acham vocês. Pro bem dele, eu vou fugir. Sozinho. Vão achar que eu morri.', 'sad'),
         f('o_rosa_bebe', 'Edilson... não.', 'sad'),
@@ -38,7 +38,9 @@
   ];
   try { RT.register({ id: 'o_x_fim', titulo: 'Pro bem dele', balao: true, trilha: 'saudade', cenas }, 'origens/o_x_fim'); } catch (e) { console.warn('[origens] final', e.message); }
   // chamado pelo motor (CFG.fimFinal) depois do bate-papo do fogo
-  function fim(f, IN) { IN.tocar('o_x_fim', () => { const S = IN.S; S.flags.zerou = 1; if (!S.vencidos.includes(f.slug)) S.vencidos.push(f.slug); IN.salvar(); IN.telaFim(); }); }
-  function telaFim(IN) { IN.painelHtml('<h2>FIM DAS ORIGENS</h2><p>O Edilson acendeu Ilhéus, derrubou os robôs do Augusto e sumiu na chuva pro bem do filho. A Luciana guardou a carreira dele numa caixa de sapato e contou pro menino que o pai era eletricista de poste.</p><p><b>CAPÍTULO 3 · ILHÉUS LIBERADO.</b> Trinta anos depois, o Da Roça vai achar essa caixa.</p><button type="button" data-a="ok">▶ CONTINUAR PASSEANDO</button><button type="button" data-a="sair">VOLTAR AO MENU</button>', (a) => { if (a === 'sair') IN.fechar(); }); }
+  function fim(f, IN) { const ir = () => IN.tocar('o_x_fim', () => { const S = IN.S; S.flags.zerou = 1; if (!S.vencidos.includes(f.slug)) S.vencidos.push(f.slug); IN.salvar(); IN.telaFim(); });
+    // antes da Luciana com o bebê: o Augusto sai do robô e o Edilson deixa ele fugir (origens/poupa.js)
+    if (window.OrigensPoupa) IN.tocar(window.OrigensPoupa.id, ir); else ir(); }
+  function telaFim(IN) { IN.painelHtml('<h2>FIM DAS ORIGENS</h2><p>O Edilson acendeu Ilhéus, derrubou os robôs do Augusto, poupou a vida do sócio e sumiu na chuva pro bem do filho. A Luciana guardou a carreira dele numa caixa de sapato e contou pro menino que o pai era eletricista de poste.</p><p><b>CAPÍTULO 3 · ILHÉUS LIBERADO.</b> Trinta anos depois, o Da Roça vai achar essa caixa.</p><button type="button" data-a="ok">▶ CONTINUAR PASSEANDO</button><button type="button" data-a="sair">VOLTAR AO MENU</button>', (a) => { if (a === 'sair') IN.fechar(); }); }
   window.OrigensFinal = Object.freeze({ fim, telaFim });
 })();

@@ -110,7 +110,7 @@
     P('o_b_braco', { nome: 'Braço-Mãe', papel: 'Chefe da fábrica', personalidade: 'Incansável e perfeccionista.', historia: 'O braço robô gigante que monta os robôs da Dourado. É ali que o Edilson vê as invenções dele virando arma na esteira.' }),
     P('o_b_vassourao', { nome: 'Vassourão', papel: 'Chefe da fazenda', personalidade: 'Barulhento e esfomeado.', historia: 'Trator-pulverizador que espalha a praga roxa. Quer a terra do Seu Bené.' }),
     P('o_b_p0', { nome: 'Protótipo P-0', papel: 'Chefe do laboratório', personalidade: 'Vazio, esperando alguém dentro.', historia: 'O corpo que vai receber a mente do Augusto. Luta no escuro, com a cúpula de vidro piscando. É o primeiro rascunho do Patrão.' }),
-    P('o_b_exo', { nome: 'Exo Dourado', papel: 'Chefe final', personalidade: 'O Augusto sem máscara: desesperado e furioso.', historia: 'O mecha dourado que o Augusto pilota no incêndio da oficina. Explode, o Augusto cai no fogo e todo mundo acha que acabou. No pós-créditos um olho vermelho acende num porão: "Upload concluído. Olá de novo, sócio."' })
+    P('o_b_exo', { nome: 'Exo Dourado', papel: 'Chefe final', personalidade: 'O Augusto sem máscara: desesperado e furioso.', historia: 'O mecha dourado que o Augusto pilota no incêndio da oficina. Cai, o Augusto sai do cockpit se arrastando e o Edilson, com a chave erguida pro último golpe, hesita e deixa ele fugir. No pós-créditos um olho vermelho acende num porão: "Upload concluído. Olá de novo, sócio."' })
   ];
   window.OrigensPerfis = Object.freeze({ humanos: HUMANOS, inimigos: INIMIGOS, maquinas: MAQUINAS, todos: HUMANOS.concat(INIMIGOS, MAQUINAS) });
 })();

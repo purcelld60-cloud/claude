@@ -171,6 +171,48 @@
       if (t > 2) { w.save(); w.globalCompositeOperation = 'lighter'; const kk = clamp((t - 2) / 4, 0, 1); for (let y = 380; y < 440; y += 4) P(w, 0, y, W * kk, 4, `rgba(255,200,90,${.05 * (y - 380) / 60})`); w.restore(); }
       X.vinheta(w, W, H, .5);
     },
+    // a montagem épica: cinco cortes secos com clarão (a roça de 1974, o voo de jetpack sobre Ilhéus, a horda de robôs,
+    // a Rainha do crime e o EXO-Dourado no fogo). Cada corte dura 1,5 s e o ciclo repete enquanto o narrador fala.
+    ab_montagem(w, { t }) {
+      tela(w); const v = Math.floor(t / 1.5) % 5, k = (t % 1.5) / 1.5, z = 1 + k * .06;
+      const ator = (id, x, y, o = {}) => { try { window.Art.drawCharacter(w, id, x, y, { frame: o.frame || 0, facing: o.facing || 1, grounded: o.grounded !== false, scale: o.scale || 1, emotion: o.emotion, ...o }); } catch (e) {} };
+      const tx = window.CampanhaCamadas?.kit?.pxText;
+      w.save(); w.translate(480, 270); w.scale(z, z); w.translate(-480, -270);
+      if (v === 0) { // 1974: o sol nascendo na roça e o moleque em cima do morro, do lado do cata-vento
+        X.faixas(w, 0, 0, W, 330, ['#3a2a5a', '#6a3a6a', '#a8486a', '#e0684a', '#f2944a', '#ffc46a'], 6); X.elipse(w, 480, 300, 70, 70, '#ffe08a', 4); X.elipse(w, 480, 300, 54, 54, '#fff2c0', 4);
+        for (let i = 0; i < 3; i++) { const cor = ['#4a3a5a', '#3a2e48', '#2a2238'][i]; for (let x = 0; x < W; x += 8) { const hh = 60 + i * 30 + Math.sin(x / (90 - i * 20) + i) * 24; P(w, x, 330 - hh + i * 40, 8, hh + 300, cor); } }
+        P(w, 610, 250, 6, 140, '#1a1424'); for (let a = 0; a < 4; a++) { const g = a * Math.PI / 2 + Math.floor(t * 4) * Math.PI / 4; X.linha(w, 613, 250, 613 + Math.cos(g) * 50, 250 + Math.sin(g) * 50, '#1a1424', 6); }
+        ator('o_edilson_moleque', 470, 430, { scale: 3, facing: 1, emotion: 'happy' }); if (tx) tx(w, '1974', 860, 60, '#fff2c0', { s: 3, sombra: '#3a1a0a' });
+      } else if (v === 1) { // 1989: a noite em que Ilhéus brilhou, o Edilson voando de jetpack por cima dos prédios
+        X.faixas(w, 0, 0, W, H, ['#060a1e', '#0a1028', '#0e1632', '#141c3a', '#1a2444'], 6); for (let i = 0; i < 50; i++) P(w, hash(i) * W, hash(i + 1) * 260, 2, 2, '#c8d4ff');
+        for (let i = 0; i < 40; i++) { const x = i * 24, hh = 60 + hash(i + 7) * 160; P(w, x, H - hh, 24, hh, '#0c1020'); for (let y = H - hh + 8; y < H - 6; y += 14) for (let xx = x + 4; xx < x + 20; xx += 8) if (hash(xx * 3 + y) > .35) P(w, xx, y, 4, 6, '#ffd86a'); }
+        w.save(); w.globalCompositeOperation = 'lighter'; X.brilho(w, 480, 520, 400, '255,200,90', .18, 8, 5); w.restore();
+        const ey = 240 + Math.sin(t * 6) * 8; for (let i = 0; i < 8; i++) { const q = (t * 3 + i / 8) % 1; X.fumaca(w, 456 - q * 40, ey + 20 + q * 120, 8 + q * 20, '160,160,170', (1 - q) * .6, 4); } P(w, 452, ey + 6, 10, 18, '#ff8a2a'); P(w, 454, ey + 16, 6, 12, '#ffd24a');
+        ator('o_edilson', 470, ey, { scale: 2.6, facing: 1, grounded: false, emotion: 'happy' }); if (tx) tx(w, '1989', 860, 60, '#ffe9b0', { s: 3, sombra: '#000' });
+        for (let i = 0; i < 18; i++) P(w, ((i * 97 - t * 900) % 1100 + 1100) % 1100 - 70, 40 + hash(i) * 460, 60, 2, 'rgba(220,230,255,.4)');
+      } else if (v === 2) { // a horda de robôs da Firma marchando, olhos vermelhos
+        X.faixas(w, 0, 0, W, H, ['#1a0606', '#2a0a08', '#3e100a', '#5a180c', '#3e100a'], 6); for (let i = 0; i < 6; i++) { const x = ((i * 190 + t * 20) % 1200) - 120; X.fumaca(w, x, 140 + (i % 3) * 30, 70, '20,8,8', .6, 6); }
+        X.faixas(w, 0, 420, W, 120, ['#140a0a', '#100808', '#0c0606'], 4);
+        for (let r = 0; r < 2; r++) for (let i = 0; i < 6; i++) { const x = 90 + i * 160 + r * 80, y = 440 - r * 40; ator('o_robo89', x, y, { scale: 2.2 - r * .5, facing: -1, frame: Math.floor(t * 6 + i) % 4 }); X.brilho(w, x - 6, y - 70 + r * 16, 18, '255,40,30', .45, 4, 3); }
+        if (tx) tx(w, 'A FIRMA', 860, 60, '#ff6a5a', { s: 3, sombra: '#000' });
+      } else if (v === 3) { // a Rainha do crime de Itabuna, no beco de neon
+        X.faixas(w, 0, 0, W, H, ['#14061a', '#1e0a26', '#2a0e34', '#1e0a26'], 6); for (let x = 0; x < W; x += 140) { P(w, x, 0, 100, 440, '#1a0a20'); for (let y = 30; y < 400; y += 50) P(w, x + 20, y, 20, 26, hash(x + y) > .5 ? '#ff4aa0' : '#3a1a40'); }
+        P(w, 140, 120, 200, 40, '#2a0a2a'); P(w, 146, 126, 188, 28, Math.sin(t * 9) > -.6 ? '#ff4aa0' : '#5a1a4a'); if (tx) tx(w, 'BAR DA RAINHA', 240, 132, '#fff0fa', { s: 2 });
+        X.faixas(w, 0, 440, W, 100, ['#1a0a20', '#14081a', '#0e0614'], 4); w.save(); w.globalCompositeOperation = 'lighter'; for (let y = 444; y < H; y += 4) P(w, 160 + Math.sin(y * .4 + t * 3) * 6, y, 160, 2, `rgba(255,74,160,${.12 * (1 - (y - 444) / 96)})`); w.restore();
+        ator('o_paulinha', 520, 470, { scale: 3, facing: -1, emotion: 'taunted' }); if (tx) tx(w, 'A RAINHA', 860, 60, '#ff8ac8', { s: 3, sombra: '#000' });
+      } else { // o EXO-Dourado no meio do fogo
+        X.faixas(w, 0, 0, W, H, ['#1e0604', '#36100a', '#5a1a0c', '#8a2a10', '#5a1a0c'], 6);
+        for (let i = 0; i < 40; i++) { const x = i * 24 + hash(i) * 8, h = 80 + Math.abs(Math.sin(t * 7 + i)) * 120; P(w, x, 470 - h, 14, h, '#c8341a'); P(w, x + 3, 470 - h * .7, 8, h * .7, '#ff7a2a'); P(w, x + 5, 470 - h * .4, 4, h * .4, '#ffd24a'); }
+        ator('o_b_exo', 480, 480, { scale: 3, facing: -1, frame: Math.floor(t * 4) % 4, attack: Math.sin(t * 3) > .5 ? 1 : 0 }); X.brilho(w, 480, 300, 60, '255,210,80', .4, 4, 4);
+        if (tx) tx(w, 'O SOCIO', 860, 60, '#ffd24a', { s: 3, sombra: '#000' });
+        for (let i = 0; i < 40; i++) { const q = (hash(i) + t * .3) % 1; P(w, hash(i + 5) * W, H - q * H, 2, 2, `rgba(255,180,60,${1 - q})`); }
+      }
+      w.restore();
+      // linhas de velocidade nas bordas e o clarão do corte
+      for (let i = 0; i < 24; i++) { const a = hash(i) * 6.283, r0 = 380 + hash(i + 1) * 80; X.linha(w, 480 + Math.cos(a) * r0, 270 + Math.sin(a) * r0 * .6, 480 + Math.cos(a) * (r0 + 160), 270 + Math.sin(a) * (r0 + 160) * .6, 'rgba(255,255,255,.18)', 2); }
+      if (k < .08) P(w, 0, 0, W, H, `rgba(255,250,235,${(1 - k / .08) * .9})`);
+      X.vinheta(w, W, H, .55);
+    },
     // o gancho: uma cela, a lâmpada piscando, o desenho do motor riscado na parede e os risquinhos dos anos
     ab_cela(w, { t }) {
       tela(w);
@@ -207,14 +249,23 @@
   // o título: DA ROÇA ORIGENS, escrito em pixel, com a faísca correndo pelas letras
   const efeitos = {
     titulo_origens(c, e, t, { win }) {
-      const f = win(Number(e.dur) || 6); if (!f.on) return; const k = t - f.t0, a = Math.min(1, k / .6, (f.t0 + f.d - t) / .8);
-      c.save(); c.globalAlpha = a * .92; P(c, 0, 0, W, H, '#06060a'); c.globalAlpha = a;
-      for (let i = 0; i < 50; i++) { const x = hash(i) * W, y = (hash(i + 1) * H - k * 18 + H) % H; P(c, x, y, 2, 2, i % 4 ? '#3a3a5a' : '#e8c24c'); }
-      txt(c, 'DA ROCA', W / 2, 150, '#c8b898', { s: 4, sombra: '#1a0e06' });
-      const T = 'ORIGENS', kk = clamp((k - .4) / 1.4, 0, 1); txt(c, T.slice(0, Math.ceil(T.length * kk)), W / 2, 200, '#ffe9b0', { s: 9, sombra: '#5a2a0a' });
-      if (kk > 0 && kk < 1) { const fx = W / 2 - 190 + kk * 380; for (let i = 0; i < 6; i++) P(c, fx + (hash(i + Q(t, 14)) - .5) * 30, 230 + (hash(i * 3 + Q(t, 14)) - .5) * 40, 4, 4, i % 2 ? '#a8e8ff' : '#ffffff'); }
-      if (k > 2.2) { c.globalAlpha = a * clamp(k - 2.2, 0, 1); txt(c, 'A ASCENSAO DO MAIOR INVENTOR DA BAHIA', W / 2, 312, '#e8c24c', { s: 2 }); }
-      if (k > 3.2) { c.globalAlpha = a * clamp(k - 3.2, 0, 1); txt(c, 'ROCA DE CACAU · SUL DA BAHIA · 1974', W / 2, 348, '#a8a8b8'); }
+      const f = win(Number(e.dur) || 7); if (!f.on) return; const k = t - f.t0, a = Math.min(1, k / .3, (f.t0 + f.d - t) / .8);
+      c.save(); c.globalAlpha = a; P(c, 0, 0, W, H, '#06060a');
+      // raios atrás das letras e as estrelas subindo
+      for (let i = 0; i < 70; i++) { const x = hash(i) * W, y = (hash(i + 1) * H - k * 30 + H) % H; P(c, x, y, 2, 2, i % 4 ? '#3a3a5a' : '#e8c24c'); }
+      if (k > .5) for (let i = 0; i < 3; i++) if (hash(i + Q(k, 8)) > .55) { const x = 200 + hash(i * 5 + Q(k, 8)) * 560; X.raio(c, x, 0, x + (hash(i + 9) - .5) * 160, 230, 'rgba(160,230,255,.8)', 4, i + Q(k, 8), 20); }
+      X.brilho(c, 480, 230, 300, '255,200,90', .12 + (k > 1.6 ? .08 : 0), 8, 5);
+      txt(c, 'DA ROCA', W / 2, 140, '#c8b898', { s: 4, sombra: '#1a0e06' });
+      // ORIGENS: cada letra cai do alto e bate com clarão (0,18 s entre elas)
+      const T = 'ORIGENS', lw = 52, x0 = W / 2 - (T.length - 1) * lw / 2;
+      for (let i = 0; i < T.length; i++) { const t0 = .4 + i * .18, q = clamp((k - t0) / .16, 0, 1); if (q <= 0) continue; const y = 200 - (1 - q) * 120, sc = 9 + (1 - q) * 6;
+        c.save(); c.globalAlpha = a * q; txt(c, T[i], x0 + i * lw, y, '#ffe9b0', { s: Math.round(sc), sombra: '#5a2a0a' }); c.restore();
+        if (k - t0 > .16 && k - t0 < .3) { for (let s2 = 0; s2 < 8; s2++) { const an = s2 / 8 * 6.283; P(c, x0 + i * lw + Math.cos(an) * 40, 236 + Math.sin(an) * 30, 4, 4, '#fff6c8'); } } }
+      // brilhinhos piscando em cima das letras
+      if (k > 1.8) for (let i = 0; i < T.length; i++) if (Math.sin(k * 5 + i * 1.9) > .85) { const sx = x0 + i * lw + 14, sy = 206; P(c, sx, sy - 6, 2, 14, '#fff6c8'); P(c, sx - 6, sy, 14, 2, '#fff6c8'); }
+      const kl = k - (.4 + T.length * .18); if (kl > 0 && kl < .25) P(c, 0, 0, W, H, `rgba(255,250,230,${(1 - kl / .25) * .7})`);
+      if (k > 2.4) { const S2 = 'A ASCENSAO DO MAIOR INVENTOR DA BAHIA', n = Math.ceil(S2.length * clamp((k - 2.4) / 1.4, 0, 1)); txt(c, S2.slice(0, n), W / 2, 318, '#e8c24c', { s: 2, sombra: '#000' }); }
+      if (k > 4) { c.globalAlpha = a * clamp(k - 4, 0, 1); txt(c, 'ROCA DE CACAU · SUL DA BAHIA · 1974', W / 2, 356, '#a8a8b8'); }
       c.restore();
     }
   };
@@ -229,18 +280,21 @@
         f('narrador', 'Eletricista de poste. Mão calejada, cheiro de fio queimado, e um capacete amarelo que nunca tirava nem pra almoçar.'),
         f('daroca', 'Meu pai subia em poste até com chuva. Minha mãe diz que ele consertava o rádio da vizinha com chiclete e reza.', 'happy'),
         f('daroca', '...Eu nem lembro da cara dele direito. Só dessa foto.', 'sad')] },
-    { titulo: 'O QUE CONTARAM', fundo: 'ab_poste', cenario: 0, camera: tela0, trilha: 'saudade', duracao: 9, atores: [],
+    { titulo: 'O QUE CONTARAM', fundo: 'ab_poste', cenario: 0, camera: { de: { x: 480, y: 270, zoom: 1 }, para: { x: 500, y: 250, zoom: 1.15 }, tempo: 10 }, trilha: 'saudade', duracao: 9, atores: [],
       efeitos: [{ tipo: 'tremer', forca: 6, t: 4.2, dur: .6 }, { tipo: 'vinheta', forca: .35 }], sons: [{ som: 'trovao', t: .5 }, { som: 'sobrecarga', t: 3.2 }, { som: 'impacto', t: 4.2 }],
       falas: [f('narrador', 'Um dia de temporal. Um poste. Um estouro.'), f('narrador', 'Acidente de trabalho, disseram. Caixão fechado. O menino nem tinha nascido.'), f('narrador', 'Fim da história. Foi isso que contaram pro Da Roça.')] },
-    { titulo: '', fundo: 'ab_queima', cenario: 0, camera: tela0, trilha: 'saudade', duracao: 7, atores: [], efeitos: [{ tipo: 'vinheta', forca: .4 }], sons: [{ som: 'whoosh', t: 1.4 }],
+    { titulo: '', fundo: 'ab_queima', cenario: 0, camera: { de: { x: 480, y: 270, zoom: 1 }, para: { x: 480, y: 270, zoom: 1.25 }, tempo: 8 }, trilha: 'saudade', duracao: 7, atores: [], efeitos: [{ tipo: 'vinheta', forca: .4 }], sons: [{ som: 'whoosh', t: 1.4 }],
       falas: [f('narrador', 'Pelo menos... foi isso que contaram.'), f('narrador', 'Mas essa não é a história de um eletricista.')] },
-    { titulo: '', fundo: 'ab_planta', cenario: 0, camera: tela0, trilha: 'conquista', duracao: 8, atores: [], efeitos: [], sons: [{ som: 'plim', t: 3.4 }, { som: 'impacto', t: 4.6 }],
+    { titulo: '', fundo: 'ab_planta', cenario: 0, camera: { de: { x: 480, y: 250, zoom: 1.12 }, para: { x: 480, y: 270, zoom: 1 }, tempo: 9 }, trilha: 'conquista', duracao: 8, atores: [], efeitos: [], sons: [{ som: 'plim', t: 3.4 }, { som: 'impacto', t: 4.6 }],
       falas: [f('narrador', 'É a história de um moleque de uma roça de cacau, que olhou pra uma casca seca e viu luz.'),
         f('narrador', 'Que fez a Bahia inteira acender. E que arrumou os inimigos mais perigosos que um homem pode ter.'),
         f('narrador', 'Essa é a ascensão do maior inventor da Bahia.')] },
-    { titulo: '', fundo: 'ab_cela', cenario: 0, camera: tela0, trilha: 'tensao', duracao: 7, atores: [], efeitos: [{ tipo: 'entrada', t: 0, dur: .8 }], sons: [{ som: 'misterio', t: .3 }],
+    { titulo: '', fundo: 'ab_montagem', cenario: 0, camera: tela0, trilha: 'conquista', duracao: 7.5, atores: [], efeitos: [{ tipo: 'barras' }, { tipo: 'zoom_soco', t: 0, forca: .1 }, { tipo: 'zoom_soco', t: 1.5, forca: .1 }, { tipo: 'zoom_soco', t: 3, forca: .1 }, { tipo: 'zoom_soco', t: 4.5, forca: .1 }, { tipo: 'zoom_soco', t: 6, forca: .1 }],
+      sons: [{ som: 'impacto', t: 0 }, { som: 'whoosh', t: 1.5 }, { som: 'impacto', t: 3 }, { som: 'whoosh', t: 4.5 }, { som: 'impacto', t: 6 }],
+      falas: [f('narrador', 'Uma roça. Um motor. Um sócio. Uma rainha do crime.'), f('narrador', 'E uma guerra de robôs que Ilhéus nunca viu chegar.')] },
+    { titulo: '', fundo: 'ab_cela', cenario: 0, camera: { de: { x: 480, y: 270, zoom: 1 }, para: { x: 560, y: 260, zoom: 1.2 }, tempo: 9 }, trilha: 'tensao', duracao: 7, atores: [], efeitos: [{ tipo: 'entrada', t: 0, dur: .8 }], sons: [{ som: 'misterio', t: .3 }],
       falas: [f('narrador', 'E toda história que termina com caixão fechado...'), f('narrador', '...um dia merece ser aberta de novo.')] },
-    { titulo: '', fundo: 'preto', cenario: 0, camera: tela0, trilha: 'conquista', duracao: 7, atores: [], efeitos: [{ tipo: 'titulo_origens', t: 0, dur: 7 }], sons: [{ som: 'fanfarra', t: 1.8 }], falas: [] }
+    { titulo: '', fundo: 'preto', cenario: 0, camera: tela0, trilha: 'conquista', duracao: 7, atores: [], efeitos: [{ tipo: 'titulo_origens', t: 0, dur: 7 }, ...[0, 1, 2, 3, 4, 5, 6].map((i) => ({ tipo: 'tremer', forca: 5, t: .56 + i * .18, dur: .2 })), { tipo: 'tremer', forca: 12, t: 1.66, dur: .6 }], sons: [{ som: 'impacto', t: .56 }, { som: 'impacto', t: .92 }, { som: 'impacto', t: 1.28 }, { som: 'trovao', t: 1.66 }, { som: 'fanfarra', t: 1.9 }], falas: [] }
   ];
   try { RT.register({ id: 'o_x_abertura', titulo: 'Quem foi o Seu Edilson', balao: true, trilha: 'saudade', cenas }, 'origens/o_x_abertura'); } catch (e) { console.warn('[origens] abertura', e.message); }
   window.OrigensAbertura = Object.freeze({ id: 'o_x_abertura' });

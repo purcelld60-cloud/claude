@@ -101,10 +101,9 @@
     exo: C({ nome: 'AUGUSTO DOURADO', titulo: 'EXO-DOURADO · O SÓCIO', arte: 'o_b_exo', escala: 1, cor: '#e8c24c', fx: '#ffd24a', alto: 150, larg: 64, barras: [760, 820, 880], tipo: 'arena', proj: 'luz', final: true,
       golpes: [['investida', 'misseis', 'laser'], ['punho', 'laser', 'misseis', 'canhao', 'investida'], ['canhao', 'punho', 'drones', 'misseis', 'salto', 'laser']], falas: ['ISSO É NOSSO, SÓCIO!', 'VOCÊ DEU DE GRAÇA O QUE ERA MEU!', 'QUEIMA! QUEIMA TUDO!', 'EU NÃO VOU MORRER POBRE!'],
       intro: [f('o_b_exo', 'Tu deu o motor de graça pro mundo, Edilson. O MEU motor. Metade era meu! Metade da glória! Metade do DINHEIRO!'), f('o_edilson', 'Metade era teu, Augusto. Tu podia ter ficado com a metade boa: a luz. Escolheu a outra.', 'sad'), f('o_b_exo', 'Eu escolhi VIVER. Rico. Pra sempre. E se a oficina queimar com tu dentro... melhor ainda.'), f('o_paulinha', 'Primeiro passa por mim, almofadinha de lata!', 'taunted')],
-      // o fim da luta final (Andrea, 2026-12-11): o Augusto some no fogo e o Edilson entende que vão voltar atrás da família dele
-      depois: [f('o_b_exo', 'O motor... era pra ser... MEU...'), f('o_edilson', 'Augusto, me dá a mão! O teto vai cair!', 'shock'), f('o_b_exo', 'Tu sempre quis salvar todo mundo, Edilson. Até quem não quer ser salvo.'),
-        f('o_paulinha', 'ELE SE JOGOU NO FOGO! Cabeludo, sai daí, AGORA!', 'shock'), f('o_edilson', 'Ele... sumiu nas chamas.', 'sad'),
-        f('o_edilson', 'Paulinha. Se o Augusto não morreu, a turma dele volta. E volta atrás de quem eu amo.', 'sad'), f('o_paulinha', 'Então vai pra casa, cabeludo. A Luciana e o menino tão te esperando.', 'sad')] })
+      // o fim da luta final (Davi, 2026-12-13): o Augusto sai do robô, o Edilson ergue a chave pro último golpe, HESITA e deixa
+      // ele fugir, mal sabendo o que ia acontecer. Tudo na cutscene 'o_x_poupa' (origens/final.js), antes do 'o_x_fim'.
+      depois: [f('o_b_exo', 'O motor... era pra ser... MEU...')] })
   };
   const O_ROTA = [
     { cena: 111, nome: 'A roça da família · 1974', hora: 7.2, firma: 0, heroi: 'o_edilson_moleque', parceiro: false, obj: 'A seca tá matando o cacau do Seu Antônio. Conserte o cata-vento e faça a bomba d\'água funcionar.', especial: 'livre', inimigos: [], cut: 'o_x_roca', requer: 'catavento', requerFala: 'Sem água o pai perde a roça. Primeiro o cata-vento.' },
