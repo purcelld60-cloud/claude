@@ -919,3 +919,9 @@ Escreva sempre no fim, com data, quem é e o que fez ou vai fazer.
   - `historia.js` (exo.depois): saiu o "se jogou no fogo". `final.js`: o Edilson agora diz que deixou o Augusto ir. `perfis.js` também foi atualizado.
   - Cache `v4.7.30-origenspoupa1`. Prévias em `/mnt/project-files/origens-abertura/rodada2/`.
 
+- **2026-12-15 · Claude (revisão geral e limpeza):** pedido do Davi: revisar o jogo todo e apagar o que não se usa mais.
+  - **Menu antigo:** o `game.js` desenhava o mundo da C1 inteiro (com o carro e o Da Roça da tela de título antiga) escondido atrás da roça viva, todo quadro, com shader. Agora, enquanto o `#startScreen` está na tela e a campanha não começou, o laço só gira o relógio (antes isso valia só no Roblox). No menu a CPU caiu de ~100% para ~16% no teste (14 → 60 quadros por segundo).
+  - **Menu antigo piscando:** enquanto os scripts carregam, o `<style id="menuGuarda">` do `index.html` esconde a placa antiga, NOVA AVENTURA, ARENA/SANDBOX e a barra do jogo. Um script logo depois do `tela-inicial.js` põe `html.menu-pronto` (e um temporizador de 20 s garante que nada fica escondido para sempre).
+  - **Apagados:** `origens/luta.js` e `origens/luta-arte.js` (a luta antiga do Origens; os 10 vilões lutam no `origens/luta-c1.js`), o código que os usava no `ilheus/jogo.js` (`lutaNova`, `foraDaLuta`, `LUTA`, `LUTART`, `CFG.luta`), as 9 cutscenes `roteiros/c3_*.json` do Ilhéus antigo (o capítulo usa o `ilheus/cinema.js`), o desenho da tela de título antiga em `art.js` (`drawTitleScene` virou só um céu de reserva, porque o `tela-inicial.js` troca a função) e o site antigo escondido no `index.html` (cabeçalho, apresentação, faixa e rodapé).
+  - **`tools/dev-server.py`** voltou (o README e o CLAUDE.md mandavam usar, mas o arquivo não existia): serve `dist/` sem cache.
+  - Cache `v4.7.32-limpeza1`. Branch `claude/project-thread-bqj5oh` (em cima do PR #92 + Origens rodada 2 do PR #91).
