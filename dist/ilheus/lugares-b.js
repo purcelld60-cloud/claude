@@ -19,7 +19,7 @@
   const indoor = (k) => (s) => mix(s.amb, [1, 1, 1], k);
   const txt = (c, s, x, y, col, size = 7, al = 'center') => { c.font = `${size}px Pixel, monospace`; c.textAlign = al; c.textBaseline = 'middle'; c.fillStyle = col; c.fillText(s, Math.round(x), Math.round(y)); };
   const REG = CC.registrar, CAMS = window.CampanhaCamadas, PL = window.CampanhaPlantas;
-  function registrar(def, plats) { const d0 = def.draw; REG({ grupo: 'ilheus', ...def, draw: (c, s, t, camL) => { d0(c, s, t, camL); try { window.IlheusDecor?.(c, s, t, camL, def.id); } catch (e) {} try { window.IlheusFirma?.(c, s, t, camL, def.id); } catch (e) {} } }, { platforms: plats || [], gaps: [] }); }
+  function registrar(def, plats) { const d0 = def.draw; (window.IlheusDefs = window.IlheusDefs || {})[def.id] = { d: { grupo: 'ilheus', ...def }, l: { platforms: plats || [], gaps: [] } }; REG({ grupo: 'ilheus', ...def, draw: (c, s, t, camL) => { d0(c, s, t, camL); try { window.IlheusDecor?.(c, s, t, camL, def.id); } catch (e) {} try { window.IlheusFirma?.(c, s, t, camL, def.id); } catch (e) {} } }, { platforms: plats || [], gaps: [] }); }
 
   /* =====================================================================
      O MASCOTE CACAUZINHO (fruto de cacau sorridente) e a camada da FIRMA

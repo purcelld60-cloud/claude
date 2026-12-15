@@ -106,7 +106,7 @@
     return cv;
   }
   function oficina(c, s, t, camL) {
-    if (!oficinaMid) oficinaMid = buildOficina(); const n = noiteDe(s);
+    if (!oficinaMid) { oficinaMid = buildOficina(); if (!window.Graphics?.isLite?.()) window.HdMaps?.kit?.texturizar?.(oficinaMid); } const n = noiteDe(s);
     // céu pelas janelas altas e pela porta (acompanha a hora do dia)
     const ceuCor = n > .5 ? ['#0e1430', '#1c2650'] : ['#8ac8f0', '#c8e8f8'];
     for (const x of OF.JAN) { const sx = x - camL; if (sx < -70 || sx > 490) continue; const g = c.createLinearGradient(0, 40, 0, 70); g.addColorStop(0, ceuCor[0]); g.addColorStop(1, ceuCor[1]); c.fillStyle = g; c.fillRect(sx, 40, 60, 30); }
@@ -403,7 +403,7 @@
     return cv;
   }
   function lanche(c, s, t, camL) {
-    if (!lancheMid) lancheMid = buildLanche(); const n = noiteDe(s);
+    if (!lancheMid) { lancheMid = buildLanche(); if (!window.Graphics?.isLite?.()) window.HdMaps?.kit?.texturizar?.(lancheMid); } const n = noiteDe(s);
     // céu da rua
     { const sx = -camL; if (sx > -160) { const g = c.createLinearGradient(0, 0, 0, 190); g.addColorStop(0, n > .5 ? '#0c1230' : '#7ab8e8'); g.addColorStop(1, n > .5 ? '#2a2448' : '#d8ecf8'); c.fillStyle = g; c.fillRect(sx, 0, LN.PORTA, 190); if (n > .4) for (let k = 0; k < 14; k++) R(c, sx + hash(k) * 140, hash(k + 2) * 60, 1, 1, '#ffffff'); } }
     c.drawImage(lancheMid, camL, 0, 482, 270, 0, 0, 482, 270);

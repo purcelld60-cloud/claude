@@ -496,57 +496,9 @@
     r(c,5,-20,9,14,rooster?'#d9aa64':'#fff9e4');r(c,7,-23,7,5,'#c75741');r(c,12,-18,5,4,'#e1a039');r(c,10,-18,2,2,'#483a32');r(c,8,-8,4,5,'#c9513a');
     r(c,-3,-11+Math.round(Math.sin(t*3)),9,6,rooster?'#8e603e':'#e2ddc6');r(c,-2,-10,7,2,rooster?'#c58b52':'#fff8df');c.restore();
   }
-  function titleWindmill(c,x,y,t) {
-    c.save();c.translate(x,y);
-    poly(c,[[-24,0],[-18,-138],[16,-138],[29,0]],'#cbbd8b');r(c,-18,-130,31,128,'#e7d9ae');r(c,-11,-48,17,48,'#596954');r(c,-6,-42,7,41,'#3d5647');r(c,-12,-94,12,19,'#6b9794');r(c,-10,-92,8,12,'#a8cdd0');
-    poly(c,[[-32,-134],[0,-164],[34,-134]],'#9f6345');r(c,-33,-135,68,7,'#704b36');r(c,-26,-135,52,3,'#d39b61');
-    c.save();c.translate(0,-134);c.rotate(t*.28);
-    for(let i=0;i<4;i++){c.save();c.rotate(i*Math.PI/2);r(c,-3,-85,6,90,'#715e41');r(c,3,-82,22,54,'#bea574');r(c,5,-79,17,46,'#e0c693');for(let yy=-76;yy<-30;yy+=12)r(c,5,yy,18,2,'#8b7550');r(c,12,-81,2,51,'#8b7550');c.restore();}
-    oval(c,0,0,9,9,'#634d36',2);oval(c,0,-1,5,5,'#d8b36b',2);c.restore();c.restore();
-  }
-  /* Original cozy panorama. Artwork is independent of any other game's assets. */
-  function drawTitleScene(c,time=0,width=960,height=540) {
-    c.save();c.imageSmoothingEnabled=false;const t=Number(time)||0;c.scale((Number(width)||960)/960,(Number(height)||540)/540);
-    r(c,0,0,960,115,'#6bb4e6');r(c,0,115,960,115,'#8bcbea');r(c,0,230,960,190,'#b9e3e8');
-    oval(c,801,73,38,38,'#fff4bd',3);oval(c,795,67,29,29,'#fff8d9',3);
-    c.save();c.globalAlpha=.10;poly(c,[[776,57],[768,64],[534,423],[629,445]],'#fff5c4');poly(c,[[811,67],[803,72],[823,452],[939,410]],'#fff5c4');c.restore();
-    for(let i=-1;i<6;i++){const xx=((i*237+t*(2+i%2)+1500)%1500)-220;cloud(c,xx,48+(i%3)*34,1.15+(i%2)*.30,'#fff8e4');}
-    for(let i=-1;i<5;i++)steppedHill(c,i*275-90,220+hash(i+30)*36,410,194,'#82b6a5');
-    for(let i=-1;i<5;i++)steppedHill(c,i*290-70,282+hash(i+47)*23,430,176,'#51956c');
-    r(c,0,347,960,193,'#76b451');r(c,0,365,960,51,'#8ac15b');
-    for(let i=0;i<22;i++){const xx=i*49+Math.sin(i)*12;tree(c,xx,370,.27+(i%3)*.035);}
-    r(c,0,382,960,17,'#85b552');r(c,0,397,960,143,'#9bc260');
-    // Village architecture frames a clear central sky for the wooden title sign.
-    titleWindmill(c,836,375,t);
-    house(c,84,433);r(c,108,437,130,5,'#a8bb61');
-    for(let i=0;i<4;i++){const xx=238+Math.sin(t*.3+i)*8,yy=253-((t*10+i*14)%57);oval(c,xx,yy,7+i*2,4+i*2,'#e5e7cb',3);}
-    // A small red-roofed barn, hay and warm stable windows.
-    r(c,643,344,125,95,'#ab6b47');r(c,648,348,115,90,'#ce8b55');poly(c,[[631,346],[668,302],[735,302],[779,346]],'#8b4d3c');
-    for(let row=0;row<4;row++){const xx=666-row*9,ww=71+row*21;r(c,xx,306+row*10,ww,8,row%2?'#bd6547':'#d47b4c');for(let k=0;k<ww;k+=19)r(c,xx+k,306+row*10,2,7,'#efb06c');}
-    r(c,632,344,145,6,'#764b37');r(c,682,369,46,70,'#654e38');r(c,686,373,38,65,'#815738');r(c,702,374,4,64,'#cda06a');limb(c,[[688,375],[723,432]],4,'#cda06a');limb(c,[[722,375],[687,432]],4,'#cda06a');
-    r(c,651,366,23,25,'#6b7970');r(c,654,369,17,18,'#a9c9b1');r(c,661,368,3,21,'#e8c98b');r(c,651,378,23,3,'#e8c98b');r(c,741,375,22,33,'#c7b47b');
-    for(let i=0;i<2;i++){const xx=615+i*27;r(c,xx,421,25,20,'#a28b45');r(c,xx+2,422,21,16,'#d3b65c');r(c,xx+4,425,17,3,'#e7cd74');r(c,xx+10,422,3,18,'#8f783d');}
-    // A winding stream and its safe little bridge lead the eye into the village.
-    poly(c,[[951,346],[960,350],[960,540],[724,540],[769,484],[798,438],[845,396],[889,371]],'#4d9eb0');
-    poly(c,[[956,351],[960,351],[960,540],[746,540],[789,484],[814,441],[860,402],[902,375]],'#7bc1cb');
-    for(let i=0;i<30;i++){const xx=780+hash(i+80)*173,yy=383+hash(i+90)*151+Math.sin(t*1.2+i)*2;if(xx<800&&yy<471)continue;r(c,xx,yy,10+hash(i)*17,2,i%3?'#b4e6df':'#e8f7e5');}
-    woodenBridge(c,787,110,t,0,450,90);
-    // Earthen footpath and ploughed rows keep the middle foreground calm for menus.
-    poly(c,[[428,389],[498,389],[508,417],[549,457],[586,540],[349,540],[390,471],[418,430]],'#cbaa71');
-    poly(c,[[439,392],[483,392],[491,420],[529,461],[560,540],[378,540],[410,474],[437,430]],'#dfc28a');
-    for(let i=0;i<42;i++){const yy=408+hash(i+9)*129,span=27+(yy-400)*.46,xx=463+(hash(i+14)-.5)*span*2;r(c,xx,yy,4+hash(i)*4,2,i%2?'#bca174':'#ebd3a0');}
-    fence(c,16,459,286);fence(c,574,452,173);
-    for(let row=0;row<3;row++){const yy=481+row*23;r(c,32,yy,282,15,'#9b703f');r(c,34,yy+1,278,2,'#c9954f');for(let j=0;j<14;j++){const xx=43+j*19,wave=Math.round(Math.sin(t*1.6+j*.4+row)*2);r(c,xx,yy-17,3,18,'#4a8338');poly(c,[[xx,yy-6],[xx-7+wave,yy-15],[xx-10+wave,yy-12],[xx,yy]],'#3a833a');poly(c,[[xx+2,yy-8],[xx+9+wave,yy-18],[xx+12+wave,yy-14],[xx+2,yy-2]],'#8bbb43');r(c,xx-1,yy-22,6,11,'#edcb5a');r(c,xx,yy-21,2,7,'#fff09b');}}
-    for(let i=0;i<48;i++){const xx=14+hash(i+37)*930,yy=443+hash(i+61)*93;if(xx>342&&xx<581||xx>760&&xx<955)continue;grass(c,xx,yy,i);if(i%3===0)flower(c,xx+6+Math.sin(t*1.1+i)*1.6,yy-1,['#f2ce5b','#f2e9b5','#d88e89','#b7b9de'][i%4]);}
-    titleChicken(c,585+Math.sin(t*.35)*24,471,t,true);titleChicken(c,630+Math.sin(t*.28+1)*28,481,t+.8,false);titleChicken(c,613+Math.sin(t*.25+2)*30,452,t+2,false);
-    // Butterflies, birds and pollen are small, readable moving details.
-    for(let i=0;i<7;i++){const xx=190+i*107+Math.sin(t*.7+i)*24,yy=360+Math.sin(t*1.1+i*2)*17,wing=1+Math.abs(Math.sin(t*8+i))*4;r(c,xx-wing-1,yy-2,wing,4,i%2?'#e8b15e':'#e7a7aa');r(c,xx+1,yy-2,wing,4,'#fff0af');r(c,xx,yy-2,1,5,'#597450');}
-    for(let i=0;i<6;i++){const xx=((i*193+t*11)%1150)-80,yy=114+(i%3)*28,flap=Math.round(Math.sin(t*8+i)*3);r(c,xx,yy,3,2,'#577e87');r(c,xx-4,yy-2+flap,4,2,'#577e87');r(c,xx+3,yy-2+flap,4,2,'#577e87');}
-    for(let i=0;i<19;i++){const xx=(i*73+t*(2+i%3))%1020-30,yy=305+(i*43+t*6)%228;r(c,xx,yy,2,2,i%2?'#f7e7a5':'#b8d879');}
-    // Foreground orchard silhouettes frame the view without covering its central title.
-    tree(c,-18,548,1.45);tree(c,976,557,1.5);bush(c,6,538,128,'#4b8a42');bush(c,934,544,125,'#4c8c44');
-    c.restore();
-  }
+  // a tela inicial de verdade é a roça viva do tela-inicial.js, que troca esta função logo ao carregar.
+  // Aqui fica só um céu de reserva (o desenho antigo da tela de título foi apagado na revisão de 15/12).
+  function drawTitleScene(c,time=0,width=960,height=540){c.fillStyle='#1a2340';c.fillRect(0,0,Number(width)||960,Number(height)||540);}
 
   // Stepped limb strokes keep the animation on the pixel grid without rotating sprites.
   function limb(c,points,width,color) {
@@ -967,6 +919,40 @@
     if(o.hit){c.save();c.globalAlpha*=.38;oval(c,0,-56,45,55,'#fff2d2',3);c.restore();}
     c.restore();
   }
+  // Jetpack do Edilson (Da Roça Origens): dois botijões de gás amarrados nas costas, manômetro, cano de cobre e bocal.
+  // Desenhada no lugar da mochila do Da Roça; o fogo e a fumaça saem PARA BAIXO quando ele voa (o avô do peido a gás).
+  function mochilaJato(c,frame,o){
+    const tr=Math.floor(frame*24)%3,ink=P.ink,cor=o.pobre?'#8a8a90':'#c0442c',luz=o.pobre?'#c8c8d0':'#ec7656',som=o.pobre?'#5a5a60':'#7c2418';
+    r(c,-12,-41,4,21,'#4a3020');r(c,-11,-40,2,19,'#6e4a2c');r(c,-12,-27,5,3,'#c8a040'); // alça de couro com fivela
+    r(c,-31,-44,8,26,ink);r(c,-30,-43,6,24,som);r(c,-29,-42,2,22,cor); // botijão de trás
+    r(c,-27,-47,15,30,ink);r(c,-26,-46,13,28,cor);r(c,-25,-45,3,26,luz);r(c,-16,-45,3,26,som); // botijão da frente
+    r(c,-26,-39,13,2,'#e2d4aa');r(c,-26,-27,13,2,'#e2d4aa');r(c,-26,-38,13,1,'#8a7a5a');r(c,-26,-26,13,1,'#8a7a5a'); // cintas
+    r(c,-23,-51,6,5,ink);r(c,-22,-50,4,4,'#9aa0a8');r(c,-24,-52,8,2,'#c8ccd2');r(c,-21,-53,2,2,'#e8c24c'); // registro
+    r(c,-14,-50,7,7,ink);r(c,-13,-49,5,5,'#f2efe0');{const ag=o.voo||o.jato?2:Math.floor(frame*1.3)%3;r(c,-11,-47,1,1,'#c8302a');r(c,ag===0?-12:ag===1?-11:-10,-48,1,1,'#c8302a');}r(c,-13,-49,5,1,'#ffffff'); // manômetro com ponteiro tremendo (no talo quando voa)
+    {const q=(frame*.35)%1;if(!o.voo&&!o.jato&&q<.22){const k=q/.22;r(c,-21+Math.round(k*3),-55-Math.round(k*8),2,2,'rgba(235,235,230,.8)');r(c,-20+Math.round(k*5),-58-Math.round(k*11),3,2,`rgba(235,235,230,${(.6*(1-k)).toFixed(2)})`);}} // a válvula solta um fiapo de vapor de vez em quando
+    r(c,-13,-35,5,2,'#a85a2a');r(c,-13,-34,5,1,'#e0904a');r(c,-12,-30,4,2,'#a85a2a'); // cano de cobre
+    r(c,-30,-24,4,8,ink);r(c,-29,-23,2,6,'#a8aab0'); // aleta de lata
+    r(c,-25,-18,10,4,ink);r(c,-24,-17,8,2,'#5a5c62');r(c,-23,-15,6,3,ink);r(c,-22,-15,4,2,'#2a2c30'); // bocal
+    if(o.voo||o.jato||o.dash){
+      // chama do jato (Andrea pediu caprichar): núcleo branco, miolo amarelo, capa laranja e borda vermelha, ponta serrilhada
+      // que tremula coluna por coluna, diamantes de choque no meio, fagulhas soltas e bocal em brasa.
+      const f=Math.floor(frame*30),hz=(a)=>{const v=Math.sin(a*12.9898+f*78.233)*43758.5453;return v-Math.floor(v);};
+      r(c,-24,-14,10,2,'#ff7a3a');r(c,-23,-13,8,1,'#ffd08a');r(c,-26,-18,1,4,'#ff9a5a'); // bocal em brasa
+      if(o.dash){const bx=-28,by=-12,L=18+(f%3)*3;
+        for(let k=0;k<L;k++){const w=Math.max(1,Math.round(6*(1-k/L)+hz(k)*2));r(c,bx-k,by-w/2|0,1,w,k<3?'#ffffff':k<L*.35?'#ffe08a':k<L*.7?'#ff9a2a':'#e8502a');}
+        for(let i=0;i<4;i++){const q=(f*.13+i*.27)%1;r(c,bx-L-q*16,by-4+Math.round(hz(i)*8),2,1,q<.5?'#ffd060':'#c84020');}
+      }else{
+        const bx=-20,by=-12,L=o.jato?28+(f%2)*5:19+(f%3)*3,W0=o.jato?14:10;
+        for(let y=0;y<L;y++){const u=y/L,hw=W0/2*(.62+.5*Math.sin(Math.min(1,u*1.6)*Math.PI*.5))*(1-u*.72)+(hz(y)-.5)*1.4,sw=Math.round((hz(y+40)-.5)*2*u);
+          const band=(w,col)=>{const ww=Math.max(1,Math.round(w*2));r(c,bx-(ww>>1)+sw,by+y,ww,1,col);};
+          band(hw,u>.82?'#b8301a':'#d8401e');band(hw*.74,u>.9?'#d8401e':'#ff7a22');if(u<.74)band(hw*.48,'#ffc040');if(u<.5)band(hw*.26,'#fff2b0');if(u<.22)band(hw*.12,'#ffffff');
+          if(u>.7&&hz(y+f)>.6)r(c,bx+sw+Math.round((hz(y*3)-.5)*hw*2),by+y,1,1,'#ffe08a');}
+        { const yy=by+5+(f%2);r(c,bx-1,yy,3,1,'#ffffff');r(c,bx-2,yy+1,5,1,'rgba(255,255,230,.7)'); } // diamante de choque
+        for(let i=0;i<5;i++){const q=(f*.09+i*.21)%1,sx=bx+Math.round((hz(i+3)-.5)*12*q),sy=by+L*.6+q*18;r(c,sx,sy,1,q<.6?2:1,q<.35?'#fff2a0':q<.7?'#ff9a2a':'#a83418');}
+        if(o.jato)for(let i=0;i<3;i++){const q=(f*.06+i*.33)%1;r(c,bx-6-q*6,by+L-2+q*4,3,2,'#ff6a20');r(c,bx+4+q*6,by+L-2+q*4,3,2,'#ff6a20');}
+      }
+    }
+  }
   function character(c,type,x,y,o={}) {
     if(type==='nikolas'&&Number(o.bossPhase)>=2){nikolasForm(c,x,y,o);return;}
     if(type==='amanda'){window.AmandaArt.drawCharacter(c,x,y,o);return;}
@@ -1003,10 +989,11 @@
     oval(c,0,-1,air?11:type==='mota'?14:17,3,'#304333',2);
     if(type==='lucas')c.scale(.84,.78);
     if(type==='reeis'&&o.transformed)c.scale(1.9,1.75);
-    const skin=type==='reeis'?'#825033':type==='caleb'?'#f0c9af':type==='lucas'?'#efc9b0':type==='menezes'?'#b47d54':type==='marco'?'#f0cdb8':type==='mota'?'#f1ccb4':type==='nikolas'?'#e1b28a':type==='miqueias'?'#f0cbb5':type==='almiro'?'#b47b53':'#d6a071';
-    const shadow=type==='reeis'?'#51382c':type==='almiro'?'#8a573d':type==='caleb'||type==='miqueias'||type==='mota'||type==='marco'?'#c3977f':'#a86c4e';
+    let skin=type==='reeis'?'#825033':type==='caleb'?'#f0c9af':type==='lucas'?'#efc9b0':type==='menezes'?'#b47d54':type==='marco'?'#f0cdb8':type==='mota'?'#f1ccb4':type==='nikolas'?'#e1b28a':type==='miqueias'?'#f0cbb5':type==='almiro'?'#b47b53':'#d6a071';
+    let shadow=type==='reeis'?'#51382c':type==='almiro'?'#8a573d':type==='caleb'||type==='miqueias'||type==='mota'||type==='marco'?'#c3977f':'#a86c4e';
     // Visual escolhido no espelho da Bigodon (visual.js). Sem escolha, Da Roça fica como sempre.
     const LK=type==='daroca'&&o.look!==false?(o.look||window.DarocaLook?.get?.()||null):null,lion=LK?.costume==='jaglion',jeg=LK?.costume==='dajegue',cai=LK?.costume==='caipira',far=LK?.costume==='farda',gam=LK?.costume==='gamer',kig=lion||jeg;
+    if(LK?.skin){skin=LK.skin;shadow=LK.shade||shadow;} // Origens: o Edilson usa o mesmo corpo do Da Roça, com a pele, o cabelo e a roupa dele
     const rgb=(k=0)=>`hsl(${Math.round(((frame*110+k*70)%360+360)%360)},95%,62%)`; // RGB que passeia pelas cores (traje gamer)
     // Trajes ganhos em missões: Da Jegue (fantasia de burro), Caipira (festa junina) e Farda da escola
     const trajeLuz=lion?'#f3c766':jeg?'#aaa397':far?'#ffffff':cai?'#e2685a':gam?'#3a3f52':null;
@@ -1098,9 +1085,13 @@
           else if(hs==='moicano'){r(c,-12,-61,25,3,hairC);r(c,-3,-72,7,13,hairC);r(c,-1,-75,4,4,hairC);r(c,-2,-71,2,8,'rgba(255,255,255,.2)');}
           else if(hs==='raspado'){r(c,-11,-60,23,3,hairC);r(c,-9,-61,19,1,'rgba(0,0,0,.15)');}
           else if(hs==='comprido'){r(c,-13,-64,27,7,hairC);r(c,-14,-58,5,20,hairC);r(c,-11,-62,20,2,'rgba(255,255,255,.18)');}
-        }else if(hs==='comprido'){r(c,-14,-58,5,18,hairC);}else if(hs==='black'){r(c,-15,-60,5,10,hairC);r(c,11,-60,4,6,hairC);}}
+          else if(hs==='mullet'){r(c,-14,-66,28,9,P.ink);r(c,-13,-65,26,8,hairC);r(c,-10,-68,20,3,hairC);r(c,-16,-60,7,23,P.ink);r(c,-15,-59,5,22,hairC);r(c,-16,-39,4,3,hairC);r(c,-9,-66,9,2,'rgba(255,255,255,.2)');r(c,-14,-55,1,12,'rgba(255,255,255,.12)');r(c,10,-60,3,4,hairC);} // mullet anos 80 do Edilson
+        }else if(hs==='mullet'){r(c,-16,-59,7,22,P.ink);r(c,-15,-58,5,20,hairC);r(c,-16,-39,4,3,hairC);}else if(hs==='comprido'){r(c,-14,-58,5,18,hairC);}else if(hs==='black'){r(c,-15,-60,5,10,hairC);r(c,11,-60,4,6,hairC);}}
       r(c,-7,-54,3,4,'#72513b');r(c,1,-53,8,1,'#855b3d');r(c,5,-51,2,3,'#252f2b');r(c,3,-44,7,1,'#8e5e43');r(c,4,-43,5,1,'#e9b684');
       if(heroAnim==='idle'&&poseIndex===3){r(c,3,-52,6,4,skin);r(c,3,-50,6,1,'#4a3e30');}
+      if(LK?.bigode){r(c,2,-47,10,3,P.ink);r(c,3,-46,8,2,LK.bigode);r(c,2,-45,2,2,LK.bigode);r(c,10,-45,2,2,LK.bigode);}
+      if(LK?.oculos){const g=LK.oculos;r(c,-7,-53,9,1,g);r(c,2,-54,9,1,g);r(c,2,-49,9,1,g);r(c,2,-54,1,6,g);r(c,10,-54,1,6,g);r(c,3,-53,7,4,'rgba(190,225,255,.38)');r(c,4,-53,2,1,'rgba(255,255,255,.7)');}
+      if(LK?.goggles){r(c,-12,-61,24,3,'#2a2a2a');r(c,3,-64,8,6,P.ink);r(c,4,-63,6,4,LK.goggles);r(c,5,-63,2,1,'#ffffff');r(c,-6,-64,7,6,P.ink);r(c,-5,-63,5,4,LK.goggles);}
       // The straw hat is the hero's signature (padrão). O espelho da Bigodon troca o chapéu ou veste o Jaglion.
       c.save();c.translate(flight?-2:Math.round(-walk),flight?-3:Math.round(-Math.abs(walk)));
       if(hat==='palha'){r(c,-20,-61,41,5,'#6e5335');r(c,-19,-65,39,5,'#dbb969');r(c,-12,-76,27,13,'#a98045');r(c,-10,-76,23,10,'#dfb96a');r(c,-8,-78,19,3,'#f0ce7e');r(c,-11,-67,25,4,'#8a5a3b');r(c,-17,-64,34,2,'#f1cf7a');r(c,-5,-73,3,3,'#f5d68b');}
@@ -1151,7 +1142,7 @@
       if(jeg){ // rabo de burro: fino, caído, com tufo escuro
         const sw=Math.round(Math.sin(frame*3)*2),pts=[[-12,-22],[-16,-18],[-18,-11]];limb(c,pts,5,P.ink);limb(c,pts,2,'#7b746a');r(c,-22,-13+sw,7,9,P.ink);r(c,-21,-12+sw,5,7,'#3e352e');}
       c.save();c.translate(moving?Math.round(-walk*2):0,moving?Math.round(Math.abs(walk)*2):flight?-2:0);
-      if(gam){r(c,-17,-37,5,18,'#15171e');r(c,-20,-35,6,15,'#2c2f3b');r(c,-19,-33,3,7,'#4a4f60');r(c,-20,-27,6,1,rgb(4));}else{r(c,-17,-37,5,18,'#5f6041');r(c,-20,-35,6,15,'#8d814a');r(c,-19,-33,3,7,'#b1a262');}
+      if(LK?.jetpack)mochilaJato(c,frame,{voo:flight,dash:!!(o.dash||heroAnim==='dash'),jato:fart||!!o.jato,pobre:LK.jetpack==='lata'});else if(gam){r(c,-17,-37,5,18,'#15171e');r(c,-20,-35,6,15,'#2c2f3b');r(c,-19,-33,3,7,'#4a4f60');r(c,-20,-27,6,1,rgb(4));}else{r(c,-17,-37,5,18,'#5f6041');r(c,-20,-35,6,15,'#8d814a');r(c,-19,-33,3,7,'#b1a262');}
       c.restore();
       r(c,3,-36,5,3,'#f4cf81');r(c,-4,-20,8,3,'#b5814a');
       r(c,-9,-28,7,2,lion?'#b8802a':LK?.shirt?'rgba(0,0,0,.22)':'#bd7135');r(c,4,-30,6,2,lion?'#f6d68b':trajeLuz||LK?.shirtLight||'#f0ab59');r(c,-11,-21,23,4,'#6e5339');r(c,-2,-22,6,5,'#d7bb72');r(c,0,-21,2,3,'#6d573a');
@@ -1257,10 +1248,21 @@
       c.restore();
     }
     if(attackOn&&type==='daroca'&&attackType==='paper'){
-      if(progress<.5){const hx=frontHand[0],hy=frontHand[1];if(o.attackObject==='ruler'){r(c,hx-12,hy-4,25,7,'#725b43');r(c,hx-10,hy-3,21,4,'#e6b76a');for(let i=0;i<5;i++)r(c,hx-8+i*4,hy-1,1,2,'#7d663d');}else if(o.attackObject==='case'){r(c,hx-8,hy-5,17,11,'#29494e');r(c,hx-6,hy-3,13,7,'#6ab6b4');r(c,hx-5,hy-2,11,1,'#c2e6d0');}else if(o.attackObject==='papaia'){poly(c,[[hx-6,hy-4],[hx+2,hy-6],[hx+7,hy],[hx+3,hy+5],[hx-5,hy+3]],'#5c683a');poly(c,[[hx-4,hy-3],[hx+1,hy-4],[hx+5,hy],[hx+2,hy+3],[hx-4,hy+2]],o.attackElement==='electric'?'#b1e5e7':'#f2b260');r(c,hx+2,hy-7,5,2,'#75a04c');}else{r(c,hx-3,hy-5,7,7,'#725b43');r(c,hx-2,hy-5,5,5,'#efe0b3');r(c,hx-1,hy-4,2,2,'#fff0c7');}}
+      if(progress<.5){const hx=frontHand[0],hy=frontHand[1];if(o.attackObject==='ruler'){r(c,hx-12,hy-4,25,7,'#725b43');r(c,hx-10,hy-3,21,4,'#e6b76a');for(let i=0;i<5;i++)r(c,hx-8+i*4,hy-1,1,2,'#7d663d');}else if(o.attackObject==='chave'){
+        // chave inglesa: levanta por cima do ombro (aviso), desce num arco com rastro branco e sai da mão girando
+        const up=progress<.22,sw=progress>=.22&&progress<.36;c.save();c.translate(hx,hy);if(up)c.rotate(-Math.PI/2);
+        if(sw)for(let i=0;i<9;i++){const a=-Math.PI/2+i/8*Math.PI/2,rr=15;r(c,Math.round(Math.cos(a)*rr),Math.round(Math.sin(a)*rr),3,2,i>5?'#ffffff':'rgba(230,240,250,.6)');}
+        r(c,-10,-3,17,6,P.ink);r(c,-9,-2,15,4,'#9aa4ae');r(c,-9,-2,15,1,'#e4ecf2');r(c,-9,1,15,1,'#6a737c');r(c,-12,-4,5,8,P.ink);r(c,-11,-3,3,6,'#c8323a');r(c,-11,-3,3,1,'#ec6a6a');
+        r(c,5,-8,8,16,P.ink);r(c,6,-7,6,5,'#b8c2cc');r(c,6,2,6,5,'#b8c2cc');r(c,6,-7,6,1,'#eef4f8');r(c,9,-2,4,4,P.ink);r(c,2,-4,3,8,P.ink);r(c,3,-3,1,6,'#c8a040');
+        if(up&&Math.floor(frame*12)%2)r(c,8,-6,2,2,'#ffffff');c.restore();}else if(o.attackObject==='case'){r(c,hx-8,hy-5,17,11,'#29494e');r(c,hx-6,hy-3,13,7,'#6ab6b4');r(c,hx-5,hy-2,11,1,'#c2e6d0');}else if(o.attackObject==='papaia'){poly(c,[[hx-6,hy-4],[hx+2,hy-6],[hx+7,hy],[hx+3,hy+5],[hx-5,hy+3]],'#5c683a');poly(c,[[hx-4,hy-3],[hx+1,hy-4],[hx+5,hy],[hx+2,hy+3],[hx-4,hy+2]],o.attackElement==='electric'?'#b1e5e7':'#f2b260');r(c,hx+2,hy-7,5,2,'#75a04c');}else{r(c,hx-3,hy-5,7,7,'#725b43');r(c,hx-2,hy-5,5,5,'#efe0b3');r(c,hx-1,hy-4,2,2,'#fff0c7');}}
       if(progress>.4&&progress<.7){r(c,29,-42,11,2,'#f0c786');r(c,35,-37,8,2,'#ebc07c');}
     }
     if(flight&&type==='daroca'){r(c,-22,-57,8,2,'#e5cb94');r(c,-29,-51,9,2,'#d1bd87');}
+    if(type==='daroca'&&LK?.macacao){const m=LK.macacao,ml=LK.macacaoLight||'#4a7ab8',ms=LK.macacaoShade||'#1f3a64'; // macacão jeans do Edilson (o mesmo do retrato do pai): peitilho, alças com fivela, bolso e costura
+      r(c,-4,-31,15,13,P.ink);r(c,-3,-30,13,12,m);r(c,-3,-30,13,1,ml);r(c,0,-27,7,5,ms);r(c,1,-26,5,3,m);r(c,1,-26,5,1,ml);r(c,-3,-19,13,1,ms);for(let i=0;i<5;i++)r(c,-2+i*3,-29,1,1,'#e8c24c');
+      r(c,-3,-40,3,10,P.ink);r(c,-2,-40,1,10,m);r(c,8,-40,3,10,P.ink);r(c,9,-40,1,10,m);r(c,-3,-32,3,2,'#e8c24c');r(c,8,-32,3,2,'#e8c24c');r(c,-2,-31,1,1,'#fff2b0');r(c,9,-31,1,1,'#fff2b0');}
+    if(type==='daroca'&&LK?.jetpack&&!(attackOn&&attackType==='paper')){const bal=Math.round(Math.sin(frame*6)*(o.moving?1:0));c.save();c.translate(-6,-19+bal); // chave inglesa pendurada no cinto do Edilson, balançando quando anda
+      r(c,-1,0,4,12,P.ink);r(c,0,1,2,10,'#9aa4ae');r(c,0,1,1,10,'#e4ecf2');r(c,-2,10,8,5,P.ink);r(c,-1,11,2,3,'#b8c2cc');r(c,3,11,2,3,'#b8c2cc');r(c,-2,-2,6,3,P.ink);r(c,-1,-1,4,1,'#c8323a');c.restore();}
     if(attackOn&&strike>.5&&(attackType==='punch'||(type==='reeis'&&!o.transformed)||type==='caleb')){
       limb(c,[[26,-49],[35,-45],[42,-37],[43,-29]],2,'#f6d68e');limb(c,[[30,-51],[40,-44],[46,-34]],2,'#fff0b7');
     }

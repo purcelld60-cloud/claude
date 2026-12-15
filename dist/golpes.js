@@ -31,7 +31,7 @@
   function capanga(m) { const k = m.type === 'rat' ? 'rat' : (m.type === 'thug' || m.kind === 'thug') ? 'thug' : m.design === 'sixseven' ? 'sixseven' : 'k' + (m.kind || 0), b = CAPANGA[k] || [20, 60]; return caixa(m.x - b[0], m.y - b[1], m.x + b[0], m.y); }
   function formaTiro(s) {
     if (s.type === 'word') { const w = Math.min(220, String(s.text || 'POUDI').length * 7 + 18); return { caixa: caixa(s.x - w / 2 - 5, s.y - 13, s.x + w / 2 + 5, s.y + 15) }; }
-    return { r: TIRO[s.type] || 10 };
+    return { r: s.raio || TIRO[s.type] || 10 }; // s.raio: tiro com tamanho próprio (lutas emprestadas)
   }
   function tiroAcerta(s, b) { const f = formaTiro(s); return f.caixa ? cruza(f.caixa, b) : circuloCaixa(s.x, s.y, f.r, b); }
   // golpes de punho (coluna que sobe do chão): o punho é um pouco mais largo e o braço fica com a largura de antes,
@@ -179,6 +179,7 @@
   const Q = (t, fps = 12) => Math.floor(t * fps);
   const DONO = { freddy: 'soco', igor: 'comida', arthur: 'tapa', marco: 'tinta', giant: 'papel', menezes: 'esgoto', nicolas: 'astral', reeisBoss: 'ouro', kaique: 'laser', dede: 'fumaca', nikolas: 'gosma' };
   function estiloDe(h, dono) {
+    if (h.estilo) return h.estilo; // golpe que escolhe o próprio estilo (chefe emprestado de outra campanha)
     if (h.catarro || h.type === 'slime') return 'gosma';
     if (h.smoke || h.type === 'smoke') return 'fumaca';
     if (h.astral || h.type === 'astral') return 'astral';
@@ -350,14 +351,14 @@
 
   // ---------- peidão: a nuvem é a área ----------
   let gases = [];
-  function gas(x, y, raio, estagio, dir) { gases.push({ ...areaGas(x, y, raio), estagio: estagio || 1, dir: dir < 0 ? -1 : 1, idade: 0, vida: .4 + (estagio || 1) * .05, seed: Math.random() * 100 }); if (gases.length > 6) gases.shift(); }
+  function gas(x, y, raio, estagio, dir, paleta) { gases.push({ ...areaGas(x, y, raio), estagio: estagio || 1, dir: dir < 0 ? -1 : 1, idade: 0, vida: .4 + (estagio || 1) * .05, seed: Math.random() * 100, pal: Array.isArray(paleta) && paleta.length >= 4 ? paleta : null }); if (gases.length > 6) gases.shift(); }
   function atualizar(dt) { for (const g of gases) g.idade += dt; gases = gases.filter((g) => g.idade < g.vida); }
-  const VERDE = ['#4f7a24', '#8fbf3c', '#bfe06a', '#eaf6b0'];
+  const VERDE0 = ['#4f7a24', '#8fbf3c', '#bfe06a', '#eaf6b0'];
   function desenharGas(c, t) {
     ctx = c;
     for (const g of gases) {
       const p = g.idade / g.vida, abre = 1 - Math.pow(1 - clamp(g.idade / .12, 0, 1), 3), some = p > .4 ? 1 - (p - .4) / .6 : 1;
-      const rx = g.rx * abre, ry = g.ry * abre; if (rx < 4) continue;
+      const rx = g.rx * abre, ry = g.ry * abre, VERDE = g.pal || VERDE0; if (rx < 4) continue; // paleta própria: a fumaça do jetpack do Edilson (Origens)
       c.save();
       if (CHAO != null) { c.beginPath(); c.rect(g.cx - g.rx - 30, g.cy - g.ry - 40, g.rx * 2 + 60, CHAO - (g.cy - g.ry - 40)); c.clip(); }
       // bolinhas soltas e transparentes: a borda delas é a borda da área, mas o cenário continua aparecendo
@@ -390,7 +391,7 @@
   }
 
   window.Golpes = Object.freeze({
-    CORPO, CAPANGA, TIRO, ONDA, ALT, PUNHO,
+    CORPO, CAPANGA, TIRO, ONDA, ALT, PUNHO, CRISTA, CHAO_ESTILO, COR,
     caixa, cruza, circuloCaixa, elipseCaixa, heroi, chefe, capanga, formaTiro, tiroAcerta, perigoCaixas, perigoAcerta, areaGas, gasAcerta, gasPega,
     desenharPerigo, gas, atualizar, desenharGas, desenharCaixas, chao: (v) => { CHAO = Number.isFinite(v) ? v : null; },
     mostrarCaixas: (v) => { mostrar = v === undefined ? !mostrar : !!v; return mostrar; }

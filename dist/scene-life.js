@@ -129,7 +129,7 @@
     // Foreground grass carpet.
     if (lite) return;
     // Leaves and petals riding the wind across the whole view (outdoor maps).
-    if ([0, 1, 3, 4, 5, 7, 9].includes(s.scene) && !s.arena) {
+    if (FOLHAS.has(s.scene) && !s.arena) {
       for (let i = 0; i < 22; i++) { const sp = .045 + hash(i + 900) * .05, k = (t * sp + hash(i + 910)) % 1, gust = wind(t, i * 40);
         const x = cam + 990 - k * 1060, y = 60 + hash(i + 920) * 340 + Math.sin(t * 1.7 + i) * 16 + gust * 10;
         c.save(); c.translate(Math.round(x), Math.round(y)); c.rotate(t * (2 + hash(i) * 3) + i); c.globalAlpha = .9;
@@ -172,5 +172,8 @@
   }
   function burst(x, y, color, n) { for (let i = 0; i < n; i++) puff(x, y, (Math.random() - .5) * 120, -20 - Math.random() * 50, 2, color, .35); }
   window.Graphics?.onChange?.(() => window.Critters?.reset?.());
-  window.SceneLife = Object.freeze({ update, drawBack, drawFront, heroScale, burst, impact, gas, hero: () => heroPos });
+  // cenas de outras campanhas (Origens etc.) pedem o mesmo tapete de grama, mato nas frestas, poeira e folhas da C1
+  const FOLHAS = new Set([0, 1, 3, 4, 5, 7, 9]);
+  function registrar(id, o = {}) { id = Number(id); if (!Number.isFinite(id) || o == null) return; if (Array.isArray(o.prado)) MEADOW[id] = o.prado; if (o.ervas) WEEDS[id] = 1; if (o.poeira) DUST[id] = o.poeira; if (o.folhas) FOLHAS.add(id); }
+  window.SceneLife = Object.freeze({ update, drawBack, drawFront, heroScale, burst, impact, gas, registrar, hero: () => heroPos });
 })();

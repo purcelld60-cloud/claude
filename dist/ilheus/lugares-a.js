@@ -94,7 +94,7 @@
     luxo: (c, x, y, w, t, sd) => { R(c, x - 2, y - 2, w + 4, 10, '#2a1a10'); R(c, x, y, w, 8, '#7a2a2a'); R(c, x, y, w, 2, '#e8c24c'); for (let k = 6; k < w - 4; k += 12) R(c, x + k, y + 3, 4, 2, '#e8c24c'); for (const px2 of [x + 6, x + w - 10]) { R(c, px2, y + 8, 4, 220 - y - 8, '#e8c24c'); R(c, px2 + 1, y + 8, 1, 220 - y - 8, '#fff2b0'); } }
   };
   const REG = CC.registrar, CAMS = window.CampanhaCamadas, PL = window.CampanhaPlantas;
-  function registrar(def, plats) { const d0 = def.draw; REG({ grupo: 'ilheus', ...def, draw: (c, s, t, camL) => { d0(c, s, t, camL); try { window.IlheusDecor?.(c, s, t, camL, def.id); } catch (e) {} try { window.IlheusFirma?.(c, s, t, camL, def.id); } catch (e) {} } }, { platforms: plats || [], gaps: [] }); }
+  function registrar(def, plats) { const d0 = def.draw; (window.IlheusDefs = window.IlheusDefs || {})[def.id] = { d: { grupo: 'ilheus', ...def }, l: { platforms: plats || [], gaps: [] } }; REG({ grupo: 'ilheus', ...def, draw: (c, s, t, camL) => { d0(c, s, t, camL); try { window.IlheusDecor?.(c, s, t, camL, def.id); } catch (e) {} try { window.IlheusFirma?.(c, s, t, camL, def.id); } catch (e) {} } }, { platforms: plats || [], gaps: [] }); }
 
   /* =====================================================================
      63 · CASA DA ROÇA POR DENTRO (ITABUNA) — revirada, papéis por todo lado
