@@ -263,7 +263,12 @@
     mar(c, s, t, camL, 128, 214, MAR.aberto, { k: .06 }); gaivotas(c, t, camL, 8, 73, 40, 140);
     for (let i = 0; i < 3; i++) { const sx = 200 + i * 500 + ((t * (2 + i)) % 200) - camL * .1; if (visivel(sx, 40)) barco(c, sx, 150 + i * 14, 16, pick(['#f2efe6', '#c84a3a', '#e8b030'], i), t, i + 73, { vela: i !== 1 }); }
     // o morro (k .5): encosta de pedra e capim descendo para o mar, arrebentação batendo
-    por(c, camada('encosta', larg(.5), LH, (g, w) => { relevo(g, w, 214, 0, (x) => 44 + Math.sin(x * .01) * 16 + Math.sin(x * .037) * 6, { luz: '#8a9a5a', meio: '#6a7a42', sombra: '#4a5a32', crista: '#aab86a' }); for (let i = 0; i < w / 30; i++) { const x = hash(i * 3.7) * w; pedra(g, x, 200 + hash(i) * 14, 16 + hash(i * 5) * 20, 8 + hash(i * 7) * 8, '#8a8478', i); } }), camL, .5);
+    por(c, camada('encosta', larg(.5), LH, (g, w) => { relevo(g, w, 214, 0, (x) => 44 + Math.sin(x * .01) * 16 + Math.sin(x * .037) * 6, { luz: '#8a9a5a', meio: '#6a7a42', sombra: '#4a5a32', crista: '#aab86a' }); for (let i = 0; i < w / 30; i++) { const x = hash(i * 3.7) * w; pedra(g, x, 200 + hash(i) * 14, 16 + hash(i * 5) * 20, 8 + hash(i * 7) * 8, '#8a8478', i); }
+      // textura da encosta (revisão 15/12): veios de pedra seguindo o morro e moitas de restinga em degraus, para o morro não ficar liso
+      const topo73 = (x) => 214 - (44 + Math.sin(x * .01) * 16 + Math.sin(x * .037) * 6);
+      for (let x = 0; x < w; x += 2) { const y0 = topo73(x); for (let k = 1; k < 4; k++) if (hash(x * .13 + k * 3.1) > .5) R(g, x, Math.round(y0 + k * 9 + Math.sin(x * .05 + k) * 2), 2, 1, k === 1 ? '#7e8e4e' : '#56663a'); }
+      for (let i = 0; i < w / 12; i++) { const x = Math.round(hash(i * 2.3 + 7) * w), y0 = topo73(x), y = Math.round(y0 + 3 + hash(i * 1.7) * Math.max(4, 214 - y0 - 12)), r = 2 + ((hash(i * 5.3) * 3) | 0);
+        R(g, x - r, y - r + 1, r * 2, r, '#3e5a2c'); R(g, x - r + 1, y - r, r * 2 - 2, 1, '#5e7a3a'); R(g, x - r + 1, y - r + 1, r, 1, '#86a050'); R(g, x - r - 1, y, r * 2 + 2, 1, '#34482a'); } }), camL, .5);
     arrebentacao(c, t, camL, 176, .5, '#f2fbff', 'rgba(0,0,0,0)');
     por(c, camada('topo', W(), LH, (g, w) => { relevo(g, w, 214, 0, (x) => 12 + Math.sin(x * .013) * 5, { luz: '#9aaa62', meio: '#7a8a4a', sombra: '#5a6a3a', crista: '#bac87a' });
       farol(g, F73.FAROL, 210); casinha(g, F73.CASA, 212, 60, 34, '#f2efe6', 73, { telha: '#c8302a', porta: '#2a6a8a' });
