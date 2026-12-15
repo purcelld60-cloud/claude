@@ -24,7 +24,7 @@
     jetpack: (heroi) => /^o_edilson/.test(heroi || ''),
     // o Edilson usa o MESMO corpo animado do Da Roça (andar, pulo, voo, papel, peido, dash) com a cara, a roupa e a idade dele
     visual: (heroi) => LOOKS[heroi] || null,
-    // a luta do vilão copiada da campanha 1 (por enquanto só o Dourado-1, como modelo)
+    // as lutas dos 10 vilões copiadas da campanha 1 (origens/luta-c1.js)
     lutaC1: window.OrigensC1 || null,
     semPeido: 'O EDILSON NÃO TEM PEIDO. CHAMA A PAULINHA!', semDash: 'O TURBO DA JETPACK AINDA TÁ ESFRIANDO...',
     nomeHeroi: () => 'EDILSON', musicaBase: 'ilheus',
@@ -54,7 +54,7 @@
     // o final próprio (origens/final.js): o Edilson some pro bem do filho e a história volta pro futuro
     fimFinal: window.OrigensFinal?.fim, telaFim: window.OrigensFinal?.telaFim,
     depoisChefe: (slug, IN) => { if (slug === 'bombeiro') { IN.S.flags.paulinha = 1; IN.salvar(); IN.rotularBotoes?.(); } },
-    extras: () => window.OrigensMissoes || null, luta: true,
+    extras: () => window.OrigensMissoes || null,
     // a vida da C1 no chão (grama que amassa, poeira, folhas) e o clima da C1 nas cenas ao ar livre
     vidaC1: true, climaC1: true, relogioC1: true,
     painel: { id: 'origensPainel', titulo: 'DA ROÇA ORIGENS', sub: 'Roça, 1974 · Ilhéus, 1990', trava: 'Termine a Campanha 2 e abra o Capítulo 3 para liberar.', zerado: 'Você já viu como tudo começou. Quer jogar de novo?', texto: 'Antes do Da Roça nascer, o pai dele era o maior inventor da Bahia. Essa é a história do Seu Edilson.',

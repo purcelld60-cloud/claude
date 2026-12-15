@@ -496,57 +496,9 @@
     r(c,5,-20,9,14,rooster?'#d9aa64':'#fff9e4');r(c,7,-23,7,5,'#c75741');r(c,12,-18,5,4,'#e1a039');r(c,10,-18,2,2,'#483a32');r(c,8,-8,4,5,'#c9513a');
     r(c,-3,-11+Math.round(Math.sin(t*3)),9,6,rooster?'#8e603e':'#e2ddc6');r(c,-2,-10,7,2,rooster?'#c58b52':'#fff8df');c.restore();
   }
-  function titleWindmill(c,x,y,t) {
-    c.save();c.translate(x,y);
-    poly(c,[[-24,0],[-18,-138],[16,-138],[29,0]],'#cbbd8b');r(c,-18,-130,31,128,'#e7d9ae');r(c,-11,-48,17,48,'#596954');r(c,-6,-42,7,41,'#3d5647');r(c,-12,-94,12,19,'#6b9794');r(c,-10,-92,8,12,'#a8cdd0');
-    poly(c,[[-32,-134],[0,-164],[34,-134]],'#9f6345');r(c,-33,-135,68,7,'#704b36');r(c,-26,-135,52,3,'#d39b61');
-    c.save();c.translate(0,-134);c.rotate(t*.28);
-    for(let i=0;i<4;i++){c.save();c.rotate(i*Math.PI/2);r(c,-3,-85,6,90,'#715e41');r(c,3,-82,22,54,'#bea574');r(c,5,-79,17,46,'#e0c693');for(let yy=-76;yy<-30;yy+=12)r(c,5,yy,18,2,'#8b7550');r(c,12,-81,2,51,'#8b7550');c.restore();}
-    oval(c,0,0,9,9,'#634d36',2);oval(c,0,-1,5,5,'#d8b36b',2);c.restore();c.restore();
-  }
-  /* Original cozy panorama. Artwork is independent of any other game's assets. */
-  function drawTitleScene(c,time=0,width=960,height=540) {
-    c.save();c.imageSmoothingEnabled=false;const t=Number(time)||0;c.scale((Number(width)||960)/960,(Number(height)||540)/540);
-    r(c,0,0,960,115,'#6bb4e6');r(c,0,115,960,115,'#8bcbea');r(c,0,230,960,190,'#b9e3e8');
-    oval(c,801,73,38,38,'#fff4bd',3);oval(c,795,67,29,29,'#fff8d9',3);
-    c.save();c.globalAlpha=.10;poly(c,[[776,57],[768,64],[534,423],[629,445]],'#fff5c4');poly(c,[[811,67],[803,72],[823,452],[939,410]],'#fff5c4');c.restore();
-    for(let i=-1;i<6;i++){const xx=((i*237+t*(2+i%2)+1500)%1500)-220;cloud(c,xx,48+(i%3)*34,1.15+(i%2)*.30,'#fff8e4');}
-    for(let i=-1;i<5;i++)steppedHill(c,i*275-90,220+hash(i+30)*36,410,194,'#82b6a5');
-    for(let i=-1;i<5;i++)steppedHill(c,i*290-70,282+hash(i+47)*23,430,176,'#51956c');
-    r(c,0,347,960,193,'#76b451');r(c,0,365,960,51,'#8ac15b');
-    for(let i=0;i<22;i++){const xx=i*49+Math.sin(i)*12;tree(c,xx,370,.27+(i%3)*.035);}
-    r(c,0,382,960,17,'#85b552');r(c,0,397,960,143,'#9bc260');
-    // Village architecture frames a clear central sky for the wooden title sign.
-    titleWindmill(c,836,375,t);
-    house(c,84,433);r(c,108,437,130,5,'#a8bb61');
-    for(let i=0;i<4;i++){const xx=238+Math.sin(t*.3+i)*8,yy=253-((t*10+i*14)%57);oval(c,xx,yy,7+i*2,4+i*2,'#e5e7cb',3);}
-    // A small red-roofed barn, hay and warm stable windows.
-    r(c,643,344,125,95,'#ab6b47');r(c,648,348,115,90,'#ce8b55');poly(c,[[631,346],[668,302],[735,302],[779,346]],'#8b4d3c');
-    for(let row=0;row<4;row++){const xx=666-row*9,ww=71+row*21;r(c,xx,306+row*10,ww,8,row%2?'#bd6547':'#d47b4c');for(let k=0;k<ww;k+=19)r(c,xx+k,306+row*10,2,7,'#efb06c');}
-    r(c,632,344,145,6,'#764b37');r(c,682,369,46,70,'#654e38');r(c,686,373,38,65,'#815738');r(c,702,374,4,64,'#cda06a');limb(c,[[688,375],[723,432]],4,'#cda06a');limb(c,[[722,375],[687,432]],4,'#cda06a');
-    r(c,651,366,23,25,'#6b7970');r(c,654,369,17,18,'#a9c9b1');r(c,661,368,3,21,'#e8c98b');r(c,651,378,23,3,'#e8c98b');r(c,741,375,22,33,'#c7b47b');
-    for(let i=0;i<2;i++){const xx=615+i*27;r(c,xx,421,25,20,'#a28b45');r(c,xx+2,422,21,16,'#d3b65c');r(c,xx+4,425,17,3,'#e7cd74');r(c,xx+10,422,3,18,'#8f783d');}
-    // A winding stream and its safe little bridge lead the eye into the village.
-    poly(c,[[951,346],[960,350],[960,540],[724,540],[769,484],[798,438],[845,396],[889,371]],'#4d9eb0');
-    poly(c,[[956,351],[960,351],[960,540],[746,540],[789,484],[814,441],[860,402],[902,375]],'#7bc1cb');
-    for(let i=0;i<30;i++){const xx=780+hash(i+80)*173,yy=383+hash(i+90)*151+Math.sin(t*1.2+i)*2;if(xx<800&&yy<471)continue;r(c,xx,yy,10+hash(i)*17,2,i%3?'#b4e6df':'#e8f7e5');}
-    woodenBridge(c,787,110,t,0,450,90);
-    // Earthen footpath and ploughed rows keep the middle foreground calm for menus.
-    poly(c,[[428,389],[498,389],[508,417],[549,457],[586,540],[349,540],[390,471],[418,430]],'#cbaa71');
-    poly(c,[[439,392],[483,392],[491,420],[529,461],[560,540],[378,540],[410,474],[437,430]],'#dfc28a');
-    for(let i=0;i<42;i++){const yy=408+hash(i+9)*129,span=27+(yy-400)*.46,xx=463+(hash(i+14)-.5)*span*2;r(c,xx,yy,4+hash(i)*4,2,i%2?'#bca174':'#ebd3a0');}
-    fence(c,16,459,286);fence(c,574,452,173);
-    for(let row=0;row<3;row++){const yy=481+row*23;r(c,32,yy,282,15,'#9b703f');r(c,34,yy+1,278,2,'#c9954f');for(let j=0;j<14;j++){const xx=43+j*19,wave=Math.round(Math.sin(t*1.6+j*.4+row)*2);r(c,xx,yy-17,3,18,'#4a8338');poly(c,[[xx,yy-6],[xx-7+wave,yy-15],[xx-10+wave,yy-12],[xx,yy]],'#3a833a');poly(c,[[xx+2,yy-8],[xx+9+wave,yy-18],[xx+12+wave,yy-14],[xx+2,yy-2]],'#8bbb43');r(c,xx-1,yy-22,6,11,'#edcb5a');r(c,xx,yy-21,2,7,'#fff09b');}}
-    for(let i=0;i<48;i++){const xx=14+hash(i+37)*930,yy=443+hash(i+61)*93;if(xx>342&&xx<581||xx>760&&xx<955)continue;grass(c,xx,yy,i);if(i%3===0)flower(c,xx+6+Math.sin(t*1.1+i)*1.6,yy-1,['#f2ce5b','#f2e9b5','#d88e89','#b7b9de'][i%4]);}
-    titleChicken(c,585+Math.sin(t*.35)*24,471,t,true);titleChicken(c,630+Math.sin(t*.28+1)*28,481,t+.8,false);titleChicken(c,613+Math.sin(t*.25+2)*30,452,t+2,false);
-    // Butterflies, birds and pollen are small, readable moving details.
-    for(let i=0;i<7;i++){const xx=190+i*107+Math.sin(t*.7+i)*24,yy=360+Math.sin(t*1.1+i*2)*17,wing=1+Math.abs(Math.sin(t*8+i))*4;r(c,xx-wing-1,yy-2,wing,4,i%2?'#e8b15e':'#e7a7aa');r(c,xx+1,yy-2,wing,4,'#fff0af');r(c,xx,yy-2,1,5,'#597450');}
-    for(let i=0;i<6;i++){const xx=((i*193+t*11)%1150)-80,yy=114+(i%3)*28,flap=Math.round(Math.sin(t*8+i)*3);r(c,xx,yy,3,2,'#577e87');r(c,xx-4,yy-2+flap,4,2,'#577e87');r(c,xx+3,yy-2+flap,4,2,'#577e87');}
-    for(let i=0;i<19;i++){const xx=(i*73+t*(2+i%3))%1020-30,yy=305+(i*43+t*6)%228;r(c,xx,yy,2,2,i%2?'#f7e7a5':'#b8d879');}
-    // Foreground orchard silhouettes frame the view without covering its central title.
-    tree(c,-18,548,1.45);tree(c,976,557,1.5);bush(c,6,538,128,'#4b8a42');bush(c,934,544,125,'#4c8c44');
-    c.restore();
-  }
+  // a tela inicial de verdade é a roça viva do tela-inicial.js, que troca esta função logo ao carregar.
+  // Aqui fica só um céu de reserva (o desenho antigo da tela de título foi apagado na revisão de 15/12).
+  function drawTitleScene(c,time=0,width=960,height=540){c.fillStyle='#1a2340';c.fillRect(0,0,Number(width)||960,Number(height)||540);}
 
   // Stepped limb strokes keep the animation on the pixel grid without rotating sprites.
   function limb(c,points,width,color) {

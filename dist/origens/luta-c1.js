@@ -9,7 +9,7 @@
      - inimigo: o DOURADO-1, robô dourado de feira de ciências de 1985 (desenho próprio, abaixo);
      - golpes: rebites, vapor da válvula, bobinas de Tesla, braço-sanfona, curto-circuito e os projetos da feira caindo;
      - arena: o Salão da Feira de Ciências da Universidade do Cacau, 1985 (fundo, plataformas-palco e frente próprios).
-   - Por enquanto só o Dourado-1 usa esta luta (teste do modelo). Os outros vilões continuam no origens/luta.js. */
+   - Todos os 10 vilões do Origens lutam aqui (o antigo origens/luta.js foi apagado na revisão de 15/12). */
 (() => {
   'use strict';
   if (window.OrigensC1) return;

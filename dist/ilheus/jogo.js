@@ -329,7 +329,7 @@
     const B = f.B, A = f.A; if (!f.K || f.vencido) return; B.hit = Math.max(0, B.hit - dt); B.falaT = Math.max(0, B.falaT - dt);
     // perseguição: antes da arena o chefe foge na frente do herói, jogando coisas
     if (!f.arena) { B.dir = P.x > B.x ? 1 : -1; if (f.K.tipo === 'perseguicao' && P.x > 520 && B.x < B.home) { B.fugindo = 1; const alvo = Math.min(B.home, P.x + 380); B.x += clamp(alvo - B.x, -1, 1) * Math.min(330, Math.abs(alvo - B.x) * 3) * dt; B.dir = -1; B.tt -= dt; if (B.tt <= 0 && Math.abs(P.x - B.x) < 560) { atirar(f, { x: B.x, y: B.y, dir: -1, alto: B.alto }, f.K.proj, 9); B.tt = rnd(1.4, 2.2); } } else B.fugindo = 0; return; }
-    if (f.cb || LUTA()?.tem?.(f.slug)) lutaNova(dt, f); else {
+    {
     if (f.K.juros && t - (B.ultimoDano || 0) > 2.5 && B.st !== 'recupera') B.hp = Math.min(B.max, B.hp + B.max * .02 * dt);
     if (B.stun > 0) { B.stun -= dt; return; }
     B.tt -= dt;
@@ -349,19 +349,7 @@
       if (!B.escudo && t > (B.abertoAte || 0)) { B.escudo = 1; f.leva = (f.leva || 0) + 1; const tipos = CAPANGAS(f); for (let i = 0; i < 2 + Math.min(3, f.leva); i++) { const e = novoInimigo(pick(tipos), i % 2 ? A[1] - 30 - i * 20 : A[0] + 30 + i * 20); e.est = 'caca'; f.minions.push(e); } aviso('LEVA ' + f.leva + ': ' + (f.slug === 'general' ? 'O EXÉRCITO AVANÇA!' : 'SEGURANÇAS!')); } }
     if ((f.slug === 'contador' || f.slug === 'turbina' || (!ILH && f.K.terminal)) && !B.escudo && t > (B.abertoAte || 0) && !(f.slug === 'turbina' && f.hackFeito && B.barra === 0)) { B.escudo = 1; aviso(f.slug === 'contador' || f.K.terminal === 'cofre' ? 'ELE FECHOU A GUARDA DE NOVO. VOLTE AO COFRE!' : 'O ESCUDO VOLTOU! HACKEIE DE NOVO!'); }
   }
-  // luta no estilo da campanha 1: o OrigensLuta decide o golpe, o aviso e a abertura; aqui só sincroniza o chefe
-  function lutaNova(dt, f) { const LU = LUTA() || window.OrigensLuta, B = f.B;
-    if (!f.cb) f.cb = LU.criar(f.slug, B.x, B.base, FLOOR, f.A[0], f.A[1], { alto: B.alto, larg: B.larg, windup: DIF().windup || 1, recovery: DIF().recovery || 1 });
-    const k = f.cb; if (k.fase !== B.barra + 1) LU.trocar(k, B.barra + 1);
-    if (B.stun > 0) { B.stun -= dt; B.st = 'recupera'; return; }
-    LU.atualizar(k, dt, P, (n, x) => ferir(n, x), (ev) => { if (ev === 'cai') { tremor = Math.max(tremor, 4); sfx('impacto'); } else sfx(ev === 'golpe' ? 'whoosh' : 'tambor'); }, (n) => invocar(f, CAPANGAS(f), n));
-    B.oculto = k.oculto ? 1 : 0;
-    B.x = k.x; B.y = k.y; B.dir = k.estado === 'firing' || k.estado === 'windup' ? k.dir : (P.x > B.x ? 1 : -1);
-    B.st = { windup: 'prepara', firing: 'golpe', recover: 'recupera', phaseChange: 'troca' }[k.estado] || 'anda'; B.tt = Math.max(0, k.dur - k.tempo); }
   // o cenário é a arena: saiu da faixa, contagem; longe demais ou contagem no fim, a luta recomeça
-  function foraDaLuta(dt, f) { const A = f.A, d = P.x < A[0] ? A[0] - P.x : P.x > A[1] ? P.x - A[1] : 0;
-    if (!d) { foraT = 0; return; } if (!foraT) aviso('VOLTA PRA LUTA OU ELA RECOMEÇA!'); foraT += dt;
-    if (d > 220 || foraT > 2.5) { foraT = 0; sfx('vs'); irPara(cenaId, A[0] - 80); aviso('VOCÊ SAIU DA LUTA! ELA RECOMEÇOU DO ZERO.'); } }
   function quandoTrocaBarra(f) { if (!ILH) { safe(() => CFG.trocaBarra?.(f, IN)); return; } if (f.K.final && f.B.barra === 2) tocar('c3_x_pai_na_luta', () => {}); if (f.slug === 'coronel' && f.B.barra === 2) aviso('A CACAUZILLA LIGOU!'); }
   function atualizarFase(dt) {
     const f = fase; if (!f) return; const A = f.A;
@@ -372,7 +360,7 @@
       const comecar = () => { if (LC1()?.tem?.(f.slug) && lutaC1(f)) return; enc = null; f.arena = true; f.B.st = 'espera'; f.B.tt = 1; P.x = Math.max(P.x, A[0] + 120); musica(f.K.final ? 'vilao' : f.r.firma >= 2 ? 'firma' : 'coronel'); falaChefe(); if (f.K.tipo === 'duelo' && f.K.duelo === 'repente') duelo(f); if (f.K.tipo === 'horda') { f.B.abertoAte = 0; } if (f.K.tipo === 'escuro') aviso('AS LUZES VÃO APAGAR. SIGA O BRILHO DA ARMA!'); };
       // com cutscene de VS (Ilhéus) o bate-papo já foi nela: só fecha a arena no lugar. Sem ela (Origens), o vilão vê o herói e conversa aqui mesmo
       if (comLugar) { if (vsId && RT()?.has?.(vsId)) tocar(vsId, () => encontro(f, comecar, true)); else encontro(f, comecar, false); } else tocar(vsId, comecar); }
-    if (f.arena && f.cb) foraDaLuta(dt, f); else if (f.arena) P.x = clamp(P.x, A[0] + 16, A[1] - 16); else foraT = 0;
+    if (f.arena) P.x = clamp(P.x, A[0] + 16, A[1] - 16);
     // curas (acarajé)
     for (const q of f.curas) if (!q.pego && Math.abs(P.x - q.x) < 30 && P.y > FLOOR - 70) { q.pego = true; curasPegas.add(f.r.cena + ':' + (q.id || q.x)); P.hp = Math.min(P.max, P.hp + 35); sfx('plim'); aviso('ACARAJÉ! +35 DE VIDA'); }
     // projéteis
@@ -719,7 +707,6 @@
       proximaEtapa(); }
   }
   /* ---------- BICOS e MISTÉRIOS (dados em extras.js) ---------- */
-  const LUTA = () => (CFG.luta ? window.OrigensLuta : null), LUTART = () => window.OrigensLutaArte; let foraT = 0; // lutas novas do Origens (dist/origens/luta.js)
   const EXT3 = () => (ILH ? window.IlheusExtras : CFG.extras?.()) || null, XB = () => EXT3()?.BICOS || [];
   const sumiuPanama = new Set();
   const bicoPronto = (b) => (b.itens || []).every((it) => S.itens.includes(b.id + ':' + it.cena));
@@ -1006,10 +993,10 @@
         if (e.est === 'prepara' && !e.morto) { R(e.x - 2, e.y - (e.st.alto || 60) * ESC(e) - 22, 4, 10, '#ff4a3a'); R(e.x - 2, e.y - (e.st.alto || 60) * ESC(e) - 9, 4, 4, '#ff4a3a'); }
         if (e.stun > 0) for (let k = -16; k <= 16; k += 8) X.linha(c, e.x + k, e.y - (e.st.alto || 60), e.x + k + 8, e.y, 'rgba(200,240,255,.7)', 2);
         if (e.hp < e.max && !e.morto) { R(e.x - 16, e.y - (e.st.alto || 60) * ESC(e) - 10, 32, 4, '#1a1010'); R(e.x - 15, e.y - (e.st.alto || 60) * ESC(e) - 9, 30 * clamp(e.hp / e.max, 0, 1), 2, '#e8433a'); } }
-      const B = f.B; if (f.K && !f.vencido && (f.arena || B.fugindo || (Math.abs(B.x - P.x) < 900))) { const pisca = B.hit > 0 && Math.floor(t * 20) % 2 === 0 && !CFG.luta;
+      const B = f.B; if (f.K && !f.vencido && (f.arena || B.fugindo || (Math.abs(B.x - P.x) < 900))) { const pisca = B.hit > 0 && Math.floor(t * 20) % 2 === 0;
         if (B.oculto) { if (B.st === 'cava') { for (let i = 0; i < 6; i++) R(B.x - 20 + i * 8, FLOOR - 4 - Math.abs(Math.sin(t * 12 + i)) * 8, 6, 6, '#7a5a3a'); if (f.slug === 'playboy' || f.slug === 'jacare') { R(B.x - 4, FLOOR - 30, 8, 26, '#5a6a7a'); R(B.x - 10, FLOOR - 10, 20, 6, '#5a6a7a'); } } }
         else if (!pisca) { if (B.escudo) { c.save(); c.globalCompositeOperation = 'lighter'; const rx = B.larg * .9 + 10, ry = B.alto * .7, a = .5 + Math.sin(t * 6) * .2; X.elipse(c, B.x, B.y - B.alto / 2, rx, ry, `rgba(80,180,255,${(a * .12).toFixed(3)})`, 4); X.anelElipse(c, B.x, B.y - B.alto / 2, rx, ry, 4, `rgba(120,220,255,${a})`, 4); for (let i = 0; i < 8; i++) { const an = i / 8 * TAU + t; R(Math.round((B.x + Math.cos(an) * rx * .7) / 4) * 4, Math.round((B.y - B.alto / 2 + Math.sin(an) * ry * .7) / 4) * 4, 4, 4, `rgba(200,240,255,${a * .6})`); } c.restore(); }
-          const ps = f.cb && f.arena ? LUTART()?.pose?.(f.cb) : null; if (ps) { c.save(); c.translate(B.x, B.y); c.rotate(ps.rot); c.scale(ps.sx, ps.sy); c.translate(-B.x, -B.y); } if (CFG.luta && B.hit > 0 && Math.floor(t * 20) % 2 === 0) c.globalAlpha = .6;
+          
           safe(() => window.Art.drawCharacter(c, f.K.arte, B.x + (B.st === 'prepara' && B.tt < .35 ? (Math.floor(t * 30) % 2 ? 2 : -2) : 0), B.y + (B.st === 'recupera' ? 2 : 0), { frame: B.st === 'recupera' ? t * .4 : t, facing: B.dir, grounded: B.y >= B.base, moving: B.st === 'anda' || B.st === 'corre' || B.fugindo, attack: B.st === 'prepara' || B.st === 'corre' || B.st === 'golpe', attackProgress: B.st === 'prepara' ? clamp(.4 - (B.tt || 0) * .35, .05, .4) : B.st === 'corre' ? .5 + (Math.floor(t * 12) % 2) * .3 : .8, scale: f.K.escala, emotion: B.st === 'recupera' ? 'shock' : 'angry', dash: B.st === 'corre', nucleo: f.K.final ? 1 + (B.st === 'recupera' ? 1 : 0) : 0, fumaca: f.K.final && B.barra >= 2 })); if (ps) c.restore(); c.globalAlpha = 1;
           if (ILH && !['caranguejo', 'jacare', 'colosso', 'doutor', 'praga', 'playboy', 'marreta'].includes(f.slug)) safe(() => window.IlheusGente?.coleira?.(c, B.x, B.y, f.K.escala, t, B.barra));
           if (B.st === 'prepara') { c.save(); c.globalCompositeOperation = 'lighter'; const r0 = B.larg + Math.sin(t * 20) * 4; X.disco(c, B.x, B.y - B.alto * .55, r0, (f.K.fx || '#ff4a3a') + '33', 4); X.anel(c, B.x, B.y - B.alto * .55, r0, 4, (f.K.fx || '#ff4a3a') + '88', 4); c.restore(); }
@@ -1019,8 +1006,7 @@
       for (const o2 of f.ondas) desenharOnda(o2);
       for (const l of f.linhas) desenharLinha(l);
       for (const p of f.projs) desenharProj(p);
-      if (f.cb && f.arena) safe(() => LUTART().desenhar(c, f.cb, t));
-      if (f.K && !f.vencido && LUTA()?.tem?.(f.slug) && LUTART()) safe(() => LUTART().demarcar(c, f.A, FLOOR, t, foraT > 0)); else if (f.arena) for (const x of [f.A[0], f.A[1]]) { for (let y = FLOOR - 90; y < FLOOR; y += 18) { R(x - 4, y, 8, 14, '#2a2a30'); R(x - 4, y, 8, 3, '#e8c24c'); } R(x - 14, FLOOR - 96, 28, 6, '#1a1a1e'); if (Math.sin(t * 4) > 0) R(x - 3, FLOOR - 102, 6, 4, '#ff3a2a'); }
+      if (f.arena) for (const x of [f.A[0], f.A[1]]) { for (let y = FLOOR - 90; y < FLOOR; y += 18) { R(x - 4, y, 8, 14, '#2a2a30'); R(x - 4, y, 8, 3, '#e8c24c'); } R(x - 14, FLOOR - 96, 28, 6, '#1a1a1e'); if (Math.sin(t * 4) > 0) R(x - 3, FLOOR - 102, 6, 4, '#ff3a2a'); }
     }
     if (enc || fase?.caido) safe(desenharEncMundo);
     safe(desenharPortao);
@@ -1054,8 +1040,6 @@
     c.restore();
     // Lauro apaga as luzes: só o brilho em volta do herói e do chefe
     if (f?.arena && f.K.tipo === 'escuro' && !f.vencido && Math.sin(t * .7) > -.2) { const hx = P.x - cam, bx = f.B.x - cam; X.furoDisco(c, W, H, [{ x: hx, y: P.y - 40, r: 110 }], 'rgba(4,4,10,.9)', 8); X.anel(c, hx, P.y - 40, 110, 8, 'rgba(4,4,10,.45)', 8); if (Math.sin(t * 9) > .3) X.brilho(c, bx, f.B.y - 50, 28, '255,80,60', .5, 4, 3); }
-    if (f?.arena && f.cb && f.K.tipo === 'escuro' && !f.vencido) { c.save(); c.translate(-Math.round(cam), 0); safe(() => LUTART().desenhar(c, f.cb, t)); c.restore(); }
-    if (foraT > 0 && f?.arena) { const r = Math.max(1, Math.ceil(2.5 - foraT)); R(W / 2 - 230, 96, 460, 46, '#1a0808dd'); px(c, 'VOLTA PRA LUTA! ' + r, W / 2, 106, Math.floor(t * 8) % 2 ? '#ff4a3a' : '#ffe9b0', { s: 3 }); }
   }
   function balaoGrito(x, y, s) { const w = s.length * 8 + 20; R(x - w / 2 - 2, y - 2, w + 4, 24, '#2a0a0a'); R(x - w / 2, y, w, 20, '#fff4e0'); R(x - 4, y + 20, 8, 6, '#fff4e0'); px(c, s, x, y + 5, '#c42a1a', { s: 2 }); }
   function quebra(txt, max) { c.font = '15px Arial, sans-serif'; const out = []; let l = ''; for (const w2 of txt.split(' ')) { if (c.measureText(l + w2).width > max) { out.push(l.trim()); l = ''; } l += w2 + ' '; } out.push(l.trim()); return out; }
@@ -1202,7 +1186,7 @@
     if (!dlg && !banner && !encTrava()) { fisica(dt); safe(() => portao(dt)); if (fase) atualizarFase(dt); procurarPerto(); safe(() => rastros(dt)); }
     if (encTrava() && (enc.fase === 'fecha' || enc.fase === 'luta')) cam += (clamp(enc.Xc - W / 2, 0, Math.max(0, largura() - W)) - cam) * Math.min(1, dt * 4);
     else if (!fase?.arena) cam = clamp(P.x - W * .36, 0, Math.max(0, largura() - W)); // igual game.js: camera=clamp(player.x-W*.36,0,WORLD-W)
-    else { const A = fase.A, folga = fase.cb && foraT > 0 ? 260 : 40; cam += (clamp(clamp(P.x - W / 2, A[0] - folga, A[1] - W + folga), 0, largura() - W) - cam) * Math.min(1, dt * 5); }
+    else { const A = fase.A, folga = 40; cam += (clamp(clamp(P.x - W / 2, A[0] - folga, A[1] - W + folga), 0, largura() - W) - cam) * Math.min(1, dt * 5); }
     safe(() => window.Interact?.update?.(dt, { scene: cenaId, camera: cam, time: t, player: P, shots, enemies: [], minions: [] }));
     c.save(); desenharMundo(); c.restore();
     const comShader = window.Graphics?.isShader?.() && safe(() => { const sp = { scene: cenaId, camera: cam, time: t, ...(CFG.shader ? CFG.shader(cenaId, t, shaderC3) : { outdoor: true, ...shaderC3() }) }; sp.fx = { ...(sp.fx || {}), cor: corAtual }; return window.Shader?.apply?.(cv, sp); }, false), c0 = c; filtroTela(comShader);
