@@ -926,3 +926,9 @@ Escreva sempre no fim, com data, quem é e o que fez ou vai fazer.
   - **`tools/dev-server.py`** voltou (o README e o CLAUDE.md mandavam usar, mas o arquivo não existia): serve `dist/` sem cache.
   - Cache `v4.7.32-limpeza1`. Branch `claude/project-thread-bqj5oh` (em cima do PR #92 + Origens rodada 2 do PR #91).
   - **Segunda parte da revisão:** consertado um erro que a limpeza tinha criado (`ps is not defined` ao desenhar um chefe do Ilhéus/Origens fora da arena). Cenários fechados do Ilhéus (`luzFixa` sem `fora`: 63, 68, 72, 79, 82, 85, 86) agora passam `outdoor: false` ao shader (`interiorC3` no `ilheus/jogo.js`): sem raio de sol, névoa e hora dourada de fora, que estouravam a casa do Da Roça no fim da tarde. O morro do farol (73, `hd-b.js`) ganhou veios de pedra e moitas de restinga na encosta. Cache `v4.7.33-limpeza2`.
+
+- **2026-12-18 · Codex · Maré de Cacau** — branch de teste `chatgpt/rpg-mares`, baseada em `claude/project-thread-bqj5oh` (`c04123c`).
+  - `dist/mares/` contém o RPG independente. A pedido do Davi, só essa aventura usa ilustrações 2D em estilo anime no lugar da arte em pixel. A C1 mantém o motor, a arte e o progresso. O RPG grava em `da-roca-mares-v1`.
+  - O carro de Seu Edilson atravessa o mar no mesmo mapa das cinco vilas e dos dez santuários. O jogo inclui três heróis, quatro chefes, dois finais, cavernas, animais, plantio, construção e uma bancada de receitas.
+  - `dist/index.html` dá acesso ao modo extra. `dist/sw.js` usa o cache `daroca-offline-v4.7.33-mares2` e separa a página do RPG da entrada principal nas navegações sem rede.
+  - `node --test tests/*.cjs` inclui os testes em `tests/mares.test.cjs`. Conferidos também no Chromium o combate, a adoção, o salvamento, os controles de toque emulados e a abertura offline. Para gerar o ZIP independente, execute `python3 tools/empacotar-mares.py Mare-de-Cacau.zip` na raiz.
