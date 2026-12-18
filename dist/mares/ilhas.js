@@ -17,9 +17,15 @@ const Ilhas=(()=>{
     const ru=17+j%5,rv=12+j%6;
     return {nome,j,i,u,v,ru,rv,x:u*16+8,y:v*16+8};
   });
-  const vizinha=(u,v)=>ilhotas[floor(u/passo)+(v<0?0:5)];
+  // Uma segunda costa ao sul. O recorte visual e a colisão usam a mesma curva.
+  const sul=['Campo do Intervalo','Morro do Eco','Praia da Quarta','Vale do Bolo','Pontal do Placar'].map((nome,i)=>{
+    const u=passo*i+23,v=[150,144,157,147,151][i];
+    return {nome,j:i+10,i,u,v,ru:[23,21,22,22,21][i],rv:[20,17,22,18,21][i],x:u*16+8,y:v*16+8};
+  });
+  const externas=[...ilhotas,...sul];
+  const vizinha=(u,v)=>v>=111?sul[floor(u/passo)]:ilhotas[floor(u/passo)+(v<0?0:5)];
   function borda(a,ang){
-    return 1+.095*sin(a.j+ang*4)+.07*cos(ang*7-a.j)+.04*sin(ang*11);
+    return (a.j>=10?.92:1)+.095*sin(a.j+ang*4)+.07*cos(ang*7-a.j)+.04*sin(ang*11);
   }
   function costaExterna(u,v){
     const a=vizinha(u,v);
@@ -34,7 +40,7 @@ const Ilhas=(()=>{
   }
   function exterior(c,cx,cy,w,h,t){
     const {q,o,g}=pincel(c);
-    for(const a of ilhotas){
+    for(const a of externas){
       if(a.x<cx-425||a.x>cx+w+425||a.y<cy-335||a.y>cy+h+335)continue;
       c.save();c.translate(a.x,a.y);
       const tr=new Path2D(),p=campos[a.i];
@@ -44,11 +50,19 @@ const Ilhas=(()=>{
       }
       tr.closePath();
       q(tr,'#f8d793','#5bd9cc77',46);q(tr,'#f1c983','#86efda',19);q(tr,'#f6d58a','#ffefba',6);
-      c.scale(.84,.82);q(tr,g(-140,150,p[3],p[0],p[2]),'#d3a559',3);
-      c.save();c.globalAlpha=.47;q(tr,Natureza.textura(c,4));c.restore();
+      q(tr,Natureza.textura(c,5));
+      c.setLineDash([12,6,23,9]);c.lineDashOffset=-8*t;
+      q(tr,null,'#fffde5bc',7+sin(t*2));c.setLineDash([]);
+      c.scale(.83,.83);q(tr,g(-140,150,p[3],p[0],p[2]),'#d3a559',3);
+      c.save();c.globalAlpha=.74;q(tr,Natureza.textura(c,[6,6,7,8,8][a.i]));c.restore();
       c.save();c.clip(tr);
-      for(let j=0;j<260;j++){
-        const x=520*(sorte(j+a.j)-.5),y=380*(sorte(j*29)-.5);
+      if(a.j>=10){
+        const via='M-480 72C-270 127 -75 -8 0 19S197 103 447 -23 M-94 -390 Q-130 -86 -12 15 T46 390';
+        q(via,null,'#e9ba7999',52);q(via,null,Natureza.textura(c,5),46);
+        q(via,null,'#fff1bb47',38);
+      }
+      for(let j=0;j<155;j++){
+        const x=700*(sorte(j+a.j)-.5),y=600*(sorte(j*29)-.5);
         o(x,y,7,3,p[2]+'66');
         linha(c,x,y,-3,-3,p[4]+'88',1.7);
         if(j%3===0)o(x,y-4,2,2,j%2?'#fffdd8':'#ffbc76');
@@ -82,7 +96,7 @@ const Ilhas=(()=>{
     return 'terra';
   }
   const bosques=[[5,13],[8,10],[10,12],[15,8],[18,9],[21,6],[29,7],[31,10],[36,8],[40,12],[44,15],[4,20],[7,24],[12,28],[13,24],[29,24],[36,22],[40,25],[44,21],[9,21],[36,13],[20,10]];
-  for(const a of ilhotas)for(let j=0;j<11;j++){
+  for(const a of externas)for(let j=0;j<11;j++){
     const ang=j*6.28/11;
     bosques.push([a.u%passo+round(cos(ang)*a.ru*.67),a.v+round(sin(ang)*a.rv*.67),a.i]);
   }
@@ -108,7 +122,7 @@ const Ilhas=(()=>{
     }
     tr.closePath();return tr;
   }
-  Natureza.grama.onload=Natureza.pisos.onload=()=>cache.clear();
+  Natureza.terras.onload=Natureza.grama.onload=Natureza.pisos.onload=()=>cache.clear();
   function criar(i){
     const cv=document.createElement('canvas');cv.width=1744;cv.height=1400;
     const c=cv.getContext('2d');c.scale(2,2);c.translate(52,68);
@@ -116,7 +130,13 @@ const Ilhas=(()=>{
     q(playa,'#4ed9cd','#30bac281',53);q(playa,'#5ae7d0','#78e8d68f',27);
     q(playa,'#ffe5a1','#f5ffdb',7);q(playa,Natureza.textura(c,0)||'#ffdf93','#edbb78',2);
     q(campo,g(0,520,p[3],p[0],p[2]),'#ceaf68',6);
-    c.save();c.globalAlpha=i===0?.76:.43;q(campo,Natureza.textura(c,4));c.restore();
+    c.save();c.globalAlpha=.72;q(campo,Natureza.textura(c,[6,6,7,8,8][i]));c.restore();
+    c.save();c.clip(campo);c.globalAlpha=.24;q(campo,Natureza.textura(c,4));
+    for(let j=0;j<35;j++){
+      const x=sorte(j*135+i)*769,y=sorte(j*731)*540;
+      luz(c,x,y,39+76*sorte(j),j%2?'#ffd850a8':'#114839d9');
+    }
+    c.restore();
     for(let j=0;j<1060;j++){
       const x=sorte(j*13+i)*774,y=sorte(j*31)*557,k=solo(i*passo+floor(x/16),floor(y/16));
       if(k==='areia'){o(x,y,1.6,.9,'#c6794a57');continue}
@@ -132,11 +152,21 @@ const Ilhas=(()=>{
     c.save();c.clip(playa);
     const vias=['M-28 267C108 259 147 292 235 270S359 297 443 283S565 259 619 274S738 290 817 267','M406 108C398 173 440 203 414 276S333 370 275 411','M411 281Q448 426 561 431','M207 208Q212 251 241 270'];
     for(const v of vias){
-      q(v,null,'#84733438',49);q(v,null,'#e7b06f99',44);
-      q(v,null,Natureza.textura(c,0)||'#edbe75',39);
-      q(v,null,'#ffe3a936',31);
+      // Mescla a borda do caminho em várias passadas para evitar um contorno reto.
+      c.save();
+      for(let j=0;j<5;j++){
+        c.globalAlpha=[.10,.19,.36,.62,1][j];q(v,null,Natureza.textura(c,5)||'#edbe75',57-j*5);
+      }
+      c.restore();q(v,null,'#ffe9ad42',35);
       q(v,null,'#fff1bc2f',21);
     }
+    for(let j=0;j<285;j++){
+      const x=774*sorte(j*19),y=275+sin(x*.042)*8+(j%2?-1:1)*(19+sorte(j*17)*12);
+      if(solo(i*passo+floor(x/16),floor(y/16))!=='terra')continue;
+      c.globalAlpha=.64;
+      o(x,y,2.4+sorte(j)*6,1+2*sorte(j+1),j%3?'#b5bc52a6':'#e7b573ac');
+    }
+    c.globalAlpha=1;
     for(let j=0;j<75;j++){
       const x=774*sorte(j*43),y=275+sin(x*.04)*8+(sorte(j)-.5)*29;
       o(x,y,sorte(331*j)*4+1,1+sorte(j+8)*1.5,j%4?'#fce1a492':'#b9784463');
@@ -175,16 +205,9 @@ const Ilhas=(()=>{
         const {r}=pincel(c);
         r(x-.45,y-3,17,21,3,'#201929');
         r(x-.45,y-5,17,21,3,Natureza.textura(c,3)||'#4e4861');
-      }else Natureza.item(c,6,x+8,y+17,26);
+      }else if(a!=='cristal')Arte.por(c,'mata',(u+v)%2?8:9,x+8,y+17,23);
       if(a==='cristal'){
-        luz(c,x+8,y+1,15,'#67fffba1');
-        for(let k=0;k<3;k++){
-          const xx=x+4+k*4,yy=y+7;
-          const h=6+(k%2)*6;
-          linha(c,xx,yy,k-1,-h,'#209caa',4);
-          linha(c,xx-1,yy-2,k-1,-h,'#91ffee',2);
-          oval(c,xx+k-2,yy-h-2,1,1,'#fff');
-        }
+        luz(c,x+8,y+1,15,'#67fffba1');Arte.por(c,'destinos',15,x+8,y+14,23);
       }
       return;
     }
@@ -198,29 +221,7 @@ const Ilhas=(()=>{
     }
     c.restore();
   }
-  function ponteiro(c,x,y){
-    c.save();c.translate(x,y);const {q,r}=pincel(c);
-    r(-2,-26,5,27,2,'#a45e36','#6b3633');
-    q('M-14 -28H8L17 -21 8 -15H-14Z','#c67837','#813f33');q('M-6 -22H7M2 -25L7 -22 2 -19',null,'#fff5b9',2);
-    c.restore();
-  }
-  function cerca(c,x,y,n){
-    const {q,r}=pincel(c);
-    r(x,y-13,(n-1)*14,8,2,'#cc844c','#80413a',1.5);
-    for(let j=0;j<n;j++){
-      c.save();c.translate(x+14*j,y);q('M-3 0V-17L0 -20 3 -17V0Z','#e49657','#80413a',1.3);c.restore();
-    }
-  }
-  function mina(c,x,y){
-    c.save();c.translate(x,y);
-    const {q,r}=pincel(c);
-    q('M-33 0Q-36 -35 0 -40Q35 -36 34 0Z','#675567','#493449',2.2);
-    q('M-31 -13Q-20 -46 17 -34L6 -26 -14 -28Z','#aa98a0');
-    q('M-17 0V-10Q-16 -27 0 -27Q17 -25 17 -9V0','#1d152b');
-    for(const d of [-1,1])r(16*d-2,-22,5,23,1,'#9e603a','#402b39');
-    r(-23,-26,46,6,1,'#c27746','#513540');
-    for(let j=0;j<4;j++)r(-9-j,-9+3*j,18+2*j,2,1,'#8e6d6a');
-    c.restore();
-  }
-  return {passo,fim,solo,piso,mar,bosques,ilhotas,vizinha,ponteiro,cerca,mina};
+  function ponteiro(c,x,y){Arte.por(c,'mata',15,x,y,28)}
+  function cerca(c,x,y,n){Arte.por(c,'porto',13,x+(n-1)*7,y,14*n,1,27)}
+  return {passo,fim,solo,piso,mar,bosques,ilhotas,externas,sul,vizinha,ponteiro,cerca};
 })();

@@ -27,7 +27,7 @@
 </header>
 <div id="hora"></div>
 <button id="radar" data-menu="mapa" aria-label="Mapa do arquipélago"><canvas width="264" height="264"></canvas><span>N</span></button>
-<button id="bicho">♡ Pets</button><button id="volante" title="Carro a gás (G)">Chamar carro</button><div id="moedas">✦ 0</div>
+<button id="nautica" title="Diário de bordo (B)">⚓ Cais</button><div id="leme" hidden><span></span><meter min="0" max="100" value="100"></meter></div><button id="bicho">♡ Pets</button><button id="volante" title="Carro a gás (G)">Chamar carro</button><div id="moedas">✦ 0</div>
 <nav>
 <button data-menu="mapa" title="Mapa e viagem (M)" aria-label="Mapa"><canvas></canvas></button>
 <button data-menu="diario" title="Diário de missões (Q)" aria-label="Diário"><canvas></canvas></button>
@@ -39,12 +39,12 @@
 <div id="chefe" hidden><strong></strong><div class="trilho"><div></div></div></div>
 <div id="ferramentas"></div>
 <button id="acao" hidden></button>
-<div id="andar" class="toque"><button data-key="up" aria-label="Cima">▲</button><button data-key="down" aria-label="Baixo">▼</button><button data-key="left" aria-label="Esquerda">◀</button><button data-key="right" aria-label="Direita">▶</button></div>
+<div id="andar" class="toque"><span id="manete"></span><button data-key="up" aria-label="Cima">▲</button><button data-key="down" aria-label="Baixo">▼</button><button data-key="left" aria-label="Esquerda">◀</button><button data-key="right" aria-label="Direita">▶</button></div>
 <div id="lutar" class="toque"><button data-key="jump">Voo</button><button data-key="spell">Magia</button><button data-key="attack">Atacar</button></div>
 <div id="atalhos">WASD · andar　 Espaço · voo　 J · atacar　 K · magia　 E · interagir</div>
 </main>
 <dialog id="janela"><div id="conteudo"></div></dialog>
 
-<script src="paisagem.js"></script><script src="natureza.js"></script><script src="ilhas.js"></script><script src="armaduras.js"></script><script src="lendas.js"></script><script src="mundo.js"></script><script src="jogo.js"></script>
+<script src="paisagem.js"></script><script src="arte.js"></script><script src="natureza.js"></script><script src="ilhas.js"></script><script src="veleiro.js"></script><script src="armaduras.js"></script><script src="lendas.js"></script><script src="mundo.js"></script><script src="expedicao.js"></script><script src="animacao.js"></script><script src="pescaria.js"></script><script src="jogo.js"></script>
 </body>
 </html>

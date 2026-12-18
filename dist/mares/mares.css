@@ -87,7 +87,7 @@ hr{border:0;border-top:1px solid #3b5260;margin:17px 0}
 @media(max-width:640px){#ferramentas{bottom:132px}#acao{bottom:184px}}
 [hidden]{display:none!important}
 :root{--borda:#d5b479;--fundo:linear-gradient(#203c53,#0c2034 90%);--r:clamp(84px,10.7vw,156px)}
-#capa{isolation:isolate;position:absolute;inset:0;overflow:hidden;background:#126284 url(capa.png) center center/cover no-repeat}
+#capa{isolation:isolate;position:absolute;inset:0;overflow:hidden;background:#126284 url(capa.webp) center center/cover no-repeat}
 #capa:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#03213cef 0%,#03395690 27%,transparent 59%),linear-gradient(0deg,#022d4190,transparent 34%)}
 .titulo{width:min(47vw,700px);height:100%;display:flex;justify-content:center;align-items:center;margin-left:3vw;text-align:center;animation:aparecer .75s both;flex-direction:column}
 .marca{display:flex;align-items:center;gap:1em;letter-spacing:.24em;font-size:clamp(11px,1.23vw,22px);font-weight:bold;color:#fff7d1;text-shadow:0 2px 5px #152638}
@@ -193,3 +193,24 @@ dialog{border-radius:19px;border-width:2px}
  #bicho{top:calc(var(--u)*1.17 + 60px);left:11px}
 }
 @media(max-width:640px){#bicho{top:128px}}
+#nautica,#leme{position:absolute;background:var(--fundo);color:#ffeaad;font-weight:bold;border:1px solid var(--borda);border-radius:24px;padding:5px 12px;box-shadow:0 2px 4px #10243970;font-size:14px}
+#nautica{left:126px;top:calc(82px + 1.22*var(--u))}
+#leme{left:50%;transform:translateX(-50%);bottom:42px;display:flex;align-items:center;gap:13px}
+#leme meter{width:95px}
+.navegando #ferramentas,.navegando #lutar [data-key=spell]{display:none}
+.navegando #acao{bottom:94px}
+#conteudo>div>button{border:1px solid #a3d6cf66;color:#ffe6a2;background:#265166;border-radius:12px;padding:10px;width:100%;margin-top:10px}
+@media(pointer:coarse),(max-height:530px){
+ #nautica{font-size:11px;left:101px;top:calc(var(--u)*1.17 + 60px);padding:4px 10px}
+ #leme{font-size:12px;bottom:14px;white-space:nowrap}
+ .navegando #acao{bottom:56px}
+ .navegando #lutar{display:flex;flex-direction:column}
+}
+@media(max-width:640px){
+ #nautica{top:128px}
+ .navegando #leme{bottom:136px}
+ .navegando #acao{bottom:183px}
+}
+#andar{touch-action:none;border-radius:50%;background:radial-gradient(#19384f99,#1b547558 60%,transparent 62%)}
+#manete{pointer-events:none;position:absolute;top:calc(50% - 14px);left:calc(50% - 14px);width:28px;height:28px;border-radius:100%;background:radial-gradient(at 40% 30%,#fff8d8,#e5b46d 42%,#a46436);box-shadow:0 2px 5px #12253a91,inset 0 0 0 2px #ffebbe;z-index:1}
+#andar button{font-size:17px;color:#ffe7b6}

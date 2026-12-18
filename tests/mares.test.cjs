@@ -23,8 +23,8 @@ function jogo(){
     let js=ler('mares/'+arq);
     if(arq==='jogo.js')js=js.replace(/\}\)\(\);\s*$/, `
       aberto=true;
-      globalThis.teste={p,s,transporte,tipo,contexto,selecionar,construir,salvar,fechar,interagir,iniciar,
-        ilhotas:Ilhas.ilhotas,solo:Ilhas.solo,receitas:formulas,carroAcao,rota,
+      globalThis.teste={p,s,pesca:()=>pesca,transporte,tipo,contexto,selecionar,construir,salvar,fechar,interagir,iniciar,
+        ilhotas:Ilhas.ilhotas,sul:Ilhas.sul,Veleiro,viagem,barco,solo:Ilhas.solo,receitas:formulas,carroAcao,rota,
         passo(segundos,comandos={}){teclas=comandos;for(let i=0;i<segundos*90&&!dialogo.open;i++)atualizar(1/90);teclas={}}};
     })();`);
     vm.runInContext(js,sandbox,{filename:arq});
@@ -34,7 +34,9 @@ function jogo(){
 
 test('Maré de Cacau tem rota e recursos no cache offline',()=>{
   const sw=ler('sw.js');
-  for(const f of ['index.html','mares.css','capa.png','arenas.png','reino.png','natureza.png','heroi.png','turma.png','aliados.png','campo.png','terreno.png',...scripts]){
+  const recursos=fs.readdirSync(path.join(__dirname,'..','dist','mares'));
+  for(const f of ['index.html','mares.css',...scripts,...recursos]){
+    assert.ok(recursos.includes(f));
     assert.ok(sw.includes("'./mares/"+f+"'"),f);
     assert.ok(fs.statSync(path.join(__dirname,'..','dist','mares',f)).size>0);
   }
@@ -117,4 +119,90 @@ test('Chamada traz o carro até o herói e o piloto alcança os 15 pontos de des
   }
   assert.equal(g.s.visitas.length,5);
   assert.equal(g.ilhotas.filter(a=>g.s.feito['viu'+a.j]).length,10);
+});
+test('A vela exige água, conserva inércia e permite desembarcar de volta na praia',()=>{
+  const g=jogo(), v=g.barco;
+  g.viagem.embarcar();assert.equal(v.ativo,false);
+  const a=g.Veleiro.portos[0];
+  g.transporte(a.x-29,a.y);
+  assert.equal(g.contexto()[0],'Embarcar');g.interagir();
+  assert.ok(v.ativo);const x=v.x;
+  g.passo(1,{right:true,jump:true});
+  assert.ok(v.x>x+185);assert.ok(v.folego<100);
+  const velocidade=v.vx;
+  g.passo(.1);assert.ok(v.vx>0&&v.vx<velocidade);
+  g.passo(.55,{attack:true});assert.ok(Math.abs(v.vx)<1);
+  g.carroAcao();assert.equal(g.s.carro.dentro,false);
+  g.passo(4,{left:true});
+  assert.equal(g.tipo(Math.floor(v.x/16),Math.floor(v.y/16)),'mar');
+  g.interagir();assert.ok(!v.ativo&&!g.p.agua);
+  const salvo=JSON.parse(g.escritos.get('da-roca-mares-v1'));
+  assert.equal(salvo.veleiro.x,v.x);
+});
+test('Cada ilha do sul tem uma atividade e todas as boias e cartas são alcançáveis no mar',()=>{
+  const g=jogo();
+  assert.equal(g.sul.length,5);
+  for(const a of g.sul){
+    g.transporte(a.x,a.y+23);g.passo(.1);
+    assert.notEqual(g.solo(a.u,a.v),'mar');
+    assert.equal(g.contexto()[0],g.viagem.rumos[a.i]);
+    assert.ok(g.s.feito['sul'+a.i]);
+  }
+  for(const a of [...g.Veleiro.boias,...g.Veleiro.garrafas,...g.Veleiro.portos]){
+    assert.equal(g.solo(Math.floor(a.x/16),Math.floor(a.y/16)),'mar',JSON.stringify(a));
+  }
+});
+test('Regata manual percorre as oito boias e só paga uma vez por dia',()=>{
+  const g=jogo(),v=g.barco;
+  const a=g.Veleiro.portos[0];
+  const participar=()=>{
+    g.transporte(a.x,a.y);g.viagem.embarcar();v.corrida={proxima:0,inicio:g.s.tempo};
+    let passos=0;
+    while(v.corrida&&passos++<40*90){
+      const alvo=g.viagem.alvo(),dx=alvo.x-v.x-v.vx*.14,dy=alvo.y-v.y-v.vy*.14;
+      g.passo(1/90,{left:dx< -9,right:dx>9,up:dy< -9,down:dy>9});
+    }
+    assert.ok(passos<40*90);
+    assert.ok(Math.hypot(v.x-784,v.y-1190)<46);g.fechar();
+  };
+  participar();assert.ok(v.recorde>0);assert.equal(g.s.bolsa.moeda,60);
+  participar();assert.equal(g.s.bolsa.moeda,60);
+});
+test('Correio noturno encerra ao amanhecer e dá prêmio apenas por rota completa',()=>{
+  const g=jogo(),v=g.barco;
+  const visitar=a=>{g.transporte(a.x,a.y);g.viagem.embarcar();g.passo(.03)};
+  visitar(g.Veleiro.garrafas[0]);assert.equal(v.recados,0);
+  g.s.tempo=160;visitar(g.Veleiro.garrafas[0]);assert.equal(v.recados,1);
+  g.s.tempo=331;g.passo(.1);assert.equal(v.recados,0);
+  g.s.tempo=520;
+  for(const a of g.Veleiro.garrafas)visitar(a);
+  assert.equal(g.s.bolsa.moeda,50);
+  g.fechar();visitar(g.Veleiro.garrafas[0]);assert.equal(v.recados,0);
+});
+test('O jogador pode pescar à noite com lançamento preciso, agitação e recolhimento',()=>{
+  const g=jogo();g.s.tempo=177;
+  let local;
+  for(let u=5;u<33&&!local;u++)for(let v=5;v<12;v++){
+    g.transporte(u*16+8,v*16+8);g.passo(.03);
+    if(g.contexto()?.[0]==='Pescar'){local=[u,v];break}
+  }
+  assert.ok(local);
+  g.interagir();g.passo(.56);g.interagir();assert.ok(g.pesca().preciso);
+  for(let j=0;j<3&&g.pesca()?.fase==='isca';j++){g.passo(.42);g.interagir()}
+  g.passo(1/90);
+  assert.equal(g.pesca().fase,'fisgada');
+  for(let n=0;n<600&&g.pesca();n++){
+    const f=g.pesca();g.passo(1/90,{linha:f.vara<f.peixe});
+  }
+  assert.equal(g.s.bolsa.peixe,1);
+  assert.equal(g.s.bolsa.moeda,18);
+});
+test('Segredos guardam a recompensa uma única vez',()=>{
+  const g=jogo();
+  g.transporte(534,218);g.interagir();
+  assert.ok(g.s.bivoltAte===g.s.tempo+10);
+  g.s.h=1;
+  const a=g.ilhotas[6];g.transporte(a.x,a.y);g.passo(.15);
+  const b=g.s.bolsa.moeda;assert.equal(b,24);
+  g.passo(1);assert.equal(g.s.bolsa.moeda,b);
 });

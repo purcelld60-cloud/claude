@@ -25,8 +25,11 @@ def pagina():
         return '<script>' + script + '</script>'
 
     html = re.sub(r'<script src="([a-z]+\.js)"></script>', incluir, html)
-    for img in JOGO.glob('*.png'):
-        html = html.replace(img.name, recurso(img, 'image/png'))
+    def imagem(m):
+        img = JOGO / m[0]
+        return recurso(img, 'image/' + img.suffix[1:])
+
+    html = re.sub(r'[a-z]+\.(?:png|webp)\b', imagem, html)
     return html
 
 

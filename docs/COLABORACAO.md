@@ -932,3 +932,10 @@ Escreva sempre no fim, com data, quem é e o que fez ou vai fazer.
   - O carro de Seu Edilson atravessa o mar no mesmo mapa das cinco vilas e dos dez santuários. O jogo inclui três heróis, quatro chefes, dois finais, cavernas, animais, plantio, construção e uma bancada de receitas.
   - `dist/index.html` dá acesso ao modo extra. `dist/sw.js` usa o cache `daroca-offline-v4.7.33-mares2` e separa a página do RPG da entrada principal nas navegações sem rede.
   - `node --test tests/*.cjs` inclui os testes em `tests/mares.test.cjs`. Conferidos também no Chromium o combate, a adoção, o salvamento, os controles de toque emulados e a abertura offline. Para gerar o ZIP independente, execute `python3 tools/empacotar-mares.py Mare-de-Cacau.zip` na raiz.
+
+- **2026-12-18 · Codex · Mar do Sul** — segunda rodada de testes na branch `chatgpt/rpg-mares`.
+  - O mapa de `dist/mares/` ganhou cinco ilhas ao sul. Para velejar, vá ao cais a leste do porto, use E para embarcar, o direcional para manobrar, Espaço para esticar a vela e J para frear. B abre o diário de bordo. O carro de Seu Edilson segue disponível.
+  - `veleiro.js`, `expedicao.js` e `pescaria.js` cuidam das travessias, da regata, do correio noturno, da pesca e dos desafios do sul. As lembranças da turma e os segredos usam as histórias de `dist/referencias.json` e `docs/PIADAS-INTERNAS.md`.
+  - Novas ilustrações WebP para heróis, chefes, moradores, veículos, animais, vegetação, construções, chão e salão do farol. Os recortes estão em `arte.js`. `animacao.js` desenha a vida marinha, as pegadas e a queda das árvores.
+  - O RPG continua lendo o progresso de `da-roca-mares-v1`. O cache de `dist/sw.js` mudou para `daroca-offline-v4.7.33-veleiro1`. A campanha principal continua separada.
+  - Rode `node --test tests/*.cjs` e `python3 tools/empacotar-mares.py Mare-de-Cacau.zip`. No Chromium também foram conferidos os quatro combates, as runas e a saída do farol, as provas do mar e das cinco ilhas, o toque simultâneo no leme e na vela, a leitura de um salvamento anterior e o HTML sem rede.
