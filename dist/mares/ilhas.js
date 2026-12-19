@@ -22,8 +22,9 @@ const Ilhas=(()=>{
     const u=passo*i+23,v=[150,144,157,147,151][i];
     return {nome,j:i+10,i,u,v,ru:[23,21,22,22,21][i],rv:[20,17,22,18,21][i],x:u*16+8,y:v*16+8};
   });
-  const externas=[...ilhotas,...sul];
-  const vizinha=(u,v)=>v>=111?sul[floor(u/passo)]:ilhotas[floor(u/passo)+(v<0?0:5)];
+  const confeitaria={nome:'Ilha do Glacê',j:15,i:1,u:131,v:112,ru:15,rv:10,x:131*16+8,y:112*16+8};
+  const externas=[...ilhotas,...sul,confeitaria];
+  const vizinha=(u,v)=>abs(u-confeitaria.u)<=19&&abs(v-confeitaria.v)<=12?confeitaria:v>=111?sul[floor(u/passo)]:ilhotas[floor(u/passo)+(v<0?0:5)];
   function borda(a,ang){
     return (a.j>=10?.92:1)+.095*sin(a.j+ang*4)+.07*cos(ang*7-a.j)+.04*sin(ang*11);
   }
@@ -35,7 +36,7 @@ const Ilhas=(()=>{
     if(d>1)return 'mar';
     if(d>.83)return 'areia';
     if(abs(dx)<.18&&abs(dy)<.25)return 'estrada';
-    if(dx>.38&&dy>.1&&sorte(u+v*177)>.4)return sorte(u*322+v)>.6?'cristal':'pedra';
+    if(a!==confeitaria&&dx>.38&&dy>.1&&sorte(u+v*177)>.4)return sorte(u*322+v)>.6?'cristal':'pedra';
     return 'terra';
   }
   function exterior(c,cx,cy,w,h,t){
@@ -57,7 +58,7 @@ const Ilhas=(()=>{
       c.save();c.globalAlpha=.74;q(tr,Natureza.textura(c,[6,6,7,8,8][a.i]));c.restore();
       c.save();c.clip(tr);
       if(a.j>=10){
-        const via='M-480 72C-270 127 -75 -8 0 19S197 103 447 -23 M-94 -390 Q-130 -86 -12 15 T46 390';
+        const via=a===confeitaria?'M-277 8Q-120 -59 0 0T275 -10 M0 0Q-53 89 24 236':'M-480 72C-270 127 -75 -8 0 19S197 103 447 -23 M-94 -390 Q-130 -86 -12 15 T46 390';
         q(via,null,'#e9ba7999',52);q(via,null,Natureza.textura(c,5),46);
         q(via,null,'#fff1bb47',38);
       }
@@ -223,5 +224,5 @@ const Ilhas=(()=>{
   }
   function ponteiro(c,x,y){Arte.por(c,'mata',15,x,y,28)}
   function cerca(c,x,y,n){Arte.por(c,'porto',13,x+(n-1)*7,y,14*n,1,27)}
-  return {passo,fim,solo,piso,mar,bosques,ilhotas,externas,sul,vizinha,ponteiro,cerca};
+  return {passo,fim,solo,piso,mar,bosques,ilhotas,externas,sul,confeitaria,vizinha,ponteiro,cerca};
 })();
