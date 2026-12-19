@@ -191,7 +191,7 @@ const tamanhos=[0,23,21,32,32,17];
 const acompanhante={x:s.x,y:s.y,d:1,passo:0,tempo:0};
 const fauna=[];
 for(let i=0;i<5;i++){
-  for(const [j,u,v] of [[1,18,20],[2,29,12],[3,33,20],[4,44,19],[5,12,16],[3,9,9],[5,22,24],[4,5,18]]){
+  for(const [j,u,v] of [[1,18,20],[2,26,20],[3,36,20],[4,44,19],[5,12,16],[3,9,9],[5,22,24],[4,5,18]]){
     const x=pos(i,u),y=v*16;
     fauna.push({j,x,y,ox:x,oy:y,passo:x*.054,d:1});
   }
@@ -202,6 +202,7 @@ for(const a of Ilhas.externas){
     fauna.push({j:k+1,x,y,ox:x,oy:y,passo:x*.12,d:1});
   }
 }
+const emSalto=b=>b.j===3||(b.j===2&&t-b.fuga<1.96);
 function vidaAnimal(dt){
   if(chefe||s.torre||s.mina)return;
   for(const b of fauna){
@@ -211,11 +212,28 @@ function vidaAnimal(dt){
     const raio=ave?88:26;
     const d=dist(p,b);
     let dx=b.ox+sin(a)*raio-b.x,dy=b.oy+cos(a*1.47)*raio*.6-b.y;
-    if(b.j===2&&p.voando&&d<68&&!(b.fuga>t-3)){
-      b.fuga=t;b.lado=b.x<p.x?-1:1;som(770,.2,'triangle',1200,.018);
-    }
-    if(t-b.fuga<1.1){
-      dx=89*b.lado;dy=sin(t*9)*9;
+    // Um susto por aproximação. O gato primeiro se encolhe, salta e só então dispara.
+    if(b.j===2){
+      if(!p.voando)b.alerta=false;
+      if(p.voando&&d<68&&!b.alerta&&!(b.fuga>t-2.4)){
+        b.alerta=true;b.fuga=t;b.lado=b.x<p.x?-1:1;
+        b.desvio=b.y<p.y?-1:1;
+        som(590,.19,'triangle',1340,.02);
+      }
+      const desde=t-b.fuga;
+      if(desde<1.96){
+        const correndo=desde>.84&&desde<1.53;
+        const vel=desde<.21?0:desde<.73?41:correndo?153:0;
+        b.mov=correndo;b.d=b.lado;
+        const passo=vel*dt;
+        const livre=(x,y)=>pode(x,y)&&tipo(floor(x/L),floor(y/L))!=='mar';
+        const x=b.x+b.lado*passo,y=b.y+b.desvio*passo*.20;
+        if(livre(x,y)){b.x=x;b.y=y}
+        else if(livre(b.x,b.y+b.desvio*passo))b.y+=b.desvio*passo;
+        else if(livre(x,b.y))b.x=x;
+        else b.lado*=-1;
+        continue;
+      }
     }
     if(d<28&&b.j>2){dx=2*(b.x-p.x);dy=2*(b.y-p.y)}
     const andou=hypot(dx,dy)>(ave?1:4);
@@ -247,10 +265,11 @@ function vidaAnimal(dt){
 }
 function animal(b,pet=false){
   const j=pet?s.pet:b.j,ave=j===3,a=t*11+b.passo;
-  const susto=t-b.fuga;
-  const pulo=susto>=0&&susto<.47?sin(Math.PI*susto/.47)*33:0;
-  if(pulo>3)legenda(b.x,b.y-29-pulo,'!','#fff1bc',false);
-  const y=b.y-pulo-(ave?21+sin(a*.5)*4:b.mov?abs(sin(a))*(j===5?6:2):0);
+  if(!pet&&j===2&&t-b.fuga<1.96){
+    Animacao.susto(c,b,t-b.fuga);
+    return;
+  }
+  const y=b.y-(ave?21+sin(a*.5)*4:b.mov?abs(sin(a))*(j===5?6:2):0);
   oval(c,b.x,b.y,9,2.5,'#0c283d42');
   const frame=ave?Math.floor(a*1.14)%4:b.mov?[1,2,3,2][Math.floor(a)%4]:0;
   const altura=tamanhos[j]*(ave?[1,.54,.64,.82][frame]:[.93,.69,.81,.78][frame]);
@@ -462,7 +481,7 @@ function batalha(b,dt){
 }
 function simular(dt){
   if(s.carro.dentro||barco.ativo||viagem.emPartida()||pesca)return;
-  if(!chefe&&!prova&&!s.torre&&!s.mina&&viagem.naConfeitaria()){
+  if(!chefe&&!prova&&!s.torre&&!s.mina&&viagem.emRefugio()){
     if(inimigos.length)inimigos.length=0;
     agitar=2;
   }
@@ -528,7 +547,7 @@ function selecionar(j){
 }
 function protegido(u,v){
   const k=u%PASSO;
-  return s.mina||hypot(u-Ilhas.confeitaria.u,v-Ilhas.confeitaria.v)<5||v< -64||v>=ALT||u<0||u>=FIM||
+  return s.mina||hypot(u-Ilhas.moinho.u,v-Ilhas.moinho.v)<8||hypot(u-Ilhas.confeitaria.u,v-Ilhas.confeitaria.v)<5||v< -64||v>=ALT||u<0||u>=FIM||
     (v>=14&&v<=18&&((k>=12&&k<=23)||(k>=37&&k<=41)||k===31))||
     (abs(k-25)<3&&v<=9)||abs(k-34)<5&&v>=22&&v<=26;
 }
@@ -913,7 +932,7 @@ function menu(m){
       ilhas.slice(1).map((n,j)=>(s.selos.includes(j+1)?'✓ ':'◇ ')+n+' — '+chefes[j+1][1].split(' •')[0]).join('<br>')+'</p><hr><small>Pedidos da turma</small><p>'+
       ['Ouça o plano de Seu Edilson','Leve 3 cacaus ao Lucas no porto','Aprenda o toque com Jorge','Acerte o toque do Fred','Leve 3 cristais à Tia Paulinha','Ajude seu pai a conferir o farol'].map((n,i)=>(s.feito[i]?'✓ ':'◇ ')+n).join('<br>')+'</p><em>'+s.bau.length+'/5 baús · '+s.reliquias.length+'/5 relíquias · '+guildas.filter((_,i)=>s.feito['guilda'+i]).length+'/5 guildas '+(s.fim?'· '+s.fim:'')+'</em>',[['Ver mapa',()=>menu('mapa')],['Como jogar',()=>menu('pausa')]]);
   }else if(m==='mapa'){
-    painel('Carta das ilhas','<small>'+ilhas[ilha(p.x)]+' · Dia '+dia()+'</small><p>Toque nos peixes, no sapo ou nas ilhas do sul para marcar a bússola. No veleiro, pilote até o destino. A pé, escolha uma vila conhecida para viajar de carro.</p>',
+    painel('Carta das ilhas','<small>'+ilhas[ilha(p.x)]+' · Dia '+dia()+'</small><p>Toque no moinho, nos peixes, no sapo ou nas ilhas do sul para marcar a bússola. No veleiro, pilote até o destino. A pé, escolha uma vila conhecida para viajar de carro.</p>',
       ilhas.map((n,i)=>[(s.visitas.includes(i)?'Dirigir  ·  ':'Explorar  ·  ')+n+(s.selos.includes(i)?' ✓':''),()=>{
         rota(pos(i,20),308,n);
       },s.visitas.includes(i)&&podeDirigir()]));
@@ -948,6 +967,13 @@ function menu(m){
       o(x,y+23,14,14,'#134864','#ffd594',2);
       a.fillStyle='#ffe584';a.fillText(s.feito['lembranca'+z.i]?'✓':'S',x,y+30);
       pontos.push({x,y,destino:z});
+    }
+    {
+      const z=Ilhas.moinho,x=50+z.x*escala,y=origemY+z.y*escala;
+      Arte.altura(a,'pets',32,x,y+22,61);
+      Arte.por(a,'pets',33,x,y+4,50);
+      pontos.push({x,y,destino:z});
+      if(s.feito.segredo6)Arte.por(a,'pets',35,x+19,y+4,28);
     }
     for(const z of [...Pescaria.recifes,Ilhas.confeitaria]){
       const x=50+z.x*escala,y=origemY+z.y*escala,chef=z===Ilhas.confeitaria;
@@ -1058,7 +1084,7 @@ function hud(){
   }
   if(barco.ativo){
     const vento=Veleiro.setas[Veleiro.direcao(Veleiro.vento(s.tempo))];
-    $('leme').firstChild.textContent=pesca?'Ancorado · mova para sair':'Vento '+vento+'　'+round(hypot(p.vx,p.vy)*.36)+' km/h';
+    $('leme').firstChild.textContent=pesca?'Ancorado · mova para sair':(barco.embalo?'Pena ✦ ':'Vento ')+vento+'　'+round(hypot(p.vx,p.vy)*.36)+' km/h';
     $('leme').lastChild.hidden=!!pesca;
     $('leme').lastChild.value=barco.folego;
   }
@@ -1264,7 +1290,7 @@ function mundo(){
   }
   const esc=s.torre?0:s.mina?.19:no*.63;
   if(!s.torre&&!s.mina){
-    for(const b of fauna)if(b.j!==3&&visivel(b.x,32)&&abs(b.y-p.y)<h*.8)lista.push([b.y,()=>animal(b)]);
+    for(const b of fauna)if(!emSalto(b)&&visivel(b.x,32)&&abs(b.y-p.y)<h*.8)lista.push([b.y,()=>animal(b)]);
     if(!s.carro.dentro&&!chamado)lista.push([s.carro.y,desenharCarro]);
   }
   for(const [y,f] of lista.sort((a,b)=>a[0]-b[0])){
@@ -1292,7 +1318,7 @@ function mundo(){
     else if(j%4===0){ret(c,x,y,2,3,'#673c39');ret(c,x-2,y+sin(t*15+j)*2,5,2,tons[i])}
   }
   if(!s.torre&&!s.mina){
-    for(const b of fauna)if(b.j===3&&visivel(b.x,32)&&abs(b.y-p.y)<h*.8)animal(b);
+    for(const b of fauna)if(emSalto(b)&&visivel(b.x,32)&&abs(b.y-p.y)<h*.8)animal(b);
     if(s.pet&&!s.carro.dentro&&!barco.ativo)animal(acompanhante,true);
   }
   if(!s.torre&&!s.mina)for(const n of pessoas)if(visivel(n.x)&&abs(n.y-p.y)<h+90){
@@ -1532,7 +1558,7 @@ for(let k=0;k<31;k++){
   document.querySelector('.brilhos').appendChild(el);
 }
 if(s.tempo>0)$('jogar').textContent='Continuar aventura';
-$('guia').onclick=()=>painel('Maré de Cacau','<p>Um carro a gás. Três amigos. Uma maré que parou o tempo. Explore cinco vilas, dez santuários, cinco ilhas do Mar do Sul e a Ilha do Glacê, liberte os guardiões e descubra o que aconteceu no farol.</p><p>Use o direcional ou WASD. Siga à direita até o cais. Toque em Embarcar e use Vela ou Espaço para acelerar. Abra ⚓ Veleiro ou B para a regata e os eventos. Em Sabores dos recifes, marque os três cardumes para pescar a bordo. O carro a gás está na frente da oficina. Use G para chamar. Entre e dirija sobre o mar. Toque no retrato para trocar de herói, na mochila para fabricar e no mapa para viajar.</p><p>Atacar ou J • Magia ou K • Interagir ou E</p>',[['Voltar',fechar]]);
+$('guia').onclick=()=>painel('Maré de Cacau','<p>Um carro a gás. Três amigos. Uma maré que parou o tempo. Explore cinco vilas, dez santuários, cinco ilhas do Mar do Sul e as ilhas do Glacê e da Rajada, liberte os guardiões e descubra o que aconteceu no farol.</p><p>Use o direcional ou WASD. Siga à direita até o cais. Toque em Embarcar e use Vela ou Espaço para acelerar. Abra ⚓ Veleiro ou B para a regata e os eventos. Em Orelhas ao vento, procure o chapéu e segure Freio dentro do círculo. Em Sabores dos recifes, marque os três cardumes para pescar a bordo. O carro a gás está na frente da oficina. Use G para chamar. Entre e dirija sobre o mar. Toque no retrato para trocar de herói, na mochila para fabricar e no mapa para viajar.</p><p>Atacar ou J • Magia ou K • Interagir ou E</p>',[['Voltar',fechar]]);
 $('jogar').onclick=()=>{
   aberto=true;$('capa').hidden=true;$('mundo').hidden=false;anterior=performance.now();
   ajustar();requestAnimationFrame(quadro);

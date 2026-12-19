@@ -22,15 +22,18 @@ const Veleiro=(()=>{
       if(mar(x,y))return {x,y};
     }
   }
-  function mover(v,dt,dx,dy,teclas,seg,mar,bonus){
+  // A pena do moinho só ajuda se a proa estiver apontando a favor do vento.
+  const favoravel=(v,seg)=>Math.cos(vento(seg)-v.angulo)>.70;
+  function mover(v,dt,dx,dy,teclas,seg,mar,bonus,pena=false){
     const forca=hypot(dx,dy);
     const a=forca?atan2(dy,dx):v.angulo;
     const dif=atan2(sin(a-v.angulo),cos(a-v.angulo));
     v.angulo+=dif*min(1,dt*11);
-    const rajada=forca&&teclas.jump&&v.folego>0&&!v.exausto;
+    const rajada=forca&&teclas.jump&&!teclas.attack&&v.folego>0&&!v.exausto;
+    v.embalo=!!(pena&&rajada&&favoravel(v,seg));
     const freio=teclas.attack;
     const velocidade=forca&&!freio?(158+bonus+cos(vento(seg)-v.angulo)*28+(rajada?135:0))*min(1,forca):0;
-    v.folego=max(0,min(100,v.folego+dt*(rajada?-18:10)));
+    v.folego=max(0,min(100,v.folego+dt*(v.embalo?-9:rajada?-18:10)));
     if(!v.folego)v.exausto=true;
     if(v.folego>28)v.exausto=false;
     const k=min(1,(freio?16:forca?6.5:3.1)*dt);
@@ -65,6 +68,16 @@ const Veleiro=(()=>{
     c.save();c.translate(v.x,v.y);
     const k=direcao(v.angulo),j=[0,1,2,1,0,3,4,3][k],d=k>=3&&k<=5?-1:1;
     const largura=[83,72,52,70,52][j];
+    if(v.ativo&&v.embalo){
+      c.save();c.rotate(v.angulo);
+      for(const lado of [-1,1])for(let i=0;i<7;i++){
+        const u=(t*1.4+i/7)%1,x=-11-u*78,y=lado*(9+16*u+4*sin(6*u+t*3));
+        c.globalAlpha=1-u;
+        luz(c,x,y,10,'#65fdda');
+        o(x,y,3+3*u,1,'#fff5bc');
+      }
+      c.restore();
+    }
     oval(c,1,1,largura*.47,9,'#0a416c77');
     for(let i=0;i<3;i++){
       const f=(t*.83+i/3)%1;
@@ -81,5 +94,153 @@ const Veleiro=(()=>{
     luz(c,p.x,y-9,40,garrafa?'#84fffadb':'#ffe787cc');
     Arte.por(c,'barcos',garrafa?7:6,p.x,y,garrafa?25:24);
   }
-  return {portos,boias,garrafas,seta,inicial,vento,setas,direcao,margem,mover,espuma,desenhar,sinal};
+  return {portos,boias,garrafas,seta,inicial,vento,setas,direcao,margem,favoravel,mover,espuma,desenhar,sinal};
 })();
+
+// A posição do chapéu usa o relógio salvo. Pausar ou reabrir mantém o rumo da perseguição.
+function criarRajada({s,v,c,dist,painel,fechar,marcar,descobrir,ganha,salvar,legenda,som,tipo,noite}){
+  const {sin,cos,PI,floor,hypot,min}=Math;
+  const {luz,oval,sorte,pincel}=Paisagem;
+  const ilha=Ilhas.moinho,ventilador={x:ilha.x+93,y:ilha.y+28};
+  const chapeu={nome:'Chapéu ao vento',movel:true};
+  let captura=0;
+  function posicao(){
+    chapeu.x=991+104*sin(s.tempo*.29);
+    chapeu.y=-158+48*sin(s.tempo*.51);
+    return chapeu;
+  }
+  const alvo=()=>s.feito.chapeu?ilha:posicao();
+  const seguindo=()=>v.marca?.movel&&!s.feito.chapeu&&!v.busca&&!v.corrida;
+  function diario(){
+    if(s.feito.segredo6)return painel('Pena da Rajada',
+      'A pena reduz pela metade o gasto da vela quando o vento sopra a favor. Procure o brilho verde no rastro do barco.<p>'+(
+        s.feito.segredo7?'O ventilador da sala voltou a funcionar!':'Kaua deixou uma caixa de peças a leste do moinho.')+'</p>',
+      [['Marcar ilha',()=>marcar(ilha)]]);
+    painel('Orelhas ao vento',s.feito.chapeu?
+      'O chapéu de palha está a salvo. Desembarque na Ilha da Rajada, ao norte do porto, e leve o chapéu à porta do moinho.':
+      'Ollyan testou uma hélice na Ilha da Rajada. Foi só ligar e lá se foi o chapéu reserva de Da Roça!<p>Pilote o veleiro até o círculo de espuma ao norte do primeiro cais. Segure Freio ou J perto da sombra do chapéu por um segundo. Depois leve-o ao moinho.</p>',
+      [[s.feito.chapeu?'Marcar moinho':'Seguir chapéu',()=>marcar(alvo())]]);
+  }
+  function atualizar(dt,teclas){
+    if(!v.ativo||v.corrida||s.feito.chapeu){captura=0;return}
+    const perto=dist(posicao())<68;
+    if(!perto||!teclas.attack||hypot(v.vx,v.vy)>48){captura=0;return}
+    captura+=dt;
+    if(captura<1)return;
+    captura=0;s.feito.chapeu=true;
+    if(v.marca?.movel)v.marca=null;
+    som(570,.44,'triangle',1380);
+    painel('Chapéu a bordo!','Uma pena azul presa na fita aponta para o norte. Leve o chapéu ao moinho na Ilha da Rajada.',
+      [['Seguir para o moinho',()=>marcar(ilha)],['Guardar para depois',fechar]]);
+    salvar();
+  }
+  function objetivo(){
+    if(v.corrida||v.busca)return;
+    if(v.ativo&&!s.feito.chapeu&&dist(posicao())<110)
+      return captura?'Recolhendo · '+floor(captura*100)+'%':dist(chapeu)<68?'Segure Freio ou J':'Entre no círculo';
+    if(!v.ativo&&dist(ilha)<223)return s.feito.segredo6?ilha.nome:s.feito.chapeu?'Devolva o chapéu':'Visite o moinho';
+  }
+  function moinho(){
+    if(!s.feito.chapeu||s.feito.segredo6)return diario();
+    if(v.marca?.nome===ilha.nome)v.marca=null;
+    descobrir(6);ganha({cristal:3});salvar();
+    painel('Orelhas ao vento!','“Se ventar forte, tu decola!”, disse Da Roça. Dessa vez, Ollyan conseguiu ficar no chão. Só o chapéu precisou de resgate.<p><em>Pena da Rajada</em> · A favor do vento, a vela gasta metade da energia. A esteira verde indica quando a pena está ajudando.</p>',
+      [['Guardar a pena',fechar]]);
+  }
+  function oficina(){
+    if(s.feito.segredo7)return painel('Quarenta e sete peças','O ventilador da sala está girando de novo. Kaua jura que o parafuso que sobrou é de outra coisa.',[['Sair',fechar]]);
+    const contar=(a,b)=>painel('A caixa de Kaua','“KAUA! CADÊ O VENTILADOR DA SALA?!”<p>Você contou '+a+' parafusos e '+b+' outras peças na caixa. Quantas peças Kaua precisa montar?</p>',
+      [37,47,67].map(n=>[n+' peças',()=>{
+        if(n!==47)return painel('A conta não fechou','Kaua revirou os bolsos. Todas as peças já estão na caixa.',[['Contar de novo',oficina]]);
+        descobrir(7);som(180,.64,'sawtooth',570,.018);
+        painel('Quarenta e sete pedaços!','O ventilador voltou a funcionar. Kaua já está de olho no moinho inteiro.',[['Fechar a caixa',fechar]]);
+      }]));
+    contar(29,18);
+  }
+  function contexto(){
+    if(v.ativo)return;
+    if(dist(ventilador)<42)return ['Ventilador de Kaua',oficina];
+    if(dist(ilha)<62)return [s.feito.chapeu&&!s.feito.segredo6?'Entregar chapéu':'Moinho da Rajada',moinho];
+  }
+  function girarHelice(x,y,t){
+    // O eixo fica à direita do suporte. A grade de bronze permanece imóvel.
+    c.save();c.translate(x+3.2,y-24.9);c.scale(.91,1);
+    const {q,o,g}=pincel(c);
+    o(0,0,11.4,11.4,'#4f4436','#d79548',.65);
+    const pa=g(-11,0,'#b9fff2','#52c9be','#14746f');
+    c.save();c.rotate(t*13);
+    for(let j=0;j<4;j++){
+      q('M0 0C-1 -5 -6 -9 -1 -10.7Q6 -11 3 -5L1 0Z',pa,'#b3e6cc',.35);
+      c.rotate(PI/2);
+    }
+    c.restore();
+    for(let j=0;j<8;j++){
+      q('M0 -11L0 -2',null,'#996234',.57);c.rotate(PI/4);
+    }
+    o(0,0,2.7,2.7,'#ecb860','#79461c',.63);
+    o(0,0,1.2,1.2,'#64ccbe');
+    c.restore();
+  }
+  function desenhar(lista,dentro,t,p){
+    if(!dentro(ilha,330))return;
+    const {x,y}=ilha;
+    for(let j=1;j<=64;j++){
+      const u=x+(sorte(17*j)-.5)*392,z=y+(sorte(29*j)-.5)*303;
+      if(tipo(floor(u/16),floor(z/16))!=='terra'||hypot(u-x,z-y)<71||hypot(u-ventilador.x,z-ventilador.y)<38)continue;
+      lista.push([z,()=>{
+        c.save();c.translate(u,z);c.rotate(.14*sin(t*3+j));
+        Arte.por(c,'mata',[4,5,11,12,13,14][j%6],0,0,15+13*sorte(j));c.restore();
+      }]);
+    }
+    lista.push([y,()=>{
+      c.save();
+      if(p.y<y&&p.y>y-157&&Math.abs(p.x-x)<72)c.globalAlpha=.36;
+      oval(c,x,y,57,12,'#23395259');
+      Arte.por(c,'pets',32,x,y+4,115);
+      c.save();c.translate(x,y-83);c.rotate(t*1.28+.31*sin(t*1.7));
+      const [,,w,h]=Arte.folhas.pets.caixas[33];
+      Arte.por(c,'pets',33,0,55*h/w,110);c.restore();
+      if(noite())luz(c,x,y-37,54,'#ffbd57aa');
+      c.restore();
+    }]);
+    lista.push([ventilador.y,()=>{
+      const {x,y}=ventilador;
+      oval(c,x,y,18,4,'#1b283b54');
+      Arte.altura(c,'pets',34,x,y,40);
+      if(s.feito.segredo7){
+        girarHelice(x,y,t);
+        for(let j=0;j<3;j++){
+          const f=(t*1.4+j/3)%1;
+          Paisagem.linha(c,x-12-32*f,y-23+j*4,-12,2*sin(f*6),'#edfffacc',1.4);
+        }
+      }else if(dist(ventilador)<121)legenda(x,y-44,'?','#fff184');
+    }]);
+    for(const lado of [-1,1])Natureza.lampiao(c,x+lado*48,y+36,t);
+    if(dist(ilha)>118)legenda(x,y-148,ilha.nome);
+    for(let j=0;j<26;j++){
+      const f=(t*.23+sorte(j))%1;
+      const u=x+446*f-223,z=y+268*(sorte(j+3)-.5)+sin(f*9+j)*11;
+      c.save();c.translate(u,z);c.rotate(3*f+j);c.globalAlpha=.85*sin(f*PI);
+      oval(c,0,0,4,1.6,j%3?'#fff2bf':'#6fbd50');c.restore();
+    }
+  }
+  function sobreMar(t){
+    if(s.feito.chapeu||v.corrida||dist(posicao())>540)return;
+    const {x,y}=chapeu;
+    const {o}=pincel(c);
+    c.save();c.translate(x,y);
+    c.setLineDash([13,5,4,5]);c.lineDashOffset=-t*18;
+    o(0,0,68,68,'#7cebd528','#f1ffeda8',1.5);
+    c.setLineDash([]);
+    o(0,0,17,5,'#103e5966');
+    if(captura>0){
+      c.beginPath();c.arc(0,0,65,-PI/2,-PI/2+2*PI*min(captura,1));
+      c.strokeStyle='#fff391';c.lineWidth=4;c.stroke();
+    }
+    const altura=39+sin(t*3)*8-21*captura;
+    luz(c,0,-altura,45,'#ffd564b8');
+    Arte.por(c,'pets',28+floor(t*5)%4,0,-altura+13,41);
+    c.restore();
+  }
+  return {atualizar,diario,contexto,objetivo,desenhar,sobreMar,alvo,seguindo};
+}

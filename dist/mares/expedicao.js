@@ -14,11 +14,15 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
   const pescado=a=>!!s.feito['recife'+a.i];
   const especies=()=>recifes.filter(pescado).length;
   const pesqueiro=()=>v.ativo&&!v.corrida&&recifes.find(a=>dist(a)<104);
-  // Um save anterior pode estar navegando sobre o terreno que acaba de surgir.
-  if(!s.mina&&!s.torre&&hypot(v.x-ilha.x,v.y-ilha.y)<340&&!mar(v.x,v.y)){
-    const orla=Veleiro.margem(v,mar,368)||portos[1];
-    Object.assign(v,{x:orla.x,y:orla.y,vx:0,vy:0});
-    if(v.ativo){p.x=s.x=v.x;p.y=s.y=v.y}
+  const rajada=criarRajada({s,v,c,dist,painel,fechar,marcar,descobrir,ganha,salvar,legenda,som,tipo,noite});
+  // Reposiciona só o veleiro se uma ilha nova surgiu no ponto de um save anterior.
+  if(!s.mina&&!s.torre&&!mar(v.x,v.y)){
+    const nova=[ilha,Ilhas.moinho].find(a=>hypot(v.x-a.x,v.y-a.y)<340);
+    if(nova){
+      const orla=Veleiro.margem(v,mar,368)||portos[nova.i];
+      Object.assign(v,{x:orla.x,y:orla.y,vx:0,vy:0});
+      if(v.ativo){p.x=s.x=v.x;p.y=s.y=v.y}
+    }
   }
   function atlas(){
     const op=recifes.map(a=>[(pescado(a)?'✓ ':'◇ ')+a.nome+' · '+a.peixe,()=>marcar(a)]);
@@ -111,15 +115,16 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
   function alvo(){
     if(v.corrida)return boias[v.corrida.proxima];
     if(v.busca&&noturna())return garrafa();
-    return v.marca;
+    return rajada.seguindo()?rajada.alvo():v.marca;
   }
   function marcar(a){
-    v.marca={x:a.x,y:a.y,nome:a.nome};v.busca=false;
+    v.marca={x:a.x,y:a.y,nome:a.nome,movel:!!a.movel};v.busca=false;
     fechar();avisar('Bússola • '+a.nome);
   }
   function atualizar(dt,dx,dy,teclas,ancorado){
     if(v.ativo){
-      if(!ancorado)Veleiro.mover(v,dt,dx,dy,teclas,s.tempo,mar,5*total());
+      if(!ancorado)Veleiro.mover(v,dt,dx,dy,teclas,s.tempo,mar,5*total(),s.feito.segredo6);
+      else v.embalo=false;
       Veleiro.espuma(v,dt);
       p.x=v.x;p.y=v.y;p.vx=v.vx;p.vy=v.vy;p.agua=true;
       coordenadas();virar(cos(v.angulo),sin(v.angulo));
@@ -149,7 +154,8 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     if(s.carro.dentro&&s.h===2&&p.agua&&teclas.jump)descobrir(1);
     if(s.h===1&&!s.carro.dentro&&!v.ativo&&dist(Ilhas.ilhotas[6])<59)descobrir(2);
     if(!noite()){v.recados=0;v.busca=false}
-    if(v.marca&&dist(v.marca)<(pesqueiro()?.nome===v.marca.nome?104:54)){avisar('Chegamos • '+v.marca.nome);v.marca=null}
+    rajada.atualizar(dt,teclas);
+    if(v.marca&&!v.marca.movel&&dist(v.marca)<(pesqueiro()?.nome===v.marca.nome?104:54)){avisar('Chegamos • '+v.marca.nome);v.marca=null}
     if(!p.agua)for(const a of Ilhas.sul){
       if(dist(a)<285&&!s.feito['sul'+a.i]){s.feito['sul'+a.i]=true;xp(30);avisar(a.nome+' • '+rumos[a.i]);salvar()}
     }
@@ -158,6 +164,8 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
   function objetivo(){
     const a=alvo();
     if(bola)return 'Copa • '+Math.ceil(bola.fim-s.tempo)+' s · faça um gol!';
+    const dica=rajada.objetivo();
+    if(dica&&(!a||a.movel||a.nome===Ilhas.moinho.nome))return dica;
     if(a){
       const nome=v.corrida?'Boia '+(1+v.corrida.proxima)+'/8 · '+Math.ceil(40+s.veleiro.corrida.inicio-s.tempo)+' s':v.busca?'Carta '+(1+(v.recados||0))+'/5':a.nome;
       return seta(a,p)+' '+nome+' · '+Math.ceil(dist(a)/8)+' m';
@@ -177,7 +185,9 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     ['O dono de uma velha foto talvez reconheça a enseada com seu apelido.', 'Rateeeex!', 'A foto de Menezes pequeno lembrava um ratinho. O apelido encurtou e virou Rato.'],
     ['Um tinteiro, um caderno e o número que vem depois do 66. Toque na tinta perto do monumento.', 'Six… seven!', 'A turma repetia o meme e Marcos desenhava o 67 no caderno. Foi assim que surgiu o Colosso do Caderno do Caos.'],
     ['Um sapo na Ilha do Glacê espera três desenhos do mar.', 'Bolo de sapo', 'Lucas ganhou o apelido de Sapo. A mãe dele faz bolo para vender e a turma adora. O chef ensina a receita na oficina.'],
-    ['Depois de aprender a receita, leve o antigo ladrão de bolo à barraca quando as lanternas acenderem.', 'Amigo pede. Ladrão corre.', 'Na primeira campanha, Nikolas roubou o bolo de chocolate que Lucas preparou para Da Roça. Na Ilha do Glacê, ele pôde mudar o final.']
+    ['Depois de aprender a receita, leve o antigo ladrão de bolo à barraca quando as lanternas acenderem.', 'Amigo pede. Ladrão corre.', 'Na primeira campanha, Nikolas roubou o bolo de chocolate que Lucas preparou para Da Roça. Na Ilha do Glacê, ele pôde mudar o final.'],
+    ['Ao norte do primeiro cais, procure um chapéu no vento.', 'Orelhas ao vento!', 'Na brincadeira da turma, uma ventania faria Ollyan decolar. Na primeira campanha, é isso mesmo que acontece.'],
+    ['Procure a invenção de Kaua à direita do moinho.', 'Quarenta e sete pedaços!', 'Almiro perguntou pelo ventilador da sala. Kaua tinha desmontado tudo em quarenta e sete pedaços.']
   ];
   function descobrir(i){
     if(s.feito['segredo'+i])return;
@@ -187,9 +197,12 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     avisar('★ '+itens[i][1]+' • veja o álbum no diário de bordo',4);
     salvar();
   }
-  function album(){
+  function colecao(){
     const achados=itens.filter((_,i)=>s.feito['segredo'+i]).length;
-    painel('Álbum da turma','<small>'+achados+'/'+itens.length+' segredos · '+total()+'/5 lembranças do Sul</small>'+
+    return achados+'/'+itens.length+' segredos · '+total()+'/5 lembranças do Sul';
+  }
+  function album(){
+    painel('Álbum da turma','<small>'+colecao()+'</small>'+
       itens.map(([dica,titulo,historia],i)=>s.feito['segredo'+i]?'<p><em>★ '+titulo+'</em><br>'+historia+'</p>':'<p>◇ '+dica+'</p>').join('')+
       '<hr><p>'+rumos.map((n,i)=>(s.feito['lembranca'+i]?'✓ ':'◇ ')+n).join(' · ')+'</p>',[['Diário de bordo',bordo]]);
   }
@@ -201,6 +214,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     else op.push(['Marcar cais mais próximo',()=>marcar(proximo())]);
     if(v.corrida)op.push(['Encerrar regata',()=>{v.corrida=null;fechar()}]);
     else {
+      op.push([s.feito.segredo6?'✓ Pena da Rajada':s.feito.chapeu?'Entregar chapéu':'Orelhas ao vento',rajada.diario]);
       op.push(['Sabores dos recifes · '+especies()+'/3',atlas]);
       op.push(pertoCais?['Iniciar regata',iniciar]:['Marcar início da regata',()=>marcar(portos[0])]);
       if(noturna())op.push(['Seguir garrafas luminosas',()=>{v.busca=true;v.marca=null;fechar()}]);
@@ -208,7 +222,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
       op.push(['Álbum da turma',album]);
       for(const a of Ilhas.sul)op.push([(s.feito['lembranca'+a.i]?'✓ ':'◇ ')+a.nome+' · '+rumos[a.i],()=>marcar(a)]);
     }
-    painel('Diário de bordo','<small>'+semanas[(dia()-1)%7]+' · '+floor(v.milhas)+' m navegados · Álbum '+total()+'/5</small>'+
+    painel('Diário de bordo','<small>'+semanas[(dia()-1)%7]+' · '+floor(v.milhas)+' m navegados<br>'+colecao()+'</small>'+
       '<p>Vá à praia e toque em Embarcar. Use o direcional ou WASD para pilotar. Espaço abre a vela e J freia. E pesca nos recifes e desembarca fora deles. Contorne as ilhas e siga a seta da bússola. O botão B abre este diário.</p>'+
       '<p><em>Regata do Cacau</em> · Saída no cais a leste da oficina. Passe perto das oito boias em ordem em 40 segundos.'+(v.recorde?' Recorde de '+v.recorde.toFixed(1)+' s.':'')+'</p>'+
       '<p><em>Correio da maré</em> · Das 18h às 6h, recolha cinco garrafas navegando. '+(noturna()?(v.recados||0)+'/5 esta noite.':noite()?'Cartas entregues.':'Aguarde o anoitecer.')+'</p>'+
@@ -275,12 +289,14 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     if(bola)return ['Chutar',chutar];
     if(!v.ativo&&!s.feito.segredo0&&dist({x:534,y:218})<21)return ['Olhar sob a mesa',()=>descobrir(0)];
     if(v.ativo)return ['Desembarcar',desembarcar];
+    const norte=rajada.contexto();if(norte)return norte;
     if(dist(ilha)<67)return ['Falar com o chef',confeiteiro];
     for(const a of Ilhas.sul)if(dist(a)<73||a.i===0&&dist({x:a.x,y:a.y-70})<60)return [rumos[a.i],()=>memoria(a)];
     if(perto()||dist(v)<52||mar(p.x,p.y))return ['Embarcar',embarcar];
   }
   function decoracao(lista,cx,cy,w,h,t){
     const dentro=(a,r=80)=>a.x>cx-r&&a.x<cx+w+r&&a.y>cy-r&&a.y<cy+h+r;
+    rajada.desenhar(lista,dentro,t,p);
     for(const a of recifes)if(dentro(a,170)){
       Pescaria.cardume(c,a,t);
       if(dist(a)>128)legenda(a.x,a.y-83,(pescado(a)?'✓ ':'')+a.nome,a.cor);
@@ -356,7 +372,8 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     }
     if(noite())for(const a of recifes)if(dist(a)<560)luz(c,a.x,a.y,153,a.cor+'58');
     if(v.ativo)Veleiro.desenhar(c,v,t,noite());
-    const a=alvo();if(!a||dist(a)<48)return;
+    rajada.sobreMar(t);
+    const a=alvo();if(!a||dist(a)<(a.movel?97:48))return;
     const ang=atan2(a.y-p.y,a.x-p.x);
     c.save();c.translate(p.x,p.y-(v.ativo?30:17));c.rotate(ang);
     c.translate(70+sin(t*4)*3,0);
@@ -364,6 +381,6 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     pincel(c).q('M-6 -8L9 0 -6 8 -3 0Z','#fff19e','#633a23',1.6);
     c.restore();
   }
-  return {v,atualizar,pesqueiro,registrar,naConfeitaria:()=>dist(ilha)<275,descobrir,album,embarcar,desembarcar,decoracao,guia,objetivo,bordo,contexto,alvo,marcar,rumos,
+  return {v,atualizar,pesqueiro,registrar,emRefugio:()=>dist(ilha)<275||dist(Ilhas.moinho)<262,descobrir,album,embarcar,desembarcar,decoracao,guia,objetivo,bordo,contexto,alvo,marcar,rumos,
     emPartida:()=>!!bola,chutar,perto,emAgua:()=>mar(p.x,p.y),cancelar(){v.ativo=false;v.corrida=null;bola=null}};
 }

@@ -112,5 +112,32 @@ const Animacao=(()=>{
       }
     }
   }
-  return {recife,passo,marcas,impacto,ataque,derrubar,folhas};
+  function susto(c,b,seg){
+    const {o,q}=pincel(c),d=b.lado;
+    const f=min(1,max(0,(seg-.21)/.52)),altura=4*f*(1-f)*37;
+    const fase=seg<.11?0:seg<.21?1:seg<.32?2:seg<.57?3:seg<.73?4:seg<.84?5:seg<1.53?6:7;
+    const corrida=fase===6,passo=corrida?(seg-.84)*4.8:0;
+    const quadro=corrida?[26,7,6,5][floor(passo*4)%4]:20+fase;
+    const h=corrida?[18,19,17,15][floor(passo*4)%4]:[22,16,26,26,25,15,18,19][fase];
+    c.save();c.translate(b.x,b.y);c.scale(d,1);
+    o(0,1,11-altura*.12,2.6-altura*.035,'#18262b63');
+    if(seg>.14&&seg<.62){
+      const y=-h-altura;
+      c.save();c.translate(4,y-2);
+      q('M-1 -4L-3 -13Q0 -17 3 -13L1 -4Z','#fff383','#863817',.9);
+      o(0,-1.5,1.45,1.45,'#fff383','#863817',.8);
+      c.restore();
+    }
+    if(seg>.72&&seg<1.59){
+      for(let j=0;j<5;j++){
+        const u=((seg-.72)*3+j*.2)%1;
+        c.globalAlpha=(1-u)*min(1,(seg-.72)*12);
+        o(-6-u*29,-1-u*(3+j),2+u*3,1+u*2,'#fff1bb');
+      }
+      c.globalAlpha=1;
+    }
+    Arte.altura(c,'pets',quadro,0,-altura-sin(PI*(passo%1))*4,h);
+    c.restore();
+  }
+  return {recife,passo,marcas,impacto,ataque,derrubar,folhas,susto};
 })();
