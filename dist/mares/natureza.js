@@ -44,5 +44,50 @@ const Natureza=(()=>{
   function lampiao(c,x,y,t){
     oval(c,x,y,8,3,'#412a3550');item(c,8,x,y,23);luz(c,x,y-34,28+Math.sin(6*t),'#ffe36e7c');
   }
-  return {item,textura,carro,lampiao,grama,pisos,terras};
+  // O ciclo de crescimento usa o mesmo relógio da colheita, inclusive com o coelho.
+  function cacaueiro(c,x,y,idade,t){
+    const fase=Math.min(15,Math.floor(Math.max(0,idade)*15));
+    oval(c,x,y,10,3,'#21311c60');
+    c.save();c.translate(x,y);c.rotate(.05*Math.sin(t*2+x));
+    Arte.ciclo(c,'cacau',fase/16,0,0,45,1,(a,f)=>{
+      const {q,o,g}=Paisagem.pincel(a),h=16+f*73;
+      q('M-4 0Q2 -20 -1 '+(-h)+'Q7 -20 4 0Z','#925326','#472b1d',1.5);
+      for(let k=0;k<2+Math.floor(6*f);k++){
+        const l=(k%2?1:-1),u=15+f*20+6*Math.cos(k*3.1);
+        a.save();a.translate(0,-h*(1-.09*k));a.scale(l*u/32,u/32);a.rotate(.32*k-.7);
+        q('M0 0Q13 -22 35 -3Q18 15 0 0Z',g(-10,8,'#e1ed69','#62b140','#11613d'),'#205731',1.2);
+        q('M0 0Q14 -4 30 -3',null,'#d2e66c',1.4);a.restore();
+      }
+      if(f>.57){
+        const r=3+(f-.57)*21;
+        for(const l of [-1,1]){
+          a.save();a.translate(8*l,l===1?-44:-26);a.rotate(.35*l);
+          o(0,0,r,r*1.6,g(-r,r, f>.9?'#fff279':'#b7d543',f>.9?'#ff8116':'#438935'),'#703319',1.9);
+          o(-1,0,r*.48,r*1.38,null,'#ffe36b',1.8);a.restore();
+        }
+      }
+    });
+    c.restore();
+  }
+  // O vento desloca as copas sem tirar as raízes do chão.
+  function copa(c,folha,indice,x,y,tamanho,lado,fase){
+    const {img,caixas}=Arte.folhas[folha];
+    if(!img.naturalWidth)return;
+    const [,,w,h]=caixas[indice];
+    const alt=folha==='porto'?tamanho:tamanho*h/w;
+    Arte.ciclo(c,'copa/'+folha+indice,fase,x,y,alt*128/100,lado,(a,f)=>{
+      const ang=2*Math.PI*f,vento=Math.sin(ang);
+      const {o}=Paisagem.pincel(a);
+      a.rotate(.035*vento);
+      Arte.por(a,folha,indice,0,0,tamanho*100/alt,1,100);
+      a.globalCompositeOperation='source-atop';
+      // Manchas de sol atravessam as folhas com atraso em cada galho.
+      for(let i=0;i<17;i++){
+        const z=i*2.39,px=39*Math.cos(z)+6*Math.sin(ang+z),py=-77+19*Math.sin(z*3)+3*Math.cos(ang+z);
+        o(px,py,8,4,'#fff39d24');
+        o(px-2,py,4,1.7,'#fffba541');
+      }
+    });
+  }
+  return {item,cacaueiro,copa,textura,carro,lampiao,grama,pisos,terras};
 })();

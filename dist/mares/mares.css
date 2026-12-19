@@ -214,3 +214,7 @@ dialog{border-radius:19px;border-width:2px}
 #andar{touch-action:none;border-radius:50%;background:radial-gradient(#19384f99,#1b547558 60%,transparent 62%)}
 #manete{pointer-events:none;position:absolute;top:calc(50% - 14px);left:calc(50% - 14px);width:28px;height:28px;border-radius:100%;background:radial-gradient(at 40% 30%,#fff8d8,#e5b46d 42%,#a46436);box-shadow:0 2px 5px #12253a91,inset 0 0 0 2px #ffebbe;z-index:1}
 #andar button{font-size:17px;color:#ffe7b6}
+/* Na clareira o botão de repetição ocupa a barra de itens e libera o lampião central. */
+.cancao #ferramentas,.cancao #atalhos{display:none}
+.cancao #acao{bottom:12px}
+@media(orientation:portrait){.cancao #acao{bottom:125px}}

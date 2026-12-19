@@ -24,7 +24,7 @@ const Veleiro=(()=>{
   }
   // A pena do moinho só ajuda se a proa estiver apontando a favor do vento.
   const favoravel=(v,seg)=>Math.cos(vento(seg)-v.angulo)>.70;
-  function mover(v,dt,dx,dy,teclas,seg,mar,bonus,pena=false){
+  function mover(v,dt,dx,dy,teclas,seg,mar,bonus,pena=false,sarue=false){
     const forca=hypot(dx,dy);
     const a=forca?atan2(dy,dx):v.angulo;
     const dif=atan2(sin(a-v.angulo),cos(a-v.angulo));
@@ -33,7 +33,7 @@ const Veleiro=(()=>{
     v.embalo=!!(pena&&rajada&&favoravel(v,seg));
     const freio=teclas.attack;
     const velocidade=forca&&!freio?(158+bonus+cos(vento(seg)-v.angulo)*28+(rajada?135:0))*min(1,forca):0;
-    v.folego=max(0,min(100,v.folego+dt*(v.embalo?-9:rajada?-18:10)));
+    v.folego=max(0,min(100,v.folego+dt*(v.embalo?-9:rajada?-18:sarue?20:10)));
     if(!v.folego)v.exausto=true;
     if(v.folego>28)v.exausto=false;
     const k=min(1,(freio?16:forca?6.5:3.1)*dt);

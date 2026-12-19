@@ -11,11 +11,15 @@ const Arte=(()=>{
     [53,431,308,383],[473,429,241,398],[842,475,404,314],
     [85,850,303,384],[457,882,307,340],[864,895,363,306],
   ]);
+  // Oito faixas a partir do sul, passando pelo sudeste. Vinte poses inteiras por passada.
+  const caminhada=Array.from({length:160},(_,i)=>[144*(i%20),671+144*Math.floor(i/20),144,144]);
   registrar('paladino','paladino.webp',[
-    [56,7,202,299],[341,7,252,301],[658,8,253,293],[971,7,235,301],
-    [61,322,166,298],[329,324,262,288],[648,323,230,278],[950,324,289,287],
-    [64,637,208,298],[341,633,243,292],[665,634,232,291],[959,635,278,282],
-    [30,943,226,304],[327,943,244,302],[638,954,301,285],[967,951,267,291],
+    // Lançamento e repouso em cinco ângulos. Os três rumos à esquerda usam o espelho.
+    [15,0,297,317],[327,1,271,316],[619,0,313,317],[969,5,303,312],[1304,8,282,309],
+    [33,318,258,352],[339,318,245,352],[659,319,221,351],[985,319,260,351],[1331,318,247,352],
+    ...caminhada,
+    // Nado. O recorte é comum aos três trajes e acompanha o sentido das braçadas.
+    ...Array.from({length:15},(_,i)=>[324*(i%5),1823+Math.floor(i/5)*324,324,i<10?324:323]),
   ]);
   registrar('ladino','ladino.webp',[
     [48,12,219,295],[345,16,237,291],[663,28,232,273],[967,22,249,288],
@@ -53,6 +57,11 @@ const Arte=(()=>{
     [14,1729,282,289],[319,1800,306,210],[626,1796,315,211],[949,1779,296,227],
     [9,2061,299,211],[323,2052,295,228],[632,2050,302,242],[959,2052,283,242],
     [8,2312,289,344],[315,2335,300,299],[650,2337,257,311],[966,2324,280,322],
+    // Saruê (36–43), mangue, toca, bromélia, lampião, ninfeias, altar, bússola e vaga-lume.
+    [3,2689,304,208],[316,2686,301,183],[632,2702,305,200],[953,2706,290,196],
+    [18,2969,255,286],[337,3035,289,206],[650,2979,233,267],[951,2966,259,298],
+    [0,3276,316,299],[317,3316,313,240],[633,3291,307,282],[961,3287,275,290],
+    [2,3599,309,284],[317,3589,300,310],[634,3599,305,287],[942,3618,305,242],
   ]);
   registrar('porto','porto.webp',[
     [27,1,270,303],[330,6,282,299],[632,5,301,281],[952,16,296,275],
@@ -92,6 +101,19 @@ const Arte=(()=>{
   registrar('gramado','gramado.webp',[
     [13,12,1508,997],
   ]);
+  // Faixas com 16 sprites completos por ciclo. O ponto de apoio fica no eixo dos pés.
+  function faixas(nome,y,lado,n){
+    for(let i=0;i<16*n;i++)folhas[nome].caixas.push([i%16*lado,y+Math.floor(i/16)*lado,lado,lado]);
+  }
+  faixas('ladino',1254,144,3);
+  faixas('mago',1254,144,3);
+  faixas('vila',1536,96,26);
+  const elenco={morador:0,chefe:5,pet:9,mar:15,recife:19,confeiteiro:22,fruto:23,rato:24,pirilampo:25};
+  function animar(c,grupo,i,fase,x,y,tamanho,lado=1){
+    const coluna=Math.floor(fase*16)&15;
+    const indice=15+16*(elenco[grupo]+i)+coluna;
+    por(c,'vila',indice,x,y,tamanho,lado);
+  }
   function por(c,nome,i,x,y,w,lado=1,h=null){
     const {img,caixas}=folhas[nome];
     if(!img.naturalWidth)return;
@@ -102,5 +124,42 @@ const Arte=(()=>{
     c.drawImage(img,u,v,a,b,-w/2,-h,w,h);c.restore();
   }
   function altura(c,nome,i,x,y,h,lado=1){por(c,nome,i,x,y,null,lado,h)}
-  return {por,altura,folhas};
+  // Cada ação monta sua própria tira de sprites. Só pintamos os quadros necessários.
+  // As tiras mais antigas são recicladas para limitar o uso de memória no celular.
+  const ciclos=new Map();
+  function ciclo(c,chave,tempo,x,y,largura,lado,desenhar,n=16){
+    const f=(Math.floor(tempo*n)%n+n)%n;
+    const tamanho=128;
+    let tira=ciclos.get(chave);
+    if(!tira){
+      if(ciclos.size>=24)ciclos.delete(ciclos.keys().next().value);
+      const imagem=document.createElement('canvas');
+      imagem.width=tamanho*n;imagem.height=tamanho;
+      tira={imagem,prontos:new Set()};
+    }else ciclos.delete(chave);
+    ciclos.set(chave,tira);
+    if(!tira.prontos.has(f)){
+      const a=tira.imagem.getContext('2d');
+      a.save();a.translate(f*tamanho,0);a.beginPath();a.rect(0,0,tamanho,tamanho);a.clip();
+      a.translate(64,108);
+      desenhar(a,f/n);
+      a.restore();
+      tira.prontos.add(f);
+    }
+    c.save();c.translate(x,y);c.scale(lado,1);
+    c.drawImage(tira.imagem,f*tamanho,0,tamanho,tamanho,-largura/2,-largura*108/128,largura,largura);
+    c.restore();
+  }
+  // Uma inspiração, um pequeno balanço e a expiração. A base continua apoiada.
+  function repouso(c,nome,indice,x,y,h,lado,t){
+    const {img,caixas}=folhas[nome];
+    if(!img.naturalWidth)return;
+    const [,,w,alt]=caixas[indice],base=Math.min(92,113*alt/w);
+    ciclo(c,'parado/'+nome+indice,t*.53,x,y,h*128/base,lado,(a,f)=>{
+      const ang=f*2*Math.PI;
+      a.rotate(.024*Math.cos(ang));
+      altura(a,nome,indice,0,0,base*(1+.027*Math.sin(ang)));
+    });
+  }
+  return {por,altura,folhas,animar,elenco,ciclo,repouso};
 })();

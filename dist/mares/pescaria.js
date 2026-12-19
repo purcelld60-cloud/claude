@@ -61,9 +61,8 @@ const Pescaria=(()=>{
       o(x,y,12+salto*6,3,'#09476355');
       if(salto>.14)o(x,y,14+salto*6,4,null,'#dcffffa6',1);
       c.globalAlpha=.83+.17*salto;
-      const idx=16+4*a.i+Math.floor(t*7+j)%4;
-      const [,,w,h]=Arte.folhas.oceano.caixas[idx],tam=28+j*2;
-      Arte.por(c,'oceano',idx,x,y+tam*h/(2*w)-salto*18,tam,dy>0?-1:1);
+      const tam=(28+j*2)*1.17;
+      Arte.animar(c,'recife',a.i,t*1.75+j*.25,x,y+tam*.5-salto*18,tam,dy>0?-1:1);
       c.globalAlpha=1;
     }
     for(let j=0;j<20;j++){
@@ -79,13 +78,13 @@ const Pescaria=(()=>{
     const alcance=f.recife?76:54;
     const x=f.x+f.dx*alcance,y=f.y+dy*alcance+sin(t*4)*1.4;
     const a=f.x+dx*(f.recife?46:18),b=f.y-46;
-    const quadro=f.recife?16+f.recife.i*4+Math.floor(t*7)%4:Math.floor(t*8)%4;
+    const peixe=(u,z,tam)=>Arte.animar(c,f.recife?'recife':'mar',f.recife?.i||0,t*1.75,u,z,tam*1.17);
     const u=a+(x-a)*arremesso,v=b+(y-b)*arremesso-sin(arremesso*PI)*21;
     q('M'+(f.x+(f.recife?21*dx:0))+' '+(f.y-18)+' Q'+(a-dx*9)+' '+(b-3)+' '+a+' '+b,null,'#703b26',2.9);
     q('M'+a+' '+b+' Q'+((a+u)*.5)+' '+(b+6)+' '+u+' '+v,null,'#fff7cb',.86);
     if(arremesso===1){
       o(x,y,9+4*sin(t*6),3+sin(t*6),null,'#d8fff3',1.2);
-      if(f.fase==='fisgada')Arte.por(c,'oceano',quadro,x+sin(t*5)*12,y+6,f.recife?27:19);
+      if(f.fase==='fisgada')peixe(x+sin(t*5)*12,y+6,f.recife?27:19);
     }
     o(u,v,3.4,4.2,'#e84128','#783221',.83);o(u,v+1,3,2,'#fffbee');
     c.save();c.translate(f.x,f.y-78);
@@ -99,7 +98,7 @@ const Pescaria=(()=>{
       const largo=f.preciso?53:44;
       r(-67,-6,134,10,5,'#2c617b');
       r(max(-73,min(73-largo,130*(f.vara-.5)-largo/2)),-6,largo,10,4,'#fff9df');
-      Arte.por(c,'oceano',f.recife?quadro:1,(f.peixe-.5)*130,f.recife?9:5,f.recife?18:21);
+      peixe((f.peixe-.5)*130,f.recife?9:5,f.recife?18:21);
       r(-69,7,138,4,2,'#213943');r(-69,7,138*f.captura,4,2,'#57f2b7');
     }
     c.restore();

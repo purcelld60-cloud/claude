@@ -5,7 +5,7 @@ const Lendas=(()=>{
   const fundo=new Image();
   fundo.src="salao.webp";
   const memoria=[
-    ['O moinho de Edilson','O primeiro motor rodava com vento de verdade. Aí Da Roça comeu feijão na festa de Itabuna e o pai descobriu uma fonte de energia bem mais barata.','Correia de palha','O voo gasta menos magia.'],
+    ['O moinho de Edilson','O primeiro motor rodava com vento de verdade. Aí Da Roça comeu feijão na festa de Itabuna e o pai descobriu uma fonte de energia bem mais barata.','Correia de palha','Aumenta a velocidade da corrida em 12%.'],
     ['O tinteiro de Marcos','Marcos desenhou uma porta no caderno. Jorge abriu. Desde então, ninguém deixa os dois sozinhos perto de uma caixa de lápis.','Pena de saruê','Cada golpe tem chance de causar dano dobrado.'],
     ['A forja do Gigante','Fred e Jorge tentaram forjar o biscoito perfeito. A massa virou pedra. O Gigante ainda usa uma das fornadas como bigorna.','Luva do Topete','Os ataques comuns ficam mais rápidos.'],
     ['O sino da serra','Dizem que toda mentira acorda Dedé. Alguém disse que nunca furou a fila do bolo. O sino tocou até amanhecer.','Guizo da verdade','O poder de classe recarrega mais rápido.'],

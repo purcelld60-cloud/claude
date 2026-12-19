@@ -18,13 +18,13 @@ const Mundo=(()=>{
     if(img.complete&&img.naturalWidth)pintar();
     else img.addEventListener?.('load',pintar,{once:true});
   }
-  function rato(c,x,y,d){Arte.por(c,'destinos',14,x,y+6,24,d||1)}
+  function rato(c,x,y,d,t){Arte.animar(c,'rato',0,t*2.7,x,y+11,29,d||1)}
   function fruto(c,b,t){
     c.save();
     if(b.hit>0)c.globalAlpha=.64;
     const pulso=sin(t*18+b.idade);
     luz(c,b.x,b.y-10,23,b.cor+'70');
-    Arte.altura(c,'destinos',pulso>0?12:13,b.x,b.y+2-pulso*1.6,24);
+    Arte.animar(c,'fruto',0,t*2.2+b.idade,b.x,b.y+11-pulso*1.6,44);
     c.restore();
   }
   const ringues=new Image();
