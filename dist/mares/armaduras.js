@@ -31,35 +31,87 @@ const Armaduras=(()=>{
       ctx.restore();
     });
   }
+  // A arena só tem um chefe. Use as poses grandes diretamente, sem ampliar
+  // os recortes de 96 px. Os adereços cruzam o corpo em duas camadas.
   function guardiao(c,j,x,y,h,d,acao,tempo){
-    if(!Arte.folhas.vila.img.naturalWidth)return;
-    const cor=['#d27aff','#ff8747','#9beaff','#ffde6a'][j];
-    Arte.ciclo(c,'guardiao/'+j+'/'+acao,tempo,x,y,h*1.55,d,(a,f)=>{
-      const {q,o}=Paisagem.pincel(a);
-      const ang=f*Math.PI*2;
-      const ataque=acao===3,prepara=acao===2;
-      const fase=ataque?12+Math.floor(f*4):prepara?8+Math.floor(f*4):Math.floor(f*8);
-      const impulso=ataque?Math.sin(f*Math.PI)*9:prepara?-6*f:0;
-      const tam=(j===1?102:111)*(1-.06*Math.sin(ang));
-      a.save();a.translate(impulso,-Math.sin(ang)*2);
-      a.rotate(ataque?.12*Math.sin(ang):prepara?-.10*f:.038*Math.cos(ang));
-      Arte.animar(a,'chefe',j,fase/16,0,tam*.055,tam);
-      a.restore();
-      if(ataque){
-        for(let k=0;k<4;k++){
-          const z=(f+k*.25)%1;
-          a.globalAlpha=1-z;
-          a.save();a.translate(impulso-24-z*14,-22-12*k);
-          q('M0 0Q-15 0 -26 2Q-15 4 0 3Z',cor);a.restore();
+    if(!Arte.folhas.chefes.img.naturalWidth)return;
+    const {floor}=Math;
+    const cor=['#db85ff','#ff994a','#a5f6ff','#ffdb61'][j];
+    const f=floor(tempo*24)%24/24,escala=h*1.55/128;
+    c.save();c.translate(x,y);c.scale(d*escala,escala);
+    desenharGuardiao(c,j,acao,cor,f);
+    c.restore();
+  }
+  function desenharGuardiao(a,j,acao,cor,f){
+    const {sin,cos,PI}=Math;
+    const {q,o,g}=Paisagem.pincel(a);
+    const ang=f*PI*2,onda=sin(f*PI);
+    const ataque=acao===3,prepara=acao===2;
+    const fase=ataque?(f<.125?2:f<.84?3:1):prepara?2:1;
+    const carga=ataque?1-f:prepara?f:.1;
+    const golpe=ataque?sin(PI*Math.pow(f,.64)):0;
+    const passo=ataque?golpe*[13,15,10,19][j]-5*(1-f):prepara?-5*f:2*cos(ang);
+    const sobe=ataque?golpe*(j===1?2:7):prepara?onda*(j===2?12:4):sin(ang)*(j===1?1:3);
+    const tam=[77,81,76,79][j];
+    function magia(frente){
+      // Marcos escreve com três penas, o Gigante atrai fragmentos de basalto,
+      // Dedé guia fitas de vento e Reeis reúne os elos da coroa.
+      const n=[3,6,3,5][j];
+      for(let k=0;k<n;k++){
+        const u=ang+k*PI*2/n,baixo=sin(u);
+        if((baixo>0)!==frente)continue;
+        const r=46-carga*18;
+        const x=cos(u)*r+17*carga,y=-40+baixo*22-sobe;
+        a.save();a.translate(x,y);a.globalAlpha=frente?.78+.22*carga:.57;
+        const s=.62+.36*carga+.14*baixo;
+        a.scale(s,s);
+        if(j===0){
+          a.rotate(cos(u)*.5+.67);
+          q('M0 -17Q13 -8 2 6L-3 9 -4 -1 -7 1Q-7 -12 0 -17Z',g(-15,8,'#fff3fd','#c181ff','#502092'),'#441858',1.5);
+          q('M0 -10L-2 14M-1 0L4 -6',null,'#ffefa9',1.6);
+          o(-2,17,1.6,2,'#c937ef');
+        }else if(j===1){
+          a.rotate(u*2);
+          q('M-6 -1L-3 -6 5 -5 7 2 0 7 -7 4Z',g(-6,6,'#ffb84d','#7f3021','#261635'),'#fb6921',1.3);
+          q('M-3 -5L1 -1 -2 3 1 6',null,'#fff6ae',1.6);
+          o(0,-11,1.4,3,cor);
+        }else if(j===2){
+          a.rotate(Math.atan2(22*cos(u),-r*baixo));
+          q('M-25 6Q-6 -9 11 -2Q17 2 10 4Q-10 0 -25 6',g(-4,7,'#f6ffff','#79e7ff','#3a8ed0'));
+          q('M-23 1Q-6 -11 8 -6',null,'#e8feff',1.3);
+        }else{
+          a.rotate(u);
+          q('M0 -11L6 -1 0 11 -6 -1Z',g(-11,11,'#fffdd4','#ffca4a','#f57218'),'#743121',1.4);
+          q('M0 -8L0 4 -4 0Z','white');
         }
-      }else if(prepara){
-        Paisagem.luz(a,26,-49,15+19*f,cor+'ab');
-        for(let i=0;i<10;i++){
-          const r=8+21*(1-f),k=i*Math.PI/5+ang;
-          o(26+Math.cos(k)*r,-49+Math.sin(k)*r,1.7,1.7,cor);
-        }
+        a.restore();
       }
-    });
+    }
+    magia(false);
+    a.save();a.translate(passo,-sobe);
+    a.rotate(ataque?.095*sin(ang):prepara?-.11*f:.045*cos(ang));
+    Arte.altura(a,'chefes',j*4+fase,0,0,tam);
+    a.restore();
+    magia(true);
+    if(ataque){
+      a.globalAlpha=onda;
+      for(let k=0;k<3;k++){
+        a.save();a.translate(-18-6*k,-23-12*k);
+        q('M0 0Q-13 -1 -23 4Q-12 2 1 4Z',cor);a.restore();
+      }
+      a.save();a.translate(30+14*f,-46);
+      a.scale(.24+.69*f,.4+.57*f);
+      o(0,0,12,30,null,cor,2.7);o(0,0,9,24,null,'#fff6cb',1.8);
+      a.restore();
+    }else if(prepara){
+      Paisagem.luz(a,21,-55,12+18*f,cor+'a9');
+      a.save();a.translate(21,-55);a.rotate(ang);
+      const r=17-11*f;
+      for(let i=0;i<6;i++){
+        a.rotate(PI/3);o(r,0,2+f,1.4,'#fffbea');
+      }
+      a.restore();
+    }
   }
   // O capuz e o chapéu têm cinco ângulos pintados na prancha do nado.
   // O contorno termina no colarinho, acima da espuma. As mãos e os pés

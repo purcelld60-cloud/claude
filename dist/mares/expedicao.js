@@ -1,5 +1,5 @@
 // A Carta do Sul. Os tempos são medidos em segundos ativos e sobrevivem à pausa.
-function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salvar,fechar,painel,legenda,virar,faisca,preparar}){
+function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salvar,fechar,painel,legenda,virar,faisca,fonteDosEspelhos,preparar}){
   const {hypot,sin,cos,abs,floor,round,min,max,atan2}=Math;
   const {oval,luz,sorte,pincel}=Paisagem;
   const {portos,boias,garrafas,seta}=Veleiro;
@@ -164,7 +164,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     pipa.atualizar(dx,dy);
     mangue.atualizar();
     rajada.atualizar(dt,teclas);
-    if(v.marca&&!v.marca.pipa&&!v.marca.movel&&!v.marca.trilha&&dist(v.marca)<(pesqueiro()?.nome===v.marca.nome?104:54)){avisar('Chegamos • '+v.marca.nome);v.marca=null}
+    if(v.marca&&!v.marca.pipa&&!v.marca.movel&&!v.marca.trilha&&dist(v.marca)<(pesqueiro()?.nome===v.marca.nome?104:v.marca.nome===Ilhas.espelho.nome?81:54)){avisar('Chegamos • '+v.marca.nome);v.marca=null}
     if(!p.agua)for(const a of Ilhas.sul){
       if(dist(a)<285&&!s.feito['sul'+a.i]){s.feito['sul'+a.i]=true;xp(30);avisar(a.nome+' • '+rumos[a.i]);salvar()}
     }
@@ -208,7 +208,8 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     ['Siga os vaga-lumes do diário até o mangue e escute a estátua.', 'NÃO. ME. CHAMA. DE. SARUÊ!', 'No pátio, as meninas compararam Marco a um filhote de saruê. A turma nunca esqueceu o apelido. O pequeno guia da ilha parece ter gostado dele.'],
     ['Na Ilha do Fôlego, siga as oito bandeiras antes do fim da volta.', 'Cardio, meu filho! CARDIO!', 'Caleb adora mostrar o shape e chamar Da Roça pra treinar. Da Roça ainda estava dolorido do treino de ontem.'],
     ['Reúna as quatro fitas no canal e leve Nikolas ao carretel da Ilha da Pipa.', 'É AERODINÂMICO!', 'Na primeira campanha, Da Roça chama Nikolas de Nariz de Batata. A resposta virou a ideia da carpa de proa.'],
-    ['No sul do Recife da Lua, toque os três sinos no ritmo da torcida.', 'OOO REEEIS!', 'Menezes gravava a Copa do Mundo da escola quando o Reis deu um belo drible. O grito no vídeo virou bordão e, na primeira campanha, o chamado do Reeis.']
+    ['No sul do Recife da Lua, toque os três sinos no ritmo da torcida.', 'OOO REEEIS!', 'Menezes gravava a Copa do Mundo da escola quando o Reis deu um belo drible. O grito no vídeo virou bordão e, na primeira campanha, o chamado do Reeis.'],
+    ['Vença os quatro reflexos da fonte ao norte do Cais de Brasa.', 'AURA SUPREMA!', 'Na primeira campanha, Nicolas Carvalho ensaiava discursos no reflexo da fonte de Camacan. Até o trovão da batalha era ele fazendo barulho com a boca.']
   ];
   function descobrir(i){
     if(s.feito['segredo'+i])return;
@@ -235,6 +236,10 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     else op.push(['Marcar cais mais próximo',()=>marcar(proximo())]);
     if(v.corrida)op.push(['Encerrar regata',()=>{v.corrida=null;fechar()}]);
     else {
+      op.push([s.feito.segredo12?'✓ Fonte dos Espelhos':'Fonte dos Espelhos',()=>{
+        painel('Fonte dos Espelhos','<small>'+Object.keys(s.reflexos||{}).length+'/4 reflexos vencidos</small><p>Do Cais de Brasa, a leste da Caldeira do Topete, pilote para nordeste até a praia. A fonte fica no centro da ilha.</p><p>O primeiro reflexo é de Marcos. Os outros aparecem quando você vence cada guardião na história.</p>',
+          [['Marcar a fonte',()=>marcar(Ilhas.espelho)]]);
+      }]);
       op.push([s.feito.segredo11?'✓ Golfinho da baía':'O coro da torcida',coro.diario]);
       op.push([s.feito.segredo10?'✓ Carpa de proa':'A aposta do Batatão',pipa.diario]);
       op.push([s.feito.segredo9?'✓ Volta do Caleb':'Volta do Caleb',treino.diario]);
@@ -317,6 +322,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     if(v.ativo)return ['Desembarcar',desembarcar];
     if(!p.agua&&dist(Ilhas.pipa)<54)return ['Usar carretel',pipa.carretel];
     if(!p.agua&&(dist(Ilhas.largada)<50||dist(Ilhas.folego)<40))return ['Treinar com Caleb',treino.desafio];
+    if(!p.agua&&dist(Ilhas.espelho)<81)return ['Ver reflexos',fonteDosEspelhos];
     const sino=coro.contexto();if(sino)return sino;
     const toca=mangue.contexto();if(toca)return toca;
     const norte=rajada.contexto();if(norte)return norte;
@@ -405,6 +411,13 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     }
     if(noite())for(const a of recifes)if(dist(a)<560)luz(c,a.x,a.y,153,a.cor+'58');
     mangue.luzes(t);treino.luzes(t);
+    // Uma única camada emissiva preserva as cores dos retratos ao anoitecer.
+    if(dist(Ilhas.espelho)<850){
+      const {x,y}=Ilhas.espelho;
+      if(noite())luz(c,x,y-47,155,'#75eeff62');
+      Mundo.fonte(c,x,y,t,s.reflexos,p.y<y+17&&p.y>y-124&&abs(p.x-x)<68);
+      legenda(x,y-136,'Fonte dos Espelhos • '+Object.keys(s.reflexos||{}).length+'/4');
+    }
     coro.marAberto();
     if(v.ativo)Veleiro.desenhar(c,v,t,noite());
     pipa.luzes(t);
@@ -418,7 +431,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     pincel(c).q('M-6 -8L9 0 -6 8 -3 0Z','#fff19e','#633a23',1.6);
     c.restore();
   }
-  return {v,atualizar,pesqueiro,registrar,comGolfinho:coro.acompanha,emRefugio:()=>dist(Ilhas.sinos)<315||dist(Ilhas.pipa)<215||dist(Ilhas.folego)<305||dist(ilha)<275||dist(Ilhas.moinho)<262||dist(Ilhas.mangue)<275,toqueMangue:mangue.toque,tocando:mangue.tocando,descobrir,album,embarcar,desembarcar,decoracao,guia,objetivo,bordo,contexto,alvo,marcar,rumos,
+  return {v,atualizar,pesqueiro,registrar,comGolfinho:coro.acompanha,emRefugio:()=>dist(Ilhas.espelho)<351||dist(Ilhas.sinos)<315||dist(Ilhas.pipa)<215||dist(Ilhas.folego)<305||dist(ilha)<275||dist(Ilhas.moinho)<262||dist(Ilhas.mangue)<275,toqueMangue:mangue.toque,tocando:mangue.tocando,descobrir,album,embarcar,desembarcar,decoracao,guia,objetivo,bordo,contexto,alvo,marcar,rumos,
     treinando:treino.ativo,emPartida:()=>!!bola||treino.ativo(),chutar,perto,emAgua:()=>mar(p.x,p.y),cancelar(){v.ativo=false;v.corrida=null;bola=null;delete v.treino}};
 }
 
