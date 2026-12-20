@@ -218,3 +218,7 @@ dialog{border-radius:19px;border-width:2px}
 .cancao #ferramentas,.cancao #atalhos{display:none}
 .cancao #acao{bottom:12px}
 @media(orientation:portrait){.cancao #acao{bottom:125px}}
+/* O direcional e Correr continuam no mesmo lugar durante a volta. */
+.treino #ferramentas,.treino #atalhos,.treino #lutar [data-key=spell],.treino #lutar [data-key=attack]{visibility:hidden}
+.treino #acao{bottom:12px}
+@media(orientation:portrait){.treino #acao{bottom:116px}}

@@ -15,6 +15,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
   const especies=()=>recifes.filter(pescado).length;
   const pesqueiro=()=>v.ativo&&!v.corrida&&recifes.find(a=>dist(a)<104);
   const mangue=criarMangue({s,p,v,c,dist,painel,fechar,marcar,descobrir,salvar,legenda,som,avisar,faisca,noite});
+  const treino=criarTreino({s,p,v,c,dist,painel,fechar,marcar,descobrir,salvar,legenda,som,avisar,faisca,noite,preparar,tipo});
   const rajada=criarRajada({s,v,c,dist,painel,fechar,marcar,descobrir,ganha,salvar,legenda,som,tipo,noite});
   // Reposiciona só o veleiro se uma ilha nova surgiu no ponto de um save anterior.
   if(!s.mina&&!s.torre&&!mar(v.x,v.y)){
@@ -111,11 +112,15 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
   const noturna=()=>noite()&&v.noite!==floor((s.tempo+30)/360);
   const garrafa=()=>garrafas[v.recados||0];
   function alvo(){
+    if(treino.ativo())return treino.proxima();
     if(v.corrida)return boias[v.corrida.proxima];
     if(v.busca&&noturna())return garrafa();
+    if(v.marca?.nome===Ilhas.folego.nome)return treino.rumo();
     return rajada.seguindo()?rajada.alvo():v.marca;
   }
   function marcar(a){
+    if(treino.ativo())return avisar('Termine a volta antes de marcar outra rota.');
+    if(a===Ilhas.folego)a=Ilhas.largada;
     v.marca={x:a.x,y:a.y,nome:a.nome,movel:!!a.movel,trilha:!!a.trilha};v.busca=false;
     fechar();avisar('Bússola • '+a.nome);
   }
@@ -159,9 +164,11 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
       if(dist(a)<285&&!s.feito['sul'+a.i]){s.feito['sul'+a.i]=true;xp(30);avisar(a.nome+' • '+rumos[a.i]);salvar()}
     }
     if(bola)jogarBola(dt);
+    if(treino.ativo())treino.atualizar();
   }
   function objetivo(){
     const a=alvo();
+    if(treino.ativo())return treino.objetivo();
     if(bola)return 'Copa • '+Math.ceil(bola.fim-s.tempo)+' s · faça um gol!';
     if(!a||a.nome===Ilhas.mangue.nome){
       const luz=mangue.objetivo();if(luz)return luz;
@@ -172,6 +179,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
       const nome=v.corrida?'Boia '+(1+v.corrida.proxima)+'/8 · '+Math.ceil(40+s.veleiro.corrida.inicio-s.tempo)+' s':v.busca?'Carta '+(1+(v.recados||0))+'/5':a.nome;
       return seta(a,p)+' '+nome+' · '+Math.ceil(dist(a)/8)+' m';
     }
+    if(!v.ativo&&dist(Ilhas.folego)<285)return dist(Ilhas.largada)<50?'Volta do Caleb':'Ilha do Fôlego • arco ao sul';
     const aPescar=pesqueiro();
     if(aPescar)return aPescar.nome;
     if(!v.ativo&&dist(ilha)<264&&s.feito.segredo4&&!s.feito.segredo5&&noite())return s.h===2?'Ceia · fale com o chef':'Ceia · traga Nikolas';
@@ -190,7 +198,8 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     ['Depois de aprender a receita, leve o antigo ladrão de bolo à barraca quando as lanternas acenderem.', 'Amigo pede. Ladrão corre.', 'Na primeira campanha, Nikolas roubou o bolo de chocolate que Lucas preparou para Da Roça. Na Ilha do Glacê, ele pôde mudar o final.'],
     ['Ao norte do primeiro cais, procure um chapéu no vento.', 'Orelhas ao vento!', 'Na brincadeira da turma, uma ventania faria Ollyan decolar. Na primeira campanha, é isso mesmo que acontece.'],
     ['Procure a invenção de Kaua à direita do moinho.', 'Quarenta e sete pedaços!', 'Almiro perguntou pelo ventilador da sala. Kaua tinha desmontado tudo em quarenta e sete pedaços.'],
-    ['Siga os vaga-lumes do diário até o mangue e escute a estátua.', 'NÃO. ME. CHAMA. DE. SARUÊ!', 'No pátio, as meninas compararam Marco a um filhote de saruê. A turma nunca esqueceu o apelido. O pequeno guia da ilha parece ter gostado dele.']
+    ['Siga os vaga-lumes do diário até o mangue e escute a estátua.', 'NÃO. ME. CHAMA. DE. SARUÊ!', 'No pátio, as meninas compararam Marco a um filhote de saruê. A turma nunca esqueceu o apelido. O pequeno guia da ilha parece ter gostado dele.'],
+    ['Na Ilha do Fôlego, siga as oito bandeiras antes do fim da volta.', 'Cardio, meu filho! CARDIO!', 'Caleb adora mostrar o shape e chamar Da Roça pra treinar. Da Roça ainda estava dolorido do treino de ontem.']
   ];
   function descobrir(i){
     if(s.feito['segredo'+i])return;
@@ -217,6 +226,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     else op.push(['Marcar cais mais próximo',()=>marcar(proximo())]);
     if(v.corrida)op.push(['Encerrar regata',()=>{v.corrida=null;fechar()}]);
     else {
+      op.push([s.feito.segredo9?'✓ Volta do Caleb':'Volta do Caleb',treino.diario]);
       op.push([s.feito.segredo8?'✓ Guia do mangue':'Luzes do mangue',mangue.diario]);
       op.push([s.feito.segredo6?'✓ Pena da Rajada':s.feito.chapeu?'Entregar chapéu':'Orelhas ao vento',rajada.diario]);
       op.push(['Sabores dos recifes · '+especies()+'/3',atlas]);
@@ -290,9 +300,11 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
       ['67 a 0 pra mim',()=>{premio(4);painel('SEU GILÓ HOMI!','É assim que Dedé reage a uma mentira na cara dura. A mesa inteira caiu na risada.',[['Devolver a raquete',fechar]])}]]);
   }
   function contexto(){
+    if(treino.ativo())return ['Interromper volta',treino.interromper];
     if(bola)return ['Chutar',chutar];
     if(!v.ativo&&!s.feito.segredo0&&dist({x:534,y:218})<21)return ['Olhar sob a mesa',()=>descobrir(0)];
     if(v.ativo)return ['Desembarcar',desembarcar];
+    if(!p.agua&&(dist(Ilhas.largada)<50||dist(Ilhas.folego)<40))return ['Treinar com Caleb',treino.desafio];
     const toca=mangue.contexto();if(toca)return toca;
     const norte=rajada.contexto();if(norte)return norte;
     if(dist(ilha)<67)return ['Falar com o chef',confeiteiro];
@@ -301,6 +313,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
   }
   function decoracao(lista,cx,cy,w,h,t){
     const dentro=(a,r=80)=>a.x>cx-r&&a.x<cx+w+r&&a.y>cy-r&&a.y<cy+h+r;
+    treino.desenhar(lista,dentro,t);
     mangue.desenhar(lista,dentro,t);
     rajada.desenhar(lista,dentro,t,p);
     for(const a of recifes)if(dentro(a,170)){
@@ -376,7 +389,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
       luz(c,x,y-30,62,'#ffe29755');
     }
     if(noite())for(const a of recifes)if(dist(a)<560)luz(c,a.x,a.y,153,a.cor+'58');
-    mangue.luzes(t);
+    mangue.luzes(t);treino.luzes(t);
     if(v.ativo)Veleiro.desenhar(c,v,t,noite());
     mangue.bordo(t);
     rajada.sobreMar(t);
@@ -388,8 +401,8 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     pincel(c).q('M-6 -8L9 0 -6 8 -3 0Z','#fff19e','#633a23',1.6);
     c.restore();
   }
-  return {v,atualizar,pesqueiro,registrar,emRefugio:()=>dist(ilha)<275||dist(Ilhas.moinho)<262||dist(Ilhas.mangue)<275,toqueMangue:mangue.toque,tocando:mangue.tocando,descobrir,album,embarcar,desembarcar,decoracao,guia,objetivo,bordo,contexto,alvo,marcar,rumos,
-    emPartida:()=>!!bola,chutar,perto,emAgua:()=>mar(p.x,p.y),cancelar(){v.ativo=false;v.corrida=null;bola=null}};
+  return {v,atualizar,pesqueiro,registrar,emRefugio:()=>dist(Ilhas.folego)<305||dist(ilha)<275||dist(Ilhas.moinho)<262||dist(Ilhas.mangue)<275,toqueMangue:mangue.toque,tocando:mangue.tocando,descobrir,album,embarcar,desembarcar,decoracao,guia,objetivo,bordo,contexto,alvo,marcar,rumos,
+    treinando:treino.ativo,emPartida:()=>!!bola||treino.ativo(),chutar,perto,emAgua:()=>mar(p.x,p.y),cancelar(){v.ativo=false;v.corrida=null;bola=null;delete v.treino}};
 }
 
 // A rota é opcional. O navegador pode trocar de destino sem perder os enxames.
@@ -564,4 +577,161 @@ function criarMangue({s,p,v,c,dist,painel,fechar,marcar,descobrir,salvar,legenda
     }
   }
   return {diario,atualizar,objetivo,contexto,toque,tocando,desenhar,luzes,bordo};
+}
+
+// Caleb e o shape (referência "caleb" da campanha 1). Volta cronometrada em tempo de jogo.
+function criarTreino({s,p,v,c,dist,painel,fechar,marcar,descobrir,salvar,legenda,som,avisar,faisca,noite,preparar,tipo}){
+  const {sin,cos,PI,round,min,max,floor,hypot}=Math;
+  const {folego:ilha,pista,largada}=Ilhas,{x,y}=ilha;
+  const {oval,luz,sorte,pincel}=Paisagem;
+  const pontos=Array.from({length:8},(_,i)=>{
+    const a=PI*(i+1)/4;
+    return {x:x-round(pista.rx*sin(a)),y:y+round(pista.ry*cos(a)),nome:'Bandeira '+(i+1)};
+  });
+  const limite=14;
+  const ativo=()=>!!v.treino;
+  const proxima=()=>pontos[v.treino.indice];
+  const tempo=()=>s.tempo-v.treino.inicio;
+  const segundos=t=>t.toFixed(2).replace('.',',')+' s';
+  const melhor=()=>v.voltas?.[s.h];
+  const recorde=()=>melhor()?'Sua melhor volta nesta classe levou '+segundos(melhor().tempo)+'. A silhueta azul repete esse percurso.':'Complete uma volta para gravar sua corrida nesta classe.';
+  // Quem sai do porto inicial contorna a Mata do Lápis pelo canal sul.
+  // A bússola só indica o caminho. A vela e o leme continuam nas mãos do jogador.
+  const canal=[{x:1350,y:782,nome:'Canal sul'},{x:2380,y:782,nome:'Ponta da Mata'}];
+  function rumo(){
+    if(v.ativo&&p.y> -150){
+      if(p.x<1320&&p.y<720)return canal[0];
+      if(p.x<2300&&(p.y>595||p.x<2170))return canal[1];
+    }
+    return largada;
+  }
+  function diario(){
+    painel('Volta do Caleb','<small>Ilha do Fôlego · 8 bandeiras</small><p>Pilote pelo canal ao sul da Mata do Lápis. Dobre ao norte depois do segundo cais e desembarque na praia do arco vermelho.</p><p>'+recorde()+'</p>',
+      [['Marcar pista',()=>marcar(largada)]]);
+  }
+  function desafio(){
+    painel('A volta do Caleb','<small>Treino de '+Armaduras.classes[s.h]+'</small><p>“Olha esse shape, Da Roça! Bora treinar comigo hoje.”</p>'+
+      '<p>Comece pela esquerda. Passe pelas oito bandeiras acesas em até 14 segundos. Segure Shift ou Correr. O relógio só começa quando você se mover.</p><em>'+recorde()+'</em>',
+      [['Ir para a largada',iniciar],['Agora não',fechar]]);
+  }
+  function iniciar(){
+    preparar();
+    v.busca=false;v.marca=null;
+    Object.assign(p,{x:largada.x,y:largada.y,face:'w',vx:0,vy:0,correndo:false});
+    s.x=p.x;s.y=p.y;
+    v.treino={inicio:null,indice:0,trilha:[]};
+    fechar();avisar('Siga para a esquerda • Shift ou Correr',2);
+  }
+  function parar(){
+    delete v.treino;
+    fechar();avisar('Treino encerrado. Volte ao arco para recomeçar.');
+  }
+  function interromper(){
+    painel('Pausar treino','A volta está pausada.',[['Continuar',fechar],['Sair da pista',parar]]);
+  }
+  function objetivo(){
+    const r=v.treino;
+    return 'Bandeira '+(r.indice+1)+'/8 · '+(r.inicio===null?'Mova para iniciar':segundos(max(0,limite-tempo())));
+  }
+  function atualizar(){
+    const r=v.treino;
+    if(r.inicio===null){
+      if(!p.vx&&!p.vy)return;
+      r.inicio=s.tempo;
+    }
+    const t=tempo();
+    if(t>limite||dist(ilha)>285||p.agua){
+      delete v.treino;salvar();
+      painel(t>limite?'Tempo esgotado':'Fora da pista','Você passou por '+r.indice+' de 8 bandeiras. Seu recorde continua salvo.',
+        [['Tentar de novo',iniciar],['Encerrar',fechar]]);
+      return;
+    }
+    // Uma amostra a cada décimo de segundo. Limite de 141 por herói.
+    if(r.trilha.length<=floor(t*10))r.trilha.push([round(p.x-x),round(p.y-y),p.face,+p.correndo]);
+    const alvo=proxima();
+    if(dist(alvo)>32)return;
+    faisca(alvo.x,alvo.y-12,'#ffde64',15);som(330*2**(r.indice/8),.17);
+    if(++r.indice<8){salvar();return}
+    const bateu=!melhor()||t<melhor().tempo;
+    if(bateu){
+      v.voltas??={};v.voltas[s.h]={tempo:t,trilha:r.trilha};
+    }
+    delete v.treino;
+    const primeira=!s.feito.segredo9;
+    if(primeira)descobrir(9);
+    salvar();
+    painel(bateu?'Novo recorde!':'Volta completa','<small>8 de 8 · '+segundos(t)+'</small><p>“Cardio, meu filho! CARDIO!”</p>'+
+      '<p>'+(primeira?'Caleb deixou a medalha no álbum da turma. Você ganhou 28 XP e 12 moedas.':recorde())+'</p>',
+      [['Correr de novo',iniciar],['Voltar à ilha',fechar]]);
+  }
+  function rival(){
+    if(!melhor()||v.treino.inicio===null)return;
+    const t=tempo(),{trilha}=melhor();
+    if(t>melhor().tempo)return;
+    const i=min(floor(t*10),trilha.length-1),a=trilha[i],b=trilha[i+1]||a,f=t*10-i;
+    const u=x+a[0]+(b[0]-a[0])*f,z=y+a[1]+(b[1]-a[1])*f;
+    c.save();c.globalAlpha=.57;luz(c,u,z-15,33,'#7bfeff');
+    const mov=a[0]!==b[0]||a[1]!==b[1];
+    Armaduras.vestir(c,s.h,u,z,t,a[2],mov,0,0,.62,t*(a[3]?3.2:2.5),t,!!a[3]);
+    c.restore();
+    oval(c,u,z,10,2,'#73ffffb3');
+  }
+  function desenhar(lista,dentro,t){
+    if(!dentro(ilha,455))return;
+    const {o,q}=pincel(c);
+    const escuro=noite();
+    for(let j=0;j<105;j++){
+      const a=j*2.4,r=j%3===0?.25+.35*sorte(j):1.32+.48*sorte(j+52);
+      const u=x+cos(a)*pista.rx*r,z=y+sin(a)*pista.ry*r;
+      if(tipo(floor(u/16),floor(z/16))!=='terra'||hypot(u-x,z-y)<63||Math.abs(u-x)<35&&z>y)continue;
+      lista.push([z,()=>{
+        c.save();c.translate(u,z);c.rotate(.09*sin(2*t+j));
+        Arte.por(c,'mata',[11,12,13,14,6,7][j%6],0,0,14+22*sorte(j*9),j%2?-1:1);c.restore();
+      }]);
+    }
+    Mundo.rosa(c,x,y,.63);
+    lista.push([y,()=>{
+      oval(c,x,y,24,5,'#22274452');
+      Animacao.caleb(c,x,y,t,ativo());
+      legenda(x,y-75,'Caleb');
+    }]);
+    for(let i=0;i<pontos.length;i++){
+      const a=pontos[i],ativa=ativo()&&i===v.treino.indice;
+      const cor=ativa?'#fff376':ativo()&&i<v.treino.indice?'#58ffe2':'#ff7652';
+      if(ativa){
+        luz(c,a.x,a.y,50,'#ffe255a8');
+        o(a.x,a.y,31,21,null,'#fffbd9',2.2);
+        for(let k=0;k<10;k++){
+          const f=(t+k/10)%1;
+          o(a.x+cos(k*1.9)*27,a.y+sin(k*1.9)*14-27*f,1.6-f,1.7-f,'#fff7af');
+        }
+      }
+      const u=a.x+(a.x-x)*.22,z=a.y+(a.y-y)*.27;
+      if(i===7){
+        lista.push([a.y,()=>{
+          Natureza.portico(c,a.x,a.y,t,escuro);
+          if(!ativo())legenda(a.x,a.y-80,'Volta do Caleb');
+        }]);
+      }else lista.push([z,()=>Natureza.bandeira(c,u,z,i+1,t,cor,ativa||escuro)]);
+    }
+    if(ativo())lista.push([y+250,rival]);
+    for(let j=0;j<23;j++){
+      const f=(t*.125+sorte(j*79))%1;
+      const u=x+440*(sorte(j)-.5)+92*f-43,z=y-176+350*f+13*sin(t+j);
+      c.save();c.translate(u,z);c.rotate(t*2+j);c.globalAlpha=sin(PI*f);
+      q('M-3 0Q-1 -4 4 0Q0 3 -3 0',j%3?'#fff7c2':'#ff9184');c.restore();
+    }
+  }
+  // A luz das lanternas vem depois do filtro noturno.
+  function luzes(t){
+    if(!noite()||dist(ilha)>760)return;
+    luz(c,x,y,74,'#ffd05f39');
+    for(const d of [-1,1])luz(c,x+d*24,largada.y-39,43,'#ffb44879');
+    for(const a of pontos){
+      const acesa=ativo()&&a===proxima();
+      luz(c,a.x,a.y-12,acesa?62:44,acesa?'#ffde6684':'#ffb8674b');
+      if(acesa)pincel(c).o(a.x,a.y,30+sin(t*4),21,null,'#fffbcf',2);
+    }
+  }
+  return {ativo,proxima,rumo,diario,desafio,interromper,objetivo,atualizar,desenhar,luzes};
 }

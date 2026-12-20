@@ -216,5 +216,71 @@ const Animacao=(()=>{
     q('M-14 0Q-8 4 0 2Q8 5 14 -1',null,'#f4ffffba',1.3);
     c.restore();
   }
-  return {recife,nadar,passo,marcas,impacto,ataque,derrubar,folhas,susto,sarue};
+  // Caleb alterna roscas com os halteres e ergue os dois durante a prova.
+  function caleb(c,x,y,t,torcida){
+    Arte.ciclo(c,'caleb/'+torcida,t*(torcida?1.12:.62),x,y,83,1,(a,f)=>{
+      const {q,o,r,g}=pincel(a);
+      const ritmo=2*PI*f,flexao=sin(ritmo),alto=-37+2.5*cos(ritmo*2);
+      const linha='#452234',ouro='#ffdd76';
+      const pele=g(-74,-41,'#f8bd8c','#ffe1be','#e99059');
+      const metal=g(-13,7,'#eeeafa','#7794bd','#294067','#111833');
+      for(const d of [-1,1]){
+        a.save();a.scale(d,1);
+        a.translate(10,0);
+        q('M-8 '+(alto+1)+' L6 '+(alto-1)+' Q11 -23 7 -16 L8 -3 -5 -3 -6 -23Z',g(alto,-4,'#43293a','#76504a','#2c2339'),linha,2);
+        q('M-5 -20L7 -17 9 -8 14 -6 Q18 0 13 0H-6Z',g(-21,0,'#552d31','#c56d36','#51273a'),linha,2);
+        q('M-5 -17L7 -15 M-4 -12L7 -10M-4 -3L14 -3',null,ouro,1.5);
+        a.restore();
+      }
+      a.save();a.translate(0,alto);
+      q('M-11 -31Q0 -37 11 -31L24 -24 15 3 19 9 0 6 -18 10 -14 0 -24 -24Z',g(-32,6,'#fff08a','#fcaf3e','#c56a38','#79222a'),linha,2);
+      q('M-20 -20L-12 -25 -1 -12 12 -25 20 -21 15 -6 1 -1 -15 -5Z','#214462',linha,1.5);
+      q('M-17 -19L0 -9 17 -19M-11 -9L0 -4 11 -9',null,ouro,1.6);
+      r(-16,-2,32,6,2,'#693334',linha,1.2);r(-5,-4,10,9,2,ouro,linha,1.2);
+      o(0,0,2.8,3,'#27b9ba','#fff3b5',1);
+      for(const d of [-1,1]){
+        a.save();a.scale(d,1);
+        const força=torcida?flexao:d*flexao;
+        const cotovelo=torcida?35+3*força:26+3*força;
+        const h=torcida?-27-7*força:-10-3*força;
+        const ang=torcida?1.29+força*.34:.45+força*1.05;
+        q('M16 -25Q26 -33 32 -20L'+(cotovelo+5)+' '+h+'Q'+cotovelo+' '+(h+11)+' '+(cotovelo-6)+' '+h+'Z',pele,linha,1.6);
+        o(21,-23,9,8,g(-31,-15,'#ffe994','#dd7931','#83322d'),linha,1.5);
+        q('M14 -21Q22 -26 30 -20',null,ouro,1.6);
+        a.translate(cotovelo,h);a.rotate(-ang);
+        r(-5,-6,19,12,6,g(-6,5,'#fff1c7','#f4ba8a','#c46b47'),linha,1.5);
+        r(7,-7,7,14,2,'#324968',linha,1.2);r(11,-7,2,14,1,ouro);
+        a.translate(18,0);a.rotate(ang*.68);
+        r(-10,-2,21,4,1,'#ffdf86',linha,1);
+        for(const k of [-11,7]){
+          r(k,-9,5,18,2,metal,linha,1.3);
+          r(k+1,-6,1.5,11,1,'#fff5b5');
+        }
+        r(-5,-5,10,10,3,'#a94b2c',linha,1.6);
+        q('M-3 -1L-2 2M1 -2L2 2',null,'#ffc576',1);
+        a.restore();
+      }
+      a.translate(0,-43+1.7*sin(ritmo+.3));a.rotate(.057*flexao);
+      o(0,0,19,19,g(-19,19,'#b6613c','#ffdaba','#ffb787'),linha,1.8);
+      for(const d of [-1,1]){
+        a.save();a.scale(d,1);
+        o(18,4,3.8,4.6,'#f8ae7b',linha,1);
+        q('M4 3 Q7 -1 13 2 Q11 9 5 7Z','#fff7ed');
+        if(f<.94){
+          o(8,4,3.3,4.4,g(0,8,'#3a1720','#874325','#ffbf42'),linha,.95);
+          o(7,2.4,1.3,1.4,'white');
+        }
+        q(f<.94?'M3 3Q7 -1 14 1':'M4 5Q9 2 14 4',null,linha,1.75);
+        q('M3 0Q7 -5 14 -4L7 -3Z','#8d401b','#7b361c',1);
+        q('M12 8L15 7',null,'#ed7555',1.6);a.restore();
+      }
+      q('M-6 11Q0 13 7 10Q2 20 -6 11Z','#fffef2',linha,1);
+      q('M-18 6L-22 -5 -20 -11 -25 -10Q-24 -18 -13 -20L-17 -25 -5 -23Q6 -33 12 -28L7 -23Q18 -24 23 -17L17 -16Q24 -12 19 4L14 -9Q9 -11 7 -14L1 -6 -1 -12Q-6 -5 -14 -4L-12 -10Z',
+        g(-29,3,'#fff5ad','#ffdc65','#e39234','#8b361a'),linha,1.6);
+      q('M-18 -15Q-9 -23 3 -24L-5 -20 13 -21Q3 -19 -2 -16L-2 -19Z','#fff8bf');
+      q('M-17 -8L-9 -15 -10 -10M3 -11L8 -17 16 -11',null,'#b7602c',1.4);
+      a.restore();
+    },20);
+  }
+  return {caleb,recife,nadar,passo,marcas,impacto,ataque,derrubar,folhas,susto,sarue};
 })();

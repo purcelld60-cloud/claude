@@ -89,5 +89,68 @@ const Natureza=(()=>{
       }
     });
   }
-  return {item,cacaueiro,copa,textura,carro,lampiao,grama,pisos,terras};
+  // Medalha do treino. As asas emolduram o haltere no mapa e na praça.
+  function insignia(c){
+    const {q,o,g,r}=Paisagem.pincel(c);
+    const ouro=g(-19,18,'#fff4ab','#ffc04e','#bb561e','#ffd681');
+    for(const lado of [-1,1]){
+      c.save();c.scale(lado,1);
+      q('M9 3 Q20 -16 32 -15 Q30 -7 25 -4 L29 -5 Q26 2 20 3 L23 4 Q18 11 9 8Z',ouro,'#6e341b',1.5);
+      q('M15 1Q24 -6 30 -13M11 6Q20 4 26 -2',null,'#fff4bc',1.4);
+      q('M3 10L11 24L15 19L21 20L13 5Z','#d73d30','#702330',1.3);
+      c.restore();
+    }
+    o(0,0,18,18,ouro,'#713121',1.5);o(0,0,14,14,'#233f5a','#fff7b3',1.5);
+    c.save();c.rotate(-.54);
+    r(-11,-2,22,4,1,ouro,'#5a2935',1);
+    for(const x of [-9,6]){
+      r(x,-7,4,14,1.5,ouro,'#ffedb4',.85);
+      r(x+(x<0?-3:4),-4,2,8,1,'#fcb83e','#fff9c8',.65);
+    }
+    c.restore();
+    q('M7 -15L9 -20L10 -15L15 -14L10 -13L9 -8L7 -13L3 -14Z','#ffffdc');
+  }
+  function bandeira(c,x,y,n,t,cor,brilha){
+    const {q,o,g,r}=Paisagem.pincel(c);
+    const a=2*Math.PI*Math.floor((t*.86+n*.18)*16)/16;
+    const onda=Math.sin(a)*3,dobra=Math.cos(a)*3;
+    c.save();c.translate(x,y);
+    o(2,0,10,3,'#35213868');
+    r(-2,-41,4,41,1,'#b26933','#593025',1);
+    r(-4,-7,8,7,2,'#86472e','#4c3023',.8);
+    r(-4,-6,8,2,1,'#ffcd68');
+    if(brilha)luz(c,0,-42,31,cor+'aa');
+    o(0,-42,3,3,'#ffd86c','#80401c',.9);
+    c.translate(1,-38);
+    q('M0 0Q10 '+onda+' 17 0T30 '+dobra+'L25 9L30 '+(18+dobra)+' Q21 15 14 18T0 18Z',cor,'#732f28',1.2);
+    q('M1 2Q10 '+(onda+2)+' 17 2T28 '+(dobra+2)+' M1 16Q11 '+(onda+16)+' 19 16',null,'#fff3ba',1);
+    q('M16 0Q21 6 18 17L28 17L24 9L28 1Z',g(0,17,'#7b202556','#ffffc555','#5d272577'));
+    c.textAlign='center';c.font='bold 13px Space, sans-serif';c.fillStyle='#492337';c.fillText(n,10,14+onda*.38);
+    c.restore();
+  }
+  function portico(c,x,y,t,escuro){
+    const {q,r,o,g}=Paisagem.pincel(c);
+    c.save();c.translate(x,y);
+    const ouro=g(-65,0,'#fff1a2','#cb7741','#ffbf54','#804131');
+    o(0,3,47,6,'#31243941');
+    for(let i=-3;i<3;i++)for(let j=0;j<2;j++)r(j*5-5,i*5,5,5,.5,(i+j)%2?'#463953aa':'#fff8ddc9');
+    for(const lado of [-1,1]){
+      c.save();c.scale(lado,1);
+      r(30,-61,8,60,3,'#a9382d','#572637',1.4);
+      r(31,-58,2,52,1,'#f97b40');
+      r(27,-9,14,12,3,'#79505b','#432638',1);
+      for(const h of [-54,-14,-8])r(28,h,12,3,1,ouro,'#602729',1);
+      q('M38 -54Q42 -49 45 -47L44 -27L39 -31 38 -48Z','#de502d','#792838',1);
+      if(escuro)luz(c,24,-38,48,'#ffb538cc');
+      c.translate(24,-52);c.rotate(.11*Math.sin(2*t+lado));
+      r(-.8,0,1.6,8,1,'#623537');o(0,13,5.7,7,'#f06530','#843329',1);
+      o(0,13,3,6,'#ffe387');r(-3,19,6,2,1,'#8f4932');
+      c.restore();
+    }
+    q('M-46 -64 Q0 -54 46 -64 L39 -53 Q0 -45 -39 -53Z','#b33831','#672034',1.4);
+    q('M-48 -68 Q0 -56 48 -68 L45 -62 Q0 -52 -45 -62Z',ouro,'#64302b',1.4);
+    c.translate(0,-57);c.scale(.62,.62);insignia(c);
+    c.restore();
+  }
+  return {insignia,bandeira,portico,item,cacaueiro,copa,textura,carro,lampiao,grama,pisos,terras};
 })();

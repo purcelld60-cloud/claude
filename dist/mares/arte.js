@@ -108,6 +108,13 @@ const Arte=(()=>{
   faixas('ladino',1254,144,3);
   faixas('mago',1254,144,3);
   faixas('vila',1536,96,26);
+  // Corrida do paladino. As áreas livres ao lado dos retratos e do nado
+  // comportam 12 colunas sem ampliar a textura na memória do celular.
+  const corrida=folhas.paladino.caixas.length;
+  for(let i=0;i<160;i++){
+    const y=i<72?15:1834;
+    folhas.paladino.caixas.push([1626+(i%12)*104,y+Math.floor((i<72?i:i-72)/12)*104,104,104]);
+  }
   const elenco={morador:0,chefe:5,pet:9,mar:15,recife:19,confeiteiro:22,fruto:23,rato:24,pirilampo:25};
   function animar(c,grupo,i,fase,x,y,tamanho,lado=1){
     const coluna=Math.floor(fase*16)&15;
@@ -161,5 +168,5 @@ const Arte=(()=>{
       altura(a,nome,indice,0,0,base*(1+.027*Math.sin(ang)));
     });
   }
-  return {por,altura,folhas,animar,elenco,ciclo,repouso};
+  return {por,altura,folhas,animar,elenco,corrida,ciclo,repouso};
 })();

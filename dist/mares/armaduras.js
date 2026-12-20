@@ -62,7 +62,7 @@ const Armaduras=(()=>{
       }
     });
   }
-  function vestir(c,j,x,y,t,face='s',mov=false,ataque=0,grau=0,escala=1,passos=t*2.8,acao=t){
+  function vestir(c,j,x,y,t,face='s',mov=false,ataque=0,grau=0,escala=1,passos=t*2.8,acao=t,correndo=false){
     const d=face.includes('w')?-1:1,h=escala*69;
     if(grau>2&&j<3)Paisagem.luz(c,x,y-h*.5,h*.85,'#f7db7077');
     if(j<3){
@@ -71,12 +71,19 @@ const Armaduras=(()=>{
       const vista=angulo>=3?2:angulo>0?1:0;
       if(!mov)return Arte.repouso(c,herois[j],j===0?5+angulo:4*vista,x,y,h,d,t);
       if(j===0){
-        const k=10+linha*20+Math.floor(passos*20)%20;
+        const k=(correndo?Arte.corrida:10)+linha*20+Math.floor(passos*20)%20;
         // Pés ancorados em (60,107) no molde de 120 unidades.
         Arte.altura(c,'paladino',k,x,y+h*.13,h*1.2);
       }else{
         const k=16+vista*16+Math.floor(passos*16)%16;
-        Arte.altura(c,herois[j],k,x,y+h*.06,h*1.2,d);
+        if(correndo){
+          // O corpo se projeta ao apoiar o pé e sobe durante a fase aérea.
+          const fase=(k%16)*Math.PI/8;
+          c.save();c.translate(x,y-3*escala*Math.cos(fase)**2);
+          c.rotate(d*(vista===1?.17+.04*Math.sin(fase):.065*Math.sin(fase)));
+          c.scale(1+.045*Math.sin(2*fase),1-.045*Math.sin(2*fase));
+          Arte.altura(c,herois[j],k,0,h*.06,h*1.2,d);c.restore();
+        }else Arte.altura(c,herois[j],k,x,y+h*.06,h*1.2,d);
       }
     }else if(j<8){
       if(mov&&!ataque)return Arte.animar(c,'morador',j-3,t*1.32+j/5,x,y+h*.045,h*1.18,d);

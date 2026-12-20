@@ -577,7 +577,8 @@ function selecionar(j){
 }
 function protegido(u,v){
   const k=u%PASSO;
-  return s.mina||hypot(u-Ilhas.mangue.u,v-Ilhas.mangue.v)<8||hypot(u-Ilhas.moinho.u,v-Ilhas.moinho.v)<8||hypot(u-Ilhas.confeitaria.u,v-Ilhas.confeitaria.v)<5||v< -64||v>=ALT||u<0||u>=FIM||
+  return s.mina||hypot((u-Ilhas.folego.u)/14,(v-Ilhas.folego.v)/12)<1||
+    hypot(u-Ilhas.mangue.u,v-Ilhas.mangue.v)<8||hypot(u-Ilhas.moinho.u,v-Ilhas.moinho.v)<8||hypot(u-Ilhas.confeitaria.u,v-Ilhas.confeitaria.v)<5||v< -64||v>=ALT||u<0||u>=FIM||
     (v>=14&&v<=18&&((k>=12&&k<=23)||(k>=37&&k<=41)||k===31))||
     (abs(k-25)<3&&v>=-2&&v<=4)||(abs(k-35)<5&&v>=30&&v<=34)||
     (abs(k-17)<3&&v>=29&&v<=32)||(abs(k-(floor(u/PASSO)===4?29:35))<3&&v>=7&&v<=10);
@@ -793,7 +794,7 @@ function objetivo(){
   if(prova)return 'Guilda • '+prova.restam+' frutos restantes';
   if(s.torre)return s.runas.length===3?'Liberte Reeis no centro':'Acenda as runas • '+s.runas.length+'/3';
   if(s.mina)return 'Mina • '+(s.bau.includes(ilha(p.x))?'Saída no centro':'Baú a sudoeste');
-  if(s.bivoltAte>s.tempo)return 'Bivolt • '+Math.ceil(s.bivoltAte-s.tempo)+' s';
+  if(!viagem.treinando()&&s.bivoltAte>s.tempo)return 'Bivolt • '+Math.ceil(s.bivoltAte-s.tempo)+' s';
   const rumo=viagem.objetivo();if(rumo)return rumo;
   if(p.y<0||p.y>592)return Ilhas.vizinha(floor(p.x/L),floor(p.y/L))?.nome||(p.agua?'Alto-mar':ilhas[ilha(p.x)]);
   if(s.fim)return 'Mundo livre • '+ilhas[ilha(p.x)];
@@ -803,7 +804,7 @@ function objetivo(){
   return (p.x<pos(i,39)?'→ ':'← ')+(i===4?'Salve Reeis':ilhas[i]+' · '+s.selos.length+'/3');
 }
 function trocar(j){
-  if(prova){fechar();return avisar('Termine a prova para trocar de classe.')}
+  if(prova||viagem.treinando()){fechar();return avisar('Termine a prova para trocar de classe.')}
   s.h=j;faisca(p.x,p.y-22,herois[j][5],20);som(380,.25);fechar();
 }
 // A bancada só desconta os materiais quando a receita é confirmada.
@@ -1012,6 +1013,13 @@ function menu(m){
       Arte.por(a,'pets',50,x,y+27,61);
       pontos.push({x,y,destino:z});
     }
+    {
+      const z=Ilhas.folego,x=50+z.x*escala,y=origemY+z.y*escala;
+      o(x,y,23,23,'#123c4c','#ffd071',2);
+      a.save();a.translate(x,y);a.scale(.65,.65);Natureza.insignia(a);a.restore();
+      if(s.feito.segredo9){a.fillStyle='#afffdd';a.fillText('✓',x+20,y+21)}
+      pontos.push({x,y,destino:z});
+    }
     for(const z of [...Pescaria.recifes,Ilhas.confeitaria]){
       const x=50+z.x*escala,y=origemY+z.y*escala,chef=z===Ilhas.confeitaria;
       o(x,y,27,27,'#103556',z.cor||'#ffdb70',2);
@@ -1138,6 +1146,7 @@ function hud(){
     $('chefe').firstChild.textContent=chefes[chefe.i][1]+' · '+chefe.pv;
     $('chefe').querySelector('.trilho div').style.width=100*chefe.pv/chefe.total+'%';
   }
+  $('mundo').classList.toggle('treino',viagem.treinando());
   $('mundo').classList.toggle('cancao',!!(podeDirigir()&&viagem.tocando()));
   acao=contexto();$('acao').hidden=!acao;
   if(acao)escrever('acao',(matchMedia('(pointer:coarse)').matches?'':'[E] ')+acao[0]);
@@ -1406,11 +1415,8 @@ function mundo(){
   c.save();if(inv>0&&sin(31*t)<0)c.globalAlpha=.6;
   if(p.agua)Animacao.nadar(c,s.h,p,t,passada);
   else{
-    if(p.correndo){
-      c.translate(p.x,p.y);c.rotate(.09*Math.sign(p.vx));c.translate(-p.x,-p.y);
-      if(!s.mina)oval(c,p.x-p.vx*.065,p.y-1,3+2*sin(t*19),1.4,'#ffe7b678');
-    }
-    Armaduras.vestir(c,s.h,p.x,p.y,t,p.face,!!(p.vx||p.vy),limite(arma/duracaoGolpe,0,1),s.colete,.62,passada);
+    if(p.correndo&&!s.mina)oval(c,p.x-p.vx*.065,p.y-1,3+2*sin(t*19),1.4,'#ffe7b678');
+    Armaduras.vestir(c,s.h,p.x,p.y,t,p.face,!!(p.vx||p.vy),limite(arma/duracaoGolpe,0,1),s.colete,.62,passada,t,p.correndo);
   }
   c.restore();
   }
@@ -1535,7 +1541,7 @@ tela.onclick=e=>{
 tela.oncontextmenu=e=>e.preventDefault();
 addEventListener('resize',ajustar);
 addEventListener('pagehide',salvar);
-addEventListener('blur',()=>{soltar();salvar();if((chefe||prova)&&!dialogo.open)menu('pausa')});
+addEventListener('blur',()=>{soltar();salvar();if((chefe||prova||viagem.treinando())&&!dialogo.open)menu('pausa')});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&aberto){soltar();salvar();if(!dialogo.open)menu('pausa')}});
 function atualizar(dt){
   t+=dt;s.tempo+=dt;arma-=dt;magia-=dt;cura-=dt;inv-=dt;tremer=max(0,tremer-20*dt);
