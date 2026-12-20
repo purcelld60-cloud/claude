@@ -577,7 +577,7 @@ function selecionar(j){
 }
 function protegido(u,v){
   const k=u%PASSO;
-  return s.mina||hypot((u-Ilhas.folego.u)/14,(v-Ilhas.folego.v)/12)<1||
+  return s.mina||hypot(u-Ilhas.pipa.u,v-Ilhas.pipa.v)<7||hypot((u-Ilhas.folego.u)/14,(v-Ilhas.folego.v)/12)<1||
     hypot(u-Ilhas.mangue.u,v-Ilhas.mangue.v)<8||hypot(u-Ilhas.moinho.u,v-Ilhas.moinho.v)<8||hypot(u-Ilhas.confeitaria.u,v-Ilhas.confeitaria.v)<5||v< -64||v>=ALT||u<0||u>=FIM||
     (v>=14&&v<=18&&((k>=12&&k<=23)||(k>=37&&k<=41)||k===31))||
     (abs(k-25)<3&&v>=-2&&v<=4)||(abs(k-35)<5&&v>=30&&v<=34)||
@@ -1020,6 +1020,13 @@ function menu(m){
       if(s.feito.segredo9){a.fillStyle='#afffdd';a.fillText('✓',x+20,y+21)}
       pontos.push({x,y,destino:z});
     }
+    {
+      const z=Ilhas.pipa,x=50+z.x*escala,y=origemY+z.y*escala;
+      o(x,y,23,23,'#123c4c','#ffdc7d',2);
+      Veleiro.carpa(a,x+6,y,.61,1,t,true);
+      if(s.feito.segredo10){a.fillStyle='#afffdd';a.fillText('✓',x+20,y+21)}
+      pontos.push({x,y,destino:z});
+    }
     for(const z of [...Pescaria.recifes,Ilhas.confeitaria]){
       const x=50+z.x*escala,y=origemY+z.y*escala,chef=z===Ilhas.confeitaria;
       o(x,y,27,27,'#103556',z.cor||'#ffdb70',2);
@@ -1133,7 +1140,7 @@ function hud(){
   botaoRitmo.disabled=!!(p.agua&&!s.carro.dentro&&!barco.ativo);
   if(barco.ativo){
     const vento=Veleiro.setas[Veleiro.direcao(Veleiro.vento(s.tempo))];
-    $('leme').firstChild.textContent=pesca?'Ancorado · mova para sair':(barco.embalo?'Pena ✦ ':'Vento ')+vento+'　'+round(hypot(p.vx,p.vy)*.36)+' km/h';
+    $('leme').firstChild.textContent=pesca?'Ancorado · mova para sair':(barco.carpa?'Pipa ✦ ':barco.embalo?'Pena ✦ ':'Vento ')+vento+'　'+round(hypot(p.vx,p.vy)*.36)+' km/h';
     $('leme').lastChild.hidden=!!pesca;
     $('leme').lastChild.value=barco.folego;
   }

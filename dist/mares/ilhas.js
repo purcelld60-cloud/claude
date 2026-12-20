@@ -29,7 +29,8 @@ const Ilhas=(()=>{
   // O mesmo traçado orienta o piso e as oito bandeiras da corrida.
   const pista={rx:180,ry:136};
   const largada={x:folego.x,y:folego.y+pista.ry,nome:folego.nome};
-  const externas=[...ilhotas,...sul,confeitaria,moinho,mangue,folego];
+  const pipa={nome:'Ilha da Pipa',j:19,i:1,u:159,v:72,ru:13,rv:14,x:2552,y:1160};
+  const externas=[...ilhotas,...sul,confeitaria,moinho,mangue,folego,pipa];
   // As faixas sobrepostas são decididas pela distância à costa de cada ilha.
   const vizinhas=Array.from({length:5},(_,i)=>externas.filter(a=>a.u+a.ru*1.25>=i*passo&&a.u-a.ru*1.25<(i+1)*passo));
   function vizinha(u,v){
@@ -53,6 +54,7 @@ const Ilhas=(()=>{
     const d=Math.hypot(dx,dy)/borda(a,Math.atan2(dy,dx));
     if(d>1)return 'mar';
     if(d>.83)return 'areia';
+    if(a===pipa)return abs(dx+.065*sin(dy*6))<.14||abs(dy)<.12?'estrada':'terra';
     if(a===folego){
       const raio=Math.hypot((u-a.u)*16/pista.rx,(v-a.v)*16/pista.ry);
       return abs(raio-1)<.17||abs(u-a.u)<2&&v>a.v+8?'estrada':'terra';
@@ -79,7 +81,22 @@ const Ilhas=(()=>{
       c.scale(.83,.83);q(tr,g(-140,150,p[3],p[0],p[2]),'#d3a559',3);
       c.save();c.globalAlpha=.74;q(tr,Natureza.textura(c,[6,6,7,8,8][a.i]));c.restore();
       c.save();c.clip(tr);
-      if(a===folego){
+      if(a===pipa){
+        const caminho='M-15 -272Q-29 -152 6 -80T-4 58Q-28 125 8 268 M-240 8Q-147 -10 -45 0T233 0';
+        for(let j=0;j<5;j++){
+          c.globalAlpha=[.11,.19,.4,.72,1][j];
+          q(caminho,null,Natureza.textura(c,5)||'#f8d186',66-j*6);
+        }
+        q(caminho,null,'#ffeaa243',31);
+        for(let j=0;j<53;j++){
+          const ang=j*2.4,d=57+sorte(j+43)*98;
+          const x=d*cos(ang),y=d*sin(ang);
+          if(abs(x)<32||abs(y)<25)continue;
+          o(x,y,11,5,p[1]+'9c');
+          for(let k=0;k<6;k++)o(x+cos(k*1.047)*3,y+sin(k*1.047)*3,2,2,j%3?'#ffebcb':'#ff8592');
+          o(x,y,1.8,1.8,'#ffa933');
+        }
+      }else if(a===folego){
         c.save();c.scale(1/.83,1/.83);
         const volta=new Path2D();
         volta.ellipse(0,0,pista.rx,pista.ry,0,0,Math.PI*2);
@@ -146,6 +163,12 @@ const Ilhas=(()=>{
   }
   const bosques=[[4,12],[8,6],[14,4],[16,-1],[20,10],[22,-5],[29,-3],[32,4],[39,6],[43,13],[4,21],[9,24],[13,28],[6,29],[14,34],[20,35],[24,26],[29,30],[31,38],[40,30],[44,23],[39,24],[20,1],[30,11],[12,14]];
   for(const a of externas){
+    if(a===pipa){
+      for(const [x,y] of [[-8,-4],[-5,-8],[5,-8],[8,-4],[8,5],[5,8],[-6,7],[-9,4]]){
+        bosques.push([a.u-a.i*passo+x,a.v+y,a.i]);
+      }
+      continue;
+    }
     if(a===folego){
       for(const [x,y] of [[-16,0],[-13,-8],[-7,-12],[1,-13],[9,-12],[13,-5],[17,5],[13,9],[-12,9]]){
         bosques.push([a.u-a.i*passo+x,a.v+y,a.i]);
@@ -290,5 +313,5 @@ const Ilhas=(()=>{
   }
   function ponteiro(c,x,y){Arte.por(c,'mata',15,x,y,28)}
   function cerca(c,x,y,n){Arte.por(c,'porto',13,x+(n-1)*7,y,14*n,1,27)}
-  return {passo,fim,solo,piso,mar,bosques,ilhotas,externas,sul,confeitaria,moinho,mangue,folego,pista,largada,borda,vizinha,ponteiro,cerca};
+  return {passo,fim,solo,piso,mar,bosques,ilhotas,externas,sul,confeitaria,moinho,mangue,folego,pipa,pista,largada,borda,vizinha,ponteiro,cerca};
 })();

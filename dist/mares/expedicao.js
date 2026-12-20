@@ -15,6 +15,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
   const especies=()=>recifes.filter(pescado).length;
   const pesqueiro=()=>v.ativo&&!v.corrida&&recifes.find(a=>dist(a)<104);
   const mangue=criarMangue({s,p,v,c,dist,painel,fechar,marcar,descobrir,salvar,legenda,som,avisar,faisca,noite});
+  const pipa=criarPipa({s,v,c,dist,painel,fechar,marcar,descobrir,salvar,legenda,som,avisar,faisca,noite,tipo});
   const treino=criarTreino({s,p,v,c,dist,painel,fechar,marcar,descobrir,salvar,legenda,som,avisar,faisca,noite,preparar,tipo});
   const rajada=criarRajada({s,v,c,dist,painel,fechar,marcar,descobrir,ganha,salvar,legenda,som,tipo,noite});
   // Reposiciona só o veleiro se uma ilha nova surgiu no ponto de um save anterior.
@@ -96,7 +97,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     const terra=(x,y)=>pode(x,y)&&tipo(floor(x/16),floor(y/16))!=='mar';
     const local=Veleiro.margem(p,terra,48);
     if(local){p.x=local.x;p.y=local.y}
-    v.ativo=false;v.vx=v.vy=p.vx=p.vy=0;
+    v.ativo=v.carpa=v.vela=v.embalo=false;v.vx=v.vy=p.vx=p.vy=0;
     v.corrida=null;
     p.agua=!local;coordenadas();p.chao=!!local;
     preparar();som(170,.26);fechar();
@@ -122,12 +123,13 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     if(treino.ativo())return avisar('Termine a volta antes de marcar outra rota.');
     if(a===Ilhas.folego)a=Ilhas.largada;
     v.marca={x:a.x,y:a.y,nome:a.nome,movel:!!a.movel,trilha:!!a.trilha};v.busca=false;
+    if(a.pipa)v.marca.pipa=true;
     fechar();avisar('Bússola • '+a.nome);
   }
   function atualizar(dt,dx,dy,teclas,ancorado){
     if(v.ativo){
-      if(!ancorado)Veleiro.mover(v,dt,dx,dy,teclas,s.tempo,mar,5*total(),s.feito.segredo6,s.pet===6);
-      else v.embalo=false;
+      if(!ancorado)Veleiro.mover(v,dt,dx,dy,teclas,s.tempo,mar,5*total(),s.feito.segredo6,s.pet===6,pipa.ativa());
+      else v.vela=v.carpa=v.embalo=false;
       Veleiro.espuma(v,dt);
       p.x=v.x;p.y=v.y;p.vx=v.vx;p.vy=v.vy;p.agua=true;
       coordenadas();virar(cos(v.angulo),sin(v.angulo));
@@ -157,9 +159,10 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     if(s.carro.dentro&&s.h===2&&p.agua&&teclas.jump)descobrir(1);
     if(s.h===1&&!s.carro.dentro&&!v.ativo&&dist(Ilhas.ilhotas[6])<59)descobrir(2);
     if(!noite()){v.recados=0;v.busca=false}
+    pipa.atualizar(dx,dy);
     mangue.atualizar();
     rajada.atualizar(dt,teclas);
-    if(v.marca&&!v.marca.movel&&!v.marca.trilha&&dist(v.marca)<(pesqueiro()?.nome===v.marca.nome?104:54)){avisar('Chegamos • '+v.marca.nome);v.marca=null}
+    if(v.marca&&!v.marca.pipa&&!v.marca.movel&&!v.marca.trilha&&dist(v.marca)<(pesqueiro()?.nome===v.marca.nome?104:54)){avisar('Chegamos • '+v.marca.nome);v.marca=null}
     if(!p.agua)for(const a of Ilhas.sul){
       if(dist(a)<285&&!s.feito['sul'+a.i]){s.feito['sul'+a.i]=true;xp(30);avisar(a.nome+' • '+rumos[a.i]);salvar()}
     }
@@ -170,6 +173,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     const a=alvo();
     if(treino.ativo())return treino.objetivo();
     if(bola)return 'Copa • '+Math.ceil(bola.fim-s.tempo)+' s · faça um gol!';
+    if(!a||a.pipa){const dica=pipa.objetivo();if(dica)return dica}
     if(!a||a.nome===Ilhas.mangue.nome){
       const luz=mangue.objetivo();if(luz)return luz;
     }
@@ -199,7 +203,8 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     ['Ao norte do primeiro cais, procure um chapéu no vento.', 'Orelhas ao vento!', 'Na brincadeira da turma, uma ventania faria Ollyan decolar. Na primeira campanha, é isso mesmo que acontece.'],
     ['Procure a invenção de Kaua à direita do moinho.', 'Quarenta e sete pedaços!', 'Almiro perguntou pelo ventilador da sala. Kaua tinha desmontado tudo em quarenta e sete pedaços.'],
     ['Siga os vaga-lumes do diário até o mangue e escute a estátua.', 'NÃO. ME. CHAMA. DE. SARUÊ!', 'No pátio, as meninas compararam Marco a um filhote de saruê. A turma nunca esqueceu o apelido. O pequeno guia da ilha parece ter gostado dele.'],
-    ['Na Ilha do Fôlego, siga as oito bandeiras antes do fim da volta.', 'Cardio, meu filho! CARDIO!', 'Caleb adora mostrar o shape e chamar Da Roça pra treinar. Da Roça ainda estava dolorido do treino de ontem.']
+    ['Na Ilha do Fôlego, siga as oito bandeiras antes do fim da volta.', 'Cardio, meu filho! CARDIO!', 'Caleb adora mostrar o shape e chamar Da Roça pra treinar. Da Roça ainda estava dolorido do treino de ontem.'],
+    ['Reúna as quatro fitas no canal e leve Nikolas ao carretel da Ilha da Pipa.', 'É AERODINÂMICO!', 'Na primeira campanha, Da Roça chama Nikolas de Nariz de Batata. A resposta virou a ideia da carpa de proa.']
   ];
   function descobrir(i){
     if(s.feito['segredo'+i])return;
@@ -226,6 +231,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     else op.push(['Marcar cais mais próximo',()=>marcar(proximo())]);
     if(v.corrida)op.push(['Encerrar regata',()=>{v.corrida=null;fechar()}]);
     else {
+      op.push([s.feito.segredo10?'✓ Carpa de proa':'A aposta do Batatão',pipa.diario]);
       op.push([s.feito.segredo9?'✓ Volta do Caleb':'Volta do Caleb',treino.diario]);
       op.push([s.feito.segredo8?'✓ Guia do mangue':'Luzes do mangue',mangue.diario]);
       op.push([s.feito.segredo6?'✓ Pena da Rajada':s.feito.chapeu?'Entregar chapéu':'Orelhas ao vento',rajada.diario]);
@@ -304,6 +310,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     if(bola)return ['Chutar',chutar];
     if(!v.ativo&&!s.feito.segredo0&&dist({x:534,y:218})<21)return ['Olhar sob a mesa',()=>descobrir(0)];
     if(v.ativo)return ['Desembarcar',desembarcar];
+    if(!p.agua&&dist(Ilhas.pipa)<54)return ['Usar carretel',pipa.carretel];
     if(!p.agua&&(dist(Ilhas.largada)<50||dist(Ilhas.folego)<40))return ['Treinar com Caleb',treino.desafio];
     const toca=mangue.contexto();if(toca)return toca;
     const norte=rajada.contexto();if(norte)return norte;
@@ -313,6 +320,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
   }
   function decoracao(lista,cx,cy,w,h,t){
     const dentro=(a,r=80)=>a.x>cx-r&&a.x<cx+w+r&&a.y>cy-r&&a.y<cy+h+r;
+    pipa.desenhar(lista,dentro,t);
     treino.desenhar(lista,dentro,t);
     mangue.desenhar(lista,dentro,t);
     rajada.desenhar(lista,dentro,t,p);
@@ -391,6 +399,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     if(noite())for(const a of recifes)if(dist(a)<560)luz(c,a.x,a.y,153,a.cor+'58');
     mangue.luzes(t);treino.luzes(t);
     if(v.ativo)Veleiro.desenhar(c,v,t,noite());
+    pipa.luzes(t);
     mangue.bordo(t);
     rajada.sobreMar(t);
     const a=alvo();if(!a||dist(a)<(a.movel?97:48))return;
@@ -401,7 +410,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     pincel(c).q('M-6 -8L9 0 -6 8 -3 0Z','#fff19e','#633a23',1.6);
     c.restore();
   }
-  return {v,atualizar,pesqueiro,registrar,emRefugio:()=>dist(Ilhas.folego)<305||dist(ilha)<275||dist(Ilhas.moinho)<262||dist(Ilhas.mangue)<275,toqueMangue:mangue.toque,tocando:mangue.tocando,descobrir,album,embarcar,desembarcar,decoracao,guia,objetivo,bordo,contexto,alvo,marcar,rumos,
+  return {v,atualizar,pesqueiro,registrar,emRefugio:()=>dist(Ilhas.pipa)<215||dist(Ilhas.folego)<305||dist(ilha)<275||dist(Ilhas.moinho)<262||dist(Ilhas.mangue)<275,toqueMangue:mangue.toque,tocando:mangue.tocando,descobrir,album,embarcar,desembarcar,decoracao,guia,objetivo,bordo,contexto,alvo,marcar,rumos,
     treinando:treino.ativo,emPartida:()=>!!bola||treino.ativo(),chutar,perto,emAgua:()=>mar(p.x,p.y),cancelar(){v.ativo=false;v.corrida=null;bola=null;delete v.treino}};
 }
 
@@ -734,4 +743,131 @@ function criarTreino({s,p,v,c,dist,painel,fechar,marcar,descobrir,salvar,legenda
     }
   }
   return {ativo,proxima,rumo,diario,desafio,interromper,objetivo,atualizar,desenhar,luzes};
+}
+
+// A provocação e a resposta são da referência "batata" da primeira campanha.
+// O trajeto é opcional. O jogador pode trocar de missão e retomar no último aro.
+function criarPipa({s,v,c,dist,painel,fechar,marcar,descobrir,salvar,legenda,som,avisar,faisca,noite,tipo}){
+  const {atan2,cos,sin,floor,PI,hypot}=Math;
+  const {pincel,oval,luz,sorte}=Paisagem;
+  const ilha=Ilhas.pipa,{x,y}=ilha;
+  const aros=[[1090,454],[1480,755],[1980,798],[2435,780]].map(([x,y],i)=>({
+    x,y,nome:'Aro '+(i+1)+'/4',pipa:true,angulo:i<2?PI/4:0
+  }));
+  const n=()=>s.feito.aros||0;
+  const proximo=()=>aros[n()]||ilha;
+  const seguindo=()=>v.marca?.pipa&&!v.corrida&&!v.busca;
+  const ativa=()=>s.feito.segredo10&&!v.recolhida;
+  const alinhado=a=>cos(v.angulo-a.angulo)>.62;
+  function diario(){
+    const op=[[n()===4?'Marcar ilha':'Seguir os aros',()=>marcar(proximo())]];
+    if(s.feito.segredo10)op.unshift([ativa()?'Guardar pipa':'Soltar pipa',()=>{
+      v.recolhida=!v.recolhida;fechar();
+      avisar(ativa()?'Pipa no alto • menos resistência de proa':'Pipa guardada');
+    }]);
+    const dica=n()<4?'Saia do Cais de Edilson. Cruze os dois primeiros aros rumo a sudeste e os outros dois para leste. Segure Vela ou Espaço enquanto pilota pelos círculos. Solte para recuperar o fôlego.':
+      s.feito.segredo10?'A pipa reduz a resistência do vento de frente enquanto a vela está aberta. Você pode guardar ou soltar a pipa aqui.':
+        'Desembarque na Ilha da Pipa e leve Nikolas até o carretel na praça.';
+    painel('A aposta do Batatão','<small>'+n()+'/4 fitas de vento</small><p>“Se esse nariz é tão bom de vento, prova!” Menezes deixou quatro fitas no canal.</p><p>'+dica+'</p>',op);
+  }
+  function atualizar(dx,dy){
+    if(!seguindo()||!v.ativo||n()>=4)return;
+    const a=proximo();
+    // A curva da proa, o leme e o deslocamento precisam concordar.
+    const projeta=(u,z)=>u*cos(a.angulo)+z*sin(a.angulo);
+    if(dist(a)>62||!alinhado(a)||!v.vela||projeta(dx,dy)<.6*hypot(dx,dy)||projeta(v.vx,v.vy)<65)return;
+    s.feito.aros=n()+1;
+    v.folego=Math.min(100,v.folego+32);
+    v.marca={...proximo()};
+    faisca(a.x,a.y-16,'#99ffef',25);som(320+n()*110,.35,'triangle',1150);
+    avisar(n()===4?'Quatro fitas! Desembarque na Ilha da Pipa.':n()+'/4 fitas • fôlego renovado',1.3);
+    salvar();
+  }
+  function objetivo(){
+    if(seguindo()&&v.ativo&&dist(proximo())<115){
+      if(!alinhado(proximo()))return n()<2?'Vire a sudeste':'Vire para leste';
+      if(v.exausto)return 'Solte a vela para recuperar fôlego';
+      return 'Aro '+(n()+1)+'/4 • segure Vela';
+    }
+    if(!v.ativo&&dist(ilha)<190&&n()===4&&!s.feito.segredo10)return s.h===2?'Puxe a linha na praça':'Troque para Nikolas';
+  }
+  function carretel(){
+    if(n()<4||s.feito.segredo10)return diario();
+    if(s.h!==2)return painel('As quatro fitas','“Esse nó aqui só o Batatão sabe dar.”<p>Escolha Nikolas no retrato ou aperte 3. Depois use o carretel de novo.</p>',[['Voltar',fechar]]);
+    painel('Ô NARIZ DE BATATA!','Menezes puxa a última fita. A carpa mergulha de bico na areia. Nikolas ajeita a linha bem na ponta do nariz e grita…',[
+      ['É AERODINÂMICO!',()=>{
+        if(s.feito.segredo10)return fechar();
+        descobrir(10);faisca(x,y-42,'#f8eb87',40);
+        painel('Carpa de proa','A pipa ganhou altura! Enquanto a vela estiver aberta, ela corta a resistência do vento contrário. Use o diário de bordo para guardá-la.<p>+12 moedas · +28 XP</p>',[['Voltar ao mar',fechar]]);
+      }]
+    ]);
+  }
+  function desenhar(lista,dentro,t){
+    const {q,o,r,g}=pincel(c);
+    if(seguindo()&&dentro(proximo(),155)){
+      const a=proximo(),pronto=alinhado(a)&&v.vela,cor=pronto?'#86fff3':'#ffda67';
+      c.save();c.translate(a.x,a.y);
+      luz(c,0,0,83,cor+'83');
+      o(0,0,62,62,'#08618555','#12485a',5);
+      o(0,0,62,62,null,cor,3);
+      c.rotate(a.angulo);
+      for(const d of [-1,1]){
+        c.save();c.translate(0,57*d);
+        o(0,0,11,7,'#163d4d',cor,1.6);
+        q('M-7 -4L7 4M-7 4L7 -4',null,cor,2);c.restore();
+      }
+      for(let k=0;k<3;k++){
+        const f=(t*.91+k/3)%1;
+        c.save();c.globalAlpha=sin(PI*f);c.translate(f*88-47,0);
+        q('M-6 -17L12 0 -6 17 -11 14 1 0 -11 -14Z',cor,'#134153',1.2);c.restore();
+      }
+      c.restore();
+      legenda(a.x,a.y-70,a.nome+' • '+(n()<2?'sudeste':'leste'),cor);
+    }
+    if(!dentro(ilha,360))return;
+    Mundo.rosa(c,x,y,.63);
+    for(let i=0;i<60;i++){
+      const u=x+310*(sorte(11*i)-.5),z=y+326*(sorte(7*i)-.5);
+      if(Math.abs(u-x)<46||Math.abs(z-y)<32||tipo(floor(u/16),floor(z/16))!=='terra')continue;
+      lista.push([z,()=>{
+        c.save();c.translate(u,z);c.rotate(.12*sin(2.5*t+i));Arte.por(c,'mata',[11,13,6,7,14][i%5],0,0,15+14*sorte(i+27));c.restore();
+      }]);
+    }
+    // As fitas da travessia aparecem no carretel uma a uma.
+    lista.push([y,()=>{
+      c.save();c.translate(x,y);oval(c,1,1,31,6,'#11223663');
+      for(const d of [-1,1]){
+        r(d*13-3,-25,6,25,2,'#96472f','#502734',1.2);
+        r(d*13-6,-5,12,6,2,'#f3ab48','#593037',1);
+      }
+      r(-24,-22,48,6,2,'#ffe79b','#51203b',1);
+      r(-12,-28,24,20,3,g(-28,-8,'#ae6335','#fff0b0','#b25c36'),'#5d2841',1.2);
+      for(let i=0;i<4;i++)r(-11+i*6,-27,5,18,2,i<n()?['#e6492a','#ffcb52','#47cdb5','#8657bd'][i]:'#8e5039');
+      for(const d of [-1,1])o(d*13,-18,4,15,'#9c4823','#ffc675',1.6);
+      c.restore();
+      legenda(x,y+18,'Carretel • '+n()+'/4');
+    }]);
+    for(const d of [-1,1]){
+      const u=x+d*82,z=y+28;
+      lista.push([z,()=>{
+        oval(c,u,z,13,4,'#26334855');
+        r(u-2,z-103,4,104,2,'#994825','#4d2124',1);
+        o(u,z-104,5,5,'#ffde72','#74372c',1);
+        for(let i=0;i<3;i++){
+          const h=z-88+i*26;
+          q('M'+u+' '+h+'q9 5 14 0',null,'#734127',1);
+          Veleiro.carpa(c,u+14,h,.68-i*.098,-1,t+i*.26+d*.42,(i===1)===(d<0));
+        }
+        Natureza.lampiao(c,u-10,z+5,t);
+      }]);
+    }
+  }
+  function luzes(t){
+    if(noite()&&dist(ilha)<590){
+      for(const d of [-1,1])luz(c,x+d*82,y-17,71,'#ffce7664');
+      luz(c,x,y-13,60,'#ffeb704a');
+    }
+    if(v.ativo&&ativa()&&v.vela)Veleiro.pipaNoMar(c,v,t);
+  }
+  return {diario,atualizar,desenhar,luzes,objetivo,ativa,carretel};
 }

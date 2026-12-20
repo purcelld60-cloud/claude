@@ -24,15 +24,18 @@ const Veleiro=(()=>{
   }
   // A pena do moinho só ajuda se a proa estiver apontando a favor do vento.
   const favoravel=(v,seg)=>Math.cos(vento(seg)-v.angulo)>.70;
-  function mover(v,dt,dx,dy,teclas,seg,mar,bonus,pena=false,sarue=false){
+  function mover(v,dt,dx,dy,teclas,seg,mar,bonus,pena=false,sarue=false,pipa=false){
     const forca=hypot(dx,dy);
     const a=forca?atan2(dy,dx):v.angulo;
     const dif=atan2(sin(a-v.angulo),cos(a-v.angulo));
     v.angulo+=dif*min(1,dt*11);
     const rajada=forca&&teclas.jump&&!teclas.attack&&v.folego>0&&!v.exausto;
+    v.vela=!!rajada;
+    v.carpa=!!(pipa&&rajada&&cos(vento(seg)-v.angulo)<0);
     v.embalo=!!(pena&&rajada&&favoravel(v,seg));
     const freio=teclas.attack;
-    const velocidade=forca&&!freio?(158+bonus+cos(vento(seg)-v.angulo)*28+(rajada?135:0))*min(1,forca):0;
+    const brisa=v.carpa?0:cos(vento(seg)-v.angulo)*28;
+    const velocidade=forca&&!freio?(158+bonus+brisa+(rajada?135:0))*min(1,forca):0;
     v.folego=max(0,min(100,v.folego+dt*(v.embalo?-9:rajada?-18:sarue?20:10)));
     if(!v.folego)v.exausto=true;
     if(v.folego>28)v.exausto=false;
@@ -94,7 +97,46 @@ const Veleiro=(()=>{
     luz(c,p.x,y-9,40,garrafa?'#84fffadb':'#ffe787cc');
     Arte.por(c,'barcos',garrafa?7:6,p.x,y,garrafa?25:24);
   }
-  return {portos,boias,garrafas,seta,inicial,vento,setas,direcao,margem,favoravel,mover,espuma,desenhar,sinal};
+  // Uma carpa de papel com cinco fileiras de escamas. A rabiola fica
+  // atrasada em relação às barbatanas quando o vento muda.
+  function carpa(c,x,y,escala,lado,t,coral=false){
+    const {q,o,g}=pincel(c);
+    const a=2*Math.PI*(Math.floor(t*24)%20)/20;
+    const ouro='#ffde84',linha='#48263b',escura=coral?'#9b2730':'#243465';
+    const clara=coral?'#ff8653':'#42efde',base=coral?'#ea4930':'#2397bb';
+    c.save();c.translate(x,y);c.scale(escala*lado,escala);c.rotate(.11*sin(a));
+    for(const l of [-1,1]){
+      const y=l*7+5*cos(a-.86),fim=13*l+sin(a-1.25)*9;
+      q('M-15 0Q-34 '+y+' -45 '+y+' T-66 '+fim+' Q-55 '+(fim+5*l)+' -46 '+(y+4*l)+' T-15 3',l>0?'#f76551':ouro,linha,.84);
+    }
+    c.save();c.translate(-20,0);c.rotate(.29*sin(a-.5));
+    q('M0 1Q-12 -4 -19 -16 Q-4 -14 3 -7L8 0 2 9 Q-8 16 -21 15 Q-9 4 0 1',g(-15,15,clara,escura,base,clara),linha,1.1);
+    q('M-17 -14L-3 -6M-17 13L-3 6',null,ouro,1.3);c.restore();
+    q('M-14 -8Q-10 -19 4 -18L11 -11Z',base,linha,1.2);
+    const corpo=new Path2D('M-24 0 C-8 -18 15 -19 23 -9 Q28 0 23 9 C12 17 -9 15 -24 0Z');
+    q(corpo,g(-15,16,escura,base,clara,'#fff1cb'),linha,1.5);
+    c.save();c.clip(corpo);
+    for(let j=0;j<5;j++)for(let k=-2;k<=2;k++){
+      const u=-18+5*j,v=k*8+(j%2)*4;
+      q('M'+u+' '+(v-4)+'q-7 4 0 8q-3 -4 0 -8',j%2?ouro:'#fff7c3',null);
+    }
+    c.restore();
+    q('M7 -12Q-3 1 9 13Q20 12 24 7Q28 -1 22 -9Q16 -13 7 -12',g(-12,13,base,clara,'#fff9d4'),ouro,1.3);
+    o(15,-3,6,6,'#fffbea',linha,1.25);
+    o(16,-3,4.2,4.3,'#212042');o(17,-5,1.6,1.7,'white');
+    o(24,1,2.6,7,escura,ouro,1.4);
+    c.save();c.translate(6,5);c.rotate(.25*sin(a));
+    q('M0 0Q-9 2 -15 15Q-4 15 1 5Z',base,ouro,1.35);c.restore();
+    c.restore();
+  }
+  function pipaNoMar(c,v,t){
+    const d=cos(v.angulo)<0?-1:1;
+    const x=v.x-d*(56+7*cos(t*3)),y=v.y-86+sin(t*3.6)*7;
+    const {q}=pincel(c);
+    q('M'+v.x+' '+(v.y-42)+'Q'+(x+18*d)+' '+(y+46)+' '+x+' '+y,null,'#fff4cfc9',1.25);
+    carpa(c,x,y,.56,d,t,true);
+  }
+  return {carpa,pipaNoMar,portos,boias,garrafas,seta,inicial,vento,setas,direcao,margem,favoravel,mover,espuma,desenhar,sinal};
 })();
 
 // A posição do chapéu usa o relógio salvo. Pausar ou reabrir mantém o rumo da perseguição.
