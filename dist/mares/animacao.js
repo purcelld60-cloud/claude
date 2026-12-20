@@ -282,5 +282,60 @@ const Animacao=(()=>{
       a.restore();
     },20);
   }
-  return {caleb,recife,nadar,passo,marcas,impacto,ataque,derrubar,folhas,susto,sarue};
+  // O tronco acompanha a curva do salto. A cauda e as nadadeiras têm impulsos defasados.
+  function golfinho(c,x,y,lado,f,tam=86){
+    const {o}=pincel(c),alpha=c.globalAlpha;
+    const a=2*PI*f,h=max(0,-cos(a)),z=h*39*tam/86;
+    c.save();c.translate(x,y);c.scale(tam/86,tam/86);
+    o(0,1,22-h*6,5,'#0743706b');
+    for(let k=0;k<3;k++){
+      const p=(f*2+k/3)%1;
+      c.globalAlpha=alpha*(1-p)*.75;
+      o(-lado*(10+p*18),3,10+24*p,3+p*8,null,'#b6faff',1.6);
+    }
+    c.restore();
+    c.save();c.globalAlpha=alpha*(.25+.75*min(1,h*4));
+    Arte.ciclo(c,'boto',f,x,y-z+tam*.336,tam,lado,(b,etapa)=>{
+      const {q,o,g}=pincel(b);
+      const t=etapa*2*PI,batida=sin(t+.66),fim=batida*10;
+      const azul='#11335a',claro='#7cfafa',borda='#215478';
+      b.translate(0,-43);b.rotate(-sin(t)*.56);
+      // Nadadeira do lado oposto e barbatana dorsal.
+      q('M8 2Q-5 11 -9 20Q4 21 17 5',borda,azul,1.3);
+      q('M-20 -6Q-9 -15 -19 -27Q-5 -26 2 -11',g(-28,-9,claro,'#1886bf','#234073'),azul,1.7);
+      b.save();b.translate(-40,fim);b.rotate(-.31*cos(t));
+      q('M5 1Q-6 -12 -18 -10Q-14 -1 -9 1L-11 3Q-17 5 -16 12Q-1 11 5 1',g(-11,10,claro,'#3468ac',claro),azul,1.7);
+      q('M-13 -8L-4 -3M-12 9L-4 4',null,'#a5fbfe',1.5);b.restore();
+      const dos='M-41 '+(fim-3)+' C-28 '+(fim-1)+' -22 -15 7 -16 C27 -19 33 -10 35 -4 L46 -3 Q55 2 42 6 C31 9 25 18 1 13 C-21 9 -28 '+(fim+3)+' -41 '+(fim+3)+'Z';
+      q(dos,g(-17,14,'#b3ffff','#46d4e3','#198dc8','#364a91'),azul,1.8);
+      b.save();b.clip(new Path2D(dos));
+      q('M-31 4Q-9 13 9 3Q17 -2 31 1L54 -1V23H-35Z',g(0,16,'#fffdec','#b6f7ff'));
+      q('M-12 -10Q12 -18 25 -12Q12 -12 4 -9Z','#e4ffff');
+      q('M29 2Q35 7 50 1',null,azul,1.4);
+      for(let i=0;i<5;i++)o(-19+i*6,-3+sin(i)*2,1.5,1.2,'#9bffed');
+      b.restore();
+      b.save();b.translate(9,5);b.rotate(.44*batida);
+      q('M-6 -2Q-10 7 -21 15Q-11 19 4 5Q7 0 3 -1',g(-2,15,'#56d7ed','#336caa','#193974'),azul,1.55);
+      q('M-6 3L-15 13',null,'#73eaff',1.25);b.restore();
+      o(23,-3,5.7,6.2,'#f7ffff',azul,1.3);
+      o(24,-3,4.4,5,g(-7,2,'#101637','#215083','#46e6e2'),azul,1);
+      o(25,-4,2.75,3.2,'#152342');o(23,-5,1.8,1.8,'white');
+      o(26,-1,.9,.9,'white');o(18,3,3,1.3,'#ffada9');
+      q('M16 -8Q19 -12 23 -11',null,azul,1.35);
+    },24);
+    c.restore();
+    // Espuma nos dois pontos em que o golfinho rompe a superfície.
+    const splash=(f*2+.53)%1;
+    if(splash<.66){
+      c.save();c.translate(x,y);c.scale(lado*tam/86,tam/86);
+      c.globalAlpha=alpha*(1-splash*1.5);
+      for(let i=0;i<14;i++){
+        const k=sorte(i*17),u=(k-.6)*(22+54*splash);
+        const v=splash*(splash-.71)*(80+sorte(i)*150);
+        o(u,v,1.5+k,2+k*2,i%3?'#eaffff':'#73fffa');
+      }
+      c.restore();
+    }
+  }
+  return {golfinho,caleb,recife,nadar,passo,marcas,impacto,ataque,derrubar,folhas,susto,sarue};
 })();

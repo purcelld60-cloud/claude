@@ -15,6 +15,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
   const especies=()=>recifes.filter(pescado).length;
   const pesqueiro=()=>v.ativo&&!v.corrida&&recifes.find(a=>dist(a)<104);
   const mangue=criarMangue({s,p,v,c,dist,painel,fechar,marcar,descobrir,salvar,legenda,som,avisar,faisca,noite});
+  const coro=criarCoro({s,p,v,c,mar,dist,painel,fechar,marcar,descobrir,salvar,legenda,som,avisar,faisca,noite});
   const pipa=criarPipa({s,v,c,dist,painel,fechar,marcar,descobrir,salvar,legenda,som,avisar,faisca,noite,tipo});
   const treino=criarTreino({s,p,v,c,dist,painel,fechar,marcar,descobrir,salvar,legenda,som,avisar,faisca,noite,preparar,tipo});
   const rajada=criarRajada({s,v,c,dist,painel,fechar,marcar,descobrir,ganha,salvar,legenda,som,tipo,noite});
@@ -159,6 +160,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     if(s.carro.dentro&&s.h===2&&p.agua&&teclas.jump)descobrir(1);
     if(s.h===1&&!s.carro.dentro&&!v.ativo&&dist(Ilhas.ilhotas[6])<59)descobrir(2);
     if(!noite()){v.recados=0;v.busca=false}
+    coro.nadar(dt);
     pipa.atualizar(dx,dy);
     mangue.atualizar();
     rajada.atualizar(dt,teclas);
@@ -173,6 +175,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     const a=alvo();
     if(treino.ativo())return treino.objetivo();
     if(bola)return 'Copa • '+Math.ceil(bola.fim-s.tempo)+' s · faça um gol!';
+    if(!a||a.nome===Ilhas.sinos.nome){const dica=coro.objetivo();if(dica)return dica}
     if(!a||a.pipa){const dica=pipa.objetivo();if(dica)return dica}
     if(!a||a.nome===Ilhas.mangue.nome){
       const luz=mangue.objetivo();if(luz)return luz;
@@ -204,7 +207,8 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     ['Procure a invenção de Kaua à direita do moinho.', 'Quarenta e sete pedaços!', 'Almiro perguntou pelo ventilador da sala. Kaua tinha desmontado tudo em quarenta e sete pedaços.'],
     ['Siga os vaga-lumes do diário até o mangue e escute a estátua.', 'NÃO. ME. CHAMA. DE. SARUÊ!', 'No pátio, as meninas compararam Marco a um filhote de saruê. A turma nunca esqueceu o apelido. O pequeno guia da ilha parece ter gostado dele.'],
     ['Na Ilha do Fôlego, siga as oito bandeiras antes do fim da volta.', 'Cardio, meu filho! CARDIO!', 'Caleb adora mostrar o shape e chamar Da Roça pra treinar. Da Roça ainda estava dolorido do treino de ontem.'],
-    ['Reúna as quatro fitas no canal e leve Nikolas ao carretel da Ilha da Pipa.', 'É AERODINÂMICO!', 'Na primeira campanha, Da Roça chama Nikolas de Nariz de Batata. A resposta virou a ideia da carpa de proa.']
+    ['Reúna as quatro fitas no canal e leve Nikolas ao carretel da Ilha da Pipa.', 'É AERODINÂMICO!', 'Na primeira campanha, Da Roça chama Nikolas de Nariz de Batata. A resposta virou a ideia da carpa de proa.'],
+    ['No sul do Recife da Lua, toque os três sinos no ritmo da torcida.', 'OOO REEEIS!', 'Menezes gravava a Copa do Mundo da escola quando o Reis deu um belo drible. O grito no vídeo virou bordão e, na primeira campanha, o chamado do Reeis.']
   ];
   function descobrir(i){
     if(s.feito['segredo'+i])return;
@@ -231,6 +235,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     else op.push(['Marcar cais mais próximo',()=>marcar(proximo())]);
     if(v.corrida)op.push(['Encerrar regata',()=>{v.corrida=null;fechar()}]);
     else {
+      op.push([s.feito.segredo11?'✓ Golfinho da baía':'O coro da torcida',coro.diario]);
       op.push([s.feito.segredo10?'✓ Carpa de proa':'A aposta do Batatão',pipa.diario]);
       op.push([s.feito.segredo9?'✓ Volta do Caleb':'Volta do Caleb',treino.diario]);
       op.push([s.feito.segredo8?'✓ Guia do mangue':'Luzes do mangue',mangue.diario]);
@@ -312,6 +317,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     if(v.ativo)return ['Desembarcar',desembarcar];
     if(!p.agua&&dist(Ilhas.pipa)<54)return ['Usar carretel',pipa.carretel];
     if(!p.agua&&(dist(Ilhas.largada)<50||dist(Ilhas.folego)<40))return ['Treinar com Caleb',treino.desafio];
+    const sino=coro.contexto();if(sino)return sino;
     const toca=mangue.contexto();if(toca)return toca;
     const norte=rajada.contexto();if(norte)return norte;
     if(dist(ilha)<67)return ['Falar com o chef',confeiteiro];
@@ -320,6 +326,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
   }
   function decoracao(lista,cx,cy,w,h,t){
     const dentro=(a,r=80)=>a.x>cx-r&&a.x<cx+w+r&&a.y>cy-r&&a.y<cy+h+r;
+    coro.desenhar(lista,dentro,t);
     pipa.desenhar(lista,dentro,t);
     treino.desenhar(lista,dentro,t);
     mangue.desenhar(lista,dentro,t);
@@ -398,6 +405,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     }
     if(noite())for(const a of recifes)if(dist(a)<560)luz(c,a.x,a.y,153,a.cor+'58');
     mangue.luzes(t);treino.luzes(t);
+    coro.marAberto();
     if(v.ativo)Veleiro.desenhar(c,v,t,noite());
     pipa.luzes(t);
     mangue.bordo(t);
@@ -410,7 +418,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     pincel(c).q('M-6 -8L9 0 -6 8 -3 0Z','#fff19e','#633a23',1.6);
     c.restore();
   }
-  return {v,atualizar,pesqueiro,registrar,emRefugio:()=>dist(Ilhas.pipa)<215||dist(Ilhas.folego)<305||dist(ilha)<275||dist(Ilhas.moinho)<262||dist(Ilhas.mangue)<275,toqueMangue:mangue.toque,tocando:mangue.tocando,descobrir,album,embarcar,desembarcar,decoracao,guia,objetivo,bordo,contexto,alvo,marcar,rumos,
+  return {v,atualizar,pesqueiro,registrar,comGolfinho:coro.acompanha,emRefugio:()=>dist(Ilhas.sinos)<315||dist(Ilhas.pipa)<215||dist(Ilhas.folego)<305||dist(ilha)<275||dist(Ilhas.moinho)<262||dist(Ilhas.mangue)<275,toqueMangue:mangue.toque,tocando:mangue.tocando,descobrir,album,embarcar,desembarcar,decoracao,guia,objetivo,bordo,contexto,alvo,marcar,rumos,
     treinando:treino.ativo,emPartida:()=>!!bola||treino.ativo(),chutar,perto,emAgua:()=>mar(p.x,p.y),cancelar(){v.ativo=false;v.corrida=null;bola=null;delete v.treino}};
 }
 
@@ -870,4 +878,158 @@ function criarPipa({s,v,c,dist,painel,fechar,marcar,descobrir,salvar,legenda,som
     if(v.ativo&&ativa()&&v.vela)Veleiro.pipaNoMar(c,v,t);
   }
   return {diario,atualizar,desenhar,luzes,objetivo,ativa,carretel};
+}
+
+// No anfiteatro o relógio só avança com o jogo. Cada sino pede dois toques
+// em batidas diferentes. Não há perda de notas ao errar ou sair da ilha.
+function criarCoro({s,p,v,c,mar,dist,painel,fechar,marcar,descobrir,salvar,legenda,som,avisar,faisca,noite}){
+  const {sin,cos,floor,abs,min,PI}=Math;
+  const {pincel,luz}=Paisagem;
+  const ilha=Ilhas.sinos,{x,y}=ilha;
+  const sinos=['Maré','Sol','Coral'].map((nome,i)=>({
+    nome,i,x:x+84*(i-1),y:y+(i===1?-27:16),
+    cor:['#6fffee','#ffd26b','#ff97ae'][i],freq:[392,493.88,587.33][i],
+    periodo:[1.95,1.63,1.36][i]
+  }));
+  const ganhou=()=>!!s.feito.segredo11;
+  const acompanha=()=>ganhou()&&!v.semGolfinho;
+  const notas=()=>s.feito.sinos||0;
+  const alvo=()=>sinos[floor(notas()/2)];
+  const perto=()=>!v.ativo&&!p.agua&&!s.carro.dentro&&dist(ilha)<260;
+  const ciclo=a=>s.tempo/a.periodo;
+  const fase=a=>ciclo(a)%1;
+  const naHora=a=>abs(fase(a)-.68)<=.145;
+  const livre=a=>s.feito.batida!==floor(ciclo(a));
+  const pronto=a=>a===alvo()&&naHora(a)&&livre(a);
+  function diario(){
+    const op=[['Marcar a ilha',()=>marcar(ilha)]];
+    if(ganhou())op.unshift([acompanha()?'Deixar na baía':'Chamar golfinho',()=>{
+      v.semGolfinho=acompanha();fechar();
+      avisar(acompanha()?'O golfinho vai seguir o veleiro.':'O golfinho ficou na baía.');
+    }]);
+    painel('O coro da torcida','<small>Ilha dos Sinos · '+notas()+'/6 batidas</small><p>'+
+      (ganhou()?'O golfinho encurta em 40% a espera inicial pela mordida nos recifes enquanto acompanha o veleiro. Seu pet continua com você.':
+      'Menezes trouxe o grito da arquibancada para o mar. Um golfinho respondeu!<p>Contorne a Ilha da Pipa pelo leste e siga para o sul, além do Recife da Lua. Desembarque e comece no sino da esquerda.</p>Ao ver “Agora”, use E ou o botão de ação. Acerte duas batidas por sino, da esquerda para a direita. Pode esperar a próxima volta do aro.')+'</p>',op);
+  }
+  function soar(a){
+    som(a.freq,.93,'sine',a.freq,.14);
+    som(a.freq*2,.41,'sine',a.freq*2,.041);
+    faisca(a.x,a.y-41,a.cor,18);
+  }
+  function tocar(a){
+    if(ganhou()){soar(a);return}
+    if(a!==alvo())return avisar('Vá até o sino '+alvo().nome+' • siga o aro.',1.45);
+    if(!livre(a))return;
+    if(!naHora(a)){
+      som(171,.24,'triangle',93);
+      // Retire o aviso antes de acender o próximo sinal.
+      const ateVerde=(.535-fase(a)+1)%1*a.periodo;
+      avisar(fase(a)<.535?'Cedo! Espere o verde.':'Quase! Tente na próxima volta.',min(.8,ateVerde));
+      return;
+    }
+    soar(a);s.feito.sinos=notas()+1;
+    if(notas()%2)s.feito.batida=floor(ciclo(a));
+    else delete s.feito.batida;
+    if(notas()<6){
+      avisar(notas()%2?'Mais uma batida!':'Siga para o sino '+alvo().nome+' →',1);
+      salvar();return;
+    }
+    descobrir(11);
+    painel('OOO REEEIS!','A torcida inteira cabe dentro de três sinos. O golfinho salta e faz um drible no próprio reflexo.<p>Ele vai nadar ao lado do veleiro e atrair os peixes nos recifes. Para deixá-lo na baía, abra o diário de bordo.</p><p>+12 moedas · +28 XP</p>',[['Voltar à praia',fechar]]);
+  }
+  function contexto(){
+    if(!perto())return;
+    const a=sinos.find(z=>dist(z)<43);
+    if(!a)return;
+    const texto=ganhou()?'Tocar '+a.nome:a!==alvo()?'Ver dica':pronto(a)?'Agora!':'Espere o verde';
+    return [texto,()=>tocar(a),'sino'];
+  }
+  function objetivo(){
+    if(!perto())return;
+    if(ganhou())return 'Ilha dos Sinos • concerto livre';
+    const a=alvo();
+    if(dist(a)>=43)return Veleiro.seta(a,p)+' Sino '+a.nome+' · '+notas()+'/6';
+    return pronto(a)?'♪ Agora!':'♪ '+a.nome+' · '+notas()%2+'/2 · espere';
+  }
+  function sino(a,t){
+    const {q,r,o,g}=pincel(c);
+    const ativo=a===alvo(),acertou=notas()>a.i*2,completo=notas()>=2*(a.i+1);
+    const ouro='#ffdf89',linha='#593747',madeira=g(-76,2,'#df9361','#943d38','#582c3a');
+    const pulso=pronto(a);
+    c.save();c.translate(a.x,a.y);
+    if(abs(p.x-a.x)<37&&p.y<a.y&&p.y>a.y-81)c.globalAlpha=.49;
+    o(3,3,34,10,'#42304955');
+    r(-28,-6,56,11,4,'#885147',linha);
+    r(-30,-9,60,9,4,g(-9,0,'#ffdf94','#d1895b'),linha);
+    for(const d of [-1,1]){
+      c.save();c.scale(d,1);
+      r(19,-64,7,59,2,madeira,linha);
+      r(19,-53,2,35,1,'#ffc975');
+      r(17,-14,11,10,2,g(-14,-4,'#ffe798','#be6939'),linha,1.2);
+      for(let k=0;k<3;k++)r(17,-54+3*k,11,3,1,'#ffe08b',linha,.7);
+      const fin=31+sin(3*t+a.i+d)*3;
+      q('M24 -56Q35 -47 '+fin+' -23l-4 -4 -3 5Q30 -40 22 -52Z',a.cor,linha,1);
+      c.restore();
+    }
+    q('M-34 -68 Q-22 -59 0 -79 Q22 -59 34 -68L26 -55H-26Z',g(-77,-55,'#76e3d6','#21778f','#273253'),linha,2);
+    q('M-34 -68 Q-22 -59 0 -79 Q22 -59 34 -68M-29 -58H29',null,ouro,2);
+    q('M0 -82L6 -72 0 -66 -6 -72Z',a.cor,linha,1.25);
+    c.save();c.translate(0,-57);
+    const ang=2*PI*floor(fase(a)*24)/24;
+    c.rotate((ativo?.18:.055)*sin(ang));
+    o(0,6,5,6,null,ouro,3);
+    o(2*sin(ang-1),35,4,6,ouro,linha);
+    const metal=g(7,33,'#fff0a2','#ffb850','#b4512b','#ffdc7b');
+    q('M-15 31C-5 23 -16 9 0 8C16 9 5 23 15 31Z',metal,linha);
+    q('M-8 23Q-5 21 -5 13',null,'#fff5ca',2.5);
+    r(-16,29,32,5,2,ouro,linha,1.3);
+    q('M0 12L5 20 0 26 -5 20Z',a.cor,linha,1);
+    c.restore();
+    for(const d of [-1,1])o(d*6,-5,3.7,3.7,(d<0?acertou:completo)?a.cor:linha,ouro,1);
+    c.globalAlpha=1;
+    if(ativo){
+      const cor=pulso?'#61ff9a':'#fff4ca',raio=45-34*fase(a);
+      if(pulso)luz(c,0,-37,54,'#77ff9eaa');
+      o(0,-37,22,22,null,'#294058cc',4);
+      o(0,-37,22,22,null,'#64ffa0',2);
+      o(0,-37,raio,raio,null,'#412544',4);
+      o(0,-37,raio,raio,null,cor,pulso?4:2);
+    }
+    c.restore();
+    legenda(a.x,a.y-92,completo?'♪ '+a.nome:pulso?'Agora!':a.nome,pulso?'#79ff9e':a.cor);
+  }
+  function desenhar(lista,dentro,t){
+    if(!dentro(ilha,515))return;
+    for(const a of sinos)lista.push([a.y,()=>sino(a,t)]);
+    if(!acompanha()||!v.ativo){
+      const u=x+160*sin(t*.55),z=y-355+22*cos(t*1.1);
+      if(mar(u,z))Animacao.golfinho(c,u,z,cos(t*.55)>0?1:-1,t*.64%1);
+    }
+  }
+  // Mantém o deslocamento relativo contínuo mesmo nas curvas de 180 graus.
+  // A mudança de lado acontece sob a água, sem espelhar um salto no ar.
+  let guia;
+  function nadar(dt){
+    if(!v.ativo||!acompanha()){guia=null;return}
+    const a=v.angulo+.84+.27*sin(s.tempo*1.75);
+    const u=93*cos(a),z=72*sin(a);
+    if(!guia)guia={u,z,lado:cos(v.angulo)<0?-1:1,f:0,alpha:0};
+    guia.u+=(u-guia.u)*min(1,dt*5);
+    guia.z+=(z-guia.z)*min(1,dt*5);
+    guia.f=(guia.f+dt*.78)%1;
+    if(guia.f<.13&&abs(cos(v.angulo))>.17)guia.lado=cos(v.angulo)<0?-1:1;
+    const px=v.x+guia.u,py=v.y+guia.z;
+    const agua=mar(px,py)&&mar(px+30,py)&&mar(px-30,py)&&mar(px,py-20);
+    guia.alpha=agua?min(1,guia.alpha+dt*4):0;
+  }
+  function marAberto(){
+    if(noite()&&dist(ilha)<610)for(const a of sinos)luz(c,a.x,a.y-33,88,a.cor+'7e');
+    if(!guia?.alpha||!v.ativo||!acompanha())return;
+    const u=v.x+guia.u,z=v.y+guia.z;
+    c.save();c.globalAlpha=guia.alpha;
+    if(noite())luz(c,u,z,54,'#58e4ff77');
+    Animacao.golfinho(c,u,z,guia.lado,guia.f,81);
+    c.restore();
+  }
+  return {diario,contexto,objetivo,desenhar,nadar,marAberto,acompanha};
 }

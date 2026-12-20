@@ -14,7 +14,7 @@ const Pescaria=(()=>{
   function acao(f){
     if(f.fase==='mira'){
       f.preciso=abs(f.mira-.72)<.12;
-      f.fase='isca';f.seg=0;f.espera=f.preciso?3.6:6;
+      f.fase='isca';f.seg=0;f.espera=(f.preciso?3.6:6)*(f.golfinho?.6:1);
     }else if(f.fase==='isca'&&f.toque<=0&&f.seg>.32){
       f.toques++;f.toque=.26;f.espera-=.91;
     }else if(f.fase==='fisgada')f.impulso=.14;

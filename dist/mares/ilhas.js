@@ -30,7 +30,8 @@ const Ilhas=(()=>{
   const pista={rx:180,ry:136};
   const largada={x:folego.x,y:folego.y+pista.ry,nome:folego.nome};
   const pipa={nome:'Ilha da Pipa',j:19,i:1,u:159,v:72,ru:13,rv:14,x:2552,y:1160};
-  const externas=[...ilhotas,...sul,confeitaria,moinho,mangue,folego,pipa];
+  const sinos={nome:'Ilha dos Sinos',j:20,i:1,u:167,v:137,ru:18,rv:18,x:2680,y:2200};
+  const externas=[...ilhotas,...sul,confeitaria,moinho,mangue,folego,pipa,sinos];
   // As faixas sobrepostas são decididas pela distância à costa de cada ilha.
   const vizinhas=Array.from({length:5},(_,i)=>externas.filter(a=>a.u+a.ru*1.25>=i*passo&&a.u-a.ru*1.25<(i+1)*passo));
   function vizinha(u,v){
@@ -54,6 +55,10 @@ const Ilhas=(()=>{
     const d=Math.hypot(dx,dy)/borda(a,Math.atan2(dy,dx));
     if(d>1)return 'mar';
     if(d>.83)return 'areia';
+    if(a===sinos){
+      const rua=abs(dx-.065*sin(dy*6))<.089||abs(dy-.08*sin(dx*5))<.075;
+      return rua||dx*dx+dy*dy<.17?'estrada':'terra';
+    }
     if(a===pipa)return abs(dx+.065*sin(dy*6))<.14||abs(dy)<.12?'estrada':'terra';
     if(a===folego){
       const raio=Math.hypot((u-a.u)*16/pista.rx,(v-a.v)*16/pista.ry);
@@ -62,6 +67,28 @@ const Ilhas=(()=>{
     if(abs(dx)<.18&&abs(dy)<.25)return 'estrada';
     if(a!==confeitaria&&a!==moinho&&a!==mangue&&dx>.38&&dy>.1&&sorte(u+v*177)>.4)return sorte(u*322+v)>.6?'cristal':'pedra';
     return 'terra';
+  }
+  // A cantaria e as flores são estáticas. O mapa e o mundo usam a mesma camada.
+  let jardim;
+  function jardimSinos(){
+    if(jardim)return jardim;
+    jardim=document.createElement('canvas');jardim.width=jardim.height=816;
+    const c=jardim.getContext('2d'),{q,o,r}=pincel(c);
+    c.setTransform(1.5,0,0,1.5,408,408);
+    for(let i=0;i<36;i++){
+      const a=i*Math.PI/18;
+      c.save();c.translate(117*cos(a),87*sin(a));c.rotate(a);
+      r(-5,-6,10,12,3,i%2?'#dab483':'#ffdfae','#bd8a5c88',1);
+      c.restore();
+    }
+    for(let i=0;i<120;i++){
+      const a=i*2.4,d=145+sorte(49*i)*106,u=d*cos(a),v=d*sin(a);
+      if(abs(u)<35||abs(v)<35)continue;
+      o(u,v,8,4,'#234f5350');
+      for(let l=-1;l<=1;l++)q('M'+u+' '+v+'q'+(l*8-4)+' -5 '+(l*7)+' -10Z',l?'#b1d950':'#79bf68','#4d9358',1);
+      if(i%3)for(let j=0;j<5;j++)o(u+3*cos(j*1.257),v-5+3*sin(j*1.257),2,2,i%2?'#fff4be':'#ff968f');
+    }
+    return jardim;
   }
   function exterior(c,cx,cy,w,h,t){
     const {q,o,g}=pincel(c);
@@ -81,7 +108,18 @@ const Ilhas=(()=>{
       c.scale(.83,.83);q(tr,g(-140,150,p[3],p[0],p[2]),'#d3a559',3);
       c.save();c.globalAlpha=.74;q(tr,Natureza.textura(c,[6,6,7,8,8][a.i]));c.restore();
       c.save();c.clip(tr);
-      if(a===pipa){
+      if(a===sinos){
+        c.save();c.scale(1/.83,1/.83);
+        const rua='M-350 10 C-241 60 -95 -60 0 0 S217 -42 350 -8 M-11 -350 C39 -223 -56 -88 0 0 S-44 224 10 350';
+        const areia=Natureza.textura(c,5)||'#ffe29c';
+        for(let k=0;k<5;k++){
+          c.globalAlpha=[.13,.19,.34,.59,1][k];
+          q(rua,null,areia,76-k*9);
+          o(0,0,147-k*6,112-k*5,areia);
+        }
+        c.drawImage(jardimSinos(),-272,-272,544,544);
+        c.restore();
+      }else if(a===pipa){
         const caminho='M-15 -272Q-29 -152 6 -80T-4 58Q-28 125 8 268 M-240 8Q-147 -10 -45 0T233 0';
         for(let j=0;j<5;j++){
           c.globalAlpha=[.11,.19,.4,.72,1][j];
@@ -163,6 +201,12 @@ const Ilhas=(()=>{
   }
   const bosques=[[4,12],[8,6],[14,4],[16,-1],[20,10],[22,-5],[29,-3],[32,4],[39,6],[43,13],[4,21],[9,24],[13,28],[6,29],[14,34],[20,35],[24,26],[29,30],[31,38],[40,30],[44,23],[39,24],[20,1],[30,11],[12,14]];
   for(const a of externas){
+    if(a===sinos){
+      for(const [x,y] of [[-12,-6],[-10,-8],[-6,-11],[6,-10],[9,-8],[12,-4],[13,4],[10,8],[6,11],[-6,10],[-9,8],[-11,6],[-9,-5],[9,5]]){
+        bosques.push([a.u-a.i*passo+x,a.v+y,a.i]);
+      }
+      continue;
+    }
     if(a===pipa){
       for(const [x,y] of [[-8,-4],[-5,-8],[5,-8],[8,-4],[8,5],[5,8],[-6,7],[-9,4]]){
         bosques.push([a.u-a.i*passo+x,a.v+y,a.i]);
@@ -313,5 +357,5 @@ const Ilhas=(()=>{
   }
   function ponteiro(c,x,y){Arte.por(c,'mata',15,x,y,28)}
   function cerca(c,x,y,n){Arte.por(c,'porto',13,x+(n-1)*7,y,14*n,1,27)}
-  return {passo,fim,solo,piso,mar,bosques,ilhotas,externas,sul,confeitaria,moinho,mangue,folego,pipa,pista,largada,borda,vizinha,ponteiro,cerca};
+  return {passo,fim,solo,piso,mar,bosques,ilhotas,externas,sul,confeitaria,moinho,mangue,folego,pipa,sinos,pista,largada,borda,vizinha,ponteiro,cerca};
 })();

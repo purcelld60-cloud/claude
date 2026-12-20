@@ -577,7 +577,7 @@ function selecionar(j){
 }
 function protegido(u,v){
   const k=u%PASSO;
-  return s.mina||hypot(u-Ilhas.pipa.u,v-Ilhas.pipa.v)<7||hypot((u-Ilhas.folego.u)/14,(v-Ilhas.folego.v)/12)<1||
+  return s.mina||hypot(u-Ilhas.sinos.u,v-Ilhas.sinos.v)<8||hypot(u-Ilhas.pipa.u,v-Ilhas.pipa.v)<7||hypot((u-Ilhas.folego.u)/14,(v-Ilhas.folego.v)/12)<1||
     hypot(u-Ilhas.mangue.u,v-Ilhas.mangue.v)<8||hypot(u-Ilhas.moinho.u,v-Ilhas.moinho.v)<8||hypot(u-Ilhas.confeitaria.u,v-Ilhas.confeitaria.v)<5||v< -64||v>=ALT||u<0||u>=FIM||
     (v>=14&&v<=18&&((k>=12&&k<=23)||(k>=37&&k<=41)||k===31))||
     (abs(k-25)<3&&v>=-2&&v<=4)||(abs(k-35)<5&&v>=30&&v<=34)||
@@ -644,6 +644,7 @@ function contexto(){
   if(recife)return ['Pescar a bordo',()=>{
     soltar();barco.vx=barco.vy=p.vx=p.vy=0;
     pesca=Pescaria.iniciar(p,recife.x<p.x?-1:1,0,noite(),recife);
+    pesca.golfinho=viagem.comGolfinho();
     som(200);avisar('',0);
   }];
   const nav=viagem.contexto();
@@ -965,7 +966,7 @@ function menu(m){
       ilhas.slice(1).map((n,j)=>(s.selos.includes(j+1)?'✓ ':'◇ ')+n+' — '+chefes[j+1][1].split(' •')[0]).join('<br>')+'</p><hr><small>Pedidos da turma</small><p>'+
       ['Ouça o plano de Seu Edilson','Leve 3 cacaus ao Lucas no porto','Aprenda o toque com Jorge','Acerte o toque do Fred','Leve 3 cristais à Tia Paulinha','Ajude seu pai a conferir o farol'].map((n,i)=>(s.feito[i]?'✓ ':'◇ ')+n).join('<br>')+'</p><em>'+s.bau.length+'/5 baús · '+s.reliquias.length+'/5 relíquias · '+guildas.filter((_,i)=>s.feito['guilda'+i]).length+'/5 guildas '+(s.fim?'· '+s.fim:'')+'</em>',[['Ver mapa',()=>menu('mapa')],['Como jogar',()=>menu('pausa')]]);
   }else if(m==='mapa'){
-    painel('Carta das ilhas','<small>'+ilhas[ilha(p.x)]+' · Dia '+dia()+'</small><p>Toque na bússola de pata, no moinho, nos peixes, no sapo ou nas ilhas do sul para marcar a bússola. No veleiro, pilote até o destino. A pé, escolha uma vila conhecida para viajar de carro.</p>',
+    painel('Carta das ilhas','<small>'+ilhas[ilha(p.x)]+' · Dia '+dia()+'</small><p>Toque na bússola de pata, na nota musical ou em outro símbolo para marcar a bússola. No veleiro, pilote até o destino. A pé, escolha uma vila conhecida para viajar de carro.</p>',
       ilhas.map((n,i)=>[(s.visitas.includes(i)?'Dirigir  ·  ':'Explorar  ·  ')+n+(s.selos.includes(i)?' ✓':''),()=>{
         rota(pos(i,20),308,n);
       },s.visitas.includes(i)&&podeDirigir()]));
@@ -1025,6 +1026,13 @@ function menu(m){
       o(x,y,23,23,'#123c4c','#ffdc7d',2);
       Veleiro.carpa(a,x+6,y,.61,1,t,true);
       if(s.feito.segredo10){a.fillStyle='#afffdd';a.fillText('✓',x+20,y+21)}
+      pontos.push({x,y,destino:z});
+    }
+    {
+      const z=Ilhas.sinos,x=50+z.x*escala,y=origemY+z.y*escala;
+      o(x,y,22,22,'#123c4c','#ffdc7d',2);
+      a.save();a.font='bold 31px sans-serif';a.fillStyle='#85ffdd';a.fillText('♪',x,y+10);a.restore();
+      if(s.feito.segredo11){a.fillStyle='#afffdd';a.fillText('✓',x+20,y+21)}
       pontos.push({x,y,destino:z});
     }
     for(const z of [...Pescaria.recifes,Ilhas.confeitaria]){
@@ -1145,7 +1153,7 @@ function hud(){
     $('leme').lastChild.value=barco.folego;
   }
   if(pesca){
-    escrever('rumo',pesca.fase==='fisgada'?'Segure →   Solte ←':pesca.fase==='mira'?'Lance na faixa verde':'Agite para atrair o peixe');
+    escrever('rumo',pesca.fase==='fisgada'?'Segure →   Solte ←':pesca.fase==='mira'?'Lance na faixa verde':pesca.golfinho?'Golfinho ♪ Agite a isca':'Agite para atrair o peixe');
   }else escrever('rumo',objetivo());
   escrever('moedas','✦ '+s.bolsa.moeda);radar();
   $('chefe').hidden=!chefe;
@@ -1512,11 +1520,14 @@ $('bicho').onclick=pets;
 $('volante').onclick=carroAcao;
 $('nautica').onclick=viagem.bordo;
 // O clique sintético após uma puxada longa não deve executar a próxima ação contextual.
-let puxando=false;
-$('acao').onclick=()=>{if(!puxando)interagir();puxando=false};
+let acionadoNoToque=false;
+$('acao').onclick=e=>{if(!acionadoNoToque||!e.detail)interagir();acionadoNoToque=false};
 $('acao').onpointerdown=e=>{
-  puxando=pesca?.fase==='fisgada';
-  if(puxando){$('acao').setPointerCapture(e.pointerId);teclas.linha=true;Pescaria.acao(pesca)}
+  // O sino usa o instante em que o dedo encosta, inclusive na última batida.
+  const sino=acao?.[2]==='sino';
+  acionadoNoToque=sino||pesca?.fase==='fisgada';
+  if(sino)interagir();
+  else if(acionadoNoToque){$('acao').setPointerCapture(e.pointerId);teclas.linha=true;Pescaria.acao(pesca)}
 };
 $('acao').onpointercancel=$('acao').onlostpointercapture=()=>{delete teclas.linha};
 dialogo.oncancel=soltar;
