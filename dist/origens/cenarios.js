@@ -92,7 +92,11 @@
   const P_METAL = K.PLAT.metal, P_CAIXA = K.PLAT.caixote, P_MAD = K.PLAT.madeira, P_LUXO = K.PLAT.luxo;
   const P_NEON = (c, x, y, w, t) => { R(c, x - 1, y - 1, w + 2, 8, '#06080c'); R(c, x, y, w, 6, '#1e242c'); R(c, x, y, w, 1, '#2ae8ff'); R(c, x, y + 5, w, 1, '#0a3a44'); for (let k = 4; k < w; k += 10) R(c, x + k, y + 2, 4, 2, '#30363e'); for (const px2 of [x + 4, x + w - 8]) { R(c, px2, y + 6, 3, 220 - y - 6, '#14181e'); R(c, px2 + 1, y + 6, 1, 220 - y - 6, '#2ae8ff55'); } glow(c, x + w / 2, y, w * .4, '42,232,255', .12); };
   const scenes = [];
-  function cena(def, plats) { scenes.push(def.id); { const d = def.draw; def.draw = (c, s2, t, camL) => { d(c, s2, t, camL); ani(def.id, c, s2, t, camL); }; } CC.registrar({ grupo: 'origens', width: W * 2, ...def }, { platforms: plats || [], gaps: [] }); }
+  // cenários refeitos no padrão do açude da C1 (origens/hd-*.js): troca o desenho, a luz e as plataformas, mantendo posições e objetos
+  function cena(def, plats) { scenes.push(def.id); const hd = window.OrigensHD?.[def.id]; if (hd?.interact) def.interact = (def.interact || []).concat(hd.interact);
+    if (hd?.draw) { def.draw = hd.draw; if (hd.lights) def.lights = hd.lights; if (hd.plat) def.plat = hd.plat; if (hd.amb) def.amb = hd.amb; }
+    else if (hd?.extra) { const d = def.draw, l = def.lights; def.draw = (c, s2, t, camL) => { d(c, s2, t, camL); ani(def.id, c, s2, t, camL); hd.extra(c, s2, t, camL); }; if (hd.luzExtra) def.lights = (g, s2, t, camL) => { l?.(g, s2, t, camL); hd.luzExtra(g, s2, t, camL); }; if (hd.plat) def.plat = hd.plat; }
+    else { const d = def.draw; def.draw = (c, s2, t, camL) => { d(c, s2, t, camL); ani(def.id, c, s2, t, camL); }; } CC.registrar({ grupo: 'origens', width: W * 2, ...def }, { platforms: plats || [], gaps: [] }); }
 
   /* =====================================================================
      DETALHE (Origens): cenários refeitos com mais camadas, textura e vida.
@@ -1020,7 +1024,7 @@
   /* ---------- primeiro plano escuro (por cima do herói, parallax 1.25) ---------- */
   const FR_LIGADO = new Set(); // Andrea: silhueta preta na frente só no incêndio
   const FRENTE = { 99: 'fogo' };
-  function frente(c, id, cam, t) { if (FR[id] && FR_LIGADO.has(id)) { try { FR[id](c, cam, t); } catch (e) { window.__origensErro = e; } return; } const tipo = FRENTE[id]; if (!tipo || tipo === 'nada') return; const k = 1.25, base = 540;
+  function frente(c, id, cam, t) { const hd = window.OrigensHD?.[id]; if (hd?.draw) { if (hd.frente) { c.save(); c.translate(Math.round(cam), 0); c.scale(2, 2); try { hd.frente(c, t, Math.floor(cam / 2)); } catch (e) { window.__origensErro = e; } c.restore(); } return; } if (FR[id] && FR_LIGADO.has(id)) { try { FR[id](c, cam, t); } catch (e) { window.__origensErro = e; } return; } const tipo = FRENTE[id]; if (!tipo || tipo === 'nada') return; const k = 1.25, base = 540;
     if (tipo === 'fogo') { for (let i = 0; i < 18; i++) { const wx = 120 + i * 540 + hash(i + id) * 160, x = wx - cam * (k - 1); if (x < cam - 300 || x > cam + 1200) continue; destrocos(c, x, base + 4, t, (i + id) % 4, i * 7 + 3); if (i % 2 === 0) tetoFrente(c, x + 200, t, i); } return; }
     if (tipo === 'fabrica') { for (let i = 0; i < 14; i++) { const wx = 200 + i * 700 + hash(i + id) * 200, x = wx - cam * (k - 1); if (x < cam - 300 || x > cam + 1200) continue; maquinaFrente(c, x, base, t, i); } return; }
     for (let i = 0; i < 12; i++) { const wx = 300 + i * 760 + hash(i + id) * 200, x = wx - cam * (k - 1) ; if (x < cam - 200 || x > cam + 1200) continue; c.save(); c.globalAlpha = .92;
@@ -1055,6 +1059,14 @@
     98: { outdoor: false, fx: { bloom: .55, split: .45, sombra: [.86, 1.06, 1.02], luz: [.98, 1.1, 1.0], lampadas: 1, grao: .035, ca: .22 } },
     99: { outdoor: false, calorFixo: 1.6, fx: { bloom: .62, split: .38, sombra: [.9, .82, .92], luz: [1.18, .96, .78], lampadas: 1, grao: .03, ca: .18 } },
   };
-  function shaderDe(id, t, fallback) { const p = SHADER[id]; if (!p) return fallback ? { outdoor: true, ...fallback() } : { outdoor: true }; const o = { outdoor: p.outdoor, agua: p.agua || null, calor: p.calor || 0, fx: { ...p.fx } }; if (p.calorFixo != null) o.calorFixo = p.calorFixo + Math.sin(t * 2.3) * .3; if (id === 94 && ((t % 7) < .12 || ((t % 7) > .22 && (t % 7) < .3))) o.fx.bloom = .9; if (id === 93) o.fx.bloom += Math.max(0, Math.sin(t * 2.6)) * .12; return o; }
+  function shaderDe(id, t, fallback) { const p = SHADER[id]; if (!p) return fallback ? { outdoor: true, ...fallback() } : { outdoor: true }; const o = { outdoor: p.outdoor, agua: p.agua || null, calor: p.calor || 0, fx: { ...p.fx } }; if (p.calorFixo != null) o.calorFixo = p.calorFixo + Math.sin(t * 2.3) * .3; if (id === 94 && ((t % 7) < .12 || ((t % 7) > .22 && (t % 7) < .3))) o.fx.bloom = .9; if (id === 93) o.fx.bloom += Math.max(0, Math.sin(t * 2.6)) * .12;
+    // o shader acompanha a hora, o clima e as alavancas: de noite as lâmpadas estouram mais (bloom) e a sombra fica azul;
+    // na hora dourada a luz esquenta; com chuva tudo esfria e perde brilho; alavanca de luz ligada = bloom no talo
+    try { const s = window.DayTime?.state?.() || {}, w = window.Weather?.state?.() || {}, n = s.night || 0, h = s.h ?? 12, ouro = h > 5.5 && h < 8 ? 1 - Math.abs(h - 6.7) / 1.3 : h > 16 && h < 19 ? 1 - Math.abs(h - 17.6) / 1.4 : 0, r = p.outdoor ? w.rain || 0 : 0, alav = window.Interact?.ligado?.(id, 'luzes') || window.Interact?.ligado?.(id, 'flood');
+      const fx = o.fx, sb = fx.sombra || [1, 1, 1], lz = fx.luz || [1, 1, 1];
+      fx.bloom = (fx.bloom || 0) * (fx.lampadas ? .55 + .45 * n : 1) + n * .22 + (alav ? .18 : 0) - r * .08; fx.lampadas = Math.min(1.2, (fx.lampadas || 0) + n * .5 + (alav ? .4 : 0));
+      fx.sombra = [sb[0] - n * .06 - r * .04, sb[1] - n * .02, sb[2] + n * .1 + r * .06]; fx.luz = [lz[0] + Math.max(0, ouro) * .1 - r * .05, lz[1] + Math.max(0, ouro) * .02, lz[2] - Math.max(0, ouro) * .1 + r * .04];
+      fx.split = (fx.split || 0) + Math.max(0, ouro) * .15 + r * .1; } catch (e) {}
+    return o; }
   window.OrigensCenarios = Object.freeze({ ids: scenes.slice(), frente, largura: W * 2, shader: shaderDe });
 })();
