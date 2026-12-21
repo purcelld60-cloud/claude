@@ -337,5 +337,124 @@ const Animacao=(()=>{
       c.restore();
     }
   }
-  return {golfinho,caleb,recife,nadar,passo,marcas,impacto,ataque,derrubar,folhas,susto,sarue};
+  // Jubarte em perfil. A ondulação chega à cauda depois da cabeça, enquanto
+  // as peitorais giram sob o corpo. O jato só sai com o dorso na superfície.
+  function jubarte(c,x,y,t,lado=1,tamanho=188,filhote=false,noite=false){
+    const {q,o,g}=pincel(c);
+    const f=floor((t%1)*32)/32,a=f*2*PI,subida=sin(a);
+    const cauda=sin(a-.94),barbatana=sin(a-1.9);
+    const linha='#112c55',ouro='#ffdf95',lombo=filhote?'#239db7':'#3277b4';
+    const oceano=filhote?'#145389':'#262e71',brilho=filhote?'#bcfff4':'#9dedff';
+    c.save();c.translate(x,y);c.scale(lado*tamanho/210,tamanho/210);
+    o(0,12,94,20,'#04396270');
+    for(let j=0;j<3;j++){
+      const r=(f+j/3)%1;
+      c.save();c.globalAlpha*=1-r;
+      o(-13-r*32,8,71+r*35,14+r*15,null,'#bbfafa',1.8);c.restore();
+    }
+    if(noite)luz(c,6,-4,125,'#59e5fb61');
+    c.save();c.translate(0,-7*subida);c.rotate(-.055*cos(a));
+    // Peitoral distante e nadadeira dorsal.
+    q('M12 5Q-3 26 -39 33Q-29 44 30 15Z',oceano,linha,2);
+    q('M-42 -8Q-49 -24 -56 -23Q-39 -28 -24 -15Z',lombo,linha,2);
+    const yCauda=cauda*21;
+    c.save();c.translate(-78,yCauda);c.rotate(cos(a-1.3)*.39);
+    q('M8 0C-5 -6 -5 -24 -30 -24Q-27 -8 -15 0Q-28 6 -32 23C-12 24 -4 12 8 0Z',g(-23,24,brilho,lombo,oceano,lombo,brilho),linha,2.4);
+    q('M-27 -21Q-17 -20 -10 -11M-27 20Q-15 18 -8 10',null,'#b7ffff',2);c.restore();
+    const tronco=new Path2D('M-82 '+(yCauda-5)+' C-46 '+(yCauda-3)+' -31 -30 28 -30 C65 -30 92 -24 98 -8 Q105 16 68 26C3 55 -34 '+(yCauda+7)+' -82 '+(yCauda+5)+'Z');
+    q(tronco,g(-30,34,brilho,lombo,oceano,'#163d65'),linha,2.4);
+    c.save();c.clip(tronco);
+    q('M-79 '+yCauda+' C-27 '+yCauda+' 3 19 40 7 Q80 -4 109 -5 V55H-86Z',g(-5,38,'#fff9dc','#ebf5ff','#8ccae0'));
+    q('M-32 -11Q12 -37 65 -24Q27 -25 -32 -11','#b3ecff94');
+    for(let k=0;k<8;k++){
+      const u=28+k*9;
+      q('M'+u+' '+(13-k*1.65)+'q-4 14 -27 32',null,'#679bbf',1.5);
+    }
+    q('M40 9Q68 -2 102 -4',null,linha,2.1);
+    for(let k=0;k<26;k++){
+      const u=sorte(k*17),z=sorte(k+18);
+      o(-58+u*75,-7+z*9-10*u,1+z*1.5,1+z*.9,k%3?'#99fff9':'#ffeaa6');
+    }
+    c.restore();
+    // Olho, tubérculos do focinho e prega da boca.
+    for(let k=0;k<6;k++)o(59+k*6,-24+k*1.6,2.6,1.8,brilho,'#245c91',.8);
+    o(42,-5,8,8.9,'#effffe',linha,1.6);
+    o(44,-5,6.2,7.1,g(-11,2,'#192447','#56cdf6'),linha,1.2);
+    o(44,-6,4.7,5.1,linha);o(42,-8,2.3,2.3,'#fff');o(46,-3,1.1,1.1,'white');
+    q('M35 -15Q42 -19 47 -15M36 8Q39 5 43 7',null,linha,1.9);
+    o(29,2,6.1,2.5,'#fca09a9c');
+    c.save();c.translate(12,9);c.rotate(.37*barbatana);
+    q('M-10 -5C-24 10 -38 17 -58 20 Q-52 33 -33 28 Q-13 25 8 5',g(-5,31,lombo,oceano,'#76dcef','#fff7d3'),linha,2);
+    q('M-51 21Q-27 18 -14 7',null,'#b2f6ff',1.8);
+    for(let j=0;j<4;j++)o(-33+j*5,21-j*2,1.6,1.5,ouro);c.restore();
+    if(subida>0){
+      const h=47*subida;
+      c.save();c.translate(28,-30);c.globalAlpha*=min(1,subida*3);
+      for(const d of [-1,1]){
+        c.save();c.scale(d,1);
+        const via='M0 0Q1 '+(-h-8)+' 18 '+(-h);
+        q(via,null,'#91fff8a8',6);q(via,null,'#eaffff',2.2);
+        for(let j=0;j<12;j++){
+          const r=(2*f+sorte(j*9))%1;
+          o(11+r*(12+sorte(j)*16),-h-8+42*r*r,1+sorte(j+5),1+2*r,'#e8ffff');
+        }
+        c.restore();
+      }
+      c.restore();
+    }
+    c.restore();
+    c.globalAlpha*=.47-.18*subida;
+    for(let j=0;j<3;j++){
+      c.save();c.translate(6,10+5*j);c.scale(1-j*.12,1);
+      q('M-78 0Q-62 -5 -45 0T-10 0T25 0T60 0T93 0',null,j===0?'#cfffff':'#64dcf1',j===0?2:4);c.restore();
+    }
+    c.restore();
+  }
+  // A luneta vê a baía de frente. A cena usa um relógio próprio com o jogo pausado.
+  function panorama(c,t,noite){
+    const {q,o,r,g}=pincel(c);
+    const ceu=noite?['#102254','#754b93','#ffaf94']:['#158dd1','#7be6ff','#ffefbe'];
+    r(0,0,840,300,0,g(0,143,...ceu));
+    if(noite)for(let j=0;j<96;j++){
+      const x=sorte(34*j)*840,y=sorte(j+11)*124;
+      o(x,y,1.1+cos(j+t),1.1+cos(j+t),'#fffbd9');
+    }
+    luz(c,559,82,112,noite?'#b0f4f897':'#fff8dcb8');
+    o(559,82,35,35,noite?'#fcffff':'#fffcd4');
+    for(let j=0;j<8;j++){
+      c.save();c.translate((sorte(j+17)*1100+t*4)%1100-140,25+sorte(j*41)*84);
+      c.scale(.45+sorte(j),.6+sorte(j));
+      q('M-55 5Q-44 -10 -25 -10Q-9 -44 13 -14Q26 -22 36 -4L73 4Q0 12 -55 5',noite?'#ac9acb66':'#fffff4c4');c.restore();
+    }
+    for(const d of [1,-1]){
+      c.save();c.translate(d===1?0:840,0);c.scale(d,1);
+      q('M0 151V17L92 87Q114 57 144 93Q195 64 223 114L309 142Z',noite?'#3a3d72':'#5ca3bb');
+      q('M0 151V50Q125 66 133 117Q173 106 222 143Z',noite?'#252f5e':'#25868e');
+      for(let i=0;i<4;i++){
+        c.save();c.translate(50+i*28,122+i*5);c.rotate(i*.15-.35);
+        q('M0 0Q-1 -35 8 -51',null,'#183d55',5);
+        q('M8 -51Q-6 -78 -31 -55Q-13 -55 2 -48Q-16 -52 -19 -29Q-6 -42 8 -47Q28 -44 39 -30Q37 -49 15 -53Q26 -60 43 -54Q32 -72 8 -51','#183d55');
+        c.restore();
+      }
+      c.restore();
+    }
+    r(0,141,840,160,0,noite?g(141,300,'#785a96','#145682','#0d2556'):g(141,300,'#72e6e0','#1899b7','#145181'));
+    for(let j=0;j<155;j++){
+      const u=sorte(j+9),y=142+156*u*u;
+      const x=(j%3?sorte(15*j)*840:560+sin(j*75)*(18+u*124))+sin(j+2*t)*9;
+      o(x,y,2+u*14,1+u,j%3?'#86ffff59':'#fffac8b0');
+    }
+    jubarte(c,467+8*cos(t),202,t*.25+.12,-1,300,false,noite);
+    jubarte(c,270+26*sin(t*.75),238,t*.35,1,161,true,noite);
+    const sombra=c.createRadialGradient(420,150,154,420,150,424);
+    sombra.addColorStop(0,'#10243c00');sombra.addColorStop(1,'#031633ea');
+    r(0,0,840,300,0,sombra);
+    for(const d of [-1,1]){
+      c.save();c.translate(420,150);c.scale(d,1);
+      q('M304 -160Q413 0 304 160H440V-160Z','#0f253c','#edbd72',4);
+      for(let k=-5;k<=5;k++)r(340-k*k*.97,k*26,k%5?13:25,2.5,1,'#ffe898');
+      c.restore();
+    }
+  }
+  return {panorama,jubarte,golfinho,caleb,recife,nadar,passo,marcas,impacto,ataque,derrubar,folhas,susto,sarue};
 })();

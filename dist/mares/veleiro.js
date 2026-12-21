@@ -136,7 +136,175 @@ const Veleiro=(()=>{
     q('M'+v.x+' '+(v.y-42)+'Q'+(x+18*d)+' '+(y+46)+' '+x+' '+y,null,'#fff4cfc9',1.25);
     carpa(c,x,y,.56,d,t,true);
   }
-  return {carpa,pipaNoMar,portos,boias,garrafas,seta,inicial,vento,setas,direcao,margem,favoravel,mover,espuma,desenhar,sinal};
+  // O traçado é só uma indicação. Nenhum passo da busca mexe no leme.
+  // A* usa a mesma grade de 16 px da física. Cada fatia expande até 240 casas.
+  function cartografo(mar){
+    const {floor,abs,sign}=Math;
+    const largura=Ilhas.fim,altura=250,n=largura*altura;
+    const id=(u,v)=>(v+63)*largura+u;
+    const centro=k=>({x:16*(k%largura)+8,y:16*(floor(k/largura)-63)+8});
+    const bloco=a=>id(floor(a.x/16),floor(a.y/16));
+    let agua,custo,pai,fechado;
+    function livre(u,v){
+      if(u<0||u>=largura||v< -63||v>=altura-63)return false;
+      const k=id(u,v);
+      if(!agua[k])agua[k]=mar(u*16+8,v*16+8)?1:-1;
+      return agua[k]===1;
+    }
+    // Percorre cada célula cruzada pelo segmento, incluindo os dois lados
+    // de uma quina. Uma ponte construída pelo jogador também fecha o canal.
+    function visada(a,b){
+      let u=floor(a.x/16),v=floor(a.y/16);
+      const fimX=floor(b.x/16),fimY=floor(b.y/16);
+      const dx=b.x-a.x,dy=b.y-a.y,sx=sign(dx),sy=sign(dy);
+      const tx=dx?abs(16/dx):Infinity,ty=dy?abs(16/dy):Infinity;
+      let x=dx?(16*(u+(sx>0?1:0))-a.x)/dx:Infinity;
+      let y=dy?(16*(v+(sy>0?1:0))-a.y)/dy:Infinity;
+      while(u!==fimX||v!==fimY){
+        if(u===fimX||y<x&&v!==fimY){v+=sy;y+=ty}
+        else if(v===fimY||x<y){u+=sx;x+=tx}
+        else{
+          if(!livre(u+sx,v)||!livre(u,v+sy))return false;
+          u+=sx;v+=sy;x+=tx;y+=ty;
+        }
+        if(!livre(u,v))return false;
+      }
+      return true;
+    }
+    function* calcular(origem,destino){
+      const inicio=bloco(origem);
+      if(!agua){
+        agua=new Int8Array(n);fechado=new Uint8Array(n);
+        custo=new Int32Array(n);pai=new Int32Array(n);
+      }
+      agua.fill(0);
+      // Em terra firme a rota termina na face da praia voltada ao veleiro.
+      let fim=destino;
+      if(!mar(fim.x,fim.y)){
+        const rumo=atan2(origem.y-fim.y,origem.x-fim.x);
+        const ilha=Ilhas.vizinha(floor(fim.x/16),floor(fim.y/16));
+        // A Rajada encosta na Praia do Biscoito. Se a faixa de terra
+        // continuar em outra ilha, procure uma praia lateral no destino.
+        for(let i=0;i<32&&fim===destino;i++){
+          const a=rumo+(i%2?1:-1)*((i+1)>>1)*PI/16;
+          for(let r=8;r<820;r+=8){
+            const x=fim.x+cos(a)*r,y=fim.y+sin(a)*r;
+            if(mar(x,y)){fim={x,y};break}
+            if(Ilhas.vizinha(floor(x/16),floor(y/16))!==ilha)break;
+          }
+        }
+        if(fim===destino)return [];
+      }
+      if(visada(origem,fim))return [fim];
+      const meta=bloco(fim),gx=meta%largura,gy=floor(meta/largura)-63;
+      if(meta<0||meta>=n||inicio<0||inicio>=n)return [];
+      fechado.fill(0);custo.fill(0);
+      const fila=[];
+      function inserir(k,peso){
+        let i=fila.length;
+        while(i>0){
+          const j=(i-1)>>1;
+          if(fila[j].peso<=peso)break;
+          fila[i]=fila[j];i=j;
+        }
+        fila[i]={k,peso};
+      }
+      function retirar(){
+        const k=fila[0].k,ultimo=fila.pop();
+        if(!fila.length)return k;
+        let i=0;
+        while(2*i+1<fila.length){
+          let j=2*i+1;
+          if(j+1<fila.length&&fila[j+1].peso<fila[j].peso)j++;
+          if(fila[j].peso>=ultimo.peso)break;
+          fila[i]=fila[j];i=j;
+        }
+        fila[i]=ultimo;return k;
+      }
+      inserir(inicio,0);
+      let passos=0;
+      while(fila.length){
+        if(++passos%240===0)yield;
+        const k=retirar();
+        if(fechado[k])continue;
+        if(k===meta){
+          const pontos=[fim];
+          for(let l=pai[k];l!==inicio;l=pai[l])pontos.push(centro(l));
+          pontos.reverse();
+          // Pula os vértices intermediários apenas se o trecho for todo água.
+          const rota=[];let a=origem;
+          for(let i=0;i<pontos.length;i++){
+            while(i+1<pontos.length&&visada(a,pontos[i+1]))i++;
+            a=pontos[i];rota.push(a);
+          }
+          return rota;
+        }
+        fechado[k]=1;
+        const u=k%largura,v=floor(k/largura)-63;
+        for(let du=-1;du<=1;du++)for(let dv=-1;dv<=1;dv++){
+          const x=u+du,y=v+dv,l=id(x,y);
+          if(fechado[l]||!livre(x,y))continue;
+          if(du&&dv&&(!livre(x,v)||!livre(u,y)))continue;
+          const beira=!livre(x-1,y)||!livre(x+1,y)||!livre(x,y-1)||!livre(x,y+1);
+          const g=custo[k]+(du&&dv?14:10)+(beira?8:0);
+          if(custo[l]&&custo[l]<=g)continue;
+          const a=abs(gx-x),b=abs(gy-y);
+          custo[l]=g;pai[l]=k;
+          inserir(l,g+10*max(a,b)+4*min(a,b));
+        }
+      }
+      return [];
+    }
+    let busca,alvo,rota=[],ultima,origem,chegou=false;
+    // Uma enseada pode oferecer várias praias. Se o barco chegar a outra
+    // face do destino, não mande voltar ao ponto de atracação original.
+    function praia(p,a){
+      if(hypot(p.x-a.x,p.y-a.y)>610||mar(a.x,a.y))return false;
+      const ang=atan2(a.y-p.y,a.x-p.x);
+      const x=p.x+48*cos(ang),y=p.y+48*sin(ang);
+      if(mar(x,y))return false;
+      const costa=Ilhas.vizinha(floor(x/16),floor(y/16));
+      return costa===Ilhas.vizinha(floor(a.x/16),floor(a.y/16));
+    }
+    function atualizar(p,a){
+      if(!a){alvo=busca=null;rota.length=0;chegou=false;return}
+      chegou=praia(p,a);
+      if(chegou){alvo=busca=null;rota.length=0;return}
+      if(a!==alvo){
+        alvo=a;origem={x:p.x,y:p.y};ultima=origem;rota=[];busca=calcular(origem,a);
+      }
+      if(busca){
+        const r=busca.next();
+        if(!r.done)return;
+        busca=null;rota=r.value;
+      }
+      // Reavalie também ao chegar a uma curva antes de andar outros 10 px.
+      const curva=rota.length>1&&hypot(p.x-rota[0].x,p.y-rota[0].y)<12;
+      if(!curva&&hypot(p.x-ultima.x,p.y-ultima.y)<10)return;
+      ultima={x:p.x,y:p.y};
+      while(rota.length>1&&visada(p,rota[1]))rota.shift();
+      if(rota.length&&visada(p,rota[0]))return;
+      if(!rota.length&&hypot(p.x-origem.x,p.y-origem.y)<96)return;
+      alvo=null;rota=[];
+    }
+    return {atualizar,pontos:()=>rota,buscando:()=>!!busca,desembarque:()=>chegou};
+  }
+
+  function trilha(c,p,pontos,t,escala=1){
+    if(!pontos.length)return;
+    c.save();
+    c.lineCap='round';c.lineJoin='round';
+    c.beginPath();c.moveTo(p.x,p.y);
+    for(const a of pontos)c.lineTo(a.x,a.y);
+    c.setLineDash([3/escala,11/escala]);c.lineDashOffset=-((t*28)%14)/escala;
+    c.lineWidth=5/escala;c.strokeStyle='#06345f9c';c.stroke();
+    c.lineWidth=2.8/escala;c.strokeStyle='#fff3b6';c.stroke();
+    c.setLineDash([]);
+    const {o}=pincel(c);
+    for(const a of pontos)o(a.x,a.y,4/escala,4/escala,'#ffbb45','#503048',1/escala);
+    c.restore();
+  }
+  return {cartografo,trilha,carpa,pipaNoMar,portos,boias,garrafas,seta,inicial,vento,setas,direcao,margem,favoravel,mover,espuma,desenhar,sinal};
 })();
 
 // A posição do chapéu usa o relógio salvo. Pausar ou reabrir mantém o rumo da perseguição.

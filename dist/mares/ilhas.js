@@ -32,7 +32,8 @@ const Ilhas=(()=>{
   const pipa={nome:'Ilha da Pipa',j:19,i:1,u:159,v:72,ru:13,rv:14,x:2552,y:1160};
   const sinos={nome:'Ilha dos Sinos',j:20,i:1,u:167,v:137,ru:18,rv:18,x:2680,y:2200};
   const espelho={nome:'Ilha dos Espelhos',j:21,i:2,u:258,v:-19,ru:21,rv:25,x:4136,y:-296};
-  const externas=[...ilhotas,...sul,confeitaria,moinho,mangue,folego,pipa,sinos,espelho];
+  const borrifo={nome:'Ilha do Borrifo',j:22,i:0,u:71,v:164,ru:19,rv:16,x:1144,y:2632};
+  const externas=[...ilhotas,...sul,confeitaria,moinho,mangue,folego,pipa,sinos,espelho,borrifo];
   // As faixas sobrepostas são decididas pela distância à costa de cada ilha.
   const vizinhas=Array.from({length:5},(_,i)=>externas.filter(a=>a.u+a.ru*1.25>=i*passo&&a.u-a.ru*1.25<(i+1)*passo));
   function vizinha(u,v){
@@ -47,6 +48,8 @@ const Ilhas=(()=>{
     return perto;
   }
   function borda(a,ang){
+    // A reentrância voltada ao norte vale também para colisão e navegação.
+    if(a===borrifo)return .94+.07*cos(6*ang)+.04*sin(9*ang)-.42*max(0,-sin(ang))**16;
     return (a.j>=10?.92:1)+.095*sin(a.j+ang*4)+.07*cos(ang*7-a.j)+.04*sin(ang*11);
   }
   function costaExterna(u,v){
@@ -56,6 +59,10 @@ const Ilhas=(()=>{
     const d=Math.hypot(dx,dy)/borda(a,Math.atan2(dy,dx));
     if(d>1)return 'mar';
     if(d>.83)return 'areia';
+    if(a===borrifo){
+      const x=(u-a.u)*16,y=(v-a.v)*16;
+      return abs(x)<23||abs(y-26*cos(x*.017))<22||Math.hypot(x,y)<76?'estrada':'terra';
+    }
     if(a===espelho){
       const x=16*(u-a.u),y=16*(v-a.v);
       return Math.hypot(x/142,y/109)<1||abs(x)<26||abs(y)<28?'estrada':'terra';
@@ -140,6 +147,36 @@ const Ilhas=(()=>{
     }
     return mosaico;
   }
+  // Tufos de restinga, conchas e pétalas pintados uma vez para o mapa e a cena.
+  let restinga;
+  function jardimCosteiro(){
+    if(restinga)return restinga;
+    restinga=document.createElement('canvas');restinga.width=936;restinga.height=654;
+    const c=restinga.getContext('2d'),{q,o}=pincel(c);
+    c.setTransform(1.5,0,0,1.5,468,327);
+    for(let i=1;i<=320;i++){
+      const x=586*(sorte(i*29)-.5),y=390*(sorte(i*43)-.5);
+      c.save();c.translate(x,y);
+      if(abs(x)<29||abs(y-26*cos(x*.017))<29||Math.hypot(x,y)<83){
+        c.rotate(i);c.scale(.5,.5);
+        q('M0 5Q-9 -1 -5 -6Q0 -9 5 -6Q9 -1 0 5','#fff7dbac','#c4976d99',1);
+        q('M0 3L-3 -4M0 3L2 -5',null,'#cc9974ab',1.4);
+      }else{
+        o(0,1,13,5,'#1749414a');
+        for(let j=-2;j<=2;j++){
+          c.save();c.rotate(j*.49+.3*sin(i));
+          q('M0 2Q-7 -8 2 -15Q5 -3 0 2Z',j%2?'#228367':'#80bf54','#35744f',.65);
+          q('M0 1Q-2 -3 1 -10',null,'#c7d954',.92);c.restore();
+        }
+        if(i%3)for(let j=0;j<5;j++){
+          o(3.8*cos(j*1.257),-7+3.8*sin(j*1.257),2.7,2.7,i%2?'#f4bfff':'#fff4e3');
+          o(0,-7,1.8,1.8,'#ffb653');
+        }
+      }
+      c.restore();
+    }
+    return restinga;
+  }
   function exterior(c,cx,cy,w,h,t){
     const {q,o,g}=pincel(c);
     for(const a of externas){
@@ -158,7 +195,18 @@ const Ilhas=(()=>{
       c.scale(.83,.83);q(tr,g(-140,150,p[3],p[0],p[2]),'#d3a559',3);
       c.save();c.globalAlpha=.74;q(tr,Natureza.textura(c,[6,6,7,8,8][a.i]));c.restore();
       c.save();c.clip(tr);
-      if(a===espelho){
+      if(a===borrifo){
+        c.save();c.scale(1/.83,1/.83);
+        const d='M0 -235V279M-362 25Q-273 29 -184 -26T0 26Q92 25 184 -26T368 26';
+        const areia=Natureza.textura(c,5)||'#f7de9a';
+        for(let k=0;k<6;k++){
+          c.globalAlpha=[.12,.18,.34,.49,.68,1][k];
+          q(d,null,areia,76-7*k);
+          o(0,0,99-k*4,82-k*4,areia);
+        }
+        c.drawImage(jardimCosteiro(),-312,-218,624,436);
+        c.restore();
+      }else if(a===espelho){
         c.save();c.scale(1/.83,1/.83);
         const rua='M0 -490V490M-420 0H420';
         const pedra=Natureza.textura(c,5)||'#f8d78c';
@@ -262,6 +310,12 @@ const Ilhas=(()=>{
   }
   const bosques=[[4,12],[8,6],[14,4],[16,-1],[20,10],[22,-5],[29,-3],[32,4],[39,6],[43,13],[4,21],[9,24],[13,28],[6,29],[14,34],[20,35],[24,26],[29,30],[31,38],[40,30],[44,23],[39,24],[20,1],[30,11],[12,14]];
   for(const a of externas){
+    if(a===borrifo){
+      for(const [x,y] of [[-14,-5],[-9,-8],[-5,-6],[5,-7],[11,-7],[14,-5],[12,6],[6,9],[-6,9],[-12,6]]){
+        bosques.push([a.u-a.i*passo+x,a.v+y,a.i]);
+      }
+      continue;
+    }
     if(a===espelho){
       for(const [x,y] of [[-13,-6],[-11,-10],[-5,-14],[6,-15],[11,-10],[13,-5],[13,6],[11,9],[6,14],[-5,14],[-10,11],[-13,6]]){
         bosques.push([a.u-a.i*passo+x,a.v+y,a.i]);
@@ -424,5 +478,5 @@ const Ilhas=(()=>{
   }
   function ponteiro(c,x,y){Arte.por(c,'mata',15,x,y,28)}
   function cerca(c,x,y,n){Arte.por(c,'porto',13,x+(n-1)*7,y,14*n,1,27)}
-  return {passo,fim,solo,piso,mar,bosques,ilhotas,externas,sul,confeitaria,moinho,mangue,folego,pipa,sinos,espelho,pista,largada,borda,vizinha,ponteiro,cerca};
+  return {passo,fim,solo,piso,mar,bosques,ilhotas,externas,sul,confeitaria,moinho,mangue,folego,pipa,sinos,espelho,borrifo,pista,largada,borda,vizinha,ponteiro,cerca};
 })();

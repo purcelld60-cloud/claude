@@ -635,7 +635,7 @@ function selecionar(j){
 }
 function protegido(u,v){
   const k=u%PASSO;
-  return s.mina||hypot(u-Ilhas.espelho.u,v-Ilhas.espelho.v)<9||hypot(u-Ilhas.sinos.u,v-Ilhas.sinos.v)<8||hypot(u-Ilhas.pipa.u,v-Ilhas.pipa.v)<7||hypot((u-Ilhas.folego.u)/14,(v-Ilhas.folego.v)/12)<1||
+  return s.mina||hypot(u-Ilhas.borrifo.u,v-Ilhas.borrifo.v)<6||hypot(u-Ilhas.espelho.u,v-Ilhas.espelho.v)<9||hypot(u-Ilhas.sinos.u,v-Ilhas.sinos.v)<8||hypot(u-Ilhas.pipa.u,v-Ilhas.pipa.v)<7||hypot((u-Ilhas.folego.u)/14,(v-Ilhas.folego.v)/12)<1||
     hypot(u-Ilhas.mangue.u,v-Ilhas.mangue.v)<8||hypot(u-Ilhas.moinho.u,v-Ilhas.moinho.v)<8||hypot(u-Ilhas.confeitaria.u,v-Ilhas.confeitaria.v)<5||v< -64||v>=ALT||u<0||u>=FIM||
     (v>=14&&v<=18&&((k>=12&&k<=23)||(k>=37&&k<=41)||k===31))||
     (abs(k-25)<3&&v>=-2&&v<=4)||(abs(k-35)<5&&v>=30&&v<=34)||
@@ -1031,14 +1031,16 @@ function menu(m){
       ilhas.slice(1).map((n,j)=>(s.selos.includes(j+1)?'✓ ':'◇ ')+n+' — '+chefes[j+1][1].split(' •')[0]).join('<br>')+'</p><hr><small>Pedidos da turma</small><p>'+
       ['Ouça o plano de Seu Edilson','Leve 3 cacaus ao Lucas no porto','Aprenda o toque com Jorge','Acerte o toque do Fred','Leve 3 cristais à Tia Paulinha','Ajude seu pai a conferir o farol'].map((n,i)=>(s.feito[i]?'✓ ':'◇ ')+n).join('<br>')+'</p><em>'+s.bau.length+'/5 baús · '+s.reliquias.length+'/5 relíquias · '+guildas.filter((_,i)=>s.feito['guilda'+i]).length+'/5 guildas '+(s.fim?'· '+s.fim:'')+'</em>',[['Ver mapa',()=>menu('mapa')],['Como jogar',()=>menu('pausa')]]);
   }else if(m==='mapa'){
-    painel('Carta das ilhas','<small>'+ilhas[ilha(p.x)]+' · Dia '+dia()+'</small><p>Toque em um símbolo para marcar o destino. O cristal azul indica a Fonte dos Espelhos. No veleiro, pilote até o destino. A pé, escolha uma vila conhecida para viajar de carro.</p>',
+    painel('Carta das ilhas','<small>'+ilhas[ilha(p.x)]+' · Dia '+dia()+'</small><p>Toque em um símbolo para marcar o destino. O cristal indica a Fonte dos Espelhos e a baleia marca o Borrifo. No veleiro, siga a linha pontilhada até a praia. A pé, escolha uma vila conhecida para viajar de carro.</p>',
       ilhas.map((n,i)=>[(s.visitas.includes(i)?'Dirigir  ·  ':'Explorar  ·  ')+n+(s.selos.includes(i)?' ✓':''),()=>{
         rota(pos(i,20),308,n);
       },s.visitas.includes(i)&&podeDirigir()]));
     const cv=document.createElement('canvas');cv.width=1100;cv.height=605;cv.style='width:100%;border-radius:14px;border:1px solid #d7bc76';
     const a=cv.getContext('2d'),escala=1000/(FIM*L),origemY=160;
     a.save();a.translate(50,origemY);a.scale(escala,escala);
-    Ilhas.mar(a,-350,-1140,7650,4300,t);a.restore();
+    Ilhas.mar(a,-50/escala,-origemY/escala,cv.width/escala,cv.height/escala,t);
+    if(barco.ativo)Veleiro.trilha(a,p,viagem.rotaMar(),t,escala);
+    a.restore();
     const {o,q}=Paisagem.pincel(a);
     a.textAlign='center';a.font='bold 22px Space';
     const pontos=[];
@@ -1098,6 +1100,13 @@ function menu(m){
       o(x,y,22,22,'#123c4c','#ffdc7d',2);
       a.save();a.font='bold 31px sans-serif';a.fillStyle='#85ffdd';a.fillText('♪',x,y+10);a.restore();
       if(s.feito.segredo11){a.fillStyle='#afffdd';a.fillText('✓',x+20,y+21)}
+      pontos.push({x,y,destino:z});
+    }
+    {
+      const z=Ilhas.borrifo,x=50+z.x*escala,y=origemY+z.y*escala;
+      o(x,y,23,23,'#142047','#ffdb82',2);
+      Animacao.jubarte(a,x,y+2,.21,1,45);
+      if(s.feito.segredo13){a.fillStyle='#afffdd';a.fillText('✓',x+20,y+21)}
       pontos.push({x,y,destino:z});
     }
     {
@@ -1167,7 +1176,9 @@ function radar(){
     else if(s.torre)for(const [x,y] of Lendas.runas)o(66+(x-404)/3,66+(y-242)/3,4,4,'#ffbb62');
   }else{
     a.save();a.translate(66-p.x*.14,66-p.y*.14);a.scale(.14,.14);
-    Ilhas.mar(a,p.x-480,p.y-480,960,960,t);a.restore();
+    Ilhas.mar(a,p.x-480,p.y-480,960,960,t);
+    if(barco.ativo)Veleiro.trilha(a,p,viagem.rotaMar(),t,.14);
+    a.restore();
     for(const z of Ilhas.externas)o(66+(z.x-p.x)*.14,66+(z.y-p.y)*.14,3,3,'#ffc054','#1e3446');
     const guia=viagem.alvo();
     if(guia){
@@ -1705,7 +1716,7 @@ for(let k=0;k<31;k++){
   document.querySelector('.brilhos').appendChild(el);
 }
 if(s.tempo>0)$('jogar').textContent='Continuar aventura';
-$('guia').onclick=()=>painel('Maré de Cacau','<p>Um carro a gás. Três amigos. Uma maré que parou o tempo. Explore cinco vilas, dez santuários, cinco ilhas do Mar do Sul e as ilhas do Glacê e da Rajada, liberte os guardiões e descubra o que aconteceu no farol.</p><p>Use o direcional ou WASD. Segure Shift ou Correr para disparar em terra. A natação começa na água. Siga à direita até o cais. Toque em Embarcar e use Vela ou Espaço para acelerar. Abra ⚓ Veleiro ou B para a regata e os eventos. Na Ilha dos Espelhos, ao norte do Cais de Brasa, a fonte guarda duelos de treino. Em Luzes do mangue, siga os vaga-lumes para encontrar o saruê. Em Orelhas ao vento, procure o chapéu e segure Freio dentro do círculo. Em Sabores dos recifes, marque os três cardumes para pescar a bordo. O carro a gás está na frente da oficina. Use G para chamar. Entre e dirija sobre o mar. Toque no retrato para trocar de herói, na mochila para fabricar e no mapa para viajar.</p><p>Mire em oito direções com o direcional ou WASD. Solte para voltar à mira assistida.<br>Atacar ou J • Magia ou K • Interagir ou E</p>',[['Voltar',fechar]]);
+$('guia').onclick=()=>painel('Maré de Cacau','<p>Um carro a gás. Três amigos. Uma maré que parou o tempo. Explore cinco vilas, dez santuários, cinco ilhas do Mar do Sul e as ilhas do Glacê e da Rajada, liberte os guardiões e descubra o que aconteceu no farol.</p><p>Use o direcional ou WASD. Segure Shift ou Correr para disparar em terra. A natação começa na água. Siga à direita até o cais. Toque em Embarcar e use Vela ou Espaço para acelerar. Abra ⚓ Veleiro ou B para a regata e os eventos. Para ouvir as jubartes, marque O canto das jubartes e segure Freio ou J dentro de cada círculo. A rota pontilhada sugere o caminho, você controla o leme. Na Ilha dos Espelhos, ao norte do Cais de Brasa, a fonte guarda duelos de treino. Em Luzes do mangue, siga os vaga-lumes para encontrar o saruê. Em Orelhas ao vento, procure o chapéu e segure Freio dentro do círculo. Em Sabores dos recifes, marque os três cardumes para pescar a bordo. O carro a gás está na frente da oficina. Use G para chamar. Entre e dirija sobre o mar. Toque no retrato para trocar de herói, na mochila para fabricar e no mapa para viajar.</p><p>Mire em oito direções com o direcional ou WASD. Solte para voltar à mira assistida.<br>Atacar ou J • Magia ou K • Interagir ou E</p>',[['Voltar',fechar]]);
 $('jogar').onclick=()=>{
   aberto=true;$('capa').hidden=true;$('mundo').hidden=false;anterior=performance.now();
   ajustar();requestAnimationFrame(quadro);
