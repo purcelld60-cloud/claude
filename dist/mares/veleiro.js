@@ -35,11 +35,14 @@ const Veleiro=(()=>{
     v.embalo=!!(pena&&rajada&&favoravel(v,seg));
     const freio=teclas.attack;
     const brisa=v.carpa?0:cos(vento(seg)-v.angulo)*28;
-    const velocidade=forca&&!freio?(158+bonus+brisa+(rajada?135:0))*min(1,forca):0;
+    // O bote acrescenta arrasto e demora mais para ganhar velocidade.
+    // A frenagem é a mesma para manter a precisão entre as boias.
+    const carga=!!v.marca?.cabo&&!v.corrida;
+    const velocidade=forca&&!freio?(carga?.81:1)*(158+bonus+brisa+(rajada?135:0))*min(1,forca):0;
     v.folego=max(0,min(100,v.folego+dt*(v.embalo?-9:rajada?-18:sarue?20:10)));
     if(!v.folego)v.exausto=true;
     if(v.folego>28)v.exausto=false;
-    const k=min(1,(freio?16:forca?6.5:3.1)*dt);
+    const k=min(1,(freio?16:forca?carga?4.5:6.5:3.1)*dt);
     v.vx+=(velocidade*cos(v.angulo)-v.vx)*k;
     v.vy+=(velocidade*sin(v.angulo)-v.vy)*k;
     const x=v.x+dt*v.vx,y=v.y+dt*v.vy;
@@ -57,7 +60,122 @@ const Veleiro=(()=>{
       if(rastro.length>62)rastro.shift();
     }
   }
-  function desenhar(c,v,t,escuro){
+  // Casco em planta, projetado no plano da água. O mastro permanece vertical
+  // nas curvas. O pano infla com a vela e a flâmula acompanha a brisa.
+  const tecidos=[
+    ['Cacau','#c84135','#ff9b62','#732745'],
+    ['Enseada','#1277a7','#59ecdf','#30326e'],
+    ['Poente','#833eae','#f591da','#35234c'],
+    ['Sol de Brasa','#dd8128','#fff78a','#923345']
+  ];
+  function nau(c,v,t,escuro,piloto,tempo=t){
+    const {q,o,r,g}=pincel(c);
+    const a=v.angulo,dx=cos(a),dy=sin(a);
+    const f=Math.floor(t*24)%32*PI/16;
+    const eixo=vento(tempo),ventoX=cos(eixo),ventoY=sin(eixo);
+    const cheia=v.vela?1:.28,marola=sin(f)*1.8;
+    const [,base,clara,sombra]=tecidos[v.tecido]||tecidos[0];
+    const ouro='#ffd680',borda='#392139',laca='#103856';
+    const casco='M-42 -12Q-16 -25 16 -18Q38 -14 55 0Q38 14 16 18Q-16 25 -42 12Q-48 0 -42 -12Z';
+    function plano(z){
+      c.save();c.translate(0,z);c.scale(1,.56);c.rotate(a);
+    }
+    plano(1);q(casco,'#0a375775','#bbfffa98',3);c.restore();
+    c.save();c.translate(0,marola);c.rotate(sin(f-.62)*.028);
+    const perfil=new Path2D(casco);
+    for(let z=-4;z>=-16;z--){
+      const faixa=z===-4?borda:z===-7||z===-16?ouro:z>-7?'#9b422c':z>-13?laca:'#853932';
+      plano(z);q(perfil,z===-16?'#a35439':faixa,faixa,2.4);
+      if(z===-16){
+        c.save();c.clip(perfil);
+        for(let j=-17;j<=18;j+=6)r(-45,j,99,5,1,(j+17)%12?'#dc8a51':'#bb6240','#ffcb7f',.6);
+        for(let k=0;k<15;k++){
+          const x=-41+(k*23)%72,y=-15+k*2;
+          q('M'+x+' '+y+'q6 -1 13 0',null,'#90432e92',.8);
+        }
+        c.restore();
+        q('M-36 -10Q-39 0 -36 10M30 -12Q26 0 30 12',null,borda,2);
+        for(const lado of [-1,1]){
+          q('M-38 '+(lado*10)+'Q4 '+(lado*25)+' 38 '+(lado*7),null,'#84402b',1.2);
+          for(let j=-1;j<=1;j++)o(25*j, lado*(17-4*j*j),2,2,ouro,borda,1);
+        }
+      }
+      c.restore();
+    }
+    // O piloto ocupa a popa e se desloca para o lado do mastro ao virar.
+    const mx=9*dx,my=-16+5*dy;
+    function tripulante(){
+      if(!v.ativo||piloto===undefined)return;
+      const x=-23*dx+12*max(0,dy),y=-16-12*dy;
+      o(x,y,10,3,'#50293788');
+      Armaduras.vestir(c,piloto,x,y,t,['e','se','s','sw','w','nw','n','ne'][direcao(a)],false,0,0,.43);
+    }
+    function mastro(){
+      c.save();c.translate(mx,my);
+      for(const d of [-1,1]){
+        const x=d*18*dy-7*dx,y=d*10*dx-4*dy;
+        q('M0 -58Q'+x*.4+' -24 '+x+' '+y,null,'#503346',1.3);
+      }
+      r(-2.6,-72,5.2,72,2,'#b56238',borda);
+      r(-2,-68,1.5,65,1,ouro);
+      o(0,-71,3.6,3.6,ouro,borda,1.3);
+      const comprimento=ventoX*(32+cheia*7)-dx*9;
+      c.save();c.translate(1,-67);c.rotate(.22*ventoY);
+      const b=sin(f-.82)*4+ventoY*10;
+      q('M0 -2 Q'+comprimento*.32+' 3 '+comprimento*.56+' '+b+' T'+comprimento+' '+(b+2)+' l'+(-comprimento*.21)+' 4 5 6 Q'+comprimento*.5+' '+b+' 0 8Z',base,borda,1.1);
+      c.restore();
+      c.translate(0,-57);
+      c.rotate(.06*dx*sin(f)+ventoX*.08);
+      const k=.76+.28*Math.abs(dy),p=cheia*dx*11+ventoX*3+sin(f)*1.8;
+      c.scale(k,1);
+      r(-31,-2,62,4,2,'#b2693a',borda);
+      for(const d of [-1,1])o(d*30,0,2.5,2.5,ouro,borda,1);
+      const h=24+cheia*10+sin(f-.7)*1.8;
+      const tela=new Path2D('M-27 0Q'+(-33+p)+' 16 '+(-29+p*.5)+' '+h+'Q0 '+(h+6)+' '+(29+p*.5)+' '+h+' Q'+(24+p)+' 16 27 0Z');
+      q(tela,g(0,h,sombra,clara,base,sombra),borda,2);
+      c.save();c.clip(tela);
+      q('M-19 0Q'+(-23+p)+' 18 -18 40H19Q'+(14+p)+' 15 19 0Z',g(0,h,'#ffca83','#fffce0','#ffe8a4'));
+      for(const d of [-1,1]){
+        q('M'+(22*d)+' 0q'+(p-3)+' 20 1 40',null,ouro,1.2);
+        q('M'+(11*d)+' 0q'+p+' 19 0 42',null,'#bc79384a',1);
+      }
+      c.save();c.translate(p*.54,h*.51);c.rotate(.55);
+      q('M0 -11C12 -7 10 7 0 12C-11 6 -9 -8 0 -11Z',base,sombra,1.5);
+      q('M0 -10Q-6 0 0 11Q5 0 0 -10',null,ouro,1.6);
+      q('M0 -9Q-3 -17 -13 -13Q-9 -6 0 -9','#368b67',borda,1);
+      c.restore();c.restore();
+      q('M'+(-29+p*.5)+' '+h+'Q0 '+(h+6)+' '+(29+p*.5)+' '+h,null,ouro,2);
+      c.restore();
+    }
+    mastro();
+    tripulante();
+    const x=48*dx,y=-18+27*dy;
+    c.save();c.translate(x,y);c.rotate(.14*sin(f));
+    for(const d of [-1,1]){
+      c.save();c.scale(d,1);
+      q('M1 1Q4 -9 13 -10L11 -6 16 -7Q12 1 1 1',ouro,borda,1.1);
+      q('M4 -2L10 -6',null,'#c37a31',1);c.restore();
+    }
+    if(escuro)luz(c,0,-7,74,'#ffcb5dbb');
+    q('M0 5L-6 -6 0 -16 6 -6Z',ouro,borda,1.4);
+    o(0,-6,3.2,4.3,escuro?'#fffde0':clara,sombra,1);
+    c.restore();c.restore();
+    // Espuma da proa. As gotas seguem a tangente da curva.
+    if(v.ativo&&hypot(v.vx,v.vy)>36){
+      plano(0);
+      for(const d of [-1,1]){
+        c.save();c.scale(1,d);
+        q('M49 1Q34 23 -4 23Q14 25 24 22Q37 18 49 1','#e1ffffc9');
+        for(let i=0;i<9;i++){
+          const u=(t*1.8+i/9)%1;
+          o(41-74*u,11+u*24+4*sin(i*14),3.5*(1-u),1.7,'#e6fffe');
+        }
+        c.restore();
+      }
+      c.restore();
+    }
+  }
+  function desenhar(c,v,t,escuro,piloto,tempo){
     const {q,o}=pincel(c);
     for(const p of rastro){
       c.save();c.translate(p.x,p.y);c.rotate(p.a);c.globalAlpha=p.d*.68;
@@ -69,8 +187,7 @@ const Veleiro=(()=>{
       c.restore();
     }
     c.save();c.translate(v.x,v.y);
-    const k=direcao(v.angulo),j=[0,1,2,1,0,3,4,3][k],d=k>=3&&k<=5?-1:1;
-    const largura=[83,72,52,70,52][j];
+    const largura=47+48*Math.abs(cos(v.angulo));
     if(v.ativo&&v.embalo){
       c.save();c.rotate(v.angulo);
       for(const lado of [-1,1])for(let i=0;i<7;i++){
@@ -86,9 +203,7 @@ const Veleiro=(()=>{
       const f=(t*.83+i/3)%1;
       o(0,0,largura*(.43+.21*f),9+f*8,null,'rgba(195,255,251,'+(1-f)*.71+')',1.4);
     }
-    c.translate(0,sin(t*3)*2);c.rotate(sin(t*2.3)*.035);
-    if(escuro)luz(c,0,-26,78,'#ffce7cad');
-    Arte.por(c,'barcos',j,0,5,largura,d);
+    nau(c,v,t,escuro,piloto,tempo);
     c.restore();
   }
   function sinal(c,p,t,garrafa){
@@ -304,7 +419,7 @@ const Veleiro=(()=>{
     for(const a of pontos)o(a.x,a.y,4/escala,4/escala,'#ffbb45','#503048',1/escala);
     c.restore();
   }
-  return {cartografo,trilha,carpa,pipaNoMar,portos,boias,garrafas,seta,inicial,vento,setas,direcao,margem,favoravel,mover,espuma,desenhar,sinal};
+  return {tecidos,nau,cartografo,trilha,carpa,pipaNoMar,portos,boias,garrafas,seta,inicial,vento,setas,direcao,margem,favoravel,mover,espuma,desenhar,sinal};
 })();
 
 // A posição do chapéu usa o relógio salvo. Pausar ou reabrir mantém o rumo da perseguição.

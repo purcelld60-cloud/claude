@@ -17,6 +17,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
   const mangue=criarMangue({s,p,v,c,dist,painel,fechar,marcar,descobrir,salvar,legenda,som,avisar,faisca,noite});
   const coro=criarCoro({s,p,v,c,mar,dist,painel,fechar,marcar,descobrir,salvar,legenda,som,avisar,faisca,noite});
   const carta=Veleiro.cartografo(mar);
+  const estaleiro=criarEstaleiro({s,p,v,c,dist,painel,fechar,marcar,descobrir,salvar,legenda,som,avisar,noite});
   const jubartes=criarJubartes({s,p,v,c,dist,painel,fechar,marcar,descobrir,salvar,legenda,som,avisar,noite});
   const pipa=criarPipa({s,v,c,dist,painel,fechar,marcar,descobrir,salvar,legenda,som,avisar,faisca,noite,tipo});
   const treino=criarTreino({s,p,v,c,dist,painel,fechar,marcar,descobrir,salvar,legenda,som,avisar,faisca,noite,preparar,tipo});
@@ -102,6 +103,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     if(local){p.x=local.x;p.y=local.y}
     v.ativo=v.carpa=v.vela=v.embalo=false;v.vx=v.vy=p.vx=p.vy=0;
     v.corrida=null;
+    estaleiro.soltar(false);
     p.agua=!local;coordenadas();p.chao=!!local;
     preparar();som(170,.26);fechar();
     avisar(local?'Veleiro ancorado.':'Você está nadando. Use Embarcar para voltar.',2);
@@ -110,6 +112,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     if(dist(portos[0])>113)return;
     if(!v.ativo)embarcar();
     if(!v.ativo)return;
+    estaleiro.soltar(false);
     v.corrida={proxima:0,inicio:s.tempo};v.folego=100;v.exausto=false;
     fechar();avisar('Regata do Cacau • cruze as oito boias em 40 s!',2);
   }
@@ -128,6 +131,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     v.marca={x:a.x,y:a.y,nome:a.nome,movel:!!a.movel,trilha:!!a.trilha};v.busca=false;
     if(a.pipa)v.marca.pipa=true;
     if(a.jubarte)v.marca.jubarte=true;
+    if(a.socorro)v.marca.socorro=true;
     fechar();avisar('Bússola • '+a.nome);
   }
   function atualizar(dt,dx,dy,teclas,ancorado){
@@ -150,7 +154,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
             salvar();
           }
         }
-      }else if(noturna()&&!v.marca?.jubarte&&dist(garrafa())<46){
+      }else if(noturna()&&!v.marca?.socorro&&!v.marca?.jubarte&&dist(garrafa())<46){
         v.recados=(v.recados||0)+1;som(795,.23);
         if(v.recados===garrafas.length){
           v.recados=0;v.noite=floor((s.tempo+30)/360);v.busca=false;
@@ -163,12 +167,13 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     if(s.carro.dentro&&s.h===2&&p.agua&&teclas.jump)descobrir(1);
     if(s.h===1&&!s.carro.dentro&&!v.ativo&&dist(Ilhas.ilhotas[6])<59)descobrir(2);
     if(!noite()){v.recados=0;v.busca=false}
+    estaleiro.atualizar(dt,teclas,ancorado);
     jubartes.atualizar(dt,teclas,ancorado);
     coro.nadar(dt);
     pipa.atualizar(dx,dy);
     mangue.atualizar();
     rajada.atualizar(dt,teclas);
-    if(v.marca&&!v.marca.jubarte&&!v.marca.pipa&&!v.marca.movel&&!v.marca.trilha&&dist(v.marca)<(pesqueiro()?.nome===v.marca.nome?104:v.marca.nome===Ilhas.espelho.nome?81:54)){avisar('Chegamos • '+v.marca.nome);v.marca=null}
+    if(v.marca&&!v.marca.socorro&&!v.marca.jubarte&&!v.marca.pipa&&!v.marca.movel&&!v.marca.trilha&&dist(v.marca)<(pesqueiro()?.nome===v.marca.nome?104:v.marca.nome===Ilhas.espelho.nome?81:54)){avisar('Chegamos • '+v.marca.nome);v.marca=null}
     if(!p.agua)for(const a of Ilhas.sul){
       if(dist(a)<285&&!s.feito['sul'+a.i]){s.feito['sul'+a.i]=true;xp(30);avisar(a.nome+' • '+rumos[a.i]);salvar()}
     }
@@ -185,6 +190,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     const a=alvo();
     if(treino.ativo())return treino.objetivo();
     if(bola)return 'Copa • '+Math.ceil(bola.fim-s.tempo)+' s · faça um gol!';
+    const resgate=estaleiro.objetivo();if(resgate)return resgate;
     const verso=jubartes.objetivo();if(verso)return verso;
     if(v.ativo&&carta.buscando())return 'Traçando rota…';
     if(!a||a.nome===Ilhas.sinos.nome){const dica=coro.objetivo();if(dica)return dica}
@@ -223,7 +229,8 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     ['Reúna as quatro fitas no canal e leve Nikolas ao carretel da Ilha da Pipa.', 'É AERODINÂMICO!', 'Na primeira campanha, Da Roça chama Nikolas de Nariz de Batata. A resposta virou a ideia da carpa de proa.'],
     ['No sul do Recife da Lua, toque os três sinos no ritmo da torcida.', 'OOO REEEIS!', 'Menezes gravava a Copa do Mundo da escola quando o Reis deu um belo drible. O grito no vídeo virou bordão e, na primeira campanha, o chamado do Reeis.'],
     ['Vença os quatro reflexos da fonte ao norte do Cais de Brasa.', 'AURA SUPREMA!', 'Na primeira campanha, Nicolas Carvalho ensaiava discursos no reflexo da fonte de Camacan. Até o trovão da batalha era ele fazendo barulho com a boca.'],
-    ['Ouça três versos das jubartes e olhe pela luneta do Borrifo.', 'Da Roça pegou ar!', 'Na primeira campanha, Menezes dizia isso quando Da Roça ficava bravo. Na baía, a baleia também pegou ar. O plâncton acende na esteira do veleiro à noite.']
+    ['Ouça três versos das jubartes e olhe pela luneta do Borrifo.', 'Da Roça pegou ar!', 'Na primeira campanha, Menezes dizia isso quando Da Roça ficava bravo. Na baía, a baleia também pegou ar. O plâncton acende na esteira do veleiro à noite.'],
+    ['Reboque os três botes e leia o bilhete na oficina do estaleiro.', 'Concorda ou sem corda?', 'Na primeira campanha, Miqueias misturava o inglês da aula com os bordões da turma. A resposta desta vez estava nas suas mãos. ALLRIGHT!']
   ];
   function descobrir(i){
     if(s.feito['segredo'+i])return;
@@ -250,6 +257,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     else op.push(['Marcar cais mais próximo',()=>marcar(proximo())]);
     if(v.corrida)op.push(['Encerrar regata',()=>{v.corrida=null;fechar()}]);
     else {
+      op.push([s.feito.segredo14?'✓ Velas do estaleiro':'Aula de salvamento',estaleiro.diario]);
       op.push([s.feito.segredo13?'✓ Baía das jubartes':'O canto das jubartes',jubartes.diario]);
       op.push([s.feito.segredo12?'✓ Fonte dos Espelhos':'Fonte dos Espelhos',()=>{
         painel('Fonte dos Espelhos','<small>'+Object.keys(s.reflexos||{}).length+'/4 reflexos vencidos</small><p>Do Cais de Brasa, a leste da Caldeira do Topete, pilote para nordeste até a praia. A fonte fica no centro da ilha.</p><p>O primeiro reflexo é de Marcos. Os outros aparecem quando você vence cada guardião na história.</p>',
@@ -337,6 +345,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     if(v.ativo)return ['Desembarcar',desembarcar];
     if(!p.agua&&dist(Ilhas.pipa)<54)return ['Usar carretel',pipa.carretel];
     if(!p.agua&&(dist(Ilhas.largada)<50||dist(Ilhas.folego)<40))return ['Treinar com Caleb',treino.desafio];
+    if(!p.agua&&dist(Ilhas.estaleiro)<81)return ['Ler bilhete',estaleiro.bilhete];
     if(!p.agua&&dist(Ilhas.borrifo)<72)return ['Olhar pela luneta',jubartes.mirante];
     if(!p.agua&&dist(Ilhas.espelho)<81)return ['Ver reflexos',fonteDosEspelhos];
     const sino=coro.contexto();if(sino)return sino;
@@ -349,6 +358,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
   function decoracao(lista,cx,cy,w,h,t){
     const dentro=(a,r=80)=>a.x>cx-r&&a.x<cx+w+r&&a.y>cy-r&&a.y<cy+h+r;
     if(v.ativo)Veleiro.trilha(c,p,carta.pontos(),t);
+    estaleiro.desenhar(lista,dentro,t);
     jubartes.desenhar(lista,dentro,t);
     coro.desenhar(lista,dentro,t);
     pipa.desenhar(lista,dentro,t);
@@ -387,7 +397,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     }
     if(v.corrida)Veleiro.sinal(c,boias[v.corrida.proxima],t,false);
     else if(noturna())Veleiro.sinal(c,garrafa(),t,true);
-    if(!v.ativo&&dentro(v))Veleiro.desenhar(c,v,t,noite());
+    if(!v.ativo&&dentro(v))Veleiro.desenhar(c,v,t,noite(),undefined,s.tempo);
     for(const a of Ilhas.sul)if(dentro(a,490)){
       const i=a.i,x=a.x,y=a.y;
       for(let j=0;j<90;j++){
@@ -436,13 +446,14 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
       Mundo.fonte(c,x,y,t,s.reflexos,p.y<y+17&&p.y>y-124&&abs(p.x-x)<68);
       legenda(x,y-136,'Fonte dos Espelhos • '+Object.keys(s.reflexos||{}).length+'/4');
     }
+    estaleiro.luzes();
     jubartes.luzes(t);
     coro.marAberto();
-    if(v.ativo)Veleiro.desenhar(c,v,t,noite());
+    if(v.ativo)Veleiro.desenhar(c,v,t,noite(),s.h,s.tempo);
     pipa.luzes(t);
     mangue.bordo(t);
     rajada.sobreMar(t);
-    const a=alvo();if(!a||dist(a)<(a.movel?97:48)||a.jubarte&&dist(a)<116)return;
+    const a=alvo();if(!a||dist(a)<(a.movel?97:48)||a.socorro&&dist(a)<78||a.jubarte&&dist(a)<116)return;
     const r=rumo(a),ang=atan2(r.y-p.y,r.x-p.x);
     c.save();c.translate(p.x,p.y-(v.ativo?30:17));c.rotate(ang);
     c.translate(70+sin(t*4)*3,0);
@@ -450,8 +461,8 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     pincel(c).q('M-6 -8L9 0 -6 8 -3 0Z','#fff19e','#633a23',1.6);
     c.restore();
   }
-  return {v,rotaMar:carta.pontos,atualizar,pesqueiro,registrar,comGolfinho:coro.acompanha,emRefugio:()=>dist(Ilhas.borrifo)<310||dist(Ilhas.espelho)<351||dist(Ilhas.sinos)<315||dist(Ilhas.pipa)<215||dist(Ilhas.folego)<305||dist(ilha)<275||dist(Ilhas.moinho)<262||dist(Ilhas.mangue)<275,toqueMangue:mangue.toque,tocando:mangue.tocando,descobrir,album,embarcar,desembarcar,decoracao,guia,objetivo,bordo,contexto,alvo,marcar,rumos,
-    treinando:treino.ativo,emPartida:()=>!!bola||treino.ativo(),chutar,perto,emAgua:()=>mar(p.x,p.y),cancelar(){v.ativo=false;v.corrida=null;bola=null;delete v.treino}};
+  return {v,rotaMar:carta.pontos,atualizar,pesqueiro,registrar,comGolfinho:coro.acompanha,emRefugio:()=>dist(Ilhas.estaleiro)<330||dist(Ilhas.borrifo)<310||dist(Ilhas.espelho)<351||dist(Ilhas.sinos)<315||dist(Ilhas.pipa)<215||dist(Ilhas.folego)<305||dist(ilha)<275||dist(Ilhas.moinho)<262||dist(Ilhas.mangue)<275,toqueMangue:mangue.toque,tocando:mangue.tocando,descobrir,album,embarcar,desembarcar,decoracao,guia,objetivo,bordo,contexto,alvo,marcar,rumos,
+    treinando:treino.ativo,emPartida:()=>!!bola||treino.ativo(),chutar,perto,emAgua:()=>mar(p.x,p.y),cancelar(){estaleiro.soltar(false);v.ativo=false;v.corrida=null;bola=null;delete v.treino}};
 }
 
 // A rota é opcional. O navegador pode trocar de destino sem perder os enxames.
@@ -1184,4 +1195,209 @@ function criarJubartes({s,p,v,c,dist,painel,fechar,marcar,descobrir,salvar,legen
     c.restore();
   }
   return {diario,mirante,atualizar,objetivo,desenhar,luzes};
+}
+
+// O cabo guarda só o último trecho de água percorrido. Assim o bote contorna
+// as curvas do piloto e pode continuar no mesmo lugar depois de uma recarga.
+function criarEstaleiro({s,p,v,c,dist,painel,fechar,marcar,descobrir,salvar,legenda,som,avisar,noite}){
+  const {hypot,sin,cos,PI,floor}=Math;
+  const {q,o,r,g}=Paisagem.pincel(c),{luz}=Paisagem;
+  const ilha=Ilhas.estaleiro,porto={x:4232,y:1440,nome:'Boias do estaleiro',socorro:true};
+  const botes=[[3952,840],[4740,1760],[3690,1810]].map(([x,y],i)=>({x,y,nome:'Bote '+(i+1)+'/3',socorro:true}));
+  const n=()=>s.feito.resgates||0;
+  const seguindo=()=>v.marca?.socorro&&!v.corrida&&!v.busca&&n()<3;
+  const rebocando=()=>seguindo()&&v.marca.cabo;
+  const perto=()=>seguindo()&&v.ativo&&dist(v.marca)<78;
+  const proximo=()=>botes[n()]||ilha;
+  let freio=0;
+  function velas(){
+    const cores=Veleiro.tecidos.slice(0,n()+1);
+    painel('Velas do estaleiro','<small>Escolha a cor do pano e da flâmula.</small>',
+      cores.map(([nome],i)=>[(i===(v.tecido||0)?'✓ ':'')+nome,()=>{
+        v.tecido=i;fechar();avisar('Vela • '+nome);
+      }]));
+    const botoes=document.querySelectorAll('#conteudo > button:not(.fechar)');
+    cores.forEach((_,i)=>{
+      const cv=document.createElement('canvas');cv.width=220;cv.height=192;
+      cv.style='display:inline-block;width:66px;vertical-align:middle;margin-right:12px';
+      const a=cv.getContext('2d');a.translate(110,148);a.scale(1.7,1.7);
+      Veleiro.nau(a,{angulo:.15,tecido:i,vela:true},.22,false);
+      botoes[i].prepend(cv);
+    });
+  }
+  function diario(){
+    const op=[];
+    if(!rebocando())op.push([n()<3?'Marcar bote':'Marcar oficina',()=>marcar(proximo())]);
+    else op.push(['Continuar reboque',fechar],['Soltar cabo',()=>soltar(true)]);
+    if(n())op.push(['Escolher vela',velas]);
+    const dica=n()===3?'Os três botes voltaram. Vá até a oficina entre as árvores alaranjadas e abra o bilhete de Miqueias.':
+      'O professor Miqueias deixou os botes da aula à deriva. Parta do Cais de Brasa e siga a linha pontilhada ao sul.</p><p>Pare dentro do círculo do bote. Segure J ou Freio para atar o cabo. Pilote até o círculo entre as duas boias e freie de novo para entregar.</p><p>Desembarcar ou mudar de rota solta o cabo. Os botes entregues ficam a salvo.';
+    painel('Aula de salvamento','<small>Ilha do Estaleiro · '+n()+'/3 botes</small><p>'+
+      (s.feito.segredo14?'ALLRIGHT! As quatro velas estão disponíveis em qualquer lugar.':dica)+'</p>',op);
+  }
+  function bilhete(){
+    if(n()<3||s.feito.segredo14)return diario();
+    painel('O bilhete do professor','<p>“ALLRIGHT! Três botes, três nós e uma última pergunta. Pra fazer um reboque, você concorda ou sem corda?”</p><p>Da Roça olha o rolo de sisal. Pela primeira vez na vida, a piada faz sentido.</p>',
+      [['Com corda!',()=>{fechar();descobrir(14);som(440,.7,'triangle',880)}],
+       ['Sem corda!',()=>{fechar();avisar('E os três nós que você acabou de dar? Leia de novo.',4)}]]);
+  }
+  function soltar(manual){
+    if(!v.marca?.cabo)return;
+    freio=0;v.marca={...proximo()};
+    if(manual){fechar();avisar('Cabo solto • o bote voltou ao ponto de resgate.')}
+  }
+  function rebocar(cabo){
+    const ultimo=cabo.at(-1);
+    if(dist(ultimo)<4)return;
+    cabo.push({x:p.x,y:p.y});
+    let livre=105;
+    for(let i=cabo.length-2;i>=0;i--){
+      const a=cabo[i],b=cabo[i+1],d=hypot(b.x-a.x,b.y-a.y);
+      if(d>=livre){
+        a.x=b.x+(a.x-b.x)*livre/d;a.y=b.y+(a.y-b.y)*livre/d;
+        cabo.splice(0,i);break;
+      }
+      livre-=d;
+    }
+  }
+  function atualizar(dt,teclas,ancorado){
+    if(!seguindo()||!v.ativo){freio=0;return}
+    const cabo=rebocando();
+    if(cabo)rebocar(cabo);
+    if(!perto()||ancorado||!teclas.attack||teclas.jump||hypot(v.vx,v.vy)>23){freio=0;return}
+    freio+=dt;
+    if(freio<.8)return;
+    freio=0;
+    if(!cabo){
+      const {x,y}=proximo();
+      v.marca={...porto,cabo:[{x,y},{x:p.x,y:p.y}]};
+      avisar('Cabo preso! Leve o bote às duas boias.',3);som(280,.34,'triangle',570);
+    }else{
+      const i=n()+1;
+      s.feito.resgates=v.tecido=i;v.marca={...proximo()};
+      avisar('Bote '+i+'/3 • vela '+Veleiro.tecidos[i][0]+(i===3?'! Desembarque na oficina.':' desbloqueada!'),4);
+      som(440,.66,'sine',880);
+    }
+    salvar();
+  }
+  function objetivo(){
+    if(perto())return freio?(rebocando()?'Soltando':'Atando')+' • '+floor(freio*125)+'%':
+      (rebocando()?'Entregar':'Rebocar')+' • segure J ou Freio';
+    if(!v.ativo&&!p.agua&&dist(ilha)<251&&!v.marca&&!s.feito.segredo14)return n()===3?'Estaleiro • veja o bilhete':'Estaleiro • '+n()+'/3 botes';
+  }
+  function bote(x,y,ang,t,i){
+    const [,cor,clara]=Veleiro.tecidos[i+1];
+    c.save();c.translate(x,y);o(0,0,32,9,'#08425e94');
+    const f=floor(t*24)%32*PI/16;
+    o(0,1,34+sin(f)*3,13+cos(f)*3,null,'#baf9fbac',1.6);
+    c.translate(0,sin(f+i)*1.6-4);
+    c.save();c.scale(1,.6);c.rotate(ang);
+    q('M-24 -10Q11 -21 30 0Q11 21 -24 10Q-29 0 -24 -10Z',cor,'#42233d',2.5);
+    q('M-20 -8Q11 -15 24 0Q11 15 -20 8Z','#8a5139','#ffdc88',2);
+    for(let j=-15;j<=9;j+=12)r(j,-9,4,18,1,'#ffd58c','#583743',1);
+    o(0,0,7,7,null,clara,4);c.restore();
+    r(-1,-31,2,32,1,'#f4c47b','#553044',1);
+    q('M0 -31Q10 -25 19 '+(-31+5*sin(f))+'L16 -18Q8 -14 0 -20Z',cor,'#412744',1.2);
+    o(6,-25,2,2,'#ffe691');c.restore();
+  }
+  function oficina(t){
+    const {x,y}=ilha;
+    c.save();c.translate(x,y);
+    if(p.y<y+2&&p.y>y-110&&Math.abs(p.x-x)<89)c.globalAlpha*=.47;
+    const linha='#54263b',ouro='#ffcd79';
+    o(2,1,103,21,'#51223c70');
+    r(-74,-78,148,79,7,g(-73,-3,'#773337','#e29652'),linha,3);
+    for(let j=0;j<6;j++){
+      q('M-73 '+(-6-j*9)+'h146',null,'#602735a8',1.5);
+      q('M-72 '+(-5-j*9)+'h144',null,'#ffbe797d',1.2);
+    }
+    q('M-56 -88V-138M56 -88V-138',null,linha,4);
+    q('M-56 -137Q0 -110 56 -137',null,'#875043',2);
+    for(let j=-3;j<=3;j++){
+      const u=j*14,y=-123.5-u*u*.0043;
+      c.save();c.translate(u,y);c.rotate(.17*sin(t*4+j)-u*.006);
+      q('M-6 0H6L0 12Z',['#e45037','#fdd275','#2cc0b2'][(j+3)%3],linha,1);c.restore();
+    }
+    for(const d of [-1,1]){
+      c.save();c.scale(d,1);
+      r(37,-52,24,30,5,'#154868',ouro,3);
+      q('M49 -52V-22M37 -37H61',null,ouro,2);
+      r(65,-78,8,82,3,'#93493c',linha,2);
+      r(64,-50,13,18,5,'#ffe88e',linha,2);
+      q('M63 -49L70 -56 79 -49Z','#127384',linha);
+      c.restore();
+    }
+    r(-26,-51,52,52,6,'#46243a',linha,3);
+    for(let j=0;j<6;j++)r(-23+j*8,-48,7,46,2,'#9b5133','#71323a',1);
+    for(let j=0;j<5;j++){
+      c.save();c.translate(0,j*8);c.scale(.7+j*.09,1);
+      q('M-73 -102Q0 -128 73 -102L82 -87Q0 -110 -82 -87Z',j%2?'#137088':'#1b8899',linha,2);
+      for(let i=-5;i<=5;i++){
+        const u=i*14+4*(j%2),y=-99+u*u*.0017;
+        q('M'+u+' '+y+'l-2 -10',null,'#0b4258',1.4);
+        q('M'+(u+2)+' '+y+'l-2 -10',null,'#59c8bf',1);
+      }
+      q('M-81 -88Q0 -110 81 -88',null,'#61d5c4',2);c.restore();
+    }
+    // Roda de leme e cordas enroladas nos cabeços.
+    c.save();c.translate(0,-74);c.rotate(.27*sin(t));
+    for(let j=0;j<8;j++){c.rotate(PI/4);r(-2,0,4,25,2,ouro,linha,1)}
+    o(0,0,17,17,null,linha,7);o(0,0,17,17,null,ouro,4);o(0,0,6,6,'#5ae7da',linha,2);c.restore();
+    for(const x of [-57,58]){
+      r(x-6,-23,12,32,3,'#985139',linha);
+      for(let j=0;j<5;j++)o(x,-12+4*j,15,5,'#d99b54','#64343a',1.5);
+    }
+    for(const d of [-1,1]){
+      c.save();c.scale(d,1);c.translate(89,2);
+      o(0,2,23,7,'#481b3744');
+      q('M-12 -27Q-17 -14 -12 0Q0 6 12 0Q17 -14 12 -27Z',g(-26,2,'#ffd68c','#ae512a','#873e34'),linha);
+      for(const y of [-21,-5])q('M-13 '+y+'q14 5 26 0',null,'#37415a',4);
+      o(0,-27,12,4,'#d98c49',linha,2);
+      for(let k=-2;k<=2;k++){
+        c.save();c.translate(0,-29);c.rotate(k*.52);
+        q('M0 0Q-8 -12 0 -24Q6 -11 0 0',k%2?'#51a355':'#a6cc50','#264937',1);c.restore();
+      }
+      for(let i=0;i<3;i++)o(i*7-7,-32-4*(i%2),4,4,'#ff6843','#af3330',1);
+      c.restore();
+    }
+    c.save();c.rotate(.05*sin(t*3));r(-13,-24,26,18,2,'#fff0ba',linha,2);
+    q('M-12 -23L0 -12 12 -23',null,'#995838',1.4);o(0,-14,3,3,'#ca3237');
+    c.restore();c.restore();
+    legenda(x,y-162,'Estaleiro • '+n()+'/3 botes');
+  }
+  function desenhar(lista,dentro,t){
+    if(dentro(ilha,180))lista.push([ilha.y+2,()=>oficina(t)]);
+    const cabo=rebocando();
+    if(dentro(porto,195)){
+      for(const d of [-1,1])Veleiro.sinal(c,{x:porto.x+d*86,y:porto.y},t,false);
+      for(let j=0;j<n();j++){
+        const x=[-124,124,186][j];
+        bote(porto.x+x,porto.y+28,PI/2,t,j);
+      }
+    }
+    if(!seguindo())return;
+    const a=v.marca;
+    if(cabo){
+      c.save();c.beginPath();c.moveTo(p.x,p.y);
+      for(let j=cabo.length-1;j>=0;j--)c.lineTo(cabo[j].x,cabo[j].y);
+      c.lineWidth=4;c.strokeStyle='#54263b';c.stroke();
+      c.setLineDash([4,2]);c.lineWidth=2.4;c.strokeStyle='#ffe6a9';c.stroke();c.restore();
+      const [b,d]=cabo;bote(b.x,b.y,Math.atan2(d.y-b.y,d.x-b.x),t,n());
+    }
+    if(!dentro(a,148))return;
+    const cor=cabo?'#85ffe6':'#ffde80';
+    o(a.x,a.y,78,78,cor+'21',cor,2);
+    if(!cabo)bote(a.x,a.y,.24,t,n());
+    if(freio){
+      c.save();c.beginPath();c.arc(a.x,a.y,76,-PI/2,PI*(freio*2.5-.5));
+      c.strokeStyle='#fff9df';c.lineWidth=6;c.stroke();c.restore();
+    }
+    if(!perto())legenda(a.x,a.y-104,a.nome,cor);
+  }
+  function luzes(){
+    if(!noite())return;
+    if(dist(ilha)<690)for(const d of [-1,1])luz(c,ilha.x+d*70,ilha.y-41,80,'#ffbb79a8');
+    if(dist(porto)<695)for(const d of [-1,1])luz(c,porto.x+d*86,porto.y-15,55,'#a5ffea99');
+  }
+  return {diario,atualizar,objetivo,desenhar,luzes,bilhete,soltar};
 }

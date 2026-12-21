@@ -635,7 +635,7 @@ function selecionar(j){
 }
 function protegido(u,v){
   const k=u%PASSO;
-  return s.mina||hypot(u-Ilhas.borrifo.u,v-Ilhas.borrifo.v)<6||hypot(u-Ilhas.espelho.u,v-Ilhas.espelho.v)<9||hypot(u-Ilhas.sinos.u,v-Ilhas.sinos.v)<8||hypot(u-Ilhas.pipa.u,v-Ilhas.pipa.v)<7||hypot((u-Ilhas.folego.u)/14,(v-Ilhas.folego.v)/12)<1||
+  return s.mina||hypot(u-Ilhas.estaleiro.u,v-Ilhas.estaleiro.v)<7||hypot(u-Ilhas.borrifo.u,v-Ilhas.borrifo.v)<6||hypot(u-Ilhas.espelho.u,v-Ilhas.espelho.v)<9||hypot(u-Ilhas.sinos.u,v-Ilhas.sinos.v)<8||hypot(u-Ilhas.pipa.u,v-Ilhas.pipa.v)<7||hypot((u-Ilhas.folego.u)/14,(v-Ilhas.folego.v)/12)<1||
     hypot(u-Ilhas.mangue.u,v-Ilhas.mangue.v)<8||hypot(u-Ilhas.moinho.u,v-Ilhas.moinho.v)<8||hypot(u-Ilhas.confeitaria.u,v-Ilhas.confeitaria.v)<5||v< -64||v>=ALT||u<0||u>=FIM||
     (v>=14&&v<=18&&((k>=12&&k<=23)||(k>=37&&k<=41)||k===31))||
     (abs(k-25)<3&&v>=-2&&v<=4)||(abs(k-35)<5&&v>=30&&v<=34)||
@@ -1031,7 +1031,7 @@ function menu(m){
       ilhas.slice(1).map((n,j)=>(s.selos.includes(j+1)?'✓ ':'◇ ')+n+' — '+chefes[j+1][1].split(' •')[0]).join('<br>')+'</p><hr><small>Pedidos da turma</small><p>'+
       ['Ouça o plano de Seu Edilson','Leve 3 cacaus ao Lucas no porto','Aprenda o toque com Jorge','Acerte o toque do Fred','Leve 3 cristais à Tia Paulinha','Ajude seu pai a conferir o farol'].map((n,i)=>(s.feito[i]?'✓ ':'◇ ')+n).join('<br>')+'</p><em>'+s.bau.length+'/5 baús · '+s.reliquias.length+'/5 relíquias · '+guildas.filter((_,i)=>s.feito['guilda'+i]).length+'/5 guildas '+(s.fim?'· '+s.fim:'')+'</em>',[['Ver mapa',()=>menu('mapa')],['Como jogar',()=>menu('pausa')]]);
   }else if(m==='mapa'){
-    painel('Carta das ilhas','<small>'+ilhas[ilha(p.x)]+' · Dia '+dia()+'</small><p>Toque em um símbolo para marcar o destino. O cristal indica a Fonte dos Espelhos e a baleia marca o Borrifo. No veleiro, siga a linha pontilhada até a praia. A pé, escolha uma vila conhecida para viajar de carro.</p>',
+    painel('Carta das ilhas','<small>'+ilhas[ilha(p.x)]+' · Dia '+dia()+'</small><p>Toque em um símbolo para marcar o destino. O leme marca o Estaleiro, o cristal indica a Fonte dos Espelhos e a baleia marca o Borrifo. No veleiro, siga a linha pontilhada até a praia. A pé, escolha uma vila conhecida para viajar de carro.</p>',
       ilhas.map((n,i)=>[(s.visitas.includes(i)?'Dirigir  ·  ':'Explorar  ·  ')+n+(s.selos.includes(i)?' ✓':''),()=>{
         rota(pos(i,20),308,n);
       },s.visitas.includes(i)&&podeDirigir()]));
@@ -1100,6 +1100,16 @@ function menu(m){
       o(x,y,22,22,'#123c4c','#ffdc7d',2);
       a.save();a.font='bold 31px sans-serif';a.fillStyle='#85ffdd';a.fillText('♪',x,y+10);a.restore();
       if(s.feito.segredo11){a.fillStyle='#afffdd';a.fillText('✓',x+20,y+21)}
+      pontos.push({x,y,destino:z});
+    }
+    {
+      const z=Ilhas.estaleiro,x=50+z.x*escala,y=origemY+z.y*escala;
+      o(x,y,23,23,'#142047','#ffdb82',2);
+      a.save();a.translate(x,y);
+      for(let j=0;j<8;j++){a.rotate(Math.PI/4);q('M0 0V18',null,'#ffd780',3)}
+      o(0,0,12,12,null,'#ffd780',3);o(0,0,5,5,'#55ede6','#142047',2);
+      a.restore();
+      if(s.feito.segredo14){a.fillStyle='#afffdd';a.fillText('✓',x+20,y+21)}
       pontos.push({x,y,destino:z});
     }
     {
