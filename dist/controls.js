@@ -99,3 +99,15 @@
     transformJoystick,reset:()=>{state=defaults();return persist();}
   });
 })();
+
+/* PC ou celular? No PC (programa .exe/AppImage ou navegador com mouse) não existe botão de toque:
+   as opções de "mudar botões de lugar" somem e entra a troca de teclas. Vale para todas as campanhas. */
+(() => {
+  'use strict';
+  if (window.DaRocaPC) return;
+  const mm = q => { try { return !!window.matchMedia?.(q).matches; } catch { return false; } };
+  const ehPC = () => /Electron/i.test(navigator.userAgent || '') || (mm('(pointer: fine)') && mm('(hover: hover)') && !mm('(pointer: coarse)'));
+  const marcar = () => document.documentElement.classList.toggle('eh-pc', ehPC());
+  marcar(); try { matchMedia('(pointer: fine)').addEventListener('change', marcar); } catch {}
+  window.DaRocaPC = Object.freeze({ ehPC });
+})();

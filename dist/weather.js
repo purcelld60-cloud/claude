@@ -109,5 +109,5 @@
   }
   function next() { const i = MODES.findIndex((m) => m.id === mode); mode = MODES[(i + 1) % MODES.length].id; try { localStorage.setItem(KEY, mode); } catch (e) {} return mode; }
   const cur = () => MODES.find((m) => m.id === mode) || MODES[0];
-  window.Weather = Object.freeze({ draw: (c, o) => { try { draw(c, o || {}); } catch (e) {} }, state: () => ({ ...st }), next, mode: () => mode, label: () => cur().label, describe: () => cur().text, set: (m) => { if (MODES.some((x) => x.id === m)) { mode = m; try { localStorage.setItem(KEY, mode); } catch (e) {} } } });
+  window.Weather = Object.freeze({ registrar: (id, o = {}) => { id = Number(id); if (!Number.isFinite(id)) return; if (!OUTDOOR.includes(id)) OUTDOOR.push(id); if (o.poeira) DUSTY[id] = 1; }, draw: (c, o) => { try { draw(c, o || {}); } catch (e) {} }, state: () => ({ ...st }), next, mode: () => mode, label: () => cur().label, describe: () => cur().text, set: (m) => { if (MODES.some((x) => x.id === m)) { mode = m; try { localStorage.setItem(KEY, mode); } catch (e) {} } } });
 })();
