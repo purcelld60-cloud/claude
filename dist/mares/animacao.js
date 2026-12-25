@@ -456,5 +456,126 @@ const Animacao=(()=>{
       c.restore();
     }
   }
-  return {panorama,jubarte,golfinho,caleb,recife,nadar,passo,marcas,impacto,ataque,derrubar,folhas,susto,sarue};
+  // O casco oscila sobre quatro pares de patas. O golpe abre as pinças
+  // durante a mira, fecha no corte e recolhe os braços na recuperação.
+  function bigode(c,x,y,t,escala=1,lado=1,preparo=0,corte=0,furia=false){
+    const {q,o,g}=pincel(c);
+    const f=floor(t*32)%32*PI/16;
+    const mira=floor(preparo*24)/24,estalo=floor(corte*24)/24;
+    const pulso=sin(f),estica=sin(estalo*PI);
+    const borda='#451e3c',ouro='#ffdc7b',rubi=furia?'#ac2379':'#bd2144';
+    const perola='#fff1bd',sombra='#6b2345';
+    c.save();c.translate(x,y);c.scale(lado*escala,escala);
+    o(0,1,63,12,'#321c405e');o(0,1,42,7,'#29193477');
+    for(const d of [-1,1]){
+      c.save();c.scale(d,1);
+      for(let k=3;k>=0;k--){
+        const a=f+k*PI*.5+d*.72,joelho=32+k*6+4*sin(a);
+        const pe=30+k*11+6*sin(a-.8),altura=-12-k*4-4*cos(a);
+        const chao=4-k*2-7*max(0,cos(a));
+        q('M20 -19Q'+joelho+' '+(altura-20)+' '+joelho+' '+altura+'L'+pe+' '+chao+'Q'+(joelho-5)+' '+altura+' 18 -9Z',g(altura-10,0,'#ff9354',rubi,sombra),borda,2);
+        o(joelho-2,altura-2,4,4,ouro,borda,1);
+      }
+      c.restore();
+    }
+    c.translate(0,-31+2.8*pulso-6*mira+6*estica);
+    const cor=g(-31,26,furia?'#ffcee5':'#ffdc77',furia?'#ff508d':'#ff6941',rubi,sombra);
+    for(const d of [-1,1]){
+      c.save();c.scale(d,1);
+      q('M24 -16L48 -25 42 -10 54 -8 43 7 50 14 29 17Z',cor,borda,2.1);
+      o(33,4,11,14,cor,borda,2);
+      c.restore();
+    }
+    q('M-43 -7C-43 -39 42 -39 43 -7Q48 24 0 29Q-48 24 -43 -7Z',cor,borda,2.6);
+    q('M-31 3Q-25 -5 0 2Q25 -5 31 3Q37 22 0 26Q-37 22 -31 3',g(1,26,'#fff7cd','#fdaf64'),sombra,1.5);
+    q('M-19 15Q0 21 19 15M-14 21Q0 24 14 21',null,'#ba6240',1.3);
+    q('M-28 -19Q-7 -31 16 -23Q-6 -23 -28 -19','#fffcd9');
+    for(const d of [-1,1]){
+      c.save();c.scale(d,1);
+      const sobrancelha=mira*5;
+      c.save();c.translate(19,-9);c.rotate(.1+.1*sin(f+.7));
+      c.scale(1,1-.81*max(0,cos(f-.7))**44);
+      o(0,0,10,12,'#fff9e9',borda,1.9);
+      o(d*1.6,.5,7,10,g(-9,11,'#141232','#286da1','#79ffff'),borda,1.5);
+      o(d*2,-1,4.8,7,'#161331');
+      o(-1,-4,3,3,'#fff');o(3,3,1.4,1.4,'#fff');
+      c.restore();
+      q('M9 '+(-19+sobrancelha)+'Q22 -30 31 -23Q20 -22 10 '+(-15+sobrancelha),borda);
+      o(32,1,6,2.8,'#ff9d91');
+      q('M0 5Q5 0 13 4Q30 13 38 '+(-3+sin(f-.6)*4)+'Q35 20 17 16Q5 14 0 9',g(3,15,'#6a3551','#18142d'),borda,1.4);
+      q('M5 6Q15 12 25 10',null,'#ae6982',1.3);
+      c.restore();
+    }
+    o(0,2,6,4,'#ff9766',borda,1.5);o(-1,1,3,1.2,perola);
+    c.save();c.translate(0,-28);c.rotate(.08*sin(f-.55));
+    q('M-16 3L-21 -16 -10 -9 0 -23 10 -9 21 -16 16 3Q0 8 -16 3',g(-23,6,perola,'#ffab28','#c45028'),borda,2);
+    q('M-16 0Q0 5 16 0',null,perola,3);
+    q('M0 -16L6 -7 0 -1 -6 -7Z','#3ef7e4',sombra,1.6);
+    for(const d of [-1,1])o(d*21,-16,3,3,ouro,borda,1.2);
+    c.restore();
+    for(const d of [-1,1]){
+      c.save();c.scale(d,1);
+      const a=f+d*.9;
+      const u=54+3*sin(a)+mira*5+estica*17,z=-9+6*cos(a)-mira*20+12*estica;
+      q('M32 14Q51 36 '+u+' '+z,null,borda,14);
+      q('M32 14Q51 36 '+u+' '+z,null,rubi,10);
+      c.translate(u,z);c.rotate(.17*sin(a)-mira*.36+estica*.43);
+      o(0,1,15,14,cor,borda,2.3);
+      const abrir=.16+.11*sin(a)+.49*mira;
+      for(const k of [-1,1]){
+        c.save();c.rotate(k*abrir);c.scale(k,1);
+        q('M1 2Q18 -1 13 -18Q11 -26 1 -32Q6 -20 2 -13L6 -10 1 -8Z',g(-32,1,'#fff6d3','#ff8943',rubi),borda,2);
+        q('M10 -19Q15 -10 9 -5',null,perola,1.7);c.restore();
+      }
+      o(0,1,5,5,ouro,borda,1.4);o(0,1,2,2,'#57faeb');
+      c.restore();
+    }
+    c.restore();
+  }
+  // O aprendiz leva uma flor da ilha e uma tesourinha de poda. As patas
+  // alternam o apoio e o broto inclina no sentido oposto ao deslocamento.
+  function sirizinho(c,x,y,t,lado=1,mov=false,tam=.31){
+    const {q,o,g}=pincel(c);
+    const f=floor(t*(mov?53:24))%32*PI/16;
+    const linha='#132e50',clara='#9efcee',ouro='#ffca58';
+    c.save();c.translate(x,y);c.scale(tam*lado,tam);
+    o(0,0,43,8,'#13314e56');
+    for(const d of [-1,1]){
+      c.save();c.scale(d,1);
+      for(let j=0;j<3;j++){
+        const a=f+2*j+1.5*d;
+        const u=17+10*j+sin(a)*(mov?8:3),v=1-j*2-(mov?9:3)*max(0,cos(a));
+        q('M15 -15Q'+(u+7)+' -28 '+u+' '+v+'Q'+(u-7)+' -12 12 -9Z','#238fa4',linha,2);
+      }
+      c.restore();
+    }
+    c.translate(0,-27+sin(f)*(mov?4:1.5));
+    q('M-33 -6C-29 -37 36 -36 34 1Q33 24 0 24Q-40 24 -33 -6Z',g(-27,21,clara,'#35c7bb','#166e9c'),linha,2.6);
+    q('M-30 2Q-16 -7 0 5Q16 -7 30 2Q25 22 0 22Q-26 21 -30 2','#fff0c7');
+    for(const d of [-1,1]){
+      c.save();c.scale(d,1);
+      c.save();c.translate(15,-5);c.scale(1,1-.88*max(0,cos(f-3.2))**54);
+      o(0,0,9,12,'#fff',linha,2);
+      o(d,1,7,10,g(-8,11,'#120f2e','#165289','#53e0dc'),linha);
+      o(d,-1,5,6,'#0b1630');o(-2,-4,3,3,'white');o(2,3,1.2,1.2,'white');c.restore();
+      o(22,6,6,3,'#ff9d8a');
+      c.translate(37,-1+sin(f+d)*5);c.rotate(.3+.26*sin(f+d));
+      o(0,4,10,10,'#21b3bc',linha,2);
+      for(const k of [-1,1]){
+        c.save();c.rotate(k*(.24+.2*sin(f+d)));c.scale(k,1);
+        q('M0 1Q13 -5 0 -20L2 -10 0 -6Z',d===1?'#fff7c0':clara,linha,2);c.restore();
+      }
+      o(0,4,3,3,ouro,linha);c.restore();
+    }
+    q('M-5 6Q0 9 6 5Q4 18 -5 6Z','#f57c74',linha,1.6);
+    c.save();c.translate(-3,-24);c.rotate(.17*sin(f-.6));
+    q('M0 3Q-19 2 -23 -13Q-3 -16 0 3M0 2Q6 -16 22 -10Q14 3 0 2','#8bd34e','#295459',2);
+    for(let j=0;j<5;j++){
+      const a=j*PI*.4;
+      o(7*cos(a),-7+7*sin(a),6,6,'#ff9585','#b93c51',1.2);
+    }
+    o(0,-7,6,6,ouro,'#a95549',1.4);
+    c.restore();c.restore();
+  }
+  return {sirizinho,bigode,panorama,jubarte,golfinho,caleb,recife,nadar,passo,marcas,impacto,ataque,derrubar,folhas,susto,sarue};
 })();

@@ -219,5 +219,119 @@ const Mundo=(()=>{
     }
     c.restore();
   }
-  return {icone,rato,fruto,arena,rosa,fonte,perigo,investida,disparo};
+  function poste(c,x,y,t){
+    const {q,o,g,r}=pincel(c);
+    c.save();c.translate(x,y);
+    const bronze=g(-86,0,'#fff1ac','#f5a65d','#91483e','#ffc364'),linha='#42263d';
+    o(0,2,21,6,'#28163460');r(-15,-10,30,12,4,bronze,linha,2);
+    r(-11,-72,22,62,4,'#fff4de',linha,2);
+    c.save();c.beginPath();c.rect(-10,-70,20,59);c.clip();
+    c.translate(0,(t*16)%30);
+    for(let k=-8;k<0;k++){
+      q('M-11 '+(15*k)+'l22 -12v8l-22 12Z',k%2?'#d73247':'#24629d');
+    }
+    c.restore();
+    r(-8,-69,4,57,2,'#ffffff91');r(5,-70,5,59,2,'#311e434d');
+    r(-14,-78,28,10,4,bronze,linha,1.8);
+    o(0,-88,12,12,g(-99,-75,'#fff','#ffeb92','#ff9446'),linha,2);
+    luz(c,0,-88,34,'#ffda8199');c.restore();
+  }
+  function tesoura(c,x,y,t,tam){
+    const {o,q,g}=pincel(c);
+    c.save();c.translate(x,y);c.scale(tam,tam);
+    for(const d of [-1,1]){
+      c.save();c.rotate(d*(.51+.19*sin(3*t)));c.scale(d,1);
+      q('M0 20L-3 -2Q-7 -30 1 -43L4 4Z',g(-38,17,'#fff','#b2edef','#4a6e9d','#ffc65e'),'#312643',2);
+      o(0,22,9,12,null,'#492336',7);o(0,22,9,12,null,'#ffbf52',3.7);
+      c.restore();
+    }
+    o(0,0,5,5,'#ffec9f','#6d3644',1.8);c.restore();
+  }
+  // O piso fica numa única camada. A borda interna coincide com a elipse de movimento.
+  let pisoSalao;
+  function salao(){
+    if(pisoSalao)return pisoSalao;
+    const cv=document.createElement('canvas');cv.width=1320;cv.height=980;
+    const c=cv.getContext('2d'),{o,g,q}=pincel(c);
+    c.scale(2,2);c.translate(330,245);
+    const ouro='#ffdf94',linha='#563045';
+    o(0,9,264,191,'#0334538a');
+    o(0,4,259,187,'#422044',linha,3);
+    o(0,0,257,185,g(-170,170,'#edbc78','#88405c','#fcac5b'),ouro,2);
+    c.save();c.scale(1,.717);
+    for(let i=0;i<84;i++){
+      c.rotate(PI/42);
+      q('M-9 -254L9 -254 8 -232 -8 -232Z',['#dd5354','#fff2c1','#2580a5','#fff2c1'][i%4],linha,1.4);
+      o(0,-243,2.3,2.3,'#ffd778');
+    }
+    c.restore();
+    o(0,0,231,164,'#133c5a',ouro,2);
+    o(0,0,223,156,g(-154,150,'#65b7bb','#76ccd0','#4587a1'),ouro,3);
+    c.save();c.beginPath();c.ellipse(0,0,222,155,0,0,2*PI);c.clip();
+    c.globalAlpha=.29;o(0,0,225,159,Natureza.textura(c,5)||'#bad9ba');
+    c.globalAlpha=1;
+    c.save();c.scale(1,.7);
+    for(let i=0;i<24;i++){
+      c.rotate(PI/12);
+      q('M0 -219C-33 -209 -34 -145 0 -90Q46 -174 0 -219Z','#ffffff16','#ffface6e',1.4);
+      q('M0 -216L7 -197 0 -168 -7 -197Z','#f6edbd69');
+    }
+    for(let i=0;i<3;i++)o(0,0,98+i*6,98+i*6,null,'#ffffc766',2);
+    c.globalAlpha=.26;tesoura(c,0,6,1,1.92);c.restore();
+    for(let j=0;j<380;j++)o(450*sorte(j*19)-225,320*sorte(j*47)-160,1+2*sorte(j),1,j%3?'#fafffc44':'#19435929');
+    c.restore();
+    for(let i=0;i<8;i++){
+      const a=i*PI/4,x=244*cos(a),y=175*sin(a);
+      o(x,y,10,8,'#2b4b70',ouro,2);o(x,y,5,5,'#85fff3');o(x-2,y-2,2,2,'white');
+    }
+    pisoSalao=cv;return cv;
+  }
+  function arenaBigode(c,b,t,w,h,cx,cy){
+    const {o,r,g,q}=pincel(c);
+    c.save();c.translate(b.base,272);
+    r(cx-b.base,cy-272,w,h,0,g(-210,241,'#0b335f','#15738f','#10315a'));
+    c.save();c.globalAlpha=.47;c.translate(5*sin(t*.6),6*cos(t*.37));
+    r(cx-b.base-10,cy-282,w+20,h+20,0,Natureza.textura(c,1)||'#1d8998');
+    c.restore();
+    for(let k=0;k<3;k++){
+      const u=(t*.47+k/3)%1;
+      c.save();c.globalAlpha=1-u;
+      o(0,5,259+u*51,188+u*39,null,'#a4fff1',1.6);c.restore();
+    }
+    c.drawImage(salao(),-330,-245,660,490);
+    for(const d of [-1,1]){
+      poste(c,d*240,-62,t);poste(c,d*246,92,t);
+    }
+    for(let i=0;i<34;i++){
+      const a=2*PI*i/34+t*.14,x=277*cos(a),y=207*sin(a)+sin(i+t)*8;
+      luz(c,x,y,14,b.fase?'#ff98cd99':'#65fff599');o(x,y,2,2,'#ffefb2');
+    }
+    if(b.linhas){
+      c.save();c.beginPath();c.ellipse(0,0,223,156,0,0,2*PI);c.clip();
+      for(const l of b.linhas){
+        c.save();c.translate(l.x-b.base,l.y-272);c.rotate(l.ang);
+        const risco=b.cortando;
+        r(-510,-l.r,1020,2*l.r,0,risco?'#ff475ac7':'#96144685','#fff0a4',1.5);
+        if(risco){
+          q('M-510 0H510',null,'#fff7d5',7);
+          for(const d of [-1,1])tesoura(c,d*(1-b.cortando/.38)*212,0,t,.55);
+        }else{
+          for(let j=-11;j<=11;j++){
+            c.save();c.translate(j*42+(t*73)%42,0);
+            q('M-6 -8L3 0 -6 8',null,'#fff4b7',2.5);c.restore();
+          }
+        }
+        c.restore();
+      }
+      c.restore();
+    }
+    c.restore();
+  }
+  function bolha(c,b,t){
+    const {o,g}=pincel(c);
+    c.save();c.translate(b.x,b.y);
+    o(0,0,b.raio,b.raio,g(-9,9,'#fff6be','#ff7592','#991755'),'#59204c',1.4);
+    o(-2,-3,2.6,2.2,'#fffde1');o(3,3,1.5,1.5,'#ffc0f3');c.restore();
+  }
+  return {arenaBigode,poste,tesoura,bolha,icone,rato,fruto,arena,rosa,fonte,perigo,investida,disparo};
 })();

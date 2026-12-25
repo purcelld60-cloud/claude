@@ -173,7 +173,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     pipa.atualizar(dx,dy);
     mangue.atualizar();
     rajada.atualizar(dt,teclas);
-    if(v.marca&&!v.marca.socorro&&!v.marca.jubarte&&!v.marca.pipa&&!v.marca.movel&&!v.marca.trilha&&dist(v.marca)<(pesqueiro()?.nome===v.marca.nome?104:v.marca.nome===Ilhas.espelho.nome?81:54)){avisar('Chegamos • '+v.marca.nome);v.marca=null}
+    if(v.marca&&!v.marca.socorro&&!v.marca.jubarte&&!v.marca.pipa&&!v.marca.movel&&!v.marca.trilha&&dist(v.marca)<(pesqueiro()?.nome===v.marca.nome?104:v.marca.nome===Ilhas.espelho.nome?81:v.marca.nome===Ilhas.tesoura.nome?94:54)){avisar('Chegamos • '+v.marca.nome);v.marca=null}
     if(!p.agua)for(const a of Ilhas.sul){
       if(dist(a)<285&&!s.feito['sul'+a.i]){s.feito['sul'+a.i]=true;xp(30);avisar(a.nome+' • '+rumos[a.i]);salvar()}
     }
@@ -230,7 +230,8 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     ['No sul do Recife da Lua, toque os três sinos no ritmo da torcida.', 'OOO REEEIS!', 'Menezes gravava a Copa do Mundo da escola quando o Reis deu um belo drible. O grito no vídeo virou bordão e, na primeira campanha, o chamado do Reeis.'],
     ['Vença os quatro reflexos da fonte ao norte do Cais de Brasa.', 'AURA SUPREMA!', 'Na primeira campanha, Nicolas Carvalho ensaiava discursos no reflexo da fonte de Camacan. Até o trovão da batalha era ele fazendo barulho com a boca.'],
     ['Ouça três versos das jubartes e olhe pela luneta do Borrifo.', 'Da Roça pegou ar!', 'Na primeira campanha, Menezes dizia isso quando Da Roça ficava bravo. Na baía, a baleia também pegou ar. O plâncton acende na esteira do veleiro à noite.'],
-    ['Reboque os três botes e leia o bilhete na oficina do estaleiro.', 'Concorda ou sem corda?', 'Na primeira campanha, Miqueias misturava o inglês da aula com os bordões da turma. A resposta desta vez estava nas suas mãos. ALLRIGHT!']
+    ['Reboque os três botes e leia o bilhete na oficina do estaleiro.', 'Concorda ou sem corda?', 'Na primeira campanha, Miqueias misturava o inglês da aula com os bordões da turma. A resposta desta vez estava nas suas mãos. ALLRIGHT!'],
+    ['Na ilha ao norte do Cais da Névoa, vença o dono das pinças.', 'De graça só o cheirinho da loção!', 'Na primeira campanha, Da Roça pede um corte grátis a Davi Costa na Bigodon, a barbearia que o pai do Davi administra. Aqui o aprendiz da casa virou seu companheiro.']
   ];
   function descobrir(i){
     if(s.feito['segredo'+i])return;
@@ -257,6 +258,10 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     else op.push(['Marcar cais mais próximo',()=>marcar(proximo())]);
     if(v.corrida)op.push(['Encerrar regata',()=>{v.corrida=null;fechar()}]);
     else {
+      op.push([s.feito.segredo15?'✓ Rei Bigode':'O rei das tesouras',()=>{
+        painel('O rei das tesouras','<small>Ilha da Tesoura • '+(s.feito.tempoBigode?'Recorde de '+(s.feito.tempoBigode/100).toFixed(2).replace('.',',')+' s':'Ganhe um novo companheiro')+'</small><p>Parta do Cais da Névoa, a leste da Serra da Fumaça. Pilote para o norte até a ilha das flores. Desembarque e siga a trilha até os dois postes listrados.</p>',
+          [['Marcar a tesoura',()=>marcar(Ilhas.tesoura)]]);
+      }]);
       op.push([s.feito.segredo14?'✓ Velas do estaleiro':'Aula de salvamento',estaleiro.diario]);
       op.push([s.feito.segredo13?'✓ Baía das jubartes':'O canto das jubartes',jubartes.diario]);
       op.push([s.feito.segredo12?'✓ Fonte dos Espelhos':'Fonte dos Espelhos',()=>{
@@ -358,6 +363,14 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
   function decoracao(lista,cx,cy,w,h,t){
     const dentro=(a,r=80)=>a.x>cx-r&&a.x<cx+w+r&&a.y>cy-r&&a.y<cy+h+r;
     if(v.ativo)Veleiro.trilha(c,p,carta.pontos(),t);
+    if(dentro(Ilhas.tesoura,175)){
+      const {x,y}=Ilhas.tesoura;
+      lista.push([y-12,()=>{
+        for(const d of [-1,1])Mundo.poste(c,x+93*d,y-14,t);
+        Animacao.bigode(c,x+12*sin(t),y-14,t*.75,.78,p.x>x?1:-1);
+        legenda(x,y-118,s.feito.segredo15?'Rei Bigode • ✓':'Rei Bigode');
+      }]);
+    }
     estaleiro.desenhar(lista,dentro,t);
     jubartes.desenhar(lista,dentro,t);
     coro.desenhar(lista,dentro,t);
@@ -446,6 +459,10 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
       Mundo.fonte(c,x,y,t,s.reflexos,p.y<y+17&&p.y>y-124&&abs(p.x-x)<68);
       legenda(x,y-136,'Fonte dos Espelhos • '+Object.keys(s.reflexos||{}).length+'/4');
     }
+    if(noite()&&dist(Ilhas.tesoura)<680){
+      const {x,y}=Ilhas.tesoura;
+      for(const d of [-1,1])luz(c,x+93*d,y-102,115,'#ffc66a96');
+    }
     estaleiro.luzes();
     jubartes.luzes(t);
     coro.marAberto();
@@ -461,7 +478,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     pincel(c).q('M-6 -8L9 0 -6 8 -3 0Z','#fff19e','#633a23',1.6);
     c.restore();
   }
-  return {v,rotaMar:carta.pontos,atualizar,pesqueiro,registrar,comGolfinho:coro.acompanha,emRefugio:()=>dist(Ilhas.estaleiro)<330||dist(Ilhas.borrifo)<310||dist(Ilhas.espelho)<351||dist(Ilhas.sinos)<315||dist(Ilhas.pipa)<215||dist(Ilhas.folego)<305||dist(ilha)<275||dist(Ilhas.moinho)<262||dist(Ilhas.mangue)<275,toqueMangue:mangue.toque,tocando:mangue.tocando,descobrir,album,embarcar,desembarcar,decoracao,guia,objetivo,bordo,contexto,alvo,marcar,rumos,
+  return {v,rotaMar:carta.pontos,atualizar,pesqueiro,registrar,comGolfinho:coro.acompanha,emRefugio:()=>dist(Ilhas.tesoura)<385||dist(Ilhas.estaleiro)<330||dist(Ilhas.borrifo)<310||dist(Ilhas.espelho)<351||dist(Ilhas.sinos)<315||dist(Ilhas.pipa)<215||dist(Ilhas.folego)<305||dist(ilha)<275||dist(Ilhas.moinho)<262||dist(Ilhas.mangue)<275,toqueMangue:mangue.toque,tocando:mangue.tocando,descobrir,album,embarcar,desembarcar,decoracao,guia,objetivo,bordo,contexto,alvo,marcar,rumos,
     treinando:treino.ativo,emPartida:()=>!!bola||treino.ativo(),chutar,perto,emAgua:()=>mar(p.x,p.y),cancelar(){estaleiro.soltar(false);v.ativo=false;v.corrida=null;bola=null;delete v.treino}};
 }
 
