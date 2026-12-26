@@ -742,5 +742,71 @@ const Animacao=(()=>{
     }
     c.restore();
   }
-  return {arraia,baixio,sirizinho,bigode,panorama,jubarte,golfinho,caleb,recife,nadar,passo,marcas,impacto,ataque,derrubar,folhas,susto,sarue};
+  // Fiscal do trapiche. A ponta da asa acompanha o pulso após a dobra do cotovelo.
+  function pelicano(c,x,y,t,lado=1,tam=1,voo=false){
+    const {q,o,g,r}=pincel(c),azul='#15304b',ouro='#ffd465',leite='#fffbea';
+    const f=floor(t*(voo?65:22))%32*PI/16,a=sin(f),b=cos(f),pulso=sin(f-1.05);
+    c.save();c.translate(x,y);c.scale(lado*tam,tam);
+    function asa(fundo){
+      c.save();c.translate(fundo?1:-6,-30);
+      if(voo){
+        c.scale(fundo?-.79:1,fundo?.83:1);
+        c.rotate(.16*a);
+        const u=-48+8*a,v=-12-26*a,z=-35*pulso;
+        q('M3 4 Q-19 '+(v-13)+' '+u+' '+v+' Q-64 '+v+' -80 '+(z-3)+' L-47 '+(v+22)+' Q-25 34 3 14Z',
+          g(-32,26,leite,fundo?'#76b6cb':'#c6f3fe','#5984b0'),azul,2.5);
+        for(let j=4;j>=0;j--){
+          const px=-94+j*9,py=z+6*j;
+          q('M'+(u+4*j)+' '+(v+j*4)+' Q'+(px+5)+' '+(py-12)+' '+px+' '+py+' Q'+(px+3)+' '+(py+11)+' '+(u+3*j)+' '+(v+j*4+12),
+            j<3?'#344c79':'#8fc6d7',azul,1.7);
+        }
+        q('M-5 -2Q-26 '+(v-12)+' '+u+' '+v+' Q-55 '+(v+8)+' -35 '+(v+10)+' Q-36 '+(v+17)+' -20 '+(v+17)+' Q-18 21 2 8',leite,azul,1.8);
+      }else{
+        c.rotate(.06*b);
+        q('M3 -3Q-14 -16 -36 13Q-23 12 -26 18Q-5 17 6 4Z',g(-8,15,leite,'#abd6e7','#46698d'),azul,2.2);
+        q('M-6 1Q-19 2 -23 10Q-13 11 -6 6M-5 7L-15 14',null,'#73adc3',1.6);
+      }
+      c.restore();
+    }
+    if(voo)asa(true);
+    for(const d of [-1,1]){
+      c.save();c.translate(10*d,-12);if(voo)c.rotate(1+.09*b);
+      r(-3,-6,7,14,3,'#e88531',azul,1.8);
+      q('M-4 6Q0 3 6 5L13 11L6 10L3 12L-6 11Z','#ffa636',azul,2);c.restore();
+    }
+    c.translate(0,a*1.5);
+    q('M-15 -26L-44 -35L-38 -24L-44 -21L-20 -13','#346081',azul,2.1);
+    o(-2,-27,28,20,g(-45,-8,leite,'#fffdea','#94c5d6'),azul,2.5);
+    q('M-16 -36Q-27 -58 13 -64Q12 -39 21 -29Q24 -17 14 -12',g(-48,-12,leite,'#ecfcfc','#88bace'),azul,2);
+    // Lenço de marinheiro e medalha em forma de estrela.
+    q('M-16 -42L-43 '+(-48+5*b)+'L-37 -38L-44 '+(-32+6*b)+'Q-31 -35 -15 -34Z','#de3941',azul,1.9);
+    q('M-21 -45Q-1 -34 21 -45L22 -38Q4 -24 -21 -37Z','#e84542',azul,2.2);
+    o(12,-34,5.8,5.8,ouro,azul,1.6);
+    q('M12 -39L13 -35L17 -34L13 -33L12 -29L11 -33L7 -34L11 -35Z',leite);
+    asa(false);
+    c.save();c.translate(3,-61+1.6*pulso);c.rotate(.055*sin(f-.63));
+    q('M-19 -13Q-40 -8 -32 9L-27 4L-29 13L-14 11',leite,azul,2);
+    o(0,1,27,23,g(-22,23,'#fff4ca',leite,'#b5e4ef'),azul,2.2);
+    // A bolsa dilata enquanto o bico abre.
+    const fala=voo?.6:max(0,b);
+    q('M8 7Q17 '+(47+3*fala)+' 54 17L62 8Z',g(7,32,ouro,'#ff9442','#dd5241'),azul,2.1);
+    q('M13 8Q26 '+(13+9*fala)+' 57 12L50 5Z','#8f433c');
+    c.save();c.translate(9,7);c.rotate(-.11*fala);
+    q('M-1 1Q14 -15 47 -4Q57 -1 53 8Q49 4 40 5L1 4Z',g(-8,5,leite,ouro,'#f79431'),azul,2);
+    o(14,-3,2.4,1.2,'#a25134');q('M20 -5Q31 -6 39 -4',null,leite,1.8);c.restore();
+    o(-9,10,6,2.7,'#ff9b82');
+    const olho=1-.95*Math.pow(max(0,cos(f-4)),55);
+    c.save();c.translate(3,0);c.scale(1,olho);
+    o(0,0,8.5,10,leite,azul,1.7);o(2,0,6.5,9,g(-7,8,azul,'#144b77','#5ee1ea'),azul);
+    o(3,-1,4,6,'#0c203c');o(0,-4,2.6,2.8,'#fff');o(5,2,1.3,1.3,leite);c.restore();
+    // Boné com aba, galão dourado e âncora.
+    c.rotate(-.17);
+    q('M-24 -15Q-34 -37 -8 -36Q16 -40 24 -19L20 -11L-23 -9Z',g(-34,-11,'#517da5','#1f4671','#142845'),azul,2.3);
+    q('M-21 -15L18 -17L22 -13L-22 -10Z',ouro,azul,1.3);
+    q('M-3 -13Q19 -18 38 -12Q35 -6 20 -7L-1 -9Z','#28618a',azul,2);
+    o(-3,-26,2.5,2.5,null,ouro,1.6);
+    q('M-3 -24V-17M-10 -23Q-4 -14 4 -23',null,ouro,2);
+    c.restore();c.restore();
+  }
+  return {pelicano,arraia,baixio,sirizinho,bigode,panorama,jubarte,golfinho,caleb,recife,nadar,passo,marcas,impacto,ataque,derrubar,folhas,susto,sarue};
 })();

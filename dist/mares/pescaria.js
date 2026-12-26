@@ -16,6 +16,21 @@ const Pescaria=(()=>{
   function perto(a,p){
     return Math.hypot((p.x-a.x)/100,(p.y-a.y)/75)<=1;
   }
+  // Priorize água aberta. Em canais estreitos a boia fica no último trecho de água.
+  function orla(u,v,tipo){
+    let melhor=null;
+    for(const [dx,dy] of [[0,1],[1,0],[-1,0],[0,-1]]){
+      let n=0;
+      for(let j=1;j<=4;j++){
+        const a=u+dx*j,b=v+dy*j;
+        if(a<0||a>=Ilhas.fim||b< -64||b>=188||tipo(a,b)!=='mar')break;
+        n++;
+      }
+      if(n&&(!melhor||n>melhor.n))melhor={dx,dy,n};
+      if(n===4)break;
+    }
+    return melhor;
+  }
   function iniciar(p,dx,dy,noite,recife=null){
     if(recife?.rede)return {x:p.x,y:p.y,dx,dy,recife,fase:'fisgada',seg:0,toque:0,
       preciso:true,impulso:0,peixe:.5,vara:.5,vel:0,captura:0};
@@ -352,7 +367,7 @@ const Pescaria=(()=>{
       return;
     }
     const dx=f.dx||1,dy=f.dy,arremesso=f.fase==='mira'?0:f.fase==='fisgada'?1:min(1,f.seg/.32);
-    const alcance=f.recife?76:54;
+    const alcance=f.alcance??(f.recife?76:54);
     const x=f.x+f.dx*alcance,y=f.y+dy*alcance+sin(t*4)*1.4;
     const a=f.x+dx*(f.recife?46:18),b=f.y-46;
 
@@ -368,5 +383,5 @@ const Pescaria=(()=>{
   }
   const especie=f=>f.recife?3+f.recife.i:f.preciso?(f.noite?2:1):0;
   const nomes=['Lambari','Dourado','Robalo da Lua',...recifes.map(a=>a.peixe)];
-  return {peixe,especie,nomes,aquario,barquinho,iniciar,passo,acao,desenhar,regua,recifes,cardume,baixios,perto};
+  return {orla,peixe,especie,nomes,aquario,barquinho,iniciar,passo,acao,desenhar,regua,recifes,cardume,baixios,perto};
 })();

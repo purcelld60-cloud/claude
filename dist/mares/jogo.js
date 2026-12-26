@@ -756,18 +756,20 @@ function construir(x,y){
     else s.objetos[k]={tipo:m,quando:s.tempo};
     s.bolsa[m]--;s.stats.obras++;if(s.stats.obras%5===0)xp(5);
   }
+  if(!s.mina)viagem.trapiches.revisar();
   faisca(x,y,'#ffcc89');som(105);salvar();
 }
 // O diário também oferece a vara quando o veleiro está junto à margem.
 function praia(){
   if(p.agua||barco.ativo||s.carro.dentro||s.torre||s.mina||prova||chefe||viagem.emPartida()||pesca)return;
-  for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
-    if(tipo(floor(p.x/L)+dx,floor(p.y/L)+dy)!=='mar')continue;
-    return ()=>{
-      soltar();pesca=Pescaria.iniciar(p,dx,dy,noite());
-      pesca.papel=viagem.papel();som(200);virar(dx,dy);slot=0;avisar('',0);
-    };
-  }
+  const local=Pescaria.orla(floor(p.x/L),floor(p.y/L),tipo);
+  if(!local)return;
+  const {dx,dy,n}=local;
+  return ()=>{
+    soltar();pesca=Pescaria.iniciar(p,dx,dy,noite());
+    pesca.alcance=min(54,n*L);
+    pesca.papel=viagem.papel();som(200);virar(dx,dy);slot=0;avisar('',0);
+  };
 }
 function contexto(){
   if(chefe||prova)return null;
@@ -1233,6 +1235,13 @@ function menu(m){
       if(s.feito.segredo12){a.fillStyle='#afffdd';a.fillText('✓',x+20,y+21)}
       pontos.push({x,y,destino:z});
     }
+    const cais=viagem.trapiches.proximo();
+    if(cais){
+      const x=50+cais.x*escala,y=origemY+cais.y*escala;
+      o(x,y,20,20,'#193353','#ffdd72',2);
+      Animacao.pelicano(a,x,y+15,.4,1,.35);
+      pontos.push({x,y,destino:cais});
+    }
     for(const z of Pescaria.baixios){
       const x=50+z.x*escala,y=origemY+z.y*escala;
       o(x,y,23,23,'#102941',z.cor,2);
@@ -1527,7 +1536,7 @@ function mundo(){
     if(!s.mina)Ilhas.mar(c,cx,cy,w,h,t);else ret(c,cx,cy,w,h,'#161328');
     for(let u=floor(cx/L);u<=floor((cx+w)/L);u++){
       for(let v=floor(cy/L);v<=floor((cy+h)/L)+1;v++){
-        Ilhas.piso(c,u,v,ilha(u*16),tipo(u,v),t,s.mina,id(u,v) in s.blocos);
+        Ilhas.piso(c,u,v,ilha(u*16),tipo(u,v),t,s.mina,id(u,v) in s.blocos,tipo);
       }
     }
   }

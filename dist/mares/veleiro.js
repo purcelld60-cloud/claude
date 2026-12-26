@@ -294,7 +294,8 @@ const Veleiro=(()=>{
       }
       agua.fill(0);
       // Em terra firme a rota termina na face da praia voltada ao veleiro.
-      let fim=destino;
+      // Um trapiche pode se estender bem além da praia original.
+      let fim=destino.agua&&mar(destino.agua.x,destino.agua.y)?destino.agua:destino;
       if(!mar(fim.x,fim.y)){
         const rumo=atan2(origem.y-fim.y,origem.x-fim.x);
         const ilha=Ilhas.vizinha(floor(fim.x/16),floor(fim.y/16));
@@ -374,6 +375,7 @@ const Veleiro=(()=>{
     // Uma enseada pode oferecer várias praias. Se o barco chegar a outra
     // face do destino, não mande voltar ao ponto de atracação original.
     function praia(p,a){
+      if(a.costa)return hypot(p.x-a.x,p.y-a.y)<=28;
       if(hypot(p.x-a.x,p.y-a.y)>610||mar(a.x,a.y))return false;
       const ang=atan2(a.y-p.y,a.x-p.x);
       const x=p.x+48*cos(ang),y=p.y+48*sin(ang);

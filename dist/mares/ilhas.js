@@ -563,7 +563,43 @@ const Ilhas=(()=>{
       q(playa,null,'#fffde9b0',9+sin(t*2)*2);c.restore();
     }
   }
-  function piso(c,u,v,i,a,t,mina,modificado){
+  function pisoDePonte(c,u,v,t,tipo){
+    const {q,o,r,g}=pincel(c);
+    const agua=(x,y)=>tipo(u+x,v+y)==='mar';
+    const oeste=agua(-1,0),leste=agua(1,0),norte=agua(0,-1),sul=agua(0,1);
+    const gira=Number(norte)+Number(sul)>Number(oeste)+Number(leste);
+    if(sul){
+      r(-.5,11,17,10,2,'#13345165');r(-.3,12,16.6,6,1,g(12,18,'#ae6337','#4c2e33'));
+      q('M0 19q7 '+(sin(t*3+u)*2)+' 16 0',null,'#bdfbf0a3',1);
+    }
+    c.save();
+    if(gira){c.translate(16,0);c.rotate(Math.PI/2)}
+    const semente=(u*173+v*43);
+    for(let j=0;j<3;j++){
+      const y=5.33*j,clara=sorte(semente+j)>.45;
+      r(-.1,y,16.2,5.4,.6,g(y,y+5.3,'#ffe4a2',clara?'#e8ae65':'#cc8751','#a55037'),'#5f3432',.68);
+      q('M2 '+(y+1.4)+' Q8 '+(y+3*sorte(semente+5*j))+' 14 '+(y+1.3),null,'#ffdf96',.48);
+      q('M3 '+(y+3.1)+' q5 -1 9 .5',null,'#a35536',.46);
+      for(const x of [1.65,14.35])o(x,y+2.5,.56,.56,'#58373a');
+    }
+    c.restore();
+    if(leste)q('M16 0v16',null,'#603534',1.2);
+    if(sul)q('M0 16h16',null,'#603534',1.2);
+    // Estacas e amarras ficam só nas bordas, nunca em cima de uma emenda.
+    for(const d of [0,1]){
+      if(!(gira?(d?sul:norte):(d?leste:oeste)))continue;
+      c.save();
+      const x=gira?8:d*16,y=gira?d*16:8;
+      c.translate(x,y);
+      if((gira?u:v)%2===0||(gira?leste:sul)){
+        r(-2.2,-3,4.4,7,1,'#854635','#452634',.8);
+        for(let k=0;k<2;k++)r(-2.7,-1+k*1.35,5.4,1.3,.5,'#ffcc70','#7b4b2a',.48);
+        o(0,-3,2.8,1.9,'#fbd289','#61322b',.82);o(.2,-3,1.3,.8,'#ac683a');
+      }
+      c.restore();
+    }
+  }
+  function piso(c,u,v,i,a,t,mina,modificado,tipo=solo){
     if(!mina&&!modificado&&!['muro','pedra','cristal','ponte'].includes(a))return;
     const x=u*16,y=v*16;
     if(a==='base')return;
@@ -584,8 +620,7 @@ const Ilhas=(()=>{
     c.save();c.translate(x,y);
     const {q,o,r,g}=pincel(c);
     if(a==='ponte'){
-      for(let k=0;k<3;k++)r(0,k*5.3,16,5.3,1,'#d3925d','#894230',.8);
-      for(const dx of [2,14])o(dx,3,1,1,'#754436');
+      pisoDePonte(c,u,v,t,tipo);
     }else if(a==='muro'){
       r(0,-4,16,20,2,'#594860','#36243a',1);r(0,-5,16,13,2,'#a3a2ad','#4e3f5a',1);r(1,-4,13,2,1,'#e4dcc8');
     }

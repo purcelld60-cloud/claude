@@ -285,3 +285,18 @@ dialog{border-radius:19px;border-width:2px}
  #aquario p{grid-column:2;grid-row:2;font-size:13px;margin:0}
  #aquario .pesqueiro{grid-column:2;grid-row:3;margin:0}
 }
+
+/* O fiscal do trapiche */
+.fiscal{display:grid;grid-template-columns:30% 1fr;align-items:center;gap:10px;padding:12px 12px 12px 0;border:1px solid #41788a;border-radius:15px;background:radial-gradient(ellipse at 15% 68%,#21758a 0,transparent 50%),linear-gradient(120deg,#17485e,#123448 54%,#0c2a40)}
+.fiscal canvas{width:100%;filter:drop-shadow(0 4px 3px #091e3988)}
+.fiscal p{font-size:15px;line-height:1.4;margin:8px 0 0}
+.fiscal p:first-child{margin:0}
+.fiscal+button:not(:disabled){color:#ffe190}
+@media(max-width:440px){.fiscal{grid-template-columns:1fr;padding:12px}.fiscal canvas{max-width:140px;margin:auto}}
+@media(max-height:450px) and (orientation:landscape){
+ dialog:has(.fiscal){padding:12px;max-height:96dvh;width:min(720px,96vw)}
+ #conteudo:has(.fiscal)>h2{margin-bottom:7px}
+ .fiscal{grid-template-columns:23% 1fr;padding:7px 9px 7px 0;gap:2px}
+ .fiscal p{font-size:13px;line-height:1.26;margin-top:5px}
+ #conteudo:has(.fiscal)>button:not(.fechar){font-size:14px;min-height:38px;padding:7px 11px;margin:5px 0 0}
+}
