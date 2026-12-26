@@ -60,7 +60,7 @@ let w,h,cx,cy,t=0,tremer=0,aviso=0,arma=0,magia=0,inv=0,cura=0,canto=0,salvoEm=0
 let p={x:s.x,y:s.y,vx:0,vy:0,dir:1,face:'s',chao:true}, teclas={},toques={},alvo=null,acao=null;
 let passada=0,duracaoGolpe=.37;
 let prova=null,chefe=null,inimigos=[],tiros=[],efeitos=[],zonas=[],pesca=null,slot=0,passo=0;
-const viagem=criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salvar,fechar,painel,legenda,virar,faisca,fonteDosEspelhos,
+const viagem=criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salvar,fechar,painel,legenda,virar,faisca,fonteDosEspelhos,praia,
   preparar(){
     chamado=false;destino=null;slot=0;pesca=null;inv=1;soltar();encerrarLuta();
   }
@@ -325,7 +325,7 @@ function movimento(dt){
   const dx=analogico?.x??(Number(!!teclas.right)-Number(!!teclas.left)),dy=analogico?.y??(Number(!!teclas.down)-Number(!!teclas.up));
 
   if(!ensaio&&(chamado||s.carro.dentro))dirigir(dt,dx,dy);
-  if(pesca?.recife&&(dx||dy)){avisar(pesca.recife.rede?'Resgate interrompido • volte à boia para tentar de novo.':'Vara guardada.');pesca=null}
+  if(pesca&&(dx||dy)){avisar(pesca.recife?.rede?'Resgate interrompido • volte à boia para tentar de novo.':'Vara guardada.');pesca=null}
   if(!s.mina&&!chefe&&!s.torre&&!prova)viagem.atualizar(dt,dx,dy,teclas,!!pesca?.recife);
   if(!s.carro.dentro&&!barco.ativo){
   const agua=!s.torre&&!chefe&&!s.mina&&tipo(floor(p.x/L),floor(p.y/L))==='mar';
@@ -360,7 +360,6 @@ function movimento(dt){
   }
   if(prova&&hypot(p.x-pos(prova.i,35),p.y-524)>230){prova=null;inimigos=[];avisar('Prova interrompida.') }
 
-  if(pesca&&dist(p,pesca)>25){pesca=null;avisar('A linha soltou!')}
 }
 function alimentar(){
   if(cura>0)return avisar('Espere '+Math.ceil(cura)+' s');
@@ -759,10 +758,21 @@ function construir(x,y){
   }
   faisca(x,y,'#ffcc89');som(105);salvar();
 }
+// O diário também oferece a vara quando o veleiro está junto à margem.
+function praia(){
+  if(p.agua||barco.ativo||s.carro.dentro||s.torre||s.mina||prova||chefe||viagem.emPartida()||pesca)return;
+  for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+    if(tipo(floor(p.x/L)+dx,floor(p.y/L)+dy)!=='mar')continue;
+    return ()=>{
+      soltar();pesca=Pescaria.iniciar(p,dx,dy,noite());
+      pesca.papel=viagem.papel();som(200);virar(dx,dy);slot=0;avisar('',0);
+    };
+  }
+}
 function contexto(){
   if(chefe||prova)return null;
   if(s.carro.dentro)return [destino?'Assumir volante':'Sair do carro',()=>destino?destino=null:carroAcao()];
-  if(pesca)return [{mira:'Lançar no verde',isca:'Agitar',fisgada:'Segure ou solte • puxar'}[pesca.fase],()=>{
+  if(pesca)return [{mira:pesca.pressao!=null&&pesca.seg>=.24?'Solte para lançar':'Lançar no verde',isca:'Agitar',fisgada:'Segure ou solte • puxar'}[pesca.fase],()=>{
     Pescaria.acao(pesca);som(pesca.fase==='fisgada'?530:260,.1);
   }];
   const op=[];
@@ -793,7 +803,7 @@ function contexto(){
     pesca=Pescaria.iniciar(p,recife.x<p.x?-1:1,0,noite(),recife);
     pesca.golfinho=viagem.comGolfinho();
     som(200);avisar('',0);
-  }];
+  },recife.rede?null:'vara'];
   if(!barco.ativo&&!p.agua&&dist(p,Ilhas.tesoura)<94)return ['Desafiar o rei',conviteBigode];
   const nav=viagem.contexto();
   if(nav)return nav;
@@ -808,12 +818,8 @@ function contexto(){
   for(const n of pessoas)opcao(n.x,n.y,n.n,()=>conversa(n),58);
   if(i>0)opcao(pos(i,39),272,'Arco de pedra',()=>arco(i),67);
   opcao(abrigo(i),210,'Descansar',()=>descanso(abrigo(i),216),39);
-  if(!p.agua)for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])if(tipo(floor(p.x/L)+dx,floor(p.y/L)+dy)==='mar'){
-    opcao(p.x,p.y+15,'Pescar',()=>{
-      pesca=Pescaria.iniciar(p,dx,dy,noite());som(200);virar(dx,dy);slot=0;
-      avisar('Lance no verde. Ande para guardar a vara.',2);
-    });break;
-  }
+  const margem=praia();
+  if(margem)op.push(['Pescar',margem,15,'vara']);
   for(const {k,o,x,y} of itens()){
     if(o.tipo==='semente'&&s.tempo-o.quando>=32)opcao(x,y,'Colher cacau',()=>{
       delete s.objetos[k];ganha({cacau:2,semente:2});s.stats.colheitas++;xp(9);
@@ -833,7 +839,7 @@ let analogico=null;
 function zerarManete(){
   analogico=null;$('manete').style.transform='';
 }
-function soltar(){teclas={};toques={};alvo=null;zerarManete()}
+function soltar(){if(pesca)delete pesca.pressao;teclas={};toques={};alvo=null;zerarManete()}
 function fechar(){soltar();dialogo.close();salvar()}
 function painel(titulo,html,botoes=[]){
   soltar();
@@ -1238,7 +1244,8 @@ function menu(m){
     for(const z of [...Pescaria.recifes,Ilhas.confeitaria]){
       const x=50+z.x*escala,y=origemY+z.y*escala,chef=z===Ilhas.confeitaria;
       o(x,y,27,27,'#103556',z.cor||'#ffdb70',2);
-      Arte.por(a,'oceano',chef?28:16+z.i*4,x,y+20,46);
+      if(chef)Arte.por(a,'oceano',28,x,y+20,46);
+      else Pescaria.peixe(a,3+z.i,x,y,.24,51);
       if(s.feito[chef?'segredo4':'recife'+z.i]){a.fillStyle='#afffdd';a.fillText('✓',x+21,y+19)}
       pontos.push({x,y,destino:z});
     }
@@ -1364,6 +1371,7 @@ function hud(){
     $('chefe').firstChild.textContent=(chefe.i===rei?'Rei Bigode':chefes[chefe.i][1])+' · '+chefe.pv;
     $('chefe').querySelector('.trilho div').style.width=100*chefe.pv/chefe.total+'%';
   }
+  $('mundo').classList.toggle('pescando',!!pesca);
   $('mundo').classList.toggle('ancorado',!!pesca?.recife);
   $('mundo').classList.toggle('treino',viagem.treinando());
   $('mundo').classList.toggle('cancao',!!(podeDirigir()&&viagem.tocando()));
@@ -1690,13 +1698,27 @@ function ajustar(){
 }
 const controles={KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',Space:'jump',ShiftLeft:'shiftE',ShiftRight:'shiftD',KeyW:'up',ArrowUp:'up',ArrowDown:'down',KeyS:'down',KeyJ:'attack',KeyK:'spell'};
 function interagir(){contexto()?.[1]()}
+// Toque curto abre a mira. Mantendo o primeiro toque, solte para arremessar.
+// Apenas o dedo ou a tecla que iniciou o gesto pode concluir o lançamento.
+function armarVara(id){
+  interagir();
+  if(pesca?.fase==='mira')pesca.pressao=id;
+}
+function soltarVara(id){
+  if(pesca?.pressao!==id)return;
+  delete pesca.pressao;
+  if(!dialogo.open&&pesca.fase==='mira'&&pesca.seg>=.24)interagir();
+}
 addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey||dialogo.open||!aberto)return;
   ligar();
   const k=e.code,cmd=controles[k];
   if(cmd){e.preventDefault();teclas[cmd]=true;return}
   if(e.repeat)return;
-  if(k==='KeyE'){if(pesca?.fase==='fisgada')teclas.linha=true;interagir()}
+  if(k==='KeyE'){
+    if(!pesca)armarVara(k);
+    else {if(pesca.fase==='fisgada')teclas.linha=true;interagir()}
+  }
   if(k==='KeyG')carroAcao();
   if(k==='KeyB'&&!$('nautica').hidden)viagem.bordo();
   if(k==='KeyH')alimentar();
@@ -1706,7 +1728,7 @@ addEventListener('keydown',e=>{
   const m={KeyM:'mapa',KeyQ:'diario',KeyI:'oficina',KeyP:'turma'}[k];
   if(m)menu(m);
 });
-addEventListener('keyup',e=>{delete teclas[controles[e.code]];if(e.code==='KeyE')delete teclas.linha});
+addEventListener('keyup',e=>{delete teclas[controles[e.code]];if(e.code==='KeyE'){delete teclas.linha;soltarVara(e.code)}});
 addEventListener('pointerdown',ligar);
 // O direcional aceita arraste entre os botões e combina dois eixos com um só dedo.
 const andar=$('andar');
@@ -1741,12 +1763,19 @@ let acionadoNoToque=false;
 $('acao').onclick=e=>{if(!acionadoNoToque||!e.detail)interagir();acionadoNoToque=false};
 $('acao').onpointerdown=e=>{
   // O sino usa o instante em que o dedo encosta, inclusive na última batida.
+  if(!pesca&&acao?.includes('vara')){
+    acionadoNoToque=true;$('acao').setPointerCapture(e.pointerId);armarVara(e.pointerId);return;
+  }
   const sino=acao?.[2]==='sino';
   acionadoNoToque=sino||pesca?.fase==='fisgada';
   if(sino)interagir();
   else if(acionadoNoToque){$('acao').setPointerCapture(e.pointerId);teclas.linha=true;Pescaria.acao(pesca)}
 };
-$('acao').onpointercancel=$('acao').onlostpointercapture=()=>{delete teclas.linha};
+$('acao').onpointerup=e=>soltarVara(e.pointerId);
+$('acao').onpointercancel=$('acao').onlostpointercapture=e=>{
+  if(pesca?.pressao===e.pointerId)delete pesca.pressao;
+  delete teclas.linha;
+};
 dialogo.oncancel=soltar;
 function mira(e){return {x:e.clientX*w/innerWidth+cx,y:e.clientY*h/innerHeight+cy}}
 tela.onpointermove=e=>alvo=mira(e);
@@ -1776,7 +1805,7 @@ tela.onclick=e=>{
 tela.oncontextmenu=e=>e.preventDefault();
 addEventListener('resize',ajustar);
 addEventListener('pagehide',salvar);
-addEventListener('blur',()=>{soltar();salvar();if((chefe||prova||viagem.treinando())&&!dialogo.open)menu('pausa')});
+addEventListener('blur',()=>{soltar();salvar();if((chefe||prova||pesca||viagem.treinando())&&!dialogo.open)menu('pausa')});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&aberto){soltar();salvar();if(!dialogo.open)menu('pausa')}});
 function atualizar(dt){
   t+=dt;s.tempo+=dt;arma-=dt;magia-=dt;cura-=dt;inv-=dt;tremer=max(0,tremer-20*dt);
@@ -1803,11 +1832,11 @@ function atualizar(dt){
     }
     if(resultado==='pegou'){
       const recife=pesca.recife,raro=pesca.preciso&&pesca.noite;
-      const nome=recife?.peixe||(raro?'Robalo da Lua':pesca.preciso?'Dourado':'Lambari');
+      const captura=pesca,nome=Pescaria.nomes[Pescaria.especie(captura)];
       pesca=null;s.stats.peixes=(s.stats.peixes||0)+1;
       ganha({peixe:1,moeda:raro?18:nome==='Dourado'?8:4});xp(raro?30:14);
       faisca(p.x,p.y-23,recife?.cor||'#7bf7ff',19);avisar(nome+' • '+s.stats.peixes+' capturas');
-      if(recife)viagem.registrar(recife);
+      viagem.catalogar(captura);
       salvar();
     }
   }
@@ -1851,7 +1880,7 @@ for(let k=0;k<31;k++){
   document.querySelector('.brilhos').appendChild(el);
 }
 if(s.tempo>0)$('jogar').textContent='Continuar aventura';
-$('guia').onclick=()=>painel('Maré de Cacau','<p>Um carro a gás. Três amigos. Uma maré que parou o tempo. Explore cinco vilas, dez santuários, cinco ilhas do Mar do Sul e as ilhas do Glacê e da Rajada, liberte os guardiões e descubra o que aconteceu no farol.</p><p>Use o direcional ou WASD. Segure Shift ou Correr para disparar em terra. A natação começa na água. Siga à direita até o cais. Toque em Embarcar e use Vela ou Espaço para acelerar. Abra ⚓ Veleiro ou B para a regata e os eventos. Para ouvir as jubartes, marque O canto das jubartes e segure Freio ou J dentro de cada círculo. A rota pontilhada sugere o caminho, você controla o leme. Na Ilha dos Espelhos, ao norte do Cais de Brasa, a fonte guarda duelos de treino. Em Luzes do mangue, siga os vaga-lumes para encontrar o saruê. Em Orelhas ao vento, procure o chapéu e segure Freio dentro do círculo. Em Sabores dos recifes, marque os três cardumes para pescar a bordo. O carro a gás está na frente da oficina. Use G para chamar. Entre e dirija sobre o mar. Toque no retrato para trocar de herói, na mochila para fabricar e no mapa para viajar.</p><p>Mire em oito direções com o direcional ou WASD. Solte para voltar à mira assistida.<br>Atacar ou J • Magia ou K • Interagir ou E</p>',[['Voltar',fechar]]);
+$('guia').onclick=()=>painel('Maré de Cacau','<p>Um carro a gás. Três amigos. Uma maré que parou o tempo. Explore cinco vilas, dez santuários, cinco ilhas do Mar do Sul e as ilhas do Glacê e da Rajada, liberte os guardiões e descubra o que aconteceu no farol.</p><p>Use o direcional ou WASD. Segure Shift ou Correr para disparar em terra. A natação começa na água. Siga à direita até o cais. Toque em Embarcar e use Vela ou Espaço para acelerar. Abra ⚓ Veleiro ou B para a regata e os eventos. Para ouvir as jubartes, marque O canto das jubartes e segure Freio ou J dentro de cada círculo. A rota pontilhada sugere o caminho, você controla o leme. Na Ilha dos Espelhos, ao norte do Cais de Brasa, a fonte guarda duelos de treino. Em Luzes do mangue, siga os vaga-lumes para encontrar o saruê. Em Orelhas ao vento, procure o chapéu e segure Freio dentro do círculo. Em Aquário da turma, veja onde pescar cada espécie e marque a rota. Na beira da água, segure Pescar ou E e solte para lançar. Ao lado do barco, o diário também oferece a vara. O carro a gás está na frente da oficina. Use G para chamar. Entre e dirija sobre o mar. Toque no retrato para trocar de herói, na mochila para fabricar e no mapa para viajar.</p><p>Mire em oito direções com o direcional ou WASD. Solte para voltar à mira assistida.<br>Atacar ou J • Magia ou K • Interagir ou E</p>',[['Voltar',fechar]]);
 $('jogar').onclick=()=>{
   aberto=true;$('capa').hidden=true;$('mundo').hidden=false;anterior=performance.now();
   ajustar();requestAnimationFrame(quadro);

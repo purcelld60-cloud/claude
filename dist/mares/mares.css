@@ -235,3 +235,53 @@ dialog{border-radius:19px;border-width:2px}
  .ancorado #hora{visibility:hidden}
  .ancorado #rumo{top:6px;right:50%;left:auto;transform:translateX(50%);max-width:45vw}
 }
+/* A faixa de pesca, a linha e a mão do jogador precisam de espaços distintos. */
+.pescando #ferramentas,.pescando #lutar,.pescando #atalhos,.pescando #volante,.pescando #bicho,.pescando #hora{display:none}
+.pescando #acao{min-height:46px;min-width:174px;bottom:9%;touch-action:none}
+.pescando #acao:active{background:#176463;color:#fff}
+.pescando #rumo{pointer-events:none}
+@media(orientation:landscape) and (max-height:530px){
+ .pescando #rumo{top:6px;right:50%;left:auto;transform:translateX(50%);max-width:46vw;white-space:nowrap}
+ .pescando #nautica{left:10px;top:98px}
+ .pescando #acao{bottom:12px}
+ .pescando.ancorado #acao{bottom:50px}
+}
+@media(orientation:landscape) and (max-width:690px){
+ #ferramentas{bottom:7px;gap:2px;padding:3px}
+ #ferramentas button{width:30px}
+ #acao{bottom:52px}
+ .pescando header,.pescando #radar{visibility:hidden}
+ .pescando #nautica{top:8px}
+ .pescando #rumo{font-size:11px;padding:6px}
+ .pescando #moedas{display:none}
+ .pescando.ancorado #acao{bottom:44px}
+ .pescando.ancorado #leme{bottom:7px}
+}
+@media(orientation:portrait){
+ .pescando #nautica{top:auto;bottom:132px;left:12px}
+ .pescando #acao{bottom:38px;left:auto;right:12px;transform:none}
+ .pescando.ancorado #leme{bottom:96px;left:auto;right:12px;transform:none}
+ .pescando #rumo{top:84px;left:50%;right:auto;transform:translateX(-50%);white-space:nowrap;max-width:85vw;font-size:12px}
+ .pescando #moedas{display:none}
+}
+#aquario>canvas{width:100%;border-radius:15px;border:1px solid #79c4cd}
+#aquario .fichas{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:9px 0}
+#aquario .fichas button{position:relative;padding:2px;background:#18374a;border:1px solid #376078;color:#b0ffdc;text-align:right;font-size:11px;line-height:0;height:48px}
+#aquario .fichas canvas{position:absolute;left:7%;top:7%;width:86%;height:86%;object-fit:contain}
+#aquario .fichas button[aria-pressed=true]{border:2px solid #ffda80;background:#205777}
+#aquario .especie{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
+#aquario .especie em{color:#ffe09a;font-size:18px;font-weight:bold}
+#aquario p{font-size:14px;line-height:1.35}
+#aquario .pesqueiro{padding:10px 6px;background:#146469;font-weight:bold;border:1px solid #4bc2ba;width:100%;margin-bottom:10px}
+#aquario .fichas button span{position:absolute;right:1px;top:1px;line-height:14px;width:14px;color:#93ffe1;background:#0a493f;border-radius:50%}
+@media(orientation:landscape) and (max-height:480px){
+ dialog:has(#aquario){padding:12px;width:min(740px,96vw);max-height:95dvh}
+ #conteudo:has(#aquario)>h2{margin-bottom:9px}
+ #aquario{display:grid;grid-template-columns:54% 1fr;gap:5px 12px;align-items:center;margin-bottom:6px}
+ #aquario>canvas{grid-column:1;grid-row:1/3}
+ #aquario .fichas{grid-column:1;grid-row:3;margin:0}
+ #aquario .fichas button{height:40px}
+ #aquario .especie{grid-column:2;grid-row:1;margin-right:12px}
+ #aquario p{grid-column:2;grid-row:2;font-size:13px;margin:0}
+ #aquario .pesqueiro{grid-column:2;grid-row:3;margin:0}
+}

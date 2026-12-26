@@ -1,5 +1,5 @@
 // A Carta do Sul. Os tempos são medidos em segundos ativos e sobrevivem à pausa.
-function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salvar,fechar,painel,legenda,virar,faisca,fonteDosEspelhos,preparar}){
+function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salvar,fechar,painel,legenda,virar,faisca,fonteDosEspelhos,praia,preparar}){
   const {hypot,sin,cos,abs,floor,round,min,max,atan2}=Math;
   const {oval,luz,sorte,pincel}=Paisagem;
   const {portos,boias,garrafas,seta}=Veleiro;
@@ -29,6 +29,77 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     Object.assign(v,{x:orla.x,y:orla.y,vx:0,vy:0});
     if(v.ativo){p.x=s.x=v.x;p.y=s.y=v.y}
   }
+  // Saves anteriores já conhecem o álbum do Glacê, mas não mediam o tempo.
+  const conhecida=i=>!!s.pescados?.[i]||i>=3&&pescado(recifes[i-3]);
+  const colecionadas=()=>Pescaria.nomes.filter((_,i)=>conhecida(i)).length;
+  const papel=()=>s.feito.segredo17&&!s.semPapel;
+  function catalogar(f){
+    const i=Pescaria.especie(f),primeira=!conhecida(i);
+    const ficha=(s.pescados??={})[i]??={quantidade:0};
+    ficha.quantidade++;
+    const tempo=max(1,round(f.seg*100));
+    ficha.melhor=min(tempo,ficha.melhor||Infinity);
+    s.ultimoPeixe=i;
+    if(f.recife)registrar(f.recife);
+    if(colecionadas()===6&&!s.feito.segredo17)avisar('6/6 • Abra a bolinha no Aquário da turma!',5);
+    else if(primeira&&!f.recife)avisar(Pescaria.nomes[i]+' • Aquário da turma '+colecionadas()+'/6',3);
+  }
+  function bolinha(){
+    if(colecionadas()!==6||s.feito.segredo17)return;
+    descobrir(17);
+    painel('Tudo certo aí, moral?','<small>+12 moedas · +28 XP</small><p>“Tudo certinho, professor!”</p>'+
+      '<p>Quando Almiro vira para o quadro, uma bolinha de papel cai no aquário. Da Roça abre a folha e dobra um barquinho. Ele flutua!</p>'+
+      '<p>A boia de papel encurta em 25% a espera pela mordida na praia. Você pode trocar de boia no aquário.</p>',
+      [['Ver aquário',aquario],['Voltar ao jogo',fechar]]);
+    const cv=document.createElement('canvas');cv.width=194;cv.height=92;
+    cv.style='width:106px;margin:auto';
+    Pescaria.barquinho(cv.getContext('2d'),97,60,0,5.7);
+    document.querySelector('#conteudo > div').prepend(cv);
+  }
+  function aquario(){
+    const nomes=Pescaria.nomes,achados=nomes.map((_,i)=>conhecida(i)),total=colecionadas();
+    let atual=s.ultimoPeixe??max(0,achados.indexOf(true));
+    const op=[];
+    if(s.feito.segredo17)op.push([papel()?'Usar boia comum':'Usar boia de papel',()=>{
+      s.semPapel=!!papel();salvar();aquario();
+    }]);
+    else if(total===6)op.push(['Abrir a bolinha de papel',bolinha]);
+    op.push(['Diário de bordo',bordo]);
+    painel('Aquário da turma','<section id="aquario"><canvas width="1080" height="440"></canvas>'+
+      '<div class="fichas"></div><div class="especie"><em></em><small></small></div>'+
+      '<p></p><button class="pesqueiro"></button></section><small>'+total+'/6 espécies · '+
+      (s.feito.segredo17?(papel()?'Boia de papel · espera 25% menor na praia':'Boia comum'):total===6?'Uma bolinha de papel caiu na água!':'Complete o aquário para descobrir o segredo.')+'</small>',op);
+    const el=document.getElementById('aquario'),lista=el.querySelector('.fichas');
+    const dicas=[
+      'Na praia, lance fora da faixa verde. O lambari belisca a isca a qualquer hora.',
+      'Na praia, lance na faixa verde entre 6h e 18h. A barbatana brilha no sol.',
+      'Na praia, lance na faixa verde entre 18h e 6h. A listra azul acende no escuro.',
+      'No Recife do Sol, fique a bordo. Acompanhe as arrancadas entre os corais.',
+      'No Recife da Lua, pesque a bordo a qualquer hora. Siga os arcos longos da cauda.',
+      'No Recife das Flores, pesque a bordo. O baiacu para um instante antes de voltar.'
+    ];
+    const botoes=nomes.map((nome,i)=>{
+      const b=document.createElement('button'),cv=document.createElement('canvas');
+      cv.width=104;cv.height=74;
+      b.setAttribute('aria-label',nome);b.title=nome;
+      Pescaria.peixe(cv.getContext('2d'),i,52,37,.2,97);
+      b.append(cv);if(achados[i]){const selo=document.createElement('span');selo.textContent='✓';b.append(selo)}
+      b.onclick=()=>selecionar(i);lista.append(b);return b;
+    });
+    function selecionar(i){
+      atual=i;
+      botoes.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
+      const ficha=s.pescados?.[i];
+      el.querySelector('em').textContent=nomes[i];
+      el.querySelector('small').textContent=ficha?'× '+ficha.quantidade+' · Melhor fisgada '+(ficha.melhor/100).toFixed(2).replace('.',',')+' s':achados[i]?'✓ No álbum do Glacê':'Ainda não capturado';
+      el.querySelector('p').textContent=dicas[i];
+      const destino=recifes[i-3]||{x:392,y:584,nome:'Praia do Porto'};
+      const btn=el.querySelector('.pesqueiro');
+      btn.textContent='Marcar '+destino.nome;btn.onclick=()=>marcar(destino);
+    }
+    selecionar(atual);
+    Pescaria.aquario(el.querySelector('canvas'),()=>atual,achados);
+  }
   function atlas(){
     const op=recifes.map(a=>[(pescado(a)?'✓ ':'◇ ')+a.nome+' · '+a.peixe,()=>marcar(a)]);
     op.push(['Marcar '+ilha.nome,()=>marcar(ilha)],['Diário de bordo',bordo]);
@@ -40,7 +111,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
       if(!botoes[i])return;
       const cv=document.createElement('canvas');cv.width=100;cv.height=90;
       cv.style='display:inline-block;width:48px;vertical-align:middle;margin-right:10px';
-      Arte.por(cv.getContext('2d'),'oceano',16+i*4,50,86,87);
+      Pescaria.peixe(cv.getContext('2d'),3+i,50,45,.18,96);
       botoes[i].prepend(cv);
     });
   }
@@ -239,7 +310,8 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     ['Ouça três versos das jubartes e olhe pela luneta do Borrifo.', 'Da Roça pegou ar!', 'Na primeira campanha, Menezes dizia isso quando Da Roça ficava bravo. Na baía, a baleia também pegou ar. O plâncton acende na esteira do veleiro à noite.'],
     ['Reboque os três botes e leia o bilhete na oficina do estaleiro.', 'Concorda ou sem corda?', 'Na primeira campanha, Miqueias misturava o inglês da aula com os bordões da turma. A resposta desta vez estava nas suas mãos. ALLRIGHT!'],
     ['Na ilha ao norte do Cais da Névoa, vença o dono das pinças.', 'De graça só o cheirinho da loção!', 'Na primeira campanha, Da Roça pede um corte grátis a Davi Costa na Bigodon, a barbearia que o pai do Davi administra. Aqui o aprendiz da casa virou seu companheiro.'],
-    ['Recolha as três redes ao sul do Cais da Névoa.', 'Golpe baixo! Eu já sou baixo, pô!', 'Na primeira campanha, Menezes chamou Lucas de Sapo. No baixio, foi só ouvir o nome do lugar para Lucas lembrar da brincadeira.']
+    ['Recolha as três redes ao sul do Cais da Névoa.', 'Golpe baixo! Eu já sou baixo, pô!', 'Na primeira campanha, Menezes chamou Lucas de Sapo. No baixio, foi só ouvir o nome do lugar para Lucas lembrar da brincadeira.'],
+    ['Registre os seis peixes no Aquário da turma e abra o papel que caiu na água.', 'Tudo certo aí, moral?', 'No começo das aulas, as bolinhas de papel voavam sempre que Almiro virava para o quadro. Uma virou a arma de Da Roça na primeira campanha. Aqui, outra virou uma boia.']
   ];
   function descobrir(i){
     if(s.feito['segredo'+i])return;
@@ -266,6 +338,9 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     else op.push(['Marcar cais mais próximo',()=>marcar(proximo())]);
     if(v.corrida)op.push(['Encerrar regata',()=>{v.corrida=null;fechar()}]);
     else {
+      const margem=praia();
+      if(margem)op.push(['Pescar na praia',()=>{fechar();margem()}]);
+      op.push(['Aquário da turma · '+colecionadas()+'/6',aquario]);
       op.push([s.feito.segredo16?'✓ Arraia de Jade':'As asas do baixio',baixios.diario]);
       op.push([s.feito.segredo15?'✓ Rei Bigode':'O rei das tesouras',()=>{
         painel('O rei das tesouras','<small>Ilha da Tesoura • '+(s.feito.tempoBigode?'Recorde de '+(s.feito.tempoBigode/100).toFixed(2).replace('.',',')+' s':'Ganhe um novo companheiro')+'</small><p>Parta do Cais da Névoa, a leste da Serra da Fumaça. Pilote para o norte até a ilha das flores. Desembarque e siga a trilha até os dois postes listrados.</p>',
@@ -489,7 +564,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     pincel(c).q('M-6 -8L9 0 -6 8 -3 0Z','#fff19e','#633a23',1.6);
     c.restore();
   }
-  return {v,rotaMar:carta.pontos,atualizar,pesqueiro,registrar,baixios,comGolfinho:coro.acompanha,emRefugio:()=>dist(Ilhas.tesoura)<385||dist(Ilhas.estaleiro)<330||dist(Ilhas.borrifo)<310||dist(Ilhas.espelho)<351||dist(Ilhas.sinos)<315||dist(Ilhas.pipa)<215||dist(Ilhas.folego)<305||dist(ilha)<275||dist(Ilhas.moinho)<262||dist(Ilhas.mangue)<275,toqueMangue:mangue.toque,tocando:mangue.tocando,descobrir,album,embarcar,desembarcar,decoracao,guia,objetivo,bordo,contexto,alvo,marcar,rumos,
+  return {v,rotaMar:carta.pontos,atualizar,pesqueiro,catalogar,papel,baixios,comGolfinho:coro.acompanha,emRefugio:()=>dist(Ilhas.tesoura)<385||dist(Ilhas.estaleiro)<330||dist(Ilhas.borrifo)<310||dist(Ilhas.espelho)<351||dist(Ilhas.sinos)<315||dist(Ilhas.pipa)<215||dist(Ilhas.folego)<305||dist(ilha)<275||dist(Ilhas.moinho)<262||dist(Ilhas.mangue)<275,toqueMangue:mangue.toque,tocando:mangue.tocando,descobrir,album,embarcar,desembarcar,decoracao,guia,objetivo,bordo,contexto,alvo,marcar,rumos,
     treinando:treino.ativo,emPartida:()=>!!bola||treino.ativo(),chutar,perto,emAgua:()=>mar(p.x,p.y),cancelar(){estaleiro.soltar(false);v.ativo=false;v.corrida=null;bola=null;delete v.treino}};
 }
 
