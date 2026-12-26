@@ -7,7 +7,18 @@ const Pescaria=(()=>{
     {i:1,x:2872,y:1272,nome:'Recife da Lua',peixe:'Véu-da-lua',cor:'#8eeaff'},
     {i:2,x:3750,y:2020,nome:'Recife das Flores',peixe:'Baiacu-flor',cor:'#ff9fca'}
   ];
+  // Os baixios não entram no álbum do Glacê. A vara aqui puxa apenas a rede.
+  const baixios=[
+    {x:5704,y:936,nome:'Baixio de Jade',cor:'#55eede'},
+    {x:5928,y:1448,nome:'Baixio de Ametista',cor:'#efacff'},
+    {x:5480,y:1800,nome:'Baixio de Âmbar',cor:'#ffbe65'}
+  ].map((a,i)=>({...a,i,rede:true}));
+  function perto(a,p){
+    return Math.hypot((p.x-a.x)/100,(p.y-a.y)/75)<=1;
+  }
   function iniciar(p,dx,dy,noite,recife=null){
+    if(recife?.rede)return {x:p.x,y:p.y,dx,dy,recife,fase:'fisgada',seg:0,toque:0,
+      preciso:true,impulso:0,peixe:.5,vara:.5,vel:0,captura:0};
     return {x:p.x,y:p.y,dx,dy,recife,fase:'mira',noite,seg:0,mira:0,espera:5,
       toques:0,toque:0,peixe:.5,vara:.5,vel:0,captura:.28};
   }
@@ -19,6 +30,7 @@ const Pescaria=(()=>{
       f.toques++;f.toque=.26;f.espera-=.91;
     }else if(f.fase==='fisgada')f.impulso=.14;
   }
+  const tolerancia=f=>f.recife?.rede ? .16 : f.preciso ? .205 : .17;
   function passo(f,dt,segurar){
     f.seg+=dt;f.toque-=dt;
     if(f.fase==='mira'){
@@ -33,13 +45,25 @@ const Pescaria=(()=>{
     f.impulso-=dt;
     // Asas dão arrancadas, o véu faz arcos largos e o baiacu para antes de inverter.
     const i=f.recife?.i;
-    f.peixe=i===0?.5+.25*sin(f.seg*2.2)+.09*sin(f.seg*4.4):
+    const rede=f.recife?.rede;
+    if(rede){
+      // O primeiro nó flutua devagar. Os outros fazem uma pausa ou trocam de corrente.
+      const z=max(0,f.seg-.55);
+      f.peixe=i===0?.5+.32*sin(z*1.33):
+        i===1?.5-.3*Math.tanh(1.8*sin(z*1.25)):.5+.29*sin(z*1.57)+.08*sin(z*3.14);
+    }else f.peixe=i===0?.5+.25*sin(f.seg*2.2)+.09*sin(f.seg*4.4):
       i===1?.5+.34*sin(f.seg*1.58):
       i===2?.5+.3*Math.tanh(2*sin(f.seg*1.54)):
       .5+.265*sin(f.seg*1.96)+.075*sin(f.seg*4);
     f.vel+=((segurar||f.impulso>0?.65:-.65)-f.vel)*min(1,dt*10);
     f.vara=limitar(f.vara+f.vel*dt);
-    const dentro=abs(f.peixe-f.vara)<(f.preciso?.205:.17);
+    const dentro=abs(f.peixe-f.vara)<tolerancia(f);
+    if(rede){
+      f.captura=limitar(f.captura+dt*(dentro?.235:-.09));
+      if(f.captura>=1)return 'livre';
+      if(f.seg>=20)return 'soltou';
+      return;
+    }
     f.captura=limitar(f.captura+dt*(dentro?.32:-.10));
     if(f.captura>=1)return 'pegou';
     if(!f.captura||f.seg>21)return 'soltou';
@@ -72,8 +96,45 @@ const Pescaria=(()=>{
     }
     c.restore();
   }
+  // Move o centro da faixa até os extremos da régua, sem deslocar a área de acerto.
+  function regua(c,f,t,w,h){
+    const {o,r,q,g}=Paisagem.pincel(c);
+    const rede=f.recife?.rede;
+    const escala=min(1.43,w/220);
+    c.save();c.translate(w*.5,h*.56-min(161,h*.347));c.scale(escala,escala);
+    r(-98,-15,196,34,12,g(-15,19,'#1a4660','#0c223a'),'#ffda82',1.4);
+    if(f.fase==='mira'){
+      r(-79,-3,158,9,4,'#ca693e');
+      r(158*.6-79,-4,158*.24,11,3,'#47efab','#edfff4',.8);
+      o(158*f.mira-79,1.5,3.8,10,'#fff','#80371e',1);
+    }else if(f.fase==='isca'){
+      for(let j=0;j<6;j++)o(-65+j*26,2,6,6,j<Math.ceil(f.espera)?'#ffe099':'#36586f','#112133');
+    }else{
+      const largura=tolerancia(f);
+      const x=142*(f.peixe-.5),u=142*(f.vara-.5),ok=abs(x-u)<142*largura;
+      r(-90,-9,180,15,6,'#2e637c');
+      c.save();c.beginPath();c.roundRect(-90,-9,180,15,6);c.clip();
+      r(u-142*largura,-9,284*largura,15,4,ok?'#bdffe7':'#fff7e1');
+      c.restore();
+      if(rede){
+        // Uma pérola é o ponto onde o nó cede. O fio dourado marca o tempo restante.
+        r(-75,-13,150*(1-min(1,f.seg/20)),1.6,.8,'#ffce65');
+        o(x,-2,6,6,f.recife.cor,'#15243c',1.4);o(x-1.5,-4,2,2,'#ffffff');
+        q('M'+x+' 3l-3 3h6Z','#0b2845');
+      }else Arte.animar(c,f.recife?'recife':'mar',f.recife?.i||0,t*1.75,x,f.recife?9:5,f.recife?21:24);
+      r(-85,9,170,5,2,'#081729');r(-85,9,170*f.captura,5,2,ok?'#58fac3':'#ffc464');
+    }
+    c.restore();
+  }
   function desenhar(c,f,t){
-    const {q,r,o}=Paisagem.pincel(c);
+    const {q,o}=Paisagem.pincel(c);
+    if(f.recife?.rede){
+      const a=f.recife;
+      const p='M'+(f.x+19*f.dx)+' '+(f.y-14)+' Q'+((f.x+a.x)*.5)+' '+(min(f.y,a.y)-25+9*sin(t*5))+' '+a.x+' '+a.y;
+      q(p,null,'#233051',3);q(p,null,'#fff2ae',1.5);
+      o(a.x,a.y,19+2*sin(t*8),12,null,a.cor,2);
+      return;
+    }
     const dx=f.dx||1,dy=f.dy,arremesso=f.fase==='mira'?0:f.fase==='fisgada'?1:min(1,f.seg/.32);
     const alcance=f.recife?76:54;
     const x=f.x+f.dx*alcance,y=f.y+dy*alcance+sin(t*4)*1.4;
@@ -87,21 +148,6 @@ const Pescaria=(()=>{
       if(f.fase==='fisgada')peixe(x+sin(t*5)*12,y+6,f.recife?27:19);
     }
     o(u,v,3.4,4.2,'#e84128','#783221',.83);o(u,v+1,3,2,'#fffbee');
-    c.save();c.translate(f.x,f.y-78);
-    r(-80,-10,160,24,9,'#102434f0','#efc272',1.2);
-    if(f.fase==='mira'){
-      r(-73,0,146,6,3,'#d28342');r(14,-1,35,8,3,'#40dc8f');
-      o(146*f.mira-73,2,3.8,8,'#fff','#80371e',.9);
-    }else if(f.fase==='isca'){
-      for(let j=0;j<6;j++)o(-53+j*21,2,5,5,j<Math.ceil(f.espera)?'#ffe099':'#36586f');
-    }else{
-      const largo=f.preciso?53:44;
-      r(-67,-6,134,10,5,'#2c617b');
-      r(max(-73,min(73-largo,130*(f.vara-.5)-largo/2)),-6,largo,10,4,'#fff9df');
-      peixe((f.peixe-.5)*130,f.recife?9:5,f.recife?18:21);
-      r(-69,7,138,4,2,'#213943');r(-69,7,138*f.captura,4,2,'#57f2b7');
-    }
-    c.restore();
   }
-  return {iniciar,passo,acao,desenhar,recifes,cardume};
+  return {iniciar,passo,acao,desenhar,regua,recifes,cardume,baixios,perto};
 })();

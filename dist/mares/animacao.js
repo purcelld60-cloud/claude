@@ -577,5 +577,170 @@ const Animacao=(()=>{
     o(0,-7,6,6,ouro,'#a95549',1.4);
     c.restore();c.restore();
   }
-  return {sirizinho,bigode,panorama,jubarte,golfinho,caleb,recife,nadar,passo,marcas,impacto,ataque,derrubar,folhas,susto,sarue};
+  // Nadadeiras da arraia. A onda sai dos ombros e chega às pontas depois.
+  // O ventre só aparece na dobra, quando a ponta ultrapassa a crista da onda.
+  function arraia(c,x,y,t,i=0,tam=1,ang=0,livre=false){
+    const {q,o,g}=pincel(c);
+    const f=2*PI*(floor(t*(livre?32:21))%32)/32;
+    const [fundo,azul,claro,flor]=[
+      ['#283578','#247cce','#52f4ec','#ffad58'],
+      ['#4a236c','#8861db','#f5aaff','#6bfff4'],
+      ['#802760','#e05175','#ffbc6e','#ffef87']
+    ][i];
+    const tinta='#102346',perola='#fff6cc';
+    c.save();c.translate(x,y);c.rotate(ang);c.scale(tam,tam);
+    const cauda='M0 -19 Q'+(-13*sin(f-.7))+' -37 '+(7*sin(f-1.5))+' -49 T'+(17*sin(f-2))+' -78';
+    q(cauda,null,tinta,4);q(cauda,null,claro,1.8);
+    o(17*sin(f-2),-78,1.9,3.2,perola);
+    const pele=g(-27,19,fundo,azul,claro),borda=g(-24,24,claro,'#ffffff',claro);
+    const ond=sin(f);
+    c.translate(0,ond*2);
+    for(const d of [-1,1]){
+      const a=f+d*.09,onda=sin(a-1.23);
+      const topo=-8-onda*19,ponta=68-9*onda*onda,cotovelo=-13-10*sin(a-.52);
+      c.save();c.scale(d,1);
+      const asa='M8 15 C32 14 47 '+(topo+14)+' '+ponta+' '+topo+
+        ' Q'+(ponta+3)+' '+(topo-5)+' 56 '+(topo-4)+' C42 '+(topo-4)+' 31 '+cotovelo+' 17 -23 Q11 -31 7 -20Z';
+      q(asa,pele,tinta,2.1);
+      q('M18 11 Q45 '+(topo+14)+' '+(ponta-2)+' '+topo,null,borda,2.4);
+      q('M16 -19 Q34 '+(cotovelo+2)+' 53 '+(topo-1)+' Q35 '+(cotovelo+7)+' 19 -9Z',fundo);
+      if(onda>.05)q('M45 '+(topo+9)+' Q57 '+(topo+3)+' '+ponta+' '+topo+' Q66 '+(topo+11*onda)+' 45 '+(topo+9),perola,tinta,1);
+      for(let k=0;k<5;k++){
+        const u=24+6*k,v=-3+(topo+5)*(k/6);
+        o(u,v,2.1-k*.2,2.3-k*.23,k===1?flor:perola);
+        o(u+3,v-4,1,1,claro);
+      }
+      q('M4 -15Q2 -39 17 -31Q10 -28 12 -15',azul,tinta);
+      c.restore();
+    }
+    q('M0 -29C-12 -27 -26 -10 -22 9Q-19 22 0 21Q19 22 22 9C26 -10 12 -27 0 -29Z',pele,tinta,1.8);
+    q('M-19 9Q0 17 19 9Q15 22 0 21Q-15 21 -19 9',perola);
+    for(const d of [-1,1]){
+      c.save();c.scale(d,1);
+      q('M9 13 C15 15 12 25 18 27 Q25 25 20 11',borda,tinta,1.7);
+      q('M17 24Q19 17 17 13',null,azul,1.5);
+      o(13,10,4,1.6,'#ff8f92');
+      const olho=1-.94*Math.pow(max(0,cos(f)),58);
+      o(12,4,4.5,6*olho,tinta,perola,.9);
+      if(olho>.42){
+        o(12,6,2.9,2.1*olho,azul);o(10.8,2,1.6,1.6,perola);
+        o(13.6,5.7,.83,.83,'#ffffff');
+      }
+      q('M4 -19Q16 -13 16 -6Q12 -11 4 -12',claro);
+      c.restore();
+    }
+    q('M-4 14Q0 '+(livre?19:12)+' 4 14',null,tinta,1.4);
+    c.translate(0,-7);c.rotate(.09*ond);
+    for(let j=0;j<5;j++){c.rotate(2*PI/5);o(0,-4,2.2,3.7,flor,perola,.7)}
+    o(0,0,2.6,2.6,perola,tinta,.7);
+    c.restore();
+  }
+
+  // Leito de areia, corais e estrelas vistos através da lâmina d'água.
+  // Cada banco ocupa uma tela pequena reutilizada em todas as visitas.
+  const jardins=[];
+  function jardim(a){
+    if(jardins[a.i])return jardins[a.i];
+    const cv=document.createElement('canvas');cv.width=900;cv.height=600;
+    const c=cv.getContext('2d'),{o,q,g}=pincel(c);
+    c.translate(450,300);c.scale(2,2);
+    const cor=a.cor,ruido=j=>sorte(273*a.i+j);
+    c.save();c.scale(1,.66);
+    luz(c,0,0,222,'#32fddd9e');luz(c,0,0,162,'#ffefae86');
+    for(let j=0;j<250;j++){
+      const r=60+ruido(j)*115,x=r*cos(j),y=r*sin(j);
+      o(x,y,2+ruido(j*7)*10,1+ruido(j*9)*5,j%2?'#fff9b223':'#05667620');
+    }
+    c.restore();
+    // Grupos irregulares de pedra e grama submersa entre os leques de coral.
+    for(let j=0;j<175;j++){
+      const ang=j*2.4,r=117+ruido(j+31)*73;
+      const x=r*cos(ang),y=.64*r*sin(ang);
+      c.save();c.translate(x,y);c.rotate(ruido(j+13)-.5);
+      o(1,4,16,7,'#14627670');
+      o(0,1,14,7,g(-6,8,'#77d5a3','#238c83','#13597c'));
+      o(-3,-1,10,4,g(-6,4,'#ceef9d','#4ea596'));
+      for(let k=-1;k<2;k++){
+        c.rotate(.5*k);
+        q('M0 4 Q-6 -4 -3 -11 Q1 0 0 4',g(-11,3,'#d2e969','#118060'));
+      }
+      c.restore();
+    }
+    for(let j=0;j<24;j++){
+      const ang=j*PI/12,r=140+ruido(7*j)*50;
+      c.save();c.translate(r*cos(ang),.64*r*sin(ang));c.scale(.56+.7*ruido(j),.56+.7*ruido(j));c.rotate(ruido(j+11)-.5);
+      o(1,5,24,9,'#00477370');
+      for(let i=0;i<7;i++){
+        c.rotate(.86);
+        q('M0 0Q-10 -14 2 -24Q7 -8 0 0',i%2?'#028794':'#0a6a81','#50dcb4',.9);
+      }
+      o(0,0,12,8,g(-8,7,'#69d5bf','#146d87'));
+      if(j%3===1){
+        for(let i=0;i<5;i++){c.rotate(PI*.4);q('M-4 0Q-1 -17 1 -14L4 0',g(-14,0,'#fff6a8',cor,'#e95a49'),'#fff2c6',.7);o(0,-6,1,1,'#fff9b8')}
+        o(0,0,3,3,'#fff1b7');
+      }else{
+        const rama='M0 4Q2 -7 -3 -19M0 -3Q-11 -2 -11 -14M-9 -8L-17 -11M0 -6Q12 -10 11 -22M10 -14L18 -18';
+        q(rama,null,'#155473',7);q(rama,null,g(-22,4,'#fff59b',j%3?cor:'#ff8066','#bd4561'),5.4);
+        q('M-1 -18L1 -25M-10 -10L-7 -17M10 -13L6 -17M14 -16L16 -24',null,'#ffe0ac',2.3);
+        for(let k=0;k<12;k++)o(12*sin(k*13),-22*ruido(j*13+k),1.1,1.1,'#fff9bbaa');
+        for(const [u,v] of [[-3,-19],[-11,-14],[11,-22],[-17,-11],[18,-18]])o(u,v,2.5,2.4,'#ffeaa2');
+      }
+      c.restore();
+    }
+    jardins[a.i]=cv;return cv;
+  }
+  function baixio(c,a,t,livre,distante,ang,desde,seguiu){
+    const {o,q}=pincel(c);
+    c.save();c.translate(a.x,a.y);
+    c.globalAlpha=.73;c.drawImage(jardim(a),-225,-150,450,300);c.globalAlpha=1;
+    for(let j=0;j<26;j++){
+      const f=(t*.31+j*.387)%1;
+      const x=159*sin(13*j)+5*sin(7*f),y=86*cos(4*j)-f*24;
+      o(x,y,1+2*f,1+2*f,null,'#cfffffa0',.85);
+      if(j%2===1)oval(c,x+5,y+4,8*sin(f*PI),.7,'#fffad883');
+    }
+    if(!livre){
+      const u=82*cos(ang)+4*sin(t*1.2),v=40*sin(ang)+5*cos(t*1.4);
+      const rede='M0 0Q'+u*.52+' '+(v*.5+10)+' '+u+' '+v;
+      q(rede,null,'#623654',3);q(rede,null,'#ffe9a9',1.6);
+      o(u,v+12,52,13,'#00456261');
+      arraia(c,u,v,t,a.i,.91,.17*sin(t));
+      c.save();c.translate(u,v-24);c.rotate(.1*sin(t));
+      for(const d of [-1,1])for(let j=-2;j<=2;j++){
+        q('M'+(7*j)+' -13l'+(d*11)+' 20',null,'#513750',2.7);
+        q('M'+(7*j)+' -13l'+(d*11)+' 20',null,'#ffeebc',1.2);
+      }
+      c.restore();
+      o(0,0,100,75,null,'#d6fff8a6',1.5);
+      o(0,0,97,72,null,'#13839198',1.2);
+      o(0,0,16,10,'#f85351','#fff0af',3);o(0,0,9,5,'#125481','#fffced',2);
+      if(distante){
+        c.translate(0,-16+sin(t*4)*3);
+        q('M-8 -9L0 -1 8 -9',null,'#203254',6);q('M-8 -9L0 -1 8 -9',null,'#fffdb3',3);
+      }
+    }else if(!seguiu||desde<1.5){
+      // A arrancada parte do último ponto da rede. A sombra segue a superfície.
+      const f=.5*t+a.i,u=min(1,desde/1.5),k=u*u*(3-2*u);
+      const x=82*cos(ang)*(1-k)+108*cos(f)*k,y=40*sin(ang)*(1-k)+55*sin(f)*k;
+      const altura=4*u*(1-u),giro=atan2(108*sin(f),55*cos(f));
+      if(seguiu)c.globalAlpha=min(1,(1-u)*4);
+      o(x,y+9,39-12*altura,10-4*altura,'#00456258');
+      if(desde<2.1){
+        const splash=desde<1.5?desde:desde-1.5;
+        const b=min(1,splash/.6);
+        const sx=desde<1.5?82*cos(ang):108*cos(f-splash*.5);
+        const sy=desde<1.5?40*sin(ang):55*sin(f-splash*.5);
+        c.save();c.globalAlpha*=1-b;
+        for(let j=0;j<3;j++)o(sx,sy,18+12*j+40*b,6+j*4+17*b,null,'#e3ffff',2);
+        for(let j=0;j<24;j++){
+          const a=j*2.4,r=(48+38*sorte(j))*b;
+          o(sx+r*cos(a),sy+r*.43*sin(a)-b*(1-b)*(88+72*sorte(j+5)),2,3.3,'#ecffff');
+        }
+        c.restore();
+      }
+      arraia(c,x,y-69*altura,t,a.i,.76+.3*altura,giro*k,true);
+    }
+    c.restore();
+  }
+  return {arraia,baixio,sirizinho,bigode,panorama,jubarte,golfinho,caleb,recife,nadar,passo,marcas,impacto,ataque,derrubar,folhas,susto,sarue};
 })();

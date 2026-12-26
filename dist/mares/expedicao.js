@@ -13,7 +13,8 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
   const {recifes}=Pescaria,ilha=Ilhas.confeitaria;
   const pescado=a=>!!s.feito['recife'+a.i];
   const especies=()=>recifes.filter(pescado).length;
-  const pesqueiro=()=>v.ativo&&!v.corrida&&recifes.find(a=>dist(a)<104);
+  const baixios=criarBaixios({s,p,v,c,mar,dist,marcar,salvar,painel,fechar,som,faisca,legenda,noite,descobrir});
+  const pesqueiro=()=>baixios.rede()||v.ativo&&!v.corrida&&recifes.find(a=>dist(a)<104);
   const mangue=criarMangue({s,p,v,c,dist,painel,fechar,marcar,descobrir,salvar,legenda,som,avisar,faisca,noite});
   const coro=criarCoro({s,p,v,c,mar,dist,painel,fechar,marcar,descobrir,salvar,legenda,som,avisar,faisca,noite});
   const carta=Veleiro.cartografo(mar);
@@ -129,6 +130,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     if(treino.ativo())return avisar('Termine a volta antes de marcar outra rota.');
     if(a===Ilhas.folego)a=Ilhas.largada;
     v.marca={x:a.x,y:a.y,nome:a.nome,movel:!!a.movel,trilha:!!a.trilha};v.busca=false;
+    if(a.rede)v.marca.baixio=true;
     if(a.pipa)v.marca.pipa=true;
     if(a.jubarte)v.marca.jubarte=true;
     if(a.socorro)v.marca.socorro=true;
@@ -170,10 +172,15 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     estaleiro.atualizar(dt,teclas,ancorado);
     jubartes.atualizar(dt,teclas,ancorado);
     coro.nadar(dt);
+    baixios.nadar(dt,teclas,ancorado);
     pipa.atualizar(dx,dy);
     mangue.atualizar();
     rajada.atualizar(dt,teclas);
-    if(v.marca&&!v.marca.socorro&&!v.marca.jubarte&&!v.marca.pipa&&!v.marca.movel&&!v.marca.trilha&&dist(v.marca)<(pesqueiro()?.nome===v.marca.nome?104:v.marca.nome===Ilhas.espelho.nome?81:v.marca.nome===Ilhas.tesoura.nome?94:54)){avisar('Chegamos • '+v.marca.nome);v.marca=null}
+    const m=v.marca;
+    if(m&&!m.socorro&&!m.jubarte&&!m.pipa&&!m.movel&&!m.trilha){
+      const raio=pesqueiro()?.nome===m.nome?104:m.nome===Ilhas.espelho.nome?81:m.nome===Ilhas.tesoura.nome?94:54;
+      if(m.baixio?Pescaria.perto(m,p):dist(m)<raio){avisar('Chegamos • '+m.nome);v.marca=null}
+    }
     if(!p.agua)for(const a of Ilhas.sul){
       if(dist(a)<285&&!s.feito['sul'+a.i]){s.feito['sul'+a.i]=true;xp(30);avisar(a.nome+' • '+rumos[a.i]);salvar()}
     }
@@ -231,7 +238,8 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     ['Vença os quatro reflexos da fonte ao norte do Cais de Brasa.', 'AURA SUPREMA!', 'Na primeira campanha, Nicolas Carvalho ensaiava discursos no reflexo da fonte de Camacan. Até o trovão da batalha era ele fazendo barulho com a boca.'],
     ['Ouça três versos das jubartes e olhe pela luneta do Borrifo.', 'Da Roça pegou ar!', 'Na primeira campanha, Menezes dizia isso quando Da Roça ficava bravo. Na baía, a baleia também pegou ar. O plâncton acende na esteira do veleiro à noite.'],
     ['Reboque os três botes e leia o bilhete na oficina do estaleiro.', 'Concorda ou sem corda?', 'Na primeira campanha, Miqueias misturava o inglês da aula com os bordões da turma. A resposta desta vez estava nas suas mãos. ALLRIGHT!'],
-    ['Na ilha ao norte do Cais da Névoa, vença o dono das pinças.', 'De graça só o cheirinho da loção!', 'Na primeira campanha, Da Roça pede um corte grátis a Davi Costa na Bigodon, a barbearia que o pai do Davi administra. Aqui o aprendiz da casa virou seu companheiro.']
+    ['Na ilha ao norte do Cais da Névoa, vença o dono das pinças.', 'De graça só o cheirinho da loção!', 'Na primeira campanha, Da Roça pede um corte grátis a Davi Costa na Bigodon, a barbearia que o pai do Davi administra. Aqui o aprendiz da casa virou seu companheiro.'],
+    ['Recolha as três redes ao sul do Cais da Névoa.', 'Golpe baixo! Eu já sou baixo, pô!', 'Na primeira campanha, Menezes chamou Lucas de Sapo. No baixio, foi só ouvir o nome do lugar para Lucas lembrar da brincadeira.']
   ];
   function descobrir(i){
     if(s.feito['segredo'+i])return;
@@ -258,6 +266,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     else op.push(['Marcar cais mais próximo',()=>marcar(proximo())]);
     if(v.corrida)op.push(['Encerrar regata',()=>{v.corrida=null;fechar()}]);
     else {
+      op.push([s.feito.segredo16?'✓ Arraia de Jade':'As asas do baixio',baixios.diario]);
       op.push([s.feito.segredo15?'✓ Rei Bigode':'O rei das tesouras',()=>{
         painel('O rei das tesouras','<small>Ilha da Tesoura • '+(s.feito.tempoBigode?'Recorde de '+(s.feito.tempoBigode/100).toFixed(2).replace('.',',')+' s':'Ganhe um novo companheiro')+'</small><p>Parta do Cais da Névoa, a leste da Serra da Fumaça. Pilote para o norte até a ilha das flores. Desembarque e siga a trilha até os dois postes listrados.</p>',
           [['Marcar a tesoura',()=>marcar(Ilhas.tesoura)]]);
@@ -362,6 +371,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
   }
   function decoracao(lista,cx,cy,w,h,t){
     const dentro=(a,r=80)=>a.x>cx-r&&a.x<cx+w+r&&a.y>cy-r&&a.y<cy+h+r;
+    baixios.desenhar(dentro,t);
     if(v.ativo)Veleiro.trilha(c,p,carta.pontos(),t);
     if(dentro(Ilhas.tesoura,175)){
       const {x,y}=Ilhas.tesoura;
@@ -433,7 +443,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
       for(const d of [-1,1])Natureza.lampiao(c,x+d*157,y+69,t);
     }
   }
-  function guia(t){
+  function guia(t,ancorado){
     if(noite()&&dist(ilha)<610){
       const {x,y}=ilha;
       // Lanternas de papel sobem em arcos curtos e iluminam a barraca.
@@ -465,8 +475,9 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     }
     estaleiro.luzes();
     jubartes.luzes(t);
+    baixios.luzes(t);
     coro.marAberto();
-    if(v.ativo)Veleiro.desenhar(c,v,t,noite(),s.h,s.tempo);
+    if(v.ativo)Veleiro.desenhar(c,v,t,noite(),ancorado?undefined:s.h,s.tempo);
     pipa.luzes(t);
     mangue.bordo(t);
     rajada.sobreMar(t);
@@ -478,7 +489,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     pincel(c).q('M-6 -8L9 0 -6 8 -3 0Z','#fff19e','#633a23',1.6);
     c.restore();
   }
-  return {v,rotaMar:carta.pontos,atualizar,pesqueiro,registrar,comGolfinho:coro.acompanha,emRefugio:()=>dist(Ilhas.tesoura)<385||dist(Ilhas.estaleiro)<330||dist(Ilhas.borrifo)<310||dist(Ilhas.espelho)<351||dist(Ilhas.sinos)<315||dist(Ilhas.pipa)<215||dist(Ilhas.folego)<305||dist(ilha)<275||dist(Ilhas.moinho)<262||dist(Ilhas.mangue)<275,toqueMangue:mangue.toque,tocando:mangue.tocando,descobrir,album,embarcar,desembarcar,decoracao,guia,objetivo,bordo,contexto,alvo,marcar,rumos,
+  return {v,rotaMar:carta.pontos,atualizar,pesqueiro,registrar,baixios,comGolfinho:coro.acompanha,emRefugio:()=>dist(Ilhas.tesoura)<385||dist(Ilhas.estaleiro)<330||dist(Ilhas.borrifo)<310||dist(Ilhas.espelho)<351||dist(Ilhas.sinos)<315||dist(Ilhas.pipa)<215||dist(Ilhas.folego)<305||dist(ilha)<275||dist(Ilhas.moinho)<262||dist(Ilhas.mangue)<275,toqueMangue:mangue.toque,tocando:mangue.tocando,descobrir,album,embarcar,desembarcar,decoracao,guia,objetivo,bordo,contexto,alvo,marcar,rumos,
     treinando:treino.ativo,emPartida:()=>!!bola||treino.ativo(),chutar,perto,emAgua:()=>mar(p.x,p.y),cancelar(){estaleiro.soltar(false);v.ativo=false;v.corrida=null;bola=null;delete v.treino}};
 }
 
@@ -1417,4 +1428,100 @@ function criarEstaleiro({s,p,v,c,dist,painel,fechar,marcar,descobrir,salvar,lege
     if(dist(porto)<695)for(const d of [-1,1])luz(c,porto.x+d*86,porto.y-15,55,'#a5ffea99');
   }
   return {diario,atualizar,objetivo,desenhar,luzes,bilhete,soltar};
+}
+
+// A rede é retirada de dentro do barco. As três boias aceitam qualquer ordem.
+function criarBaixios({s,p,v,c,mar,dist,marcar,salvar,painel,fechar,som,faisca,legenda,noite,descobrir}){
+  const {cos,sin,min,atan2,PI}=Math;
+  const {baixios,perto}=Pescaria;
+  const livre=a=>!!s.feito['arraia'+a.i];
+  const total=()=>baixios.filter(livre).length;
+  const acompanha=()=>s.feito.segredo16&&!v.semArraia;
+  const proximo=()=>baixios.find(a=>!livre(a));
+  const rede=()=>v.ativo&&!v.corrida&&!v.marca?.cabo&&baixios.find(a=>!livre(a)&&perto(a,p));
+  function diario(){
+    const fim=s.feito.segredo16;
+    const op=baixios.map(a=>[(livre(a)?'✓ ':'Marcar ')+a.nome,()=>marcar(a)]);
+    if(fim)op.unshift([acompanha()?'Deixar no baixio':'Chamar arraia',()=>{
+      v.semArraia=!!acompanha();fechar();
+    }]);
+    painel('As asas do baixio','<small>'+total()+'/3 arraias livres</small><p>'+
+      (fim?'A arraia de Jade acompanha o veleiro. Com ela por perto, segure Freio ou J para recuperar mais 12 pontos de fôlego por segundo fora das regatas.':
+      'Lucas encontrou três arraias presas em redes antigas. Parta do Cais da Névoa para sudeste e pare dentro do círculo de cada boia. Use E ou Soltar rede.'+
+      '</p><p>Mantenha a pérola dentro da faixa branca até encher a barra de baixo. Segure para mover a faixa à direita e solte para voltar. O fio dourado marca os 20 segundos de cada tentativa. Mova o barco para interromper.')+'</p>',op);
+    const botoes=document.querySelectorAll('#conteudo > button:not(.fechar)');
+    for(const a of baixios){
+      const cv=document.createElement('canvas');cv.width=126;cv.height=92;
+      cv.style='display:inline-block;width:59px;vertical-align:middle;margin-right:8px';
+      Animacao.arraia(cv.getContext('2d'),63,63,.31,a.i,.78,0,livre(a));
+      botoes[a.i+Number(!!fim)].prepend(cv);
+    }
+  }
+  let solta,instante;
+  function libertar(a){
+    if(livre(a))return;
+    solta=a;instante=s.tempo;
+    s.feito['arraia'+a.i]=true;
+    som(465,.45,'sine',920);faisca(a.x,a.y-9,a.cor,36);
+    const outra=proximo();
+    if(outra){
+      salvar();
+      painel('Rede recolhida','<small>'+a.nome+' • '+total()+'/3 arraias livres</small><p>A arraia dá uma volta sobre os corais. A rede já está no convés.</p>',
+        [['Marcar '+outra.nome,()=>marcar(outra)],['Ficar por aqui',fechar]]);
+    }else{
+      descobrir(16);
+      painel('Asas livres','<small>3/3 arraias livres • +12 moedas • +28 XP</small><p>“Lucas, por que chamam isso de baixio?”</p><p>“Golpe baixo! Eu já sou baixo, pô!”</p>'+
+        '<p>A arraia de Jade vai nadar com o veleiro. Use Freio ou J para recuperar fôlego mais rápido fora das regatas. Você pode deixá-la no baixio pelo diário.</p>',
+        [['Voltar ao leme',fechar]]);
+    }
+  }
+  const rumos=baixios.map(()=>0);
+  function desenhar(dentro,t){
+    for(const a of baixios)if(dentro(a,235)){
+      const longe=dist(a)>140;
+      const desde=solta===a?s.tempo-instante:Infinity;
+      Animacao.baixio(c,a,t,livre(a),longe,rumos[a.i],desde,a.i===0&&v.ativo&&acompanha());
+      if(longe)legenda(a.x,a.y-109,(livre(a)?'✓ ':'')+a.nome,a.cor);
+    }
+  }
+  // Suaviza a mudança de rumo sem fazer a arraia passar por cima do convés.
+  let asa;
+  function nadar(dt,teclas,ancorado){
+    // Mantenha o animal do outro lado da boia, visível mesmo se o casco passar por cima.
+    for(const a of baixios){
+      if(livre(a)||Math.abs(p.x-a.x)>305||Math.abs(p.y-a.y)>305)continue;
+      const d=dist(a);
+      if(d<24)continue;
+      const alvo=d>255?0:atan2(a.y-p.y,a.x-p.x);
+      const delta=alvo-rumos[a.i];
+      rumos[a.i]+=atan2(sin(delta),cos(delta))*min(1,dt*6);
+    }
+    if(!v.ativo||!acompanha()){asa=null;return}
+    const a=v.angulo-2.32+.24*sin(s.tempo*1.6);
+    if(!asa)asa={ang:a,vis:0};
+    asa.ang+=atan2(sin(a-asa.ang),cos(a-asa.ang))*min(1,dt*4);
+    const x=v.x+102*cos(asa.ang),y=v.y+88*sin(asa.ang);
+    asa.x=x;asa.y=y;
+    const agua=mar(x,y)&&mar(x-39,y)&&mar(x+39,y)&&mar(x,y-39)&&mar(x,y+39);
+    asa.freio=!!teclas.attack&&!v.corrida&&!ancorado;
+    asa.vis=agua?min(1,asa.vis+dt*3):0;
+    if(asa.freio){
+      v.folego=min(100,v.folego+dt*12);
+      if(v.folego>28)v.exausto=false;
+    }
+  }
+  function luzes(t){
+    if(noite())for(const a of baixios)if(dist(a)<690)Paisagem.luz(c,a.x,a.y,178,a.cor+'85');
+    if(!asa?.vis||!v.ativo||!acompanha()||solta?.i===0&&s.tempo-instante<1.5)return;
+    const {x,y,ang,freio,vis}=asa;
+    c.save();c.globalAlpha=vis;
+    if(freio||noite())Paisagem.luz(c,x,y,75,'#71ffe692');
+    if(freio)for(let i=0;i<9;i++){
+      const f=(i/9+t*.9)%1;
+      Paisagem.oval(c,x+(v.x-x)*f,y+(v.y-y)*f+6*sin(f*PI*3),2.5,2,'#bbffef');
+    }
+    Animacao.arraia(c,x,y,t,0,.54,ang+2.32-PI/2,true);
+    c.restore();
+  }
+  return {desenhar,nadar,luzes,rede,diario,libertar,livre};
 }

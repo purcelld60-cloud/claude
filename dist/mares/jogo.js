@@ -325,7 +325,7 @@ function movimento(dt){
   const dx=analogico?.x??(Number(!!teclas.right)-Number(!!teclas.left)),dy=analogico?.y??(Number(!!teclas.down)-Number(!!teclas.up));
 
   if(!ensaio&&(chamado||s.carro.dentro))dirigir(dt,dx,dy);
-  if(pesca?.recife&&(dx||dy)){pesca=null;avisar('Vara guardada.')}
+  if(pesca?.recife&&(dx||dy)){avisar(pesca.recife.rede?'Resgate interrompido • volte à boia para tentar de novo.':'Vara guardada.');pesca=null}
   if(!s.mina&&!chefe&&!s.torre&&!prova)viagem.atualizar(dt,dx,dy,teclas,!!pesca?.recife);
   if(!s.carro.dentro&&!barco.ativo){
   const agua=!s.torre&&!chefe&&!s.mina&&tipo(floor(p.x/L),floor(p.y/L))==='mar';
@@ -788,7 +788,7 @@ function contexto(){
     return op.sort((a,b)=>a[2]-b[2])[0];
   }
   const recife=viagem.pesqueiro();
-  if(recife)return ['Pescar a bordo',()=>{
+  if(recife)return [recife.rede?'Soltar rede':'Pescar a bordo',()=>{
     soltar();barco.vx=barco.vy=p.vx=p.vy=0;
     pesca=Pescaria.iniciar(p,recife.x<p.x?-1:1,0,noite(),recife);
     pesca.golfinho=viagem.comGolfinho();
@@ -1124,7 +1124,7 @@ function menu(m){
       ilhas.slice(1).map((n,j)=>(s.selos.includes(j+1)?'✓ ':'◇ ')+n+' — '+chefes[j+1][1].split(' •')[0]).join('<br>')+'</p><hr><small>Pedidos da turma</small><p>'+
       ['Ouça o plano de Seu Edilson','Leve 3 cacaus ao Lucas no porto','Aprenda o toque com Jorge','Acerte o toque do Fred','Leve 3 cristais à Tia Paulinha','Ajude seu pai a conferir o farol'].map((n,i)=>(s.feito[i]?'✓ ':'◇ ')+n).join('<br>')+'</p><em>'+s.bau.length+'/5 baús · '+s.reliquias.length+'/5 relíquias · '+guildas.filter((_,i)=>s.feito['guilda'+i]).length+'/5 guildas '+(s.fim?'· '+s.fim:'')+'</em>',[['Ver mapa',()=>menu('mapa')],['Como jogar',()=>menu('pausa')]]);
   }else if(m==='mapa'){
-    painel('Carta das ilhas','<small>'+ilhas[ilha(p.x)]+' · Dia '+dia()+'</small><p>Toque em um símbolo para marcar o destino. A tesoura indica a ilha do Rei Bigode. O leme marca o Estaleiro, o cristal indica a Fonte dos Espelhos e a baleia marca o Borrifo. No veleiro, siga a linha pontilhada até a praia. A pé, escolha uma vila conhecida para viajar de carro.</p>',
+    painel('Carta das ilhas','<small>'+ilhas[ilha(p.x)]+' · Dia '+dia()+'</small><p>Toque em um símbolo para marcar o destino. As três arraias ao sul da Serra da Fumaça marcam as redes. A tesoura indica a ilha do Rei Bigode. O leme marca o Estaleiro, o cristal indica a Fonte dos Espelhos e a baleia marca o Borrifo. No veleiro, siga a linha pontilhada até a praia. A pé, escolha uma vila conhecida para viajar de carro.</p>',
       ilhas.map((n,i)=>[(s.visitas.includes(i)?'Dirigir  ·  ':'Explorar  ·  ')+n+(s.selos.includes(i)?' ✓':''),()=>{
         rota(pos(i,20),308,n);
       },s.visitas.includes(i)&&podeDirigir()]));
@@ -1225,6 +1225,14 @@ function menu(m){
       a.save();a.translate(x,y);q('M0 -19L12 0 0 19 -12 0Z','#5ee9ff','#ffec9c',2);
       q('M0 -17L-10 0 0 4Z','#fffef0');a.restore();
       if(s.feito.segredo12){a.fillStyle='#afffdd';a.fillText('✓',x+20,y+21)}
+      pontos.push({x,y,destino:z});
+    }
+    for(const z of Pescaria.baixios){
+      const x=50+z.x*escala,y=origemY+z.y*escala;
+      o(x,y,23,23,'#102941',z.cor,2);
+      const livre=viagem.baixios.livre(z);
+      Animacao.arraia(a,x,y+6,.32,z.i,.34,0,livre);
+      if(livre){a.fillStyle='#afffdd';a.fillText('✓',x+20,y+18)}
       pontos.push({x,y,destino:z});
     }
     for(const z of [...Pescaria.recifes,Ilhas.confeitaria]){
@@ -1347,7 +1355,7 @@ function hud(){
     $('leme').lastChild.value=barco.folego;
   }
   if(pesca){
-    escrever('rumo',pesca.fase==='fisgada'?'Segure →   Solte ←':pesca.fase==='mira'?'Lance na faixa verde':pesca.golfinho?'Golfinho ♪ Agite a isca':'Agite para atrair o peixe');
+    escrever('rumo',pesca.recife?.rede?'Cubra a pérola • Segure →  Solte ←':pesca.fase==='fisgada'?'Segure →   Solte ←':pesca.fase==='mira'?'Lance na faixa verde':pesca.golfinho?'Golfinho ♪ Agite a isca':'Agite para atrair o peixe');
   }else escrever('rumo',objetivo());
   escrever('moedas','✦ '+s.bolsa.moeda);radar();
   $('chefe').hidden=!chefe;
@@ -1356,6 +1364,7 @@ function hud(){
     $('chefe').firstChild.textContent=(chefe.i===rei?'Rei Bigode':chefes[chefe.i][1])+' · '+chefe.pv;
     $('chefe').querySelector('.trilho div').style.width=100*chefe.pv/chefe.total+'%';
   }
+  $('mundo').classList.toggle('ancorado',!!pesca?.recife);
   $('mundo').classList.toggle('treino',viagem.treinando());
   $('mundo').classList.toggle('cancao',!!(podeDirigir()&&viagem.tocando()));
   acao=contexto();$('acao').hidden=!acao;
@@ -1625,7 +1634,7 @@ function mundo(){
     c.restore();
   }
   if(!chefe&&!s.torre&&!s.mina&&(s.carro.dentro||chamado))desenharCarro();
-  if(!chefe&&!s.mina&&!s.torre&&!prova)viagem.guia(t);
+  if(!chefe&&!s.mina&&!s.torre&&!prova)viagem.guia(t,!!pesca?.recife);
   if(!s.carro.dentro&&!barco.ativo){
   oval(c,p.x,p.y,10,3,p.agua?'#99e9ea':'#1f172c70');
   if(inv>0)luz(c,p.x,p.y-21,39,'#82edffab');
@@ -1666,6 +1675,7 @@ function mundo(){
     c.strokeRect(floor(alvo.x/L)*16+.5,floor(alvo.y/L)*16+.5,15,15);
   }
   c.restore();
+  if(pesca)Pescaria.regua(c,pesca,t,w,h);
 }
 let visaoAberta;
 function ajustar(){
@@ -1787,7 +1797,10 @@ function atualizar(dt){
   if(pesca){
     const resultado=Pescaria.passo(pesca,dt,teclas.linha||teclas.attack||teclas.jump);
     if(resultado==='mordeu'){som(780,.37);avisar('',0)}
-    if(resultado==='soltou'){pesca=null;avisar('O peixe escapou.')}
+    if(resultado==='soltou'){avisar(pesca.recife?.rede?'A rede resistiu. Tente outra vez!':'O peixe escapou.');pesca=null}
+    if(resultado==='livre'){
+      const a=pesca.recife;pesca=null;viagem.baixios.libertar(a);
+    }
     if(resultado==='pegou'){
       const recife=pesca.recife,raro=pesca.preciso&&pesca.noite;
       const nome=recife?.peixe||(raro?'Robalo da Lua':pesca.preciso?'Dourado':'Lambari');
