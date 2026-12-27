@@ -1,0 +1,76 @@
+# Maré de Cacau em blocos
+
+**Caderno de pesquisa e revisão jogável · Da Roça Adventure**
+
+A ideia central foi conservar o motivo da aventura e variar o percurso. Na festa de Itabuna, Seu Edilson alimenta o farol com o motor do carro. Reeis tenta segurar o tempo para que a turma continue junta. O jogador procura três faíscas, reúne os três heróis no farol e decide o destino da maré. A viagem deve permitir sair para pescar, construir um chalé ou atravessar uma floresta sem perder o fio dessa história.
+
+## O que observar no vídeo de referência
+
+Analisei quadros do arquivo enviado, com 2 min 12 s, incluindo amostras mais próximas na vila, na ponte e no combate. Os tempos abaixo são aproximados. Um trailer mostra decisões de composição e movimento. Ele não revela o algoritmo que produziu o terreno ou os controles de um jogo em tempo real.
+
+| Trecho | Leitura visual | Aplicação e critério de revisão |
+|---|---|---|
+| 00:05–00:12 | Faixas de relva, fachada quente, estrada livre, personagens em diferentes planos. | Reservar o centro da vila. Separar a cor da trilha do verde da grama. A bancada deve poder ser encontrada na primeira tela. |
+| 00:14–00:21 | Um animal baixa a cabeça e o personagem interrompe a passada para se inclinar. A ação tem um antes e um depois. | O gato acompanha o jogador, encolhe, salta, dispara e retorna. Sua reação depende de velocidade e proximidade. |
+| 00:22–00:28 | A linha contínua da ponte atravessa um vazio. Há sombra na lateral dos barrancos e vegetação no topo. | Agrupar troncos, separar camadas de pedra e terra, deixar entradas de praia transitáveis. A construção de pontes usa módulos sobre água. O cânion cinematográfico fica como referência para uma futura travessia elevada. |
+| 00:30–00:34 | Pontos quentes de luz conduzem o olhar em uma grande massa azul. | Caverna com luz fria, cristais e fogo quente. Na revisão, a luz do guardião foi reforçada para separar sua silhueta do fundo. |
+| 01:28–01:40 | A arena tem um eixo fácil de ler. No ataque, o rastro destaca o sentido do movimento. | Altar central, aviso no chão antes do impacto, rastro curto durante o golpe. A câmera permanece estável para não prejudicar a esquiva. |
+| 01:51 | Luz de fogo recorta o rosto e a roupa contra o ambiente frio. | Testar a mesma roupa de dia, na mina e com tocha na mão à noite. |
+
+## Como organizar uma aventura procedural
+
+### Minecraft Dungeons
+
+A [apresentação do jogo](https://www.minecraft.net/en-us/about-dungeons) situa o combate cooperativo e a progressão por equipamento. Na [entrevista com Laura de Llorens e Christian Berg](https://www.minecraft.net/en-us/article/the-road-dungeons), o detalhe mais útil é a troca de perspectiva. Os designers montavam salas em primeira pessoa e voltavam à câmera elevada para conferir encaixes, orientação e visibilidade. A ordem de certos marcos dá ritmo e permite reconhecer o progresso mesmo quando os intervalos mudam. A [página de ambientes](https://www.minecraft.net/en-us/article/dungeons-diaries--environments) relaciona cenário e enredo.
+
+A comunidade descreve [missões compostas de trechos, módulos, portas e objetos](https://minecraft.wiki/w/Dungeons:Mission). Isso permite tratar separadamente conectividade, decoração e quantidade de inimigos. Em Maré, cada mina ganha cinco salões, quatro ramais de recursos e três encontros intermediários. Primeiro são abertos os salões e corredores. Em seguida entram baús, veios e o altar. O teste de conectividade parte da entrada e tenta chegar a distância de interação de cada destino sem atravessar paredes ou minério. Mudanças futuras precisam preservar essa propriedade.
+
+A [entrevista de David Nisshagen à Game Informer](https://gameinformer.com/preview/2019/05/17/mojang-unearths-a-bit-more-info) ajuda a distinguir o papel do equipamento e a proposta de um jogo de exploração de masmorras. Aqui os três heróis conservam identidade, trocam de posição sem perder inventário e recebem os mesmos reforços de equipamento. A construção e a coleta pertencem ao ciclo de vida das ilhas. O uso de sementes numeradas é uma escolha desta versão.
+
+O [diário dos comerciantes e desafios](https://www.minecraft.net/en-us/article/dungeons-september-dev-blog) e a [descrição comunitária do acampamento](https://minecraft.wiki/w/Dungeons:Camp) mostram o valor de voltar à base depois de explorar. O [diário das caçadas ancestrais](https://www.minecraft.net/en-us/article/dungeons-dev-blog---adjusting-endgame) explica a relação entre adversário e recompensa específica. Na versão atual a guilda troca entregas por benefícios duradouros. As recompensas dos chefes ainda são muito parecidas. Uma boa próxima experiência seria um componente próprio de cada chefe, com uma receita correspondente visível antes da partida.
+
+### Hytale e Factorio
+
+A wiki de Hytale cobre [geração](https://hytalewiki.org/w/World_Generation), [zonas](https://hytalewiki.org/w/Zones) e [estruturas prontas](https://hytalewiki.org/w/Prefab). A própria página de geração sinaliza desatualização. Comparei com a [explicação da comunidade Hytale.game](https://hytale.game/en/hytale-infinite-worlds-random-generation/). O ponto aproveitável é reservar lugar para locais narrativos e usar regras regionais para o restante. Evitei depender de números ou promessas relacionados a uma versão específica de Hytale.
+
+O [diário técnico de Factorio sobre funções de ruído](https://factorio.com/blog/post/fff-390) separa a decisão sobre cada célula em campos como altura, recursos e distribuição dos biomas. A distinção importa quando uma alteração visual elimina uma rota. No arquipélago, uma função estável de coordenadas e semente determina a variação local. Uma faixa de costa regula areia e profundidade. Campos suaves determinam altura e densidade da mata. Os candidatos a árvore competem com os vizinhos imediatos, mesmo na borda de setores. O caminho principal e a clareira do monumento têm prioridade.
+
+A distância entre centros das ilhas passou de 48 para 76 blocos na revisão. O raio nominal da costa no eixo leste passou de 20,2 para 28,3. Isso deixa cerca de 19 blocos de canal antes das variações locais. A viagem comporta correções manuais e perseguição aos peixes. O arquipélago é finito. A ordem das cinco ilhas, as vilas, os moradores e a função de cada arco permanecem reconhecíveis em todas as sementes.
+
+## Fazer a vila valer a viagem de volta
+
+| Fonte | O que ela esclarece | Escolha em Maré |
+|---|---|---|
+| [LEGO Fortnite, guia da Epic](https://www.fortnite.com/news/welcome-to-lego-fortnite) | Construir e atribuir funções aos moradores cria motivos para retornar. | Quatro pedidos da guilda. Jorge reúne madeira, Lucas prepara bolo, Paulinha fornece ferro e Fred reúne cacau. Cada tarefa guarda até cinco unidades. |
+| [LEGO Fortnite, modos de dificuldade](https://www.fortnite.com/news/lego-fortnite-v30-10-adds-cozy-mode-and-expert-mode) | O custo de falhar muda o público disposto a explorar. | Derrota leva à vila com a mochila intacta. Plantas de construção indicam se o lugar está livre. Desmontar devolve o material. |
+| [Valheim](https://www.valheimgame.com/) | Explorar, preparar alimento e equipamento, construir um abrigo e atravessar o mar compõem uma expedição. | O chalé permite descansar. O peixe e o cacau viram comida. Navegar desbloqueia retorno rápido ao porto alcançado. |
+| [Terraria, guia da comunidade](https://terraria.wiki.gg/wiki/Guide:Getting_started) | Madeira, ferramentas e bancada oferecem uma sequência inicial fácil de experimentar. | J escolhe a ferramenta por proximidade. Madeira e pedra permitem outra bancada. Ferro e cristal servem à progressão. |
+| [Don't Starve e Shipwrecked](https://www.klei.com/games/dont-starve) | O ambiente muda as condições de sobrevivência em uma expedição. | A hora muda a iluminação e torna a tocha útil. Fome, naufrágio e morte permanente ficaram fora do primeiro teste. |
+
+A guilda usa um relógio de simulação. Descansar adianta a hora e a produção até o limite da despensa. Não existe trabalho em segundo plano com o aplicativo fechado. Ainda vale comparar o valor da produção do ferreiro com a quantidade de minério obtida numa mina para que a automação não torne a exploração dispensável.
+
+## Movimento, equipamentos e combate
+
+Consultei a descrição e as galerias de [Fresh Animations](https://modrinth.com/resourcepack/fresh-animations) e da [extensão para o jogador](https://modrinth.com/resourcepack/fa-player-extension). O pacote principal trata de criaturas e a extensão detalha movimentos do jogador, cabeça, água, corrida e equipamentos. Observei as imagens de postura disponibilizadas nos projetos. O gato de Maré tem quatro patas, cauda articulada, orelhas móveis e olhos que reagem ao susto. Da Roça usa um conjunto próprio de peças tridimensionais. A inclinação da cabeça compensa parte da rotação do tronco. O balde mantém a alça orientada para cima enquanto a água oscila.
+
+A [página comunitária de capas](https://minecraft.wiki/w/Dungeons:Cape) descreve o acessório. As fontes consultadas não dão uma equação de física da capa. A nossa usa seis segmentos encadeados com diferença de fase da gola até a barra. A corrida afasta a primeira dobra das pernas e a oscilação percorre o tecido. A câmera ortográfica, a intensidade do vento e a duração dos golpes também foram reguladas localmente.
+
+Analisei as três demonstrações animadas de [Better Combat](https://modrinth.com/mod/better-combat) e a apresentação dos estilos e habilidades de [Epic Fight](https://modrinth.com/mod/epic-fight). O que dá peso ao golpe é separar o momento de preparar o braço do instante em que a lâmina alcança o alvo. Após cada impulso há tempo para recuperar a postura. Cada ataque de Maré trava a orientação inicial e testa a distância e o ângulo no momento do contato. A esquiva pode interromper a preparação.
+
+| Golpe original | Duração | Alcance em blocos | Função |
+|---|---:|---:|---|
+| Corte | 0,50 s | 2,87 | Cobrir um arco largo |
+| Estocada | 0,47 s | 3,48 | Alcançar pela frente |
+| Golpe alto | 0,68 s | 3,08 | Fechar a sequência com mais dano |
+
+O contato ocorre a 48% da duração e o estado registra se o dano já foi aplicado. Assim um quadro atrasado pode atravessar o instante de impacto sem perder nem repetir o golpe. A mesma regra vale para o machado e a picareta. A animação é calculada continuamente. A quantidade visível de quadros por segundo depende do aparelho.
+
+## Como repetir a revisão
+
+1. Abra a semente 1978 e fale com Seu Edilson. Corra perto do gato. Observe a reação dele e a capa no retorno à caminhada.
+2. Entregue madeira na placa da guilda, use a bancada, monte uma coluna e desmonte um bloco por vez. Reabra a mesma semente para verificar o que ficou.
+3. Siga a estrada para baixo e à direita. Nade, abra o veleiro com E, aproxime-se de um peixe e pressione J. Desembarque na Mata do Lápis.
+4. Entre na mina. Procure as salas laterais antes do altar. Segure J por três ataques. Experimente esquivar durante a preparação e compare com um golpe completo.
+5. Em outra semente, confira a posição de um monumento e o desenho dos corredores. As falas, as três faíscas, as runas e as duas decisões finais devem continuar disponíveis.
+
+A pesquisa reuniu textos, documentação comunitária, imagens de projeto, demonstrações animadas e o vídeo fornecido. O domínio oficial de Hytale e as páginas do Fandom tentadas recusaram acesso. Os jogos e mods de referência não foram executados localmente. Os testes de interação e renderização foram feitos no próprio Maré de Cacau, em Chromium. A próxima revisão deve medir desempenho em aparelho físico, validar o arquivo baixado em Android e iPhone e diversificar as galerias, recompensas e encontros de cada ilha.

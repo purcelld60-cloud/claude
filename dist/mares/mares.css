@@ -1,352 +1,83 @@
 @font-face{font-family:Space;src:url(../assets/space.ttf)}
-*{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
-:root{color-scheme:dark;--ouro:#ffda85;--ink:#102334;--vidro:#102a3de8;--u:clamp(34px,4.1vw,59px)}
-body{margin:0;background:#081829;color:#fff3cd;font:16px Space,sans-serif;overflow:hidden}
-#mundo,#vista{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-canvas{display:block}
-button{cursor:pointer;font:inherit;color:inherit;touch-action:manipulation;border:none;background:none;padding:0}
-button:focus-visible{outline:3px solid #ffec9b}
-button:disabled{opacity:.52;cursor:default}
-header,nav,#rumo,#hora,#ferramentas,#acao,#aviso,#atalhos,#chefe,.toque{position:absolute}
-header,nav,#ferramentas,.toque{display:flex;align-items:center}
-header,#hora,#rumo,nav button,#ferramentas,#acao,#chefe,.toque button,dialog{
-background:var(--vidro);border:2px solid #091a29;border-radius:7px;box-shadow:inset 0 0 0 1px #719098,0 3px #07142188}
-header,nav,#hora{top:max(14px,env(safe-area-inset-top))}
-header,#rumo,#andar{left:max(15px,env(safe-area-inset-left))}
-nav,#lutar{right:max(15px,env(safe-area-inset-right))}
-header{padding:6px 10px 7px 6px;gap:9px}
-#retrato{border:2px solid #e9bb71;background:#3a6672;overflow:hidden;border-radius:5px}
-#retrato canvas{width:var(--u)}
-#barras{width:clamp(138px,14vw,207px)}
-#nome,#hora,#acao,#chefe,.toque,small,h2,.pixel{font:bold clamp(12px,1.15vw,16px) Space,sans-serif;line-height:1.4}
-#nome{color:#fff4cf;display:flex;justify-content:space-between}
-em,small,#nome span{font-style:normal;color:var(--ouro)}
-.trilho{position:relative;height:clamp(12px,1.15vw,17px);background:#0c1a26;margin-top:3px;padding:2px;border-radius:3px;overflow:hidden}
-.trilho div{height:100%;box-shadow:inset 0 2px #ffffff40}
-.trilho b{position:absolute;inset:0;text-align:center;font:bold clamp(10px,.95vw,13px)/1.15 Space;text-shadow:1px 1px 2px #001023}
-#vida,#chefe .trilho div{background:#e35444}#mana{background:#239cc5}
-#hora,#acao,#aviso,#atalhos,#chefe,#ferramentas{left:50%;transform:translateX(-50%);text-align:center}
-#hora{padding:7px 14px;white-space:nowrap}
-nav{gap:7px}
-nav button,#ferramentas button{width:var(--u);height:var(--u);position:relative;display:grid;place-items:center}
-nav canvas,#ferramentas canvas{width:78%}
-#rumo{top:calc(var(--u) + 45px);padding:7px 12px;font-weight:600;font-size:clamp(12px,1.15vw,16px);max-width:35vw;text-align:left}
-#rumo::before{content:'◆';color:var(--ouro);margin-right:8px}
-#ferramentas{bottom:38px;gap:4px;padding:5px}
-#ferramentas button{background:#2a4757;border:1px solid #587078;border-radius:4px}
-#ferramentas b{position:absolute;bottom:0;right:2px;font:bold 13px Space;text-shadow:1px 1px 2px #000}
-#ferramentas .ativo,#ferramentas button:hover,nav button:hover,.toque button:active{background:#745234;box-shadow:0 0 0 2px #ffd887,inset 0 0 0 2px #a27847}
-#acao{bottom:calc(var(--u) + 64px);padding:10px 17px;box-shadow:inset 0 0 0 1px #edbc69,0 3px #132636;color:var(--ouro)}
-#atalhos{width:100%;bottom:9px;font-size:13px;color:#f9e5bb;text-shadow:1px 2px #081829;pointer-events:none}
-#chefe{top:15%;width:min(47%,470px);padding:6px 15px}
-#aviso{top:26%;padding:7px 12px;font-weight:bold;background:#132939ee;color:#ffe6a6;border-radius:5px;pointer-events:none;z-index:2}
-#aviso:empty,.toque{display:none}
-dialog{color:#fff0d3;background:#102638;border:3px solid #d7a663;box-shadow:0 0 0 4px #071728,inset 0 0 0 2px #614c36,0 14px 38px #01070c80;width:min(600px,93vw);max-height:90dvh;padding:clamp(15px,3vw,29px);overscroll-behavior:contain}
-dialog::backdrop{background:#051522a8}
-h2{font-size:clamp(16px,2.1vw,23px);color:var(--ouro);margin:0 34px 15px 0}
-p{line-height:1.5;margin:8px 0 14px}
-#conteudo>button:not(.fechar),.linha button{display:block;text-align:left;width:100%;background:#204259;border:1px solid #48708a;border-radius:5px;padding:10px 13px;margin:7px 0;font-weight:bold}
-#conteudo button:not(:disabled):hover{background:#38627a}
-#conteudo button.destaque{border-color:#dba458;color:#ffe2a0}
-.fechar{position:absolute;top:10px;right:10px;width:37px;height:37px;font-size:25px}
-.linha{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.linha button{flex:1}
-hr{border:0;border-top:1px solid #3b5260;margin:17px 0}
-@media(pointer:coarse),(max-height:530px){
- :root{--u:clamp(32px,4.6vw,46px)}
- .toque{display:flex;bottom:16px;gap:5px}
- .toque button{touch-action:none;min-width:48px;height:48px;padding:4px;background:#132d43cc;border-radius:12px}
- #andar button{font-size:20px}
- #lutar{display:grid;grid-template-columns:auto auto}
- #lutar button:first-child{grid-column:2}
- #lutar button:nth-child(2){grid-row:2}
- #lutar button:last-child{grid-row:2}
- #ferramentas{bottom:13px;gap:3px;padding:4px}
- #acao{bottom:calc(var(--u) + 37px);padding:7px 11px}
- #atalhos{display:none}
- #rumo{top:calc(var(--u) + 31px);padding:4px 8px}
- header,nav,#hora{top:7px}
- header{gap:5px;padding:3px 7px 4px 4px}#barras{width:112px}
- #hora{font-size:9px;padding:6px}
- #chefe{top:12%;width:38%}
- #aviso{font-size:13px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+:root{--ouro:#ffda88;--vidro:linear-gradient(160deg,#183949f7,#101c2df5);--sombra:inset 0 0 0 2px #1d2030, inset 0 0 0 3px #cec98b47,0 3px 0 #251e309c,0 5px 14px #0a1d3155;--m:clamp(12px,1.7vw,28px);--r:clamp(100px,10vw,150px)}
+body{margin:0;background:#173243;color:#fff4d5;font:600 15px Space,system-ui,sans-serif;overflow:hidden;touch-action:none}
+button,dialog,#hora,#etiqueta,#aviso,#chefe,#area{border:1.6px solid #e8c07f;background:var(--vidro);box-shadow:var(--sombra);color:inherit;border-radius:13px;padding:9px 14px;font:inherit}
+button{cursor:pointer;touch-action:manipulation;transition:filter .12s,scale .12s}
+button:hover:not(:disabled){filter:brightness(1.24)}button:active:not(:disabled),button.ativo{scale:.95;box-shadow:0 0 12px #ffc04d,inset 0 0 10px #ffcd5d}
+button:disabled{opacity:.58;cursor:default}button:focus-visible{outline:2px solid #a6ffff}
+#vista,#hud,#atmosfera{position:fixed;inset:0;width:100%;height:100%}
+#hud,#atmosfera{pointer-events:none}#atmosfera{background:radial-gradient(ellipse at 50% 45%,transparent 54%,#09223e22 80%,#00142b70)}
+#hud>*{position:absolute}#hud button,#direcional{pointer-events:auto}
+#perfil{top:var(--m);left:var(--m);width:255px;height:76px;display:flex;gap:8px;align-items:center;padding:7px 13px 7px 4px;border-radius:43px 15px 15px 43px}
+#rosto{width:76px;height:76px;border-radius:50%;background:radial-gradient(#6fd6bf,#163952);border:2px solid var(--ouro);margin-left:-6px}
+#ficha{display:grid;grid-template-columns:1fr auto;gap:4px;flex:1;text-align:left}
+#nivel{font:700 13px Space;color:var(--ouro);align-self:center}
+.trilho{height:16px;border:2px solid #081622;border-radius:12px;background:#030f22;position:relative;grid-column:span 2;display:block;overflow:hidden}
+.trilho span{display:block;height:100%;background:linear-gradient(#ff9c7c,#ed4c44 49%,#bf293e);border-radius:12px;transition:width .15s}
+.trilho:last-child{height:11px}#mana{background:linear-gradient(#91fff1,#17a4ce 64%,#3482bc)}
+#pv{position:absolute;inset:0;text-align:center;font-size:10px;line-height:12px;color:white;text-shadow:0 1px 3px black}
+#missao{top:var(--m);right:calc(2*var(--m) + var(--r));display:flex;align-items:center;gap:11px;text-align:left;font-size:14px;max-width:min(38vw,350px)}
+#missao b{display:block;color:var(--ouro);letter-spacing:1.4px;text-transform:uppercase;font-size:11px;margin-bottom:3px}
+#rosa{font-size:26px;color:#ffda82;text-shadow:0 0 9px #ffb651}
+#bussola{width:var(--r);height:var(--r);right:var(--m);top:var(--m);border-radius:50%;padding:4px}
+#bussola canvas{width:100%;height:100%;border-radius:50%;border:1px solid #ddbe83}#bussola b{position:absolute;top:3px;left:15%;color:white;text-shadow:1px 1px 2px #16263e;font-size:12px}
+#hora{right:var(--m);top:calc(var(--r) + var(--m) - 5px);width:var(--r);border-radius:24px;font-size:12px;padding:5px 0;text-align:center;color:var(--ouro)}
+nav{display:flex;gap:6px;left:calc(var(--m) + 23px);top:calc(var(--m) + 83px)}
+nav button,#luta button,#atalhos button{padding:6px;position:relative;width:44px;height:44px;border-radius:50%}
+button svg{width:100%;height:100%;display:block}
+#acao,#chefe,#area,#aviso,#ajuda,#atalhos{left:50%;translate:-50% 0;text-align:center}
+#acao{bottom:21%;font-size:14px;padding:10px 18px;border-radius:26px;color:#ffdf89;max-width:65vw}
+#etiqueta{display:none;padding:4px 10px;font-size:12px;translate:-50% -100%;white-space:nowrap;border-radius:20px}
+#aviso,#area{top:22%;pointer-events:none;font-size:14px;color:#ffe498;max-width:80%;width:max-content}
+#aviso:empty,#area:empty{display:none}
+#area{top:auto;bottom:29%;letter-spacing:2px;text-transform:uppercase;background:none;border:none;text-shadow:0 2px 5px #021c28,0 0 8px #021c28;font:700 22px Georgia,serif;color:white;box-shadow:none}
+#chefe{top:calc(90px + var(--m));width:32%;font-size:14px}#chefe .trilho{margin-top:5px}
+#atalhos,#luta{display:flex;gap:8px;bottom:41px;align-items:end}
+#luta{right:var(--m);bottom:var(--m)}
+#atalhos button,#luta button{width:61px;height:61px;padding:10px;background:radial-gradient(circle at 40% 20%,#365668,#132439 74%)}
+#luta button:last-child{width:80px;height:80px;background:radial-gradient(#a94738,#5d2233)}
+kbd{font:700 11px Space;position:absolute;bottom:-5px;left:50%;translate:-50%;background:#ffdc90;border:1px solid #523937;border-radius:5px;padding:0 5px;color:#231e28}
+#ajuda{white-space:nowrap;bottom:10px;color:white;text-shadow:0 1px 3px #000,0 1px 10px black;font-size:12px}
+#direcional{display:none}
+dialog{max-height:92dvh;max-width:94vw;width:480px;padding:20px 22px;border-radius:20px;overflow:auto;touch-action:pan-y;color:#fdf0d2}
+dialog::backdrop{background:#05182b88;backdrop-filter:blur(2px)}
+#folha>button:not(.fechar){display:block;width:100%;margin-top:8px;font-size:14px;padding:11px;background:linear-gradient(#264e60,#193545);border-color:#8cb4b5}
+#folha>button.destaque{background:linear-gradient(#ffda8a,#f0a954);color:#311f27;border-color:#ffdc8e}
+.fechar{position:absolute;top:13px;right:13px;border-radius:50%;width:34px;height:34px;padding:0;font-size:22px}
+h2{color:var(--ouro);font:700 25px Georgia,serif;margin:0 32px 12px 0}
+p{font-size:14px;line-height:1.48;font-weight:500;margin:8px 0}
+em{color:#8aebd4;font-style:normal}strong{color:var(--ouro)}
+.grade{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+.grade span,.cartao{background:#070f2066;padding:8px;border-radius:8px;font-size:13px;border:1px solid #63869980}
+input{width:100%;font:inherit;font-size:16px;padding:10px;border-radius:8px;border:1px solid #c6a76b;background:#0d2035;color:white;user-select:text}
+#erro{position:absolute;left:5%;right:5%;top:45%;background:#142941;text-align:center;padding:20px}
+@media (pointer:coarse),(max-width:950px),(max-height:550px){
+ :root{--m:9px;--r:76px}
+ #perfil{width:178px;height:55px;padding:5px 9px 5px 4px;font-size:12px;gap:5px}#rosto{width:55px;height:55px}
+ #nivel{font-size:11px}#ficha{gap:2px}.trilho{height:13px}.trilho:last-child{height:9px}#pv{font-size:9px;line-height:10px}
+ nav{left:14px;top:70px;gap:4px}nav button{width:36px;height:36px}
+ #missao{font-size:11px;padding:7px 10px;max-width:min(44vw,265px);gap:5px}#missao b{font-size:9px;letter-spacing:.7px}#rosa{font-size:19px}
+ #hora{font-size:10px}#ajuda,kbd{display:none}
+ #atalhos{bottom:10px;gap:5px}#luta{gap:4px}#atalhos button,#luta button{height:46px;width:46px;padding:8px}
+ #luta button:last-child{width:58px;height:58px}
+ #acao{bottom:20%;font-size:12px;padding:7px 13px}#area{font-size:15px}#aviso{font-size:12px;top:19%;padding:6px 9px}
+ #direcional{left:12px;bottom:12px;display:block;width:112px;height:112px;border:2px solid #ffe29aa6;border-radius:50%;background:#08223766;box-shadow:inset 0 0 0 5px #17354c7a;touch-action:none}
+ #direcional span{position:absolute;left:29px;top:29px;width:50px;height:50px;background:var(--vidro);border-radius:50%;border:2px solid #ffda87;box-shadow:var(--sombra)}
+ #chefe{top:70px;font-size:11px}
 }
-@media(max-width:640px){
- #hora{top:68px;left:auto;right:12px;transform:none}
- #rumo{max-width:51vw}
- #ferramentas{bottom:91px}#acao{bottom:144px}
- #lutar{display:flex}
- nav{gap:3px;right:6px}header{left:6px}
- #chefe{top:18%;width:75%}
+@media(max-width:660px){
+ #luta{display:grid;grid-template-columns:1fr 1fr;gap:4px;align-items:center}
+ #luta button:last-child{grid-column:2;grid-row:1/3}
+ #atalhos button{height:40px;width:40px;padding:6px}
+ #atalhos{gap:3px}
 }
-
-@media(pointer:coarse),(max-height:530px){
- #andar{display:grid;grid-template:repeat(3,37px)/repeat(3,41px);gap:1px;bottom:6px;left:6px}
- #andar button{min-width:0;height:41px}
- [data-key=up]{grid-area:1/2}[data-key=down]{grid-area:3/2}[data-key=left]{grid-area:2/1}[data-key=right]{grid-area:2/3}
+@media(max-width:540px){
+ #atalhos{bottom:135px;gap:9px}#acao{bottom:196px}#missao{left:9px;top:115px;max-width:90vw;width:fit-content;right:auto}
+ #aviso{top:175px}#area{bottom:38%}#chefe{top:13px;left:50%;width:49%}
+ body.duelo #missao,body.duelo #perfil{display:none}
 }
-@media(max-width:640px){#ferramentas{bottom:132px}#acao{bottom:184px}}
-[hidden]{display:none!important}
-:root{--borda:#d5b479;--fundo:linear-gradient(#203c53,#0c2034 90%);--r:clamp(84px,10.7vw,156px)}
-#capa{isolation:isolate;position:absolute;inset:0;overflow:hidden;background:#126284 url(capa.webp) center center/cover no-repeat}
-#capa:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#03213cef 0%,#03395690 27%,transparent 59%),linear-gradient(0deg,#022d4190,transparent 34%)}
-.titulo{width:min(47vw,700px);height:100%;display:flex;justify-content:center;align-items:center;margin-left:3vw;text-align:center;animation:aparecer .75s both;flex-direction:column}
-.marca{display:flex;align-items:center;gap:1em;letter-spacing:.24em;font-size:clamp(11px,1.23vw,22px);font-weight:bold;color:#fff7d1;text-shadow:0 2px 5px #152638}
-.marca span{color:#ffcf64;font-size:1.4em}
-h1{margin:3.6vh 0 1.5vh;color:#fff7dd;letter-spacing:-.055em;font:bold min(8.3vw,14vh)/.82 Georgia,serif;text-shadow:0 .03em #a45a23,0 .065em #62321c,0 .085em #432e25,0 .11em .15em #102a44}
-h1 i{font-size:1.34em;color:#ffda75;display:inline-block;transform:rotate(-4deg);padding:0 .13em .1em 0}
-.linha-ouro{color:#ffe7a8;width:72%;font-size:1.18em;display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:4vh}
-.linha-ouro:before,.linha-ouro:after{content:"";height:2px;background:linear-gradient(90deg,transparent,#ffe099);width:43%}
-.linha-ouro:after{transform:rotate(180deg)}
-.titulo button{width:63%;padding:clamp(8px,1.5vh,18px) 0;border:2px solid #ffdf94;border-radius:50px;background:linear-gradient(#245375ee,#0e2849ee);font-weight:bold;font-size:clamp(16px,1.53vw,26px);box-shadow:inset 0 0 0 2px #172942,0 4px 0 #102335aa,0 5px 18px #13263855;position:relative;transition:transform .2s,filter .2s}
-.titulo #jogar{margin-bottom:1.9vh;background:linear-gradient(#fff1ad,#ffc55b 70%,#ffb342);color:#512818;border-color:#fff3bd;box-shadow:inset 0 0 0 2px #cd7627,0 4px 0 #8a4224,0 5px 22px #ffc85d66}
-.titulo button:before,.titulo button:after{content:'✦';position:absolute;left:6%;color:var(--ouro)}.titulo button:after{left:auto;right:6%}
-.titulo #jogar:before,.titulo #jogar:after{color:#ae6227}
-.titulo button:hover{transform:translateY(-2px);filter:brightness(1.13)}
-.brilhos{position:absolute;inset:0;pointer-events:none}
-.brilhos i{position:absolute;width:4px;height:4px;border-radius:50%;box-shadow:0 0 10px 2px #ffe897;background:#fff6bb;animation:flutuar 6s infinite ease-in-out}
-@keyframes aparecer{from{opacity:0;transform:translateY(14px)}}
-@keyframes flutuar{0%,100%{opacity:0;transform:translate(0,10px)}50%{opacity:1;transform:translate(22px,-44px)}}
-header,#hora,#rumo,nav button,#ferramentas,#acao,#chefe,.toque button,#radar,#moedas{
-  background:var(--fundo);border:1.5px solid var(--borda);box-shadow:inset 0 0 0 2px #112436,0 2px 0 1px #07162599,0 4px 12px #0921324d;border-radius:15px}
-header{border-radius:48px 18px 18px 48px;padding:6px 14px 6px 6px}
-#retrato,#radar,nav button,.toque button,#ferramentas button{border-radius:50%;overflow:hidden}
-#retrato{background:radial-gradient(#5fc8ca,#315b8a);border-color:#ffdf99}
-#retrato canvas{width:calc(var(--u)*1.17)}
-.trilho{border-radius:12px;box-shadow:0 1px #99ccdd44}.trilho div{border-radius:12px}
-#vida{background:linear-gradient(#ff9b71,#eb4751 60%,#ba344d)}#mana{background:linear-gradient(#70e8ff,#2ca5dd 60%,#2471ca)}
-#rumo{top:15px;left:auto;right:calc(var(--r) + 28px);max-width:31vw;padding:10px 16px}
-#hora{top:66px;left:auto;right:calc(var(--r) + 28px);transform:none;font-size:13px;padding:5px 12px}
-#radar{position:absolute;right:14px;top:14px;width:var(--r);height:var(--r);border:3px solid #d7ba81}
-#radar canvas{width:100%;height:100%}
-#radar span{position:absolute;left:50%;top:1%;font-weight:bold;font-size:12px;transform:translateX(-50%);text-shadow:0 1px 4px #001527}
-#moedas{position:absolute;left:18px;top:calc(46px + 1.22*var(--u));padding:3px 15px;color:#ffe593;font-weight:bold}
-nav{top:auto;bottom:24px;right:20px;gap:6px}
-nav button{width:calc(var(--u)*.9);height:calc(var(--u)*.9)}
-nav canvas{width:68%}
-#ferramentas{padding:5px 8px;border-radius:99px;bottom:32px;gap:6px}
-#ferramentas button{background:radial-gradient(#335975,#142c47);border-color:#a5906b;overflow:visible}
-#ferramentas .ativo{background:linear-gradient(#cf974e,#703929)}
-#ferramentas canvas{width:72%}#ferramentas b{background:#17253b;border-radius:30px;line-height:1.2;min-width:14px;padding:0 2px}
-#ferramentas b:empty{display:none}
-#atalhos{font-weight:bold;text-shadow:0 1px 2px #07182b,0 0 4px #061c2e,0 1px 5px #07182b}
-#acao{border-radius:25px;background:linear-gradient(#274359,#0d2540);border:2px solid var(--ouro)}
-#chefe{top:3%;width:min(26%,400px);font-size:13px}
-dialog{border-radius:19px;border-width:2px}
-#conteudo button:not(.fechar){border-radius:12px}
-#aviso{top:22%;max-width:60%;width:max-content;text-align:center}
-@media(pointer:coarse),(max-height:530px){
- :root{--r:clamp(68px,11vw,108px)}
- nav{top:calc(var(--r) + 14px);right:8px;bottom:auto;gap:4px;flex-direction:column}
- nav button{width:36px;height:36px}
- nav button:first-child{display:none}
- #ferramentas{bottom:10px;gap:4px}
- #acao{bottom:calc(var(--u) + 36px);font-size:12px}
- #lutar{right:12px;gap:6px;bottom:10px;grid-template-columns:repeat(2,53px)}
- #lutar button{font-size:12px;height:53px;min-width:53px}
- #lutar [data-key=attack]{background:linear-gradient(#ab5144,#713336)}
- #lutar [data-key=spell]{background:linear-gradient(#267eac,#273675)}
- #radar{top:7px;right:8px}
- #moedas{top:calc(var(--u)*1.17 + 28px);font-size:12px;left:14px}
- #rumo{top:7px;padding:6px 11px;right:calc(var(--r) + 16px);font-size:12px}
- #hora{top:44px;right:calc(var(--r) + 16px);font-size:11px}
- header{top:6px;left:8px;padding:4px 10px 4px 4px}
- #chefe{top:19%;width:44%;font-size:12px;padding:4px}
- #aviso{top:12%;font-size:12px}
-}
-@media(max-width:640px){
- #ferramentas{bottom:128px}#acao{bottom:182px}
- #rumo{top:91px;left:9px;right:auto;max-width:72vw}
- #lutar{display:flex}
- #chefe{top:18%;width:67%}#aviso{top:27%;max-width:84%}
-}
-@media(orientation:portrait){
- #capa{background-position:77% center}
- #capa:before{background:linear-gradient(#04203e66,transparent 40%,#052039dd)}
- .titulo{width:92%;margin:auto;justify-content:flex-start;padding:8vh 0 8vh}
- .marca{font-size:3vw}h1{font-size:min(16vw,10vh)}.titulo button{width:82%}
- .linha-ouro{margin-bottom:auto}
-}
-@media(prefers-reduced-motion:reduce){.titulo,.brilhos i{animation:none}}
-#materiais,#formulas{display:flex;flex-wrap:wrap;gap:6px}
-.bancada{margin:18px auto;display:flex;gap:18px;align-items:center}
-#grade{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
-#grade button,.bancada button,#materiais button,#formulas button{padding:7px 10px;border:1px solid #507085;background:#203d52;border-radius:8px;font-size:14px}
-#grade button{width:clamp(56px,12vw,72px);height:clamp(49px,10vw,60px);padding:0;font-size:13px}
-#grade button[data-material=m]{background:#925331}#grade button[data-material=p]{background:#59596f}
-#grade button[data-material=c]{background:#147d92}#grade button[data-material=t]{background:#7a4937}
-#grade button[data-material=a]{background:#954335}#grade button[data-material=s]{background:#407947}
-#materiais .selecionado,#saida button{border-color:#ffcc69;color:#ffdc89}
-#saida p{margin:6px 0;font-size:14px}#saida{min-width:80px}
-.classes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:18px}
-.classes button{display:flex;flex-direction:column;align-items:center;border-radius:14px;border:1px solid #7395a6;background:radial-gradient(circle at 50% 38%,#386580,#16354d 78%);padding:6px 4px 13px;line-height:1.3}
-.classes .escolhido{background:radial-gradient(circle at 50% 36%,#a35f35,#44303b 85%);border:2px solid #ffcc70}
-.classes canvas{width:100%;max-width:150px}
-.classes b{font-size:clamp(13px,3vw,19px);margin:5px 0}
-.classes span,.classes em{font-size:clamp(11px,2.5vw,13px)}
-.classes em{margin-top:4px}
-@media(max-height:480px){.classes canvas{max-width:100px}}
-@media(max-width:525px){.classes{gap:5px}.classes span{min-height:31px}}
-#volante,#bicho{position:absolute;top:calc(46px + 1.22*var(--u));left:100px;padding:4px 11px;color:#ffeaad;font-weight:bold;font-size:14px;background:var(--fundo);border:1px solid var(--borda);border-radius:24px;box-shadow:0 2px 4px #10243970}
-#bicho{left:16px;top:calc(83px + 1.22*var(--u))}
-@media(pointer:coarse),(max-height:530px){
- #volante,#bicho{top:calc(var(--u)*1.17 + 28px);left:79px;font-size:11px}
- #bicho{top:calc(var(--u)*1.17 + 60px);left:11px}
-}
-@media(max-width:640px){#bicho{top:128px}}
-#nautica,#leme{position:absolute;background:var(--fundo);color:#ffeaad;font-weight:bold;border:1px solid var(--borda);border-radius:24px;padding:5px 12px;box-shadow:0 2px 4px #10243970;font-size:14px}
-#nautica{left:126px;top:calc(82px + 1.22*var(--u))}
-#leme{left:50%;transform:translateX(-50%);bottom:42px;display:flex;align-items:center;gap:13px}
-#leme meter{width:95px}
-.navegando #ferramentas,.navegando #lutar [data-key=spell]{display:none}
-.navegando #acao{bottom:94px}
-#conteudo>div>button{border:1px solid #a3d6cf66;color:#ffe6a2;background:#265166;border-radius:12px;padding:10px;width:100%;margin-top:10px}
-@media(pointer:coarse),(max-height:530px){
- #nautica{font-size:11px;left:101px;top:calc(var(--u)*1.17 + 60px);padding:4px 10px}
- #leme{font-size:12px;bottom:14px;white-space:nowrap}
- .navegando #acao{bottom:56px}
- .navegando #lutar{display:flex;flex-direction:column}
-}
-@media(max-width:640px){
- #nautica{top:128px}
- .navegando #leme{bottom:136px}
- .navegando #acao{bottom:183px}
-}
-#andar{touch-action:none;border-radius:50%;background:radial-gradient(#19384f99,#1b547558 60%,transparent 62%)}
-#manete{pointer-events:none;position:absolute;top:calc(50% - 14px);left:calc(50% - 14px);width:28px;height:28px;border-radius:100%;background:radial-gradient(at 40% 30%,#fff8d8,#e5b46d 42%,#a46436);box-shadow:0 2px 5px #12253a91,inset 0 0 0 2px #ffebbe;z-index:1}
-#andar button{font-size:17px;color:#ffe7b6}
-/* Na clareira o botão de repetição ocupa a barra de itens e libera o lampião central. */
-.cancao #ferramentas,.cancao #atalhos{display:none}
-.cancao #acao{bottom:12px}
-@media(orientation:portrait){.cancao #acao{bottom:125px}}
-/* O direcional e Correr continuam no mesmo lugar durante a volta. */
-.treino #ferramentas,.treino #atalhos,.treino #lutar [data-key=spell],.treino #lutar [data-key=attack]{visibility:hidden}
-.treino #acao{bottom:12px}
-@media(orientation:portrait){.treino #acao{bottom:116px}}
-/* Preserva o centro da arena para as faixas cruzadas. */
-@media(orientation:landscape) and (max-height:540px){
-  #chefe.tesoura{top:7px;width:23%;padding:3px 6px;font-size:11px}
-  #chefe.tesoura .trilho{height:6px}
-}
-/* A ação central assume a linha enquanto o barco está parado. */
-.ancorado #lutar,.ancorado #atalhos{display:none}
-.ancorado #acao{min-height:44px;min-width:174px;touch-action:none}
-.ancorado #acao:active{background:#176463;color:#fff}
-@media(orientation:landscape) and (max-height:480px){
- .ancorado #hora{visibility:hidden}
- .ancorado #rumo{top:6px;right:50%;left:auto;transform:translateX(50%);max-width:45vw}
-}
-/* A faixa de pesca, a linha e a mão do jogador precisam de espaços distintos. */
-.pescando #ferramentas,.pescando #lutar,.pescando #atalhos,.pescando #volante,.pescando #bicho,.pescando #hora{display:none}
-.pescando #acao{min-height:46px;min-width:174px;bottom:9%;touch-action:none}
-.pescando #acao:active{background:#176463;color:#fff}
-.pescando #rumo{pointer-events:none}
-@media(orientation:landscape) and (max-height:530px){
- .pescando #rumo{top:6px;right:50%;left:auto;transform:translateX(50%);max-width:46vw;white-space:nowrap}
- .pescando #nautica{left:10px;top:98px}
- .pescando #acao{bottom:12px}
- .pescando.ancorado #acao{bottom:50px}
-}
-@media(orientation:landscape) and (max-width:690px){
- #ferramentas{bottom:7px;gap:2px;padding:3px}
- #ferramentas button{width:30px}
- #acao{bottom:52px}
- .pescando header,.pescando #radar{visibility:hidden}
- .pescando #nautica{top:8px}
- .pescando #rumo{font-size:11px;padding:6px}
- .pescando #moedas{display:none}
- .pescando.ancorado #acao{bottom:44px}
- .pescando.ancorado #leme{bottom:7px}
-}
-@media(orientation:portrait){
- .pescando #nautica{top:auto;bottom:132px;left:12px}
- .pescando #acao{bottom:38px;left:auto;right:12px;transform:none}
- .pescando.ancorado #leme{bottom:96px;left:auto;right:12px;transform:none}
- .pescando #rumo{top:84px;left:50%;right:auto;transform:translateX(-50%);white-space:nowrap;max-width:85vw;font-size:12px}
- .pescando #moedas{display:none}
-}
-#aquario>canvas{width:100%;border-radius:15px;border:1px solid #79c4cd}
-#aquario .fichas{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:9px 0}
-#aquario .fichas button{position:relative;padding:2px;background:#18374a;border:1px solid #376078;color:#b0ffdc;text-align:right;font-size:11px;line-height:0;height:48px}
-#aquario .fichas canvas{position:absolute;left:7%;top:7%;width:86%;height:86%;object-fit:contain}
-#aquario .fichas button[aria-pressed=true]{border:2px solid #ffda80;background:#205777}
-#aquario .especie{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
-#aquario .especie em{color:#ffe09a;font-size:18px;font-weight:bold}
-#aquario p{font-size:14px;line-height:1.35}
-#aquario .pesqueiro{padding:10px 6px;background:#146469;font-weight:bold;border:1px solid #4bc2ba;width:100%;margin-bottom:10px}
-#aquario .fichas button span{position:absolute;right:1px;top:1px;line-height:14px;width:14px;color:#93ffe1;background:#0a493f;border-radius:50%}
-@media(orientation:landscape) and (max-height:480px){
- dialog:has(#aquario){padding:12px;width:min(740px,96vw);max-height:95dvh}
- #conteudo:has(#aquario)>h2{margin-bottom:9px}
- #aquario{display:grid;grid-template-columns:54% 1fr;gap:5px 12px;align-items:center;margin-bottom:6px}
- #aquario>canvas{grid-column:1;grid-row:1/3}
- #aquario .fichas{grid-column:1;grid-row:3;margin:0}
- #aquario .fichas button{height:40px}
- #aquario .especie{grid-column:2;grid-row:1;margin-right:12px}
- #aquario p{grid-column:2;grid-row:2;font-size:13px;margin:0}
- #aquario .pesqueiro{grid-column:2;grid-row:3;margin:0}
-}
-
-/* O fiscal do trapiche */
-.fiscal{display:grid;grid-template-columns:30% 1fr;align-items:center;gap:10px;padding:12px 12px 12px 0;border:1px solid #41788a;border-radius:15px;background:radial-gradient(ellipse at 15% 68%,#21758a 0,transparent 50%),linear-gradient(120deg,#17485e,#123448 54%,#0c2a40)}
-.fiscal canvas{width:100%;filter:drop-shadow(0 4px 3px #091e3988)}
-.fiscal p{font-size:15px;line-height:1.4;margin:8px 0 0}
-.fiscal p:first-child{margin:0}
-.fiscal+button:not(:disabled){color:#ffe190}
-@media(max-width:440px){.fiscal{grid-template-columns:1fr;padding:12px}.fiscal canvas{max-width:140px;margin:auto}}
-@media(max-height:450px) and (orientation:landscape){
- dialog:has(.fiscal){padding:12px;max-height:96dvh;width:min(720px,96vw)}
- #conteudo:has(.fiscal)>h2{margin-bottom:7px}
- .fiscal{grid-template-columns:23% 1fr;padding:7px 9px 7px 0;gap:2px}
- .fiscal p{font-size:13px;line-height:1.26;margin-top:5px}
- #conteudo:has(.fiscal)>button:not(.fechar){font-size:14px;min-height:38px;padding:7px 11px;margin:5px 0 0}
-}
-
-/* Travessia dos trapiches */
-.revoada{display:grid;grid-template-columns:27% 1fr;align-items:center;overflow:hidden;border:1px solid #528b9e;border-radius:14px;padding:10px 12px 10px 0;background:radial-gradient(ellipse at 12% 71%,#2c878e,transparent 55%),linear-gradient(140deg,#1c5277,#0c2b44 65%)}
-.revoada canvas{width:100%;filter:drop-shadow(0 4px 2px #0c234755)}
-.revoada p,.avisoCanal{font-size:14px;margin:4px 0;line-height:1.34}
-.avisoCanal{color:#ffbc92}
-.atracadouros>div{margin:9px 0;border-radius:12px;overflow:hidden;background:#193e58;border:1px solid #397188}
-#conteudo .atracadouros button{display:flex;align-items:center;gap:9px;text-align:left;width:100%;background:transparent;font:bold 15px Space;padding:10px;border-radius:0}
-.atracadouros b{display:grid;place-items:center;border-radius:50%;height:32px;min-width:32px;border:2px solid #ffd97d;color:#fff5d6}
-.atracadouros small{display:block;margin-top:3px;font-size:12px;color:#bfe4ed}
-.atracadouros em{margin-left:auto;text-align:right;font-size:13px;color:#ffdc8d}
-#conteudo .atracadouros button:disabled{opacity:.82}
-#conteudo .atracadouros button.enviar{background:#14716d;color:#ffeaba;justify-content:center;border-top:1px solid #54beae}
-@media(max-height:460px) and (orientation:landscape){
- dialog:has(.revoada){padding:12px;max-height:96dvh;width:min(780px,96vw)}
- #conteudo:has(.revoada)>h2{margin-bottom:8px}
- .revoada{grid-template-columns:21% 1fr;padding:4px 9px 4px 0}
- .revoada p{font-size:13px}
- #conteudo .atracadouros button{padding:6px 10px;font-size:14px;min-height:38px}
-}
-
-/* A agulha segue a próxima curva da rota, inclusive na diagonal. */
-#rumo[data-seta]{display:flex;align-items:center;gap:9px;padding:5px 12px 5px 6px;line-height:1.2}
-#rumo[data-seta]::before{
- content:'';flex:none;width:24px;height:24px;margin:0;border-radius:50%;
- background:radial-gradient(circle,#104257 55%,transparent 57%),repeating-conic-gradient(#ffdf94 0deg 5deg,#143c50 6deg 45deg);
- box-shadow:0 0 0 1px #efc376,inset 0 0 5px #071328;
-}
-#rumo[data-seta]::after{
- content:'';position:absolute;left:10px;top:calc(50% - 7px);width:17px;height:14px;
- background:linear-gradient(#fff7c5 50%,#ffb73e 50%);
- clip-path:polygon(0 0,100% 50%,0 100%,23% 50%);transform:rotate(var(--agulha))
-}
-@media(orientation:portrait) and (max-width:760px){
- #mundo:not(.pescando) #hora{top:calc(var(--u)*1.17 + 28px);left:93px;right:auto;font-size:11px;padding:4px 8px}
- #mundo:not(.pescando) #rumo{top:calc(var(--u)*1.17 + 59px);left:10px;right:auto;max-width:calc(100vw - 65px);font-size:13px;min-height:35px}
- #mundo:not(.pescando) #nautica,#bicho,#volante{top:calc(var(--u)*1.17 + 111px);font-size:11px;padding:6px 8px}
- #mundo:not(.pescando) #nautica{left:10px}
- #bicho{left:99px}
- #volante{left:175px}
- #aviso{top:max(196px,24%);max-width:90%}
-}
-@media(orientation:landscape) and (max-height:530px){
- #mundo:not(.pescando):not(.ancorado) #rumo{top:7px;right:calc(var(--r) + 16px);left:auto;max-width:calc(100vw - 210px - var(--r));font-size:12px}
- #hora{top:56px}
- #mundo:not(.pescando) #nautica,#bicho{top:99px}
- .navegando:not(.pescando) #leme{bottom:10px}
- .navegando:not(.pescando) #acao{bottom:50px}
- #aviso{top:28%;max-width:52%;padding:4px 9px}
+@media(max-height:500px){
+ #acao{bottom:66px}#aviso{top:29%;max-width:52%}#area{bottom:30%}#etiqueta{font-size:10px}
+ dialog{max-height:96dvh;padding:13px 17px}h2{font-size:19px}p{font-size:13px}
 }

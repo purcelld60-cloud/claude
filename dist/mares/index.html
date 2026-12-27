@@ -1,50 +1,37 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#102739">
-<link rel="icon" href="data:,">
-<title>Da Roça • Maré de Cacau</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#122937"><link rel="icon" href="data:,">
+<title>Maré de Cacau • Da Roça Adventure</title>
 <link rel="stylesheet" href="mares.css">
 </head>
 <body>
-<section id="capa" aria-label="Maré de Cacau">
-<div class="brilhos"></div>
-<div class="titulo">
-<div class="marca"><span>✦</span> DA ROÇA ADVENTURE <span>✦</span></div>
-<h1>Maré de<br><i>Cacau</i></h1>
-<div class="linha-ouro">◆</div>
-<button id="jogar">Iniciar aventura</button>
-<button id="guia">Como jogar</button>
-</div>
-</section>
-<main id="mundo" hidden>
-<canvas id="vista" aria-label="Maré de Cacau, mundo aberto de Da Roça"></canvas>
-<header>
-<button id="retrato" data-menu="turma" aria-label="Escolher personagem"><canvas width="168" height="168"></canvas></button>
-<div id="barras"><div id="nome"></div><div class="trilho"><div id="vida"></div><b id="pv"></b></div><div class="trilho"><div id="mana"></div><b id="pm"></b></div></div>
-</header>
+<canvas id="vista" aria-label="Arquipélago de Itabuna em três dimensões"></canvas>
+<div id="atmosfera"></div>
+<div id="hud">
+<button id="perfil" title="Trocar herói (1, 2 ou 3)"><canvas id="rosto" width="144" height="144"></canvas>
+<span id="ficha"><b id="nome">Da Roça</b><i id="nivel"></i><span class="trilho"><span id="vida"></span><small id="pv"></small></span><span class="trilho"><span id="mana"></span></span></span></button>
+<button id="missao" title="Diário de campanha"><span id="rosa">✦</span><span><b id="capitulo"></b><span id="objetivo"></span></span></button>
+<button id="bussola" aria-label="Carta do mundo"><canvas id="radar" width="250" height="250"></canvas><b>N</b></button>
 <div id="hora"></div>
-<button id="radar" data-menu="mapa" aria-label="Mapa do arquipélago"><canvas width="264" height="264"></canvas><span>N</span></button>
-<button id="nautica" title="Diário de bordo (B)">⚓ Cais</button><div id="leme" hidden><span></span><meter min="0" max="100" value="100"></meter></div><button id="bicho">♡ Pets</button><button id="volante" title="Carro a gás (G)">Chamar carro</button><div id="moedas">✦ 0</div>
-<nav>
-<button data-menu="mapa" title="Mapa e viagem (M)" aria-label="Mapa"><canvas></canvas></button>
-<button data-menu="diario" title="Diário de missões (Q)" aria-label="Diário"><canvas></canvas></button>
-<button data-menu="oficina" title="Mochila e oficina (I)" aria-label="Mochila e oficina"><canvas></canvas></button>
-<button data-menu="pausa" title="Pausa e ajuda (Esc)" aria-label="Pausa"><canvas></canvas></button>
-</nav>
-<button id="rumo" data-menu="diario"></button>
-<div id="aviso" role="status"></div>
-<div id="chefe" hidden><strong></strong><div class="trilho"><div></div></div></div>
-<div id="ferramentas"></div>
+<nav><button id="mapa" title="Mapa (M)"></button><button id="bolsa" title="Mochila (I)"></button><button id="lupa" title="Aproximar (Z)"></button><button id="pausa" title="Pausa e mundos (Esc)"></button></nav>
+<div id="etiqueta"></div><div id="aviso"></div><div id="area"></div>
+<div id="chefe" hidden><b></b><span class="trilho"><span></span></span></div>
+<div id="direcional"><span></span></div>
+<div id="atalhos"></div><div id="luta"></div>
 <button id="acao" hidden></button>
-<div id="andar" class="toque"><span id="manete"></span><button data-key="up" aria-label="Cima">▲</button><button data-key="down" aria-label="Baixo">▼</button><button data-key="left" aria-label="Esquerda">◀</button><button data-key="right" aria-label="Direita">▶</button></div>
-<div id="lutar" class="toque"><button data-key="jump">Correr</button><button data-key="spell">Magia</button><button data-key="attack">Atacar</button></div>
-<div id="atalhos">WASD · andar　 Shift · correr　 J · atacar　 K · magia　 E · interagir</div>
-</main>
-<dialog id="janela"><div id="conteudo"></div></dialog>
-
-<script src="paisagem.js"></script><script src="arte.js"></script><script src="natureza.js"></script><script src="ilhas.js"></script><script src="veleiro.js"></script><script src="armaduras.js"></script><script src="lendas.js"></script><script src="mundo.js"></script><script src="expedicao.js"></script><script src="animacao.js"></script><script src="pescaria.js"></script><script src="jogo.js"></script>
+<div id="ajuda">WASD  ·  Andar　　 Shift  ·  Correr　　 E  ·  Interagir　　 J  ·  Atacar　　 Espaço  ·  Esquivar</div>
+</div>
+<dialog id="painel"><div id="folha"></div></dialog>
+<div id="erro" hidden>O jogo precisa de WebGL. Ative a aceleração gráfica do navegador e recarregue a página.</div>
+<script src="three.js"></script>
+<script src="blocos.js"></script>
+<script src="figuras.js"></script>
+<script src="serra.js"></script>
+<script src="campanha.js"></script>
+<script src="oficina.js"></script>
+<script src="jornada.js"></script>
+<script src="aventura.js"></script>
 </body>
 </html>

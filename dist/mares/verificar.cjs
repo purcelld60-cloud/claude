@@ -1,0 +1,99 @@
+// Teste isolado, requer Playwright e Chromium. Sem argumento, usa o servidor da pasta dist.
+// node dist/mares/verificar.cjs [caminho-do-html-offline]
+// ORIGEM define a raiz do servidor com barra final. CHROMIUM define o executável opcional.
+const {chromium}=require('playwright');
+(async()=>{
+ const b=await chromium.launch({executablePath:process.env.CHROMIUM||undefined});
+ try{
+ const page=await b.newPage({viewport:{width:760,height:416},hasTouch:true});
+ const erros=[];page.on('pageerror',e=>erros.push(e.stack.slice(-400)));
+ page.on('console',m=>{if(m.type()==='error')erros.push(m.text().slice(-450))});
+ await page.addInitScript(()=>{window.requestAnimationFrame=()=>{};localStorage.setItem('da-roca-mares-v1','antigo')});
+ if(process.argv[2]){
+  await page.route('**/offline/',r=>r.fulfill({path:process.argv[2],contentType:'text/html'}));
+  await page.context().setOffline(true)
+ }
+ await page.goto((process.env.ORIGEM||'http://127.0.0.1:8080/')+(process.argv[2]?'offline':'mares')+'/');
+ if(erros.length)throw Error(erros);
+ const run=(fn)=>page.evaluate(fn);
+ await page.keyboard.press('e');
+ console.log(await run(()=>[$('painel').open,$('folha').innerText.slice(0,120)]));
+ await page.locator('.destaque').tap();await page.locator('.fechar').tap();
+ await page.keyboard.down('Shift');await page.keyboard.down('d');await page.keyboard.down('s');
+ console.log(await run(()=>{for(let i=0;i<10;i++)atualizar(.025);return [s.x,s.z,s.feito]}));await page.keyboard.up('d');await page.keyboard.up('s');await page.keyboard.up('Shift');
+ console.log(await run(()=>{
+  window.check=(x,m)=>{if(!x)throw Error(m)};
+  window.avanca=t=>{for(let i=0;i<t*40;i++)atualizar(.025)};
+  window.clicar=i=>$('folha').querySelectorAll('button:not(.fechar)')[i].click();
+  window.levar=(x,z)=>{s.x=x;s.z=z;s.y=altura();soltar()};
+  check(s.x>1.35&&s.feito[0]===true,'Conversa e corrida');
+  levar(-3,-1);agir();clicar(0);check(0 in s.tarefas,'guilda');fechar();
+  levar(2,-1);agir();clicar(3);check(s.balde&&forja>0,'balde');avanca(1.5);
+  levar(4,1.7);tecla.j=true;avanca(.95);soltar();avanca(.4);check(s.bolsa.pedra===5,'pedra');
+  levar(-5,-.3);tecla.j=true;avanca(1.48);soltar();avanca(.4);check(s.bolsa.cacau===1,'árvore');
+  levar(0,0);s.ang=1.57;plano='bloco';agir();check(cel(1,0).obj==='bloco','bloco');agir();check(cel(1,0).camadas===2&&ocupado(1,0),'empilhar');plano='remover';agir();plano='remover';agir();check(!cel(1,0).obj,'desmontar');
+  s.bolsa.madeira+=15;plano='abrigo';levar(7,0);s.ang=0;let sitio;
+  for(let x=0;x<24;x++)for(let z=0;z<14;z++){levar(x,z);if(valido(naFrente()))sitio=[x,z]}
+  check(sitio,'lugar casa');levar(...sitio);const casa=naFrente();agir();check(cel(casa.x,casa.z).obj==='abrigo','casa');
+  levar(17,0);tecla.d=tecla.s=true;tecla.shift=true;
+  for(let j=0;j<125&&!molhado();j++)atualizar(.025);
+  soltar();check(molhado(),'água');regar();check(s.cheio,'regar');agir();check(s.barco,'embarcou');
+  let p=maisPerto(peixes,7);check(p,'cardume');levar(p.x,p.z);avanca(.5);atacar();check(s.bolsa.peixe===1,'pesca');avanca(.55);
+  levar(33,0);tecla.d=tecla.s=tecla.shift=true;avanca(3);soltar();check(s.x>40&&contexto().obj==='descer','chegou '+s.x);
+  agir();avanca(.1);check(!s.barco&&s.portos.includes(1),'desembarcou');
+  salvar();carregar(1978);check(s.bolsa.peixe===1&&s.portos.includes(1)&&cel(casa.x,casa.z).obj==='abrigo','salvar');
+  check(localStorage.getItem('da-roca-mares-v1')==='antigo','antigo');
+  return 'guilda • bancada • coleta • obras • nado • navegação • pesca • save'
+ }));
+ console.log(await run(()=>{
+  levar(passoIlha*4+9,0);agir();check($('folha').textContent.includes('Faltam'),'portão');fechar();
+  for(let i=1;i<=4;i++){
+   levar(passoIlha*i+9,0);agir();clicar(0);check(s.sub===i+1,'mina');
+   let ba=locais.find(l=>l.tipo==='bau');levar(ba.x+1,ba.z);agir();check(!cel(ba.x,ba.z).obj,'baú');
+   if(i===4){
+    for(const r of locais.filter(l=>l.tipo==='runa')){levar(r.x,r.z);trocar(r.id);agir()}
+    check(Object.keys(s.runas).length===3,'runas')
+   }
+   levar(44.5,0);agir();clicar(0);check(chefao,'chefão');
+   const hp=chefao.hp;
+   atacar();avanca(.075);check(chefao.hp===hp,'antes do contato');
+   rolar();avanca(.55);check(chefao.hp===hp,'cancelar');
+   levar(44.5,0);tecla.j=true;s.bolsa.bolo+=10;
+   let combo=new Set();
+   for(let j=0;j<1500&&chefao;j++){
+    atualizar(.025);if(s.pv<58)recuperar();if(ataque)combo.add(ataque.tipo)
+   }
+   check(combo.size===3&&s.selos.includes(i),'combo '+i+' '+s.selos+' '+s.pv);
+   soltar();
+   if(i<4)clicar(0);
+  }
+  const original=JSON.stringify(s);clicar(0);check(s.fim==='O dia em que o mar voltou','fim1');fechar();
+  s=JSON.parse(original);carregarCena();levar(44,0);agir();clicar(1);check(s.fim==='O farol viajante','fim2');fechar();
+  return [s.selos,s.fim]
+ }));
+ console.log(await run(()=>{
+  let total=0;
+  for(let seed=1;seed<=60;seed++){
+   s.seed=seed;s.edicoes={};
+   for(let i=1;i<=5;i++){
+    s.sub=i;gerar();
+    const fila=[[0,0]],ok=new Set(['0,0']);
+    for(let j=0;j<fila.length;j++){
+     let [x,z]=fila[j];
+     for(const [u,v] of [[x+1,z],[x-1,z],[x,z+1],[x,z-1]]){
+      const k=chave(u,v);if(ok.has(k)||!pisoMina.has(k)||ocupado(u,v))continue;
+      fila.push([u,v]);ok.add(k)
+     }
+    }
+    for(const l of locais.filter(l=>['runa','altar','bau','cristal'].includes(l.tipo))){
+     check(fila.some(([x,z])=>hypot(l.x-x,l.z-z)<1.6),'sem rota '+[seed,i,l.tipo,l.x,l.z])
+    }
+    total++
+   }
+  }
+  return total+' minas'
+ }));
+ if(erros.length)throw Error(erros.join(' '));
+ console.log('Jornada 3D aprovada');
+ }finally{await b.close()}
+})().catch(e=>{console.log(e.stack.slice(-1400));process.exitCode=1})
