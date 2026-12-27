@@ -81,3 +81,25 @@ input{width:100%;font:inherit;font-size:16px;padding:10px;border-radius:8px;bord
  #acao{bottom:66px}#aviso{top:29%;max-width:52%}#area{bottom:30%}#etiqueta{font-size:10px}
  dialog{max-height:96dvh;padding:13px 17px}h2{font-size:19px}p{font-size:13px}
 }
+
+/* Painéis de madeira pintada e ferragens. */
+:root{--vidro:linear-gradient(150deg,#233e4afb,#112434fa 72%);--sombra:inset 0 3px 0 #ffffff17,inset 0 -4px 0 #08152275,0 0 0 2px #14222d,0 5px 0 #0d1927b8,0 8px 12px #07203344}
+button,dialog,#acao,#hora,#chefe,#aviso,#missao,#perfil,#rosto,#bussola,#bussola canvas,nav button,#atalhos button,#luta button,.grade span,.cartao,.fechar,input{border-radius:5px}
+#bussola{padding:5px}#bussola b{left:7%;top:6%}
+#hora{top:calc(var(--r) + var(--m) + 5px)}
+#perfil{padding-left:6px}#rosto{margin-left:-4px}
+#ficha .trilho,#chefe .trilho,.trilho span{border-radius:2px}
+#atalhos button,#luta button{background:linear-gradient(150deg,#486578,#234456 60%,#162a43);border-color:#e5c17a}
+#luta button:last-child{background:linear-gradient(145deg,#e67145,#a03733 65%,#682337)}
+#luta #magia{background:linear-gradient(145deg,#246e87,#223459)}
+#atalhos #forte{background:linear-gradient(145deg,#ae6928,#634526)}
+#atalhos #guarda{background:linear-gradient(145deg,#339989,#134654)}
+#atalhos button:active,#luta button:active{transform:translateY(3px)}
+button svg{filter:drop-shadow(1px 2px 0 #151a2e)}
+#quadrinhos{inset:0;pointer-events:none;overflow:hidden}
+#quadrinhos span{position:absolute;font:bold italic clamp(16px,2.2vw,30px)/1 system-ui;white-space:nowrap;-webkit-text-stroke:3px #331d33;paint-order:stroke fill;text-shadow:2px 3px #331d33}
+#folha>button:not(.fechar){border-radius:5px;margin-top:11px}
+@media(pointer:coarse),(max-width:950px),(max-height:550px){.e{display:none}}
+@media(max-width:740px){#atalhos{display:grid;grid-template-columns:repeat(3,42px);gap:8px}#atalhos button{height:40px;width:40px;padding:7px}}
+@media(max-width:540px){#atalhos{display:flex;gap:9px}#acao{bottom:195px}}
+@media(max-height:500px) and (min-width:541px) and (max-width:740px){#acao{bottom:116px}}

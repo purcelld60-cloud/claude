@@ -43,10 +43,14 @@ function texturas(){
   }
   if(j===8)for(let x=0;x<64;x+=4)ret(x,0,1,64,227);
   if(j===9||j===12){a.fillStyle='#ffffff82';a.beginPath();a.moveTo(0,64);a.lineTo(45,0);a.lineTo(64,0);a.lineTo(19,64);a.fill()}
-  if(j!==14&&j!==0){ret(0,61,64,3,192);ret(0,0,64,2,255);ret(0,0,2,64,228);ret(62,0,2,64,203)}
+  if(j===7)for(let k=0;k<60;k++){
+   const x=4*floor(ruido(k,j,33)*14),y=4*floor(ruido(k,j,44)*14);
+   ret(x,y+3,9,6,169);ret(x+2,y,7,6,221);ret(x+2,y,4,3,255)
+  }
+  if(![0,1,3,14].includes(j)){ret(0,61,64,3,192);ret(0,0,64,2,255);ret(0,0,2,64,228);ret(62,0,2,64,203)}
   a.restore()
  }
- const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.magFilter=T.NearestFilter;tex.minFilter=T.LinearFilter;tex.generateMipmaps=false;return tex
+ const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.magFilter=T.NearestFilter;tex.minFilter=T.LinearMipmapLinearFilter;tex.generateMipmaps=true;return tex
 }
 const base=new T.MeshLambertMaterial({map:texturas()});
 base.onBeforeCompile=s=>{
@@ -66,11 +70,10 @@ base.onBeforeCompile=s=>{
  s.fragmentShader='varying vec3 ponto;varying vec2 dadosV;uniform vec3 foco;\n'+s.fragmentShader;
  s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`
  #include <color_fragment>
- vec3 dif=ponto-foco;
- float frente=(dif.x+dif.z)*.707;
- float altura=dif.y-frente*.87;
- if(dadosV.y>=0. && frente>.45 && dif.y>.36 && abs(dif.x-dif.z)<3.4 && abs(altura-.95)<1.7){
-   if(mod(gl_FragCoord.x+2.*gl_FragCoord.y,4.)>0.5)discard;
+ if(dadosV.x==1.){
+  vec2 g=floor(ponto.xz*6.)/6.;
+  float mancha=sin(g.x*1.4+sin(g.y*1.7))*.5+cos(g.y*1.3+g.x*.6)*.5;
+  diffuseColor.rgb*=vec3(1.+.22*mancha,1.+.08*mancha,1.-.16*mancha);
  }
  if(dadosV.x==14.)totalEmissiveRadiance=diffuseColor.rgb*1.6;
  `)
@@ -96,9 +99,11 @@ function iniciarLote(limite,movel=false){
  m.frustumCulled=false;cena.add(m);return m
 }
 function preencher(m,fn,movel=false){
+ const anterior=lote,eraMovel=animado;
  lote=m;animado=movel;lote.count=0;
  fn();lote.visible=lote.count>0;
  if(lote.count){lote.instanceMatrix.needsUpdate=true;lote.instanceColor.needsUpdate=true;lote.geometry.attributes.dados.needsUpdate=true}
+ lote=anterior;animado=eraMovel
 }
 function limpar(m){cena.remove(m);m.dispose();m.geometry.dispose()}
 const aguaUniformes={tempo:relogio,claro:{value:1},lago:{value:0}};
@@ -134,16 +139,17 @@ function brilhar(x,y,z,r,tom,intensidade){
 }
 function ambiente(t,dia,sub,alvo,claroe){
  const k=sub?.08:dia;
+ const ang=(t/15%24-6)*PI/12,poente=sub?0:max(0,1-abs(sin(ang))/.57);
  relogio.value=t;vento.value=sub?.09:.9+.5*sin(t*.51)+.25*cos(t*1.1);
  foco.value.copy(alvo);aguaUniformes.claro.value=k;aguaUniformes.lago.value=sub?1:0;
  oceano.position.set(round(alvo.x),-.22,round(alvo.z));oceano.visible=!sub;
- sol.intensity=sub?.24:.34+1.95*k;ceu.intensity=(sub?1.25:.68)+.99*k;
+ sol.intensity=sub?.34:.38+2.24*k+poente*.52;ceu.intensity=(sub?1.25:.81)+1.01*k;
  ceu.color.set(sub?0xb4d9ff:0x7297f4).lerp(cor.set(0xfff6df),k);
- sol.color.set(0x9cbafa).lerp(cor.set(0xffdda1),k);
+ sol.color.set(0x9cbafa).lerp(cor.set(0xffefd0),k).lerp(cor.set(0xff974b),poente*.87);
  const x=round(alvo.x),z=round(alvo.z);
- sol.position.set(x-13,21,z+8);sol.target.position.set(x,0,z);
+ sol.position.set(x-12*cos(ang)-5,sub?21:11+13*k,z+10);sol.target.position.set(x,0,z);
  cena.fog.color.set(sub?0x1b2941:0x233862).lerp(cor.set(0xb0dad2),dia*(sub?0:1));
- cena.fog.near=(sub?34:37)+sin(t*.4)*1.3;cena.fog.far=sub?51:58;
+ cena.fog.near=(sub?35:40)+sin(t*.4)*1.3;cena.fog.far=sub?56:66;
  claroe.sort((a,b)=>a.d-b.d);
  lanternas.forEach((l,i)=>{
   const f=claroe[i];l.intensity=f?(sub?13:8-k*5)*(1+.12*sin(t*10+i)):0;
@@ -152,3 +158,62 @@ function ambiente(t,dia,sub,alvo,claroe){
  for(let i=usados;i<brilhos.length;i++)brilhos[i].visible=false;
  usados=0
 }
+
+// A copa continua opaca. Só se NÃO passar nenhuma amostra do herói no teste
+// de profundidade da cena, compor o retrato em movimento com borda circular.
+function criarVisor(){
+ const heroi=iniciarLote(410),gl=render.getContext(),pendentes=[];
+ let q=null,oculto=false,segunda=false;
+ heroi.renderOrder=2;heroi.layers.enable(1);
+ for(const luz of [ceu,sol,...lanternas])luz.layers.enable(1);
+ const lupa=new T.OrthographicCamera(-1.85,1.85,1.85,-1.85,.1,125);
+ lupa.layers.set(1);
+ const alvo=new T.WebGLRenderTarget(168,168);
+ const camada=new T.Scene(),frente=new T.OrthographicCamera(-1,1,1,-1,0,2);
+ const disco=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
+  uniforms:{figura:{value:alvo.texture}},transparent:true,depthWrite:false,depthTest:false,
+  vertexShader:`varying vec2 pos;
+  void main(){pos=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`uniform sampler2D figura;varying vec2 pos;
+  void main(){
+   float r=length(pos-.5)*2.;
+   if(r>1.)discard;
+   vec4 a=texture2D(figura,pos);
+   vec3 fundo=mix(vec3(.012,.08,.09),vec3(.18,.43,.29),smoothstep(.71,.95,r));
+   gl_FragColor=vec4(mix(fundo,a.rgb*1.32,a.a),(.33+.53*a.a)*(1.-smoothstep(.77,1.,r)));
+   #include <colorspace_fragment>
+  }`
+ }));
+ disco.position.z=-1;camada.add(disco);
+ heroi.onBeforeRender=()=>{
+  if(segunda||!gl.createQuery||pendentes.length>=4)return;
+  q=gl.createQuery();if(q)gl.beginQuery(gl.ANY_SAMPLES_PASSED,q)
+ };
+ heroi.onAfterRender=()=>{
+  if(!q)return;
+  gl.endQuery(gl.ANY_SAMPLES_PASSED);pendentes.push({q,x:s.x,z:s.z,sub:s.sub});q=null
+ };
+ function mostrar(){
+  while(pendentes.length&&gl.getQueryParameter(pendentes[0].q,gl.QUERY_RESULT_AVAILABLE)){
+   const a=pendentes.shift();
+   oculto=a.sub===s.sub&&dist(a,s)<2&&!gl.getQueryParameter(a.q,gl.QUERY_RESULT);
+   gl.deleteQuery(a.q)
+  }
+  render.render(cena,cam);
+  if(!oculto)return;
+  segunda=true;
+  const fundo=cena.background,sombra=render.shadowMap.autoUpdate;
+  try{
+   cena.background=null;render.shadowMap.autoUpdate=false;
+   lupa.position.copy(cam.position);lupa.quaternion.copy(cam.quaternion);lupa.translateY(.36);
+   render.setRenderTarget(alvo);render.render(cena,lupa);render.setRenderTarget(null);
+   disco.scale.set(1.85/cam.right,1.85/cam.top,1);disco.position.y=.36/cam.top;
+   render.autoClear=false;render.render(camada,frente)
+  }finally{
+   render.setRenderTarget(null);cena.background=fundo;render.shadowMap.autoUpdate=sombra;
+   render.autoClear=true;segunda=false
+  }
+ }
+ return {heroi,mostrar,get oculto(){return oculto}}
+}
+const visor=criarVisor();

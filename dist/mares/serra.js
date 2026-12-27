@@ -1,8 +1,8 @@
 'use strict';
 const ilhas=['Porto do Cacau','Mata do Lápis','Caldeira do Topete','Serra da Fumaça','Farol da Maré'];
 const chefes=['Besouro de cobre','Marcos • Traço vivo','Gigante • Pé de brasa','Dedé • Fumacinha','Reeis • Braço da maré'];
-const paleta=[0x90c754,0x41af72,0xc86e43,0x7b9cad,0x97bb62];
-const copas=[[0x22644b,0x358942,0x72b82f,0xaccf33],[0x135751,0x167669,0x32b06e,0x80d545],[0x79263b,0xc74925,0xeb7428,0xffac35],[0x1f4057,0x206375,0x41999a,0x9ac8ba],[0x633a6a,0xa54e83,0xe66890,0xffa695]];
+const paleta=[0x89cd52,0x49be79,0xde893c,0x6ab3b4,0xb7d570];
+const copas=[[0x12644a,0x229751,0x78c631,0xb6e642],[0x135751,0x167669,0x32b06e,0x80d545],[0x79263b,0xc74925,0xeb7428,0xffac35],[0x1f4057,0x206375,0x41999a,0x9ac8ba],[0x633a6a,0xa54e83,0xe66890,0xffa695]];
 const passoIlha=76;
 const memoria=['Engenho de Edilson','Tinteiro de Jorge','Fornalha de Fred','Fonte de Paulinha','Relógio de Reeis'];
 const regioes=x=>limita(round(x/passoIlha),0,4),dist=(a,b)=>hypot(a.x-b.x,a.z-b.z);
@@ -89,7 +89,7 @@ function terreno(x,z){
   if(rad>28.3){a.tipo='agua';a.agua=true;a.y=rad<30?-.47:-1.1}
   else{
    a.tipo=praia?'areia':trilha?'trilha':'grama';
-   a.y=praia?.02:vila||trilha?.42:.42+.43*max(0,min(floor(1+relevo*1.5),floor((25.7-rad)*.58)));
+   a.y=praia?.02:vila||trilha?.42:.42+.43*max(0,min(floor(1.5+relevo*2.2),floor((25.7-rad)*.58)));
    if(!trilha&&!praia&&!vila){
     const mata=cos(z*.28+f)+sin(x*.25+f)>.01;
     // Distribuição estável entre setores. Só um tronco por vizinhança imediata.
@@ -100,7 +100,7 @@ function terreno(x,z){
     if(abre)a.obj='arvore';
     else if(n(6)<(mata?.056:.019))a.obj=n(12)<.21?'ferro':'pedra'
    }
-   if(!praia&&[[-5,1],[5,-3],[-1,-6],[-6,4],[2,8],[7,5],[-7,-4]].some(([cx,cz])=>cx===u&&cz===z))a.obj='arvore';
+   if(!praia&&[[-5,1],[5,-3],[-1,-6],[-6,4],[0,9],[9,6],[-7,-4]].some(([cx,cz])=>cx===u&&cz===z))a.obj='arvore';
    if((u===4||u===5)&&z===3)a.obj='pedra'
   }
  }
@@ -121,10 +121,10 @@ function editar(x,z,tipo){
  if(setores.has(k)){limpar(setores.get(k));setores.delete(k)}
 }
 function arvore(a){
- const {x,z,i}=a,n=ruido(x,z,s.seed),h=2.32+n*1.44,folha=copas[i];
+ const {x,z,i}=a,n=ruido(x,z,s.seed),h=3.82+n*2.22,folha=copas[i];
  const b=cubo;
- b(0,h*.45,0,.29,h*.9,.31,0x68362a,5);
- b(0,.37,0,.42,.78,.39,0x814632,5);
+ b(0,h*.45,0,.438,h*.9,.445,0x79422a,5);
+ b(0,.37,0,.59,.93,.59,0x814632,5);
  for(let j=0;j<4;j++){
   const ang=j*1.57+n*3;
   local(0,0,0,0,ang,0,()=>{
@@ -132,16 +132,16 @@ function arvore(a){
    const v=h-.92+j*.18;
    b(.36,v-.05,0,.148,1.19,.175,0x754330,5,0,0,-.85);
    b(.79,v+.42,.14,.12,.61,.13,0x854827,5,.58);
-   b(.91,v+.62,.06,1.21,.72,1.12,folha[j%2],7,0,0,0,.095);
-   b(1.09,v+1,.11,.91,.52,.84,folha[2],7,0,0,0,.12);
-   b(1.42,v+.75,-.25,.6,.34,.63,folha[1+j%2],7,0,0,0,.135);
+   b(.91,v+.62,.06,1.57,.95,1.49,folha[j%2],7,0,0,0,.095);
+   b(1.09,v+1.23,.11,1.28,.65,1.21,folha[2],7,0,0,0,.12);
+   b(1.45,v+.75,-.28,.81,.51,.77,folha[1+j%2],7,0,0,0,.135);
    if(j%2===0)b(.8,v+.2,.65,.12,1.21,.11,folha[0],7,0,0,.06,.15);
-   b(.23,.96+j*.18,0,.17,.37,.18,j%2?0xe77c25:0xffbe33,13,0,0,-.35)
+   b(.315,1.15+j*.31,0,.23,.51,.21,j%2?0xe77c25:0xffbe33,13,0,0,-.35)
   })
  }
- b(0,h+.36,0,1.64,1.23,1.69,folha[1],7,0,0,0,.08);
- b(.05,h+1,.01,1.42,.63,1.36,folha[2],7,0,0,0,.15);
- b(-.17,h+1.38,0,.97,.2,.82,folha[3],7,0,0,0,.17)
+ b(0,h+.62,0,2.14,1.58,2.12,folha[1],7,0,0,0,.08);
+ b(.05,h+1.42,.01,1.86,.68,1.89,folha[2],7,0,0,0,.15);
+ b(-.17,h+1.81,0,1.37,.23,1.31,folha[3],7,0,0,0,.17)
 }
 function casinha(pequena=false){
  const b=cubo,r=pequena?1.1:1.65;
@@ -251,7 +251,7 @@ function desenharCelula(a){
   return
  }
  const tom=tipo==='piso'?0x524a66:tipo==='areia'?0xffdc9e:tipo==='trilha'?0xd7a566:paleta[i];
- const variacao=cor.set(tom).multiplyScalar(.86+n*.24).getHex();
+ const variacao=cor.set(tom).multiplyScalar(.91+n*.15).getHex();
  if(a.parede){
   b(x,y*.5-.18,z,1,y+.36,1,n<.5?0x514764:0x403957,11);
   if(n<.14)b(x,y,z,.8,.26,.81,0x624b70,4);return
@@ -263,11 +263,16 @@ function desenharCelula(a){
   if(baseY>.82)b(x,(baseY-1.84)/2,z,1.004,baseY+.58,1.004,0x756055,4)
  }
  if(obj==='ponte')b(x,y-.07,z,1,.21,1,0xc98046,6);
- if(obj==='bloco')for(let k=0;k<a.camadas;k++)b(x,y-.36-k*.72,z,1,.72,1,0x818997,11);
+ if(obj==='bloco')for(let k=0;k<a.camadas;k++){
+  const p=acabamentos[s.cores[idCasa(x,z)]?.[a.camadas-1-k]]||acabamentos[0];
+  b(x,y-.36-k*.72,z,1,.72,1,p[1],p[2])
+ }
  if(obj)local(x,y,z,0,0,0,()=>marco(a));
  else if(tipo==='grama'&&n<.24+.17*sin(x*.69+z*.52)){
   for(let k=0;k<3;k++)b(x-.29+.18*k,y+.122,z+.21*sin(k+x),.058,.17+.156*n,.093,k%2?0x9bcb44:0x43903b,7,0,k,.4-k*.4,.05);
   if(n<.124)b(x-.27,y+.29,z,.17,.146,.176,n<.04?0xffc737:n<.079?0xff5f46:0xfff1cc,7,0,0,0,.07)
+  }else if(tipo==='trilha'&&n<.36){
+  for(let i=0;i<3;i++)b(x+.24*cos(i*2.3+x),y+.015,z+.31*sin(i*2.3+z),.1+.052*i,.023,.099,i===2?0xf6ce8c:0xb77f49,3,0,i*.2)
  }else if(n<.19)b(x+.23,y+.018,z,.19,.057,.14,0xbd9263,4)
 }
 function vizinhanca(raio){

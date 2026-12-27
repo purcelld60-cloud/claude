@@ -74,3 +74,11 @@ O contato ocorre a 48% da duração e o estado registra se o dano já foi aplica
 5. Em outra semente, confira a posição de um monumento e o desenho dos corredores. As falas, as três faíscas, as runas e as duas decisões finais devem continuar disponíveis.
 
 A pesquisa reuniu textos, documentação comunitária, imagens de projeto, demonstrações animadas e o vídeo fornecido. O domínio oficial de Hytale e as páginas do Fandom tentadas recusaram acesso. Os jogos e mods de referência não foram executados localmente. Os testes de interação e renderização foram feitos no próprio Maré de Cacau, em Chromium. A próxima revisão deve medir desempenho em aparelho físico, validar o arquivo baixado em Android e iPhone e diversificar as galerias, recompensas e encontros de cada ilha.
+
+## Revisão da atuação e da câmera
+
+A [seção 11 do GAME_VISION.md](GAME_VISION.md) rege todas as próximas revisões. Ela substitui o critério anterior de progressão por XP. Espada, ferramentas e colete se aprimoram na forja. As duas decisões da alavanca permanecem.
+
+Voltei ao trecho da ponte de 00:22,9 a 00:23,9 do vídeo enviado para comparar a silhueta com o chão. Analisei sequências animadas públicas de [caminhada](https://minecraft.wiki/w/Walking), [corrida](https://minecraft.wiki/w/Sprinting) e [entrada na água](https://minecraft.wiki/w/Swimming). O pé precisa alternar apoio e retorno sem deslizar ao encontrar um obstáculo. A velocidade de deslocamento alimenta o ciclo e a rotação do pescoço antecipa a mudança de rumo.
+
+A descrição de [Actions & Stuff pela Oreville](https://orevillestudios.com/) reúne partículas, texturas e animações. Consultei a documentação da [extensão de jogador do Fresh Animations](https://modrinth.com/resourcepack/fa-player-extension) sobre transições, caminhada, nado, repouso e manejo de itens. Estas referências foram consultadas como documentação. Não executei esses pacotes nem assisti a seus vídeos completos. A atuação de Minecraft Story Mode permanece uma referência de direção para a próxima análise. Nenhuma animação de terceiros foi importada.

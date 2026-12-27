@@ -17,7 +17,7 @@ function conversa(n){
   const j=n.i===0?n.id-3:n.i+1,b=s.bolsa,op=[],feito=s.feito[j];
   let fala=moradores[j][feito?5:4];
   const concluir=(texto,itens)=>{
-    s.feito[j]=true;xp(42);ganha(itens);salvar();
+    s.feito[j]=true;gesto('receber',.86,n);ganha(itens);salvar();
     painel(n.nome, '<p>“'+texto+'”</p><em>'+Object.entries(itens).map(([k,v])=>'+'+v+' '+k).join(' · ')+'</em>',[['Até já!',fechar]]);
   };
   if(!feito){
@@ -48,6 +48,6 @@ function escolhas(){
       (i?'Seu Edilson adapta a hélice ao carro. Toda noite, o farol voa sobre as ilhas. Tia Paulinha tem certeza de que é a primeira vez que um filho volta pra casa de farol.':
       'O cacau se dissolve em mil peixinhos de luz. Lucas salva a última colher pra cobertura do bolo. Na areia molhada, Reeis aperta o braço de Jorge.')+
       '</p><p>“Topete, topete...” Fred respira fundo. “BISCOITO!” Da Roça dá um peidão que apaga as velas da festa inteira. Pela primeira vez, ninguém pede pausa.</p><em>'+s.stats.vitorias+' vitórias · '+s.stats.obras+' construções · Dia '+dia()+'</em>',
-      [['Continuar explorando',fechar],['Ver estatísticas',()=>turma()]]);
+      [['Continuar explorando',fechar],['Ver turma',()=>turma()]]);
   }]);
 }

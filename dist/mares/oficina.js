@@ -19,7 +19,7 @@ function fechar(){$('painel').close();salvar()}
 function recuperar(){
  if(s.pv>=maxPV())return aviso('Vida cheia');
  if(!tem({bolo:1}))return aviso('Procure bolo na feira ou fale com Lucas');
- s.bolsa.bolo--;s.pv=min(s.pv+60,maxPV());aviso('Bolo de cacau  ·  '+s.bolsa.bolo+' na mochila');particulas(s,0x64fdb7)
+ gesto('comer',.84);s.bolsa.bolo--;s.pv=min(s.pv+60,maxPV());aviso('Bolo de cacau  ·  '+s.bolsa.bolo+' na mochila');particulas(s,0x64fdb7)
 }
 function mochila(){
  const b=s.bolsa,op=[['Comer bolo  ·  +60 PV',()=>{fechar();recuperar()},b.bolo>0&&s.pv<maxPV()]];
@@ -29,7 +29,7 @@ function mochila(){
   if(s.balde)itens.push(s.cheio?'agua':'balde');
   painel('Nas mãos','<p>Ataque perto de um recurso para usar a ferramenta certa. Com o balde, use V para pegar água ou regar a grama.</p>',
    itens.map(k=>[rotulo[k]||({espada:'Espada',agua:'Balde de água',balde:'Balde vazio'})[k],()=>{s.item=k;fechar()}]))
- }],['Trocar de herói',turma],['Como jogar',ajuda]);
+ }],['Trocar de herói',turma],['Examinar espada',()=>{fechar();examinar()}],['Como jogar',ajuda]);
  painel('Mochila','<div class="grade">'+Object.keys(rotulo).map(k=>'<span>'+rotulo[k]+' <strong>'+b[k]+'</strong></span>').join('')+'</div><p>Espada +'+s.espada+' · Colete +'+s.colete+' · Ferramentas +'+s.picareta+'</p>',op)
 }
 function oficina(a){
@@ -38,10 +38,10 @@ function oficina(a){
   ['Ferramentas de ferro','picareta',{ferro:2,pedra:2},1],['Balde de rega','balde',{madeira:3,ferro:1},1],
   ['Três tochas','tocha',{madeira:2},Infinity],['Moqueca  ·  2 bolos','bolo',{peixe:1,cacau:1},Infinity]
  ];
- painel('Bancada do porto','<p>Encontre ferro e cristal nos braços laterais das minas. Cada reforço de espada soma 6 de dano.</p>',
+ painel('Forja e bancada','<p>Encontre ferro e cristal nos braços laterais das minas. A espada reforça golpes e magia. O colete aumenta a vida e absorve dano.</p>',
  receitas.filter(([,k,,lim])=>!(s[k]>=lim)).map(([nome,k,custo])=>[nome+'  ·  '+custos(custo),()=>{
   ganha(custo,-1);if(k==='tocha')s.bolsa.tocha+=3;else if(k==='bolo')s.bolsa.bolo+=2;else s[k]++;
-  encarar(a);forja=1.35;mesa=a;s.item=k==='balde'||k==='tocha'?k:'espada';fechar();aviso(nome+'  •  Oficina')
+  trabalhar(a,k);s.item=k==='balde'||k==='tocha'?k:'espada';fechar();aviso(nome+'  •  Oficina')
  },tem(custo)]))
 }
 function feira(){
@@ -64,15 +64,22 @@ function guilda(){
   ganha(caixa);for(const j in s.tarefas)if(caixa[pedidos[j][4]])s.tarefas[j]=s.tempo;
   salvar();guilda()
  }]);
- let texto='<p>Conclua um pedido para ganhar 60 XP e a ajuda de um morador. Cada turno dura 75 segundos de jogo. A despensa guarda cinco de cada item.</p>';
+ let texto='<p>Conclua um pedido para ganhar a ajuda de um morador. Cada turno dura 75 segundos de jogo. A despensa guarda cinco de cada item.</p>';
  pedidos.forEach(([nome,custo,premio,pessoa,item],j)=>{
   if(j in s.tarefas){texto+='<p><em>✓ '+pessoa+' reúne '+rotulo[item].toLowerCase()+'</em></p>';return}
   const pronto=custo?tem(custo):s.stats.vitorias>=5;
   op.push([nome+' · '+(custo?custos(custo):min(5,s.stats.vitorias)+'/5 vitórias')+' → '+custos(premio),()=>{
-   if(custo)ganha(custo,-1);ganha(premio);xp(60);s.tarefas[j]=s.tempo;salvar();guilda()
+   if(custo)ganha(custo,-1);ganha(premio);s.tarefas[j]=s.tempo;salvar();guilda()
   },pronto])
  });
  painel('Guilda dos Cacaueiros',texto,op)
+}
+const acabamentos=[['Granito',0x818997,11],['Coral',0xd45d48,11],['Índigo',0x5461b8,15],['Jade',0x25a385,4],
+ ['Cal',0xffefce,11],['Mel',0xedaf4b,4],['Ametista',0xa05cba,12],['Basalto',0x364153,15]];
+let acabamento=0;
+function revestir(){
+ painel('Pedra colorida','<p>Selecione o acabamento da próxima camada. Cada bloco usa uma pedra.</p>',acabamentos.map(([nome,tom],i)=>[nome,()=>{acabamento=i;plano='bloco';fechar()}]));
+ $('folha').querySelectorAll('button:not(.fechar)').forEach((el,i)=>el.style.borderLeft='20px solid #'+acabamentos[i][1].toString(16).padStart(6,'0'))
 }
 const plantas={
  bloco:['Bloco de pedra',{pedra:1}],ponte:['Ponte sobre a água',{madeira:1}],tocha:['Tocha',{tocha:1}],
@@ -83,7 +90,7 @@ function construir(){
  if(s.sub||s.barco||molhado())return aviso('Construa em terra firme');
  painel('Construção','<p>Vire o herói e pressione E ou toque perto dele. Verde indica espaço livre. Pressione B para sair. Empilhe até quatro blocos. Desmonte para recuperar o material.</p>',
  Object.keys(plantas).filter(k=>k!=='agua').map(k=>{
-  const [nome,custo]=plantas[k];return [nome+(k==='remover'?'':'  ·  '+custos(custo)),()=>{plano=k;fechar()},tem(custo)]
+  const [nome,custo]=plantas[k];return [nome+(k==='remover'?'':'  ·  '+custos(custo)),()=>{if(k==="bloco")return revestir();plano=k;fechar()},tem(custo)]
  }))
 }
 function naFrente(){
@@ -109,14 +116,17 @@ function colocar(a){
  if(!tem(c)){plano='';return aviso('Falta material')}
  if(plano==='remover'){
   ganha(plantas[a.obj][1]);
+  if(a.obj==="bloco"&&s.cores[k])s.cores[k].length=max(0,a.camadas-1);
   if(a.camadas>1){s.pilhas[k]=a.camadas-1;editar(a.x,a.z,'bloco')}
   else{delete s.pilhas[k];editar(a.x,a.z,'')}
  }
  else{
-  ganha(c,-1);if(plano==='bloco')s.pilhas[k]=(a.camadas||0)+1;editar(a.x,a.z,plano);s.stats.obras++;
+  ganha(c,-1);if(plano==='bloco'){
+   const idx=a.camadas||0;s.pilhas[k]=idx+1;s.cores[k]??=[];s.cores[k][idx]=acabamento
+  }editar(a.x,a.z,plano);s.stats.obras++;
   if(plano==='agua'){s.cheio=false;s.item='balde';s.mudas[k]=s.tempo+35;aviso('Cacaueiro regado  ·  35 s')}
  }
- encarar(a);particulas(a,ouro);animar('martelo');salvar();
+ encarar(a);gesto(plano==='agua'?'regar':'obra',.65,a);impacto(a,plano==='agua'?'agua':'madeira','',.44);animar('martelo');salvar();
  if(!tem(c)||!['bloco','tocha','ponte'].includes(plano))plano=''
 }
 function regar(){

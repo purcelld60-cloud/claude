@@ -93,6 +93,47 @@ const {chromium}=require('playwright');
   }
   return total+' minas'
  }));
+ console.log(await run(()=>{
+ const assegurar=(a,n)=>{if(!a)throw Error(n)};
+ const avancar=(n)=>{for(let j=0;j<Math.round(n*100);j++)atualizar(.01)};
+ carregar(923481);
+ const ret=[];
+ s.x=2;s.z=-1;
+ s.bolsa.ferro=6;s.bolsa.madeira=8;oficina(cel(2,-2));
+ $('folha').querySelectorAll('button:not(.fechar)')[0].click();
+ const fases=new Set();const longa=forja;
+ for(let j=0;j<140;j++){
+  if(gestos.oficio)fases.add(faseForja(gestos.oficio.f));
+  avancar(.05);if(j%18===0)desenhar(s.tempo)
+ }
+ assegurar(fases.size===10&&s.espada===1&&s.bolsa.ferro===4&&!gestos.oficio,'dez etapas da forja');
+ oficina(cel(2,-2));$('folha').querySelectorAll('button:not(.fechar)')[0].click();
+ assegurar(forja<longa&&s.espada===2,'versão curta');avancar(3.5);
+ ret.push('forja '+fases.size);
+ viajar(0,true);bichos=[];s.x=0;s.z=0;s.ang=0;imune=0;
+ proteger();const vida=s.pv;dano(20);
+ assegurar(s.pv===vida&&gestos.rebater>0,'aparo');
+ inimigo(0,2,1,false);
+ const b=bichos[0];b.hp=b.max=1000;b.rec=60;atacar();
+ assegurar(ataque.contra,'contra');avancar(.13);
+ assegurar(b.hp===1000,'dano prematuro');avancar(.09);
+ const apos=b.hp;avancar(.22);assegurar(b.hp===apos&&apos<1000,'contato único');
+ avancar(.8);carregarGolpe();avancar(.96);soltarGolpe();
+ assegurar(ataque.carga===1,'carga máxima');avancar(.43);assegurar(b.hp===apos,'carregado antecipado');
+ avancar(.09);assegurar(apos-b.hp>1000-apos,'peso');
+ ret.push('aparo, resposta e carga');
+ avancar(1);viajar(0);bichos=[];s.tempo=303;s.x=16;s.z=0;avancar(.08);
+ assegurar(bichos.some(b=>b.noturno),'criaturas da noite');
+ s.tempo=480;avancar(.08);assegurar(!bichos.length,'amanhecer');
+ s.x=0;s.z=0;s.ang=PI/2;plano='bloco';acabamento=2;agir();acabamento=4;agir();
+ const key=idCasa(1,0);assegurar(s.cores[key].join()==='2,4','cores por camada');
+ plano='remover';agir();assegurar(s.cores[key].join()==='2','cor preservada');
+ ret.push('noite e cores');
+ carregarCena();s.x=4;s.z=1.7;atacar();avancar(.26);
+ assegurar(cel(4,3).hp===1,'rachadura');avancar(.34);atacar();avancar(.26);
+ assegurar(cel(4,3).obj==='','fratura');
+ return ret
+}));
  if(erros.length)throw Error(erros.join(' '));
  console.log('Jornada 3D aprovada');
  }finally{await b.close()}
