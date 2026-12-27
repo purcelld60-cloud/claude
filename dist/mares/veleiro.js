@@ -257,13 +257,17 @@ const Veleiro=(()=>{
     const {floor,abs,sign}=Math;
     const largura=Ilhas.fim,altura=250,n=largura*altura;
     const id=(u,v)=>(v+63)*largura+u;
-    const centro=k=>({x:16*(k%largura)+8,y:16*(floor(k/largura)-63)+8});
+    // Nos extremos sobram quatro pixels navegáveis da célula. Use o meio
+    // desse trecho tanto na busca de rotas como na consulta dos trapiches.
+    const cx=u=>u===0?14:u===largura-1?largura*16-14:16*u+8;
+    const cy=v=>v===-63?-996:v===186?2978:16*v+8;
+    const centro=k=>({x:cx(k%largura),y:cy(floor(k/largura)-63)});
     const bloco=a=>id(floor(a.x/16),floor(a.y/16));
     let agua,custo,pai,fechado;
     function livre(u,v){
       if(u<0||u>=largura||v< -63||v>=altura-63)return false;
       const k=id(u,v);
-      if(!agua[k])agua[k]=mar(u*16+8,v*16+8)?1:-1;
+      if(!agua[k])agua[k]=mar(cx(u),cy(v))?1:-1;
       return agua[k]===1;
     }
     // Percorre cada célula cruzada pelo segmento, incluindo os dois lados
@@ -291,33 +295,41 @@ const Veleiro=(()=>{
     function faces(a){
       const lados=[];
       for(const [dx,dy] of [[0,16],[16,0],[0,-16],[-16,0]]){
-        const x=a.x+dx,y=a.y+dy;
+        const x=cx(floor((a.x+dx)/16)),y=cy(floor((a.y+dy)/16));
         if(mar(x,y))lados.push({x,y});
       }
       return lados;
     }
     // Só ao consultar os trapiches a bordo. Compartilhe uma varredura entre
     // todos os destinos até editar o terreno ou embarcar em outro canal.
-    let canal;
+    let canal,filaCanal,proxima,limite;
+    function visitar(u,v){
+      if(u<0||u>=largura||v< -63||v>=altura-63)return;
+      const k=id(u,v);
+      if(canal[k])return;
+      if(!mar(cx(u),cy(v))){canal[k]=-1;return}
+      canal[k]=1;filaCanal[limite++]=k;
+    }
     function acessos(p){
       if(!canal||canal[bloco(p)]!==1){
         canal=new Int8Array(n);
-        const fila=new Int32Array(n);
-        let fim=0;
-        function visitar(u,v){
-          if(u<0||u>=largura||v< -63||v>=altura-63)return;
-          const k=id(u,v);
-          if(canal[k])return;
-          if(!mar(u*16+8,v*16+8)){canal[k]=-1;return}
-          canal[k]=1;fila[fim++]=k;
-        }
+        filaCanal??=new Int32Array(n);
+        proxima=limite=0;
         visitar(floor(p.x/16),floor(p.y/16));
-        for(let j=0;j<fim;j++){
-          const u=fila[j]%largura,v=floor(fila[j]/largura)-63;
-          visitar(u+1,v);visitar(u-1,v);visitar(u,v+1);visitar(u,v-1);
-        }
       }
-      return a=>faces(a).some(b=>canal[bloco(b)]===1);
+      return a=>{
+        const metas=faces(a).map(bloco);
+        if(!metas.length)return false;
+        // Retome a fila na próxima consulta, sem percorrer o oceano inteiro
+        // para mostrar um único trapiche ao lado do veleiro.
+        if(metas.some(k=>canal[k]===1))return true;
+        while(proxima<limite){
+          const k=filaCanal[proxima++],u=k%largura,v=floor(k/largura)-63;
+          visitar(u+1,v);visitar(u-1,v);visitar(u,v+1);visitar(u,v-1);
+          if(metas.includes(k))return true;
+        }
+        return false;
+      };
     }
     function* calcular(origem,destino){
       const inicio=bloco(origem);
@@ -330,7 +342,7 @@ const Veleiro=(()=>{
       // Um trapiche pode se estender bem além da praia original.
       const opcoes=destino.costa?faces(destino):null;
       if(opcoes){
-        if(canal?.[inicio]===1&&!opcoes.some(a=>canal[bloco(a)]===1))return [];
+        if(canal?.[inicio]===1&&proxima===limite&&!opcoes.some(a=>canal[bloco(a)]===1))return [];
         opcoes.sort((a,b)=>hypot(a.x-origem.x,a.y-origem.y)-hypot(b.x-origem.x,b.y-origem.y));
         for(const a of opcoes)if(visada(origem,a))return [a];
         if(!opcoes.length)return [];

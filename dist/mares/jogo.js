@@ -45,7 +45,13 @@ const ilha=x=>limite(floor((x/L+(PASSO-48)/2)/PASSO),0,4);
 const TORRE=4*PASSO*L;
 const pos=(i,k)=> (i*PASSO+k)*L;
 const id=(u,v)=>(s.mina?'m':'')+u+','+v;
-const tipo=(u,v)=>s.blocos[id(u,v)]??Ilhas.solo(u,v,s.mina);
+// Saves anteriores registravam água ao retirar uma prancha. Na nova ilha
+// o fundo mudou, mas qualquer ponte ainda de pé continua com o jogador.
+const tipo=(u,v)=>{
+  const piso=s.blocos[id(u,v)];
+  if(piso==='mar'&&!s.mina&&Ilhas.vizinha(u,v)===Ilhas.soneca)return Ilhas.solo(u,v);
+  return piso??Ilhas.solo(u,v,s.mina);
+};
 const solido=(u,v)=>['muro','pedra','cristal','base'].includes(tipo(u,v));
 const ativa=(u,v)=>!s.mina&&!(s.cortes[id(u,v)]>s.tempo);
 const abrigo=i=>pos(i,13);
@@ -723,7 +729,7 @@ function selecionar(j){
 }
 function protegido(u,v){
   const k=u%PASSO;
-  return s.mina||hypot(u-Ilhas.tesoura.u,v-Ilhas.tesoura.v)<9||hypot(u-Ilhas.estaleiro.u,v-Ilhas.estaleiro.v)<7||hypot(u-Ilhas.borrifo.u,v-Ilhas.borrifo.v)<6||hypot(u-Ilhas.espelho.u,v-Ilhas.espelho.v)<9||hypot(u-Ilhas.sinos.u,v-Ilhas.sinos.v)<8||hypot(u-Ilhas.pipa.u,v-Ilhas.pipa.v)<7||hypot((u-Ilhas.folego.u)/14,(v-Ilhas.folego.v)/12)<1||
+  return s.mina||hypot(u-Ilhas.soneca.u,v-Ilhas.soneca.v)<10||hypot(u-Ilhas.tesoura.u,v-Ilhas.tesoura.v)<9||hypot(u-Ilhas.estaleiro.u,v-Ilhas.estaleiro.v)<7||hypot(u-Ilhas.borrifo.u,v-Ilhas.borrifo.v)<6||hypot(u-Ilhas.espelho.u,v-Ilhas.espelho.v)<9||hypot(u-Ilhas.sinos.u,v-Ilhas.sinos.v)<8||hypot(u-Ilhas.pipa.u,v-Ilhas.pipa.v)<7||hypot((u-Ilhas.folego.u)/14,(v-Ilhas.folego.v)/12)<1||
     hypot(u-Ilhas.mangue.u,v-Ilhas.mangue.v)<8||hypot(u-Ilhas.moinho.u,v-Ilhas.moinho.v)<8||hypot(u-Ilhas.confeitaria.u,v-Ilhas.confeitaria.v)<5||v< -64||v>=ALT||u<0||u>=FIM||
     (v>=14&&v<=18&&((k>=12&&k<=23)||(k>=37&&k<=41)||k===31))||
     (abs(k-25)<3&&v>=-2&&v<=4)||(abs(k-35)<5&&v>=30&&v<=34)||
@@ -742,10 +748,10 @@ function construir(x,y){
     }else if(arvorePerto(x,y)){
       return cortar(arvorePerto(x,y));
     }else if(!['pedra','cristal','muro','ponte','terra'].includes(a))return avisar('Procure uma rocha, árvore ou terra.',1);
-    else if(!s.mina&&protegido(u,v))return avisar('Alicerce protegido.',1);
+    else if(!s.mina&&protegido(u,v)&&!(a==='ponte'&&Ilhas.vizinha(u,v)===Ilhas.soneca))return avisar('Alicerce protegido.',1);
     else if(a){
       const material=({ponte:'prancha',muro:'pedra'})[a]||a;
-      ganha({[material]:1});s.blocos[k]=s.mina?'caverna':a==='ponte'?'mar':a==='muro'?Ilhas.solo(u,v):'estrada';s.stats.blocos++;xp(a==='cristal'?7:1);
+      ganha({[material]:1});s.blocos[k]=s.mina?'caverna':a==='ponte'||a==='muro'?Ilhas.solo(u,v):'estrada';s.stats.blocos++;xp(a==='cristal'?7:1);
     }else return;
   }else{
     if(!s.bolsa[m])return avisar('Falta '+m+'. Abra a bancada na mochila.');
@@ -1132,7 +1138,7 @@ function menu(m){
       ilhas.slice(1).map((n,j)=>(s.selos.includes(j+1)?'✓ ':'◇ ')+n+' — '+chefes[j+1][1].split(' •')[0]).join('<br>')+'</p><hr><small>Pedidos da turma</small><p>'+
       ['Ouça o plano de Seu Edilson','Leve 3 cacaus ao Lucas no porto','Aprenda o toque com Jorge','Acerte o toque do Fred','Leve 3 cristais à Tia Paulinha','Ajude seu pai a conferir o farol'].map((n,i)=>(s.feito[i]?'✓ ':'◇ ')+n).join('<br>')+'</p><em>'+s.bau.length+'/5 baús · '+s.reliquias.length+'/5 relíquias · '+guildas.filter((_,i)=>s.feito['guilda'+i]).length+'/5 guildas '+(s.fim?'· '+s.fim:'')+'</em>',[['Ver mapa',()=>menu('mapa')],['Como jogar',()=>menu('pausa')]]);
   }else if(m==='mapa'){
-    painel('Carta das ilhas','<small>'+ilhas[ilha(p.x)]+' · Dia '+dia()+'</small><p>Toque em um símbolo para marcar o destino. As três arraias ao sul da Serra da Fumaça marcam as redes. A tesoura indica a ilha do Rei Bigode. O leme marca o Estaleiro, o cristal indica a Fonte dos Espelhos e a baleia marca o Borrifo. No veleiro, siga a linha pontilhada até a praia. A pé, escolha uma vila conhecida para viajar de carro.</p>',
+    painel('Carta das ilhas','<small>'+ilhas[ilha(p.x)]+' · Dia '+dia()+'</small><p>Toque em um símbolo para marcar o destino. As três arraias ao sul da Serra da Fumaça marcam as redes. A coruja indica a Ilha da Soneca. A tesoura indica a ilha do Rei Bigode. O leme marca o Estaleiro, o cristal indica a Fonte dos Espelhos e a baleia marca o Borrifo. No veleiro, siga a linha pontilhada até a praia. A pé, escolha uma vila conhecida para viajar de carro.</p>',
       ilhas.map((n,i)=>[(s.visitas.includes(i)?'Dirigir  ·  ':'Explorar  ·  ')+n+(s.selos.includes(i)?' ✓':''),()=>{
         rota(pos(i,20),308,n);
       },s.visitas.includes(i)&&podeDirigir()]));
@@ -1237,6 +1243,13 @@ function menu(m){
     }
     const podeConsultar=!(chefe||s.torre||s.mina||prova||s.carro.dentro||viagem.emPartida()||barco.corrida);
     const trapiches=podeConsultar?viagem.trapiches.lista():[];
+    {
+      const z=Ilhas.soneca,x=50+z.x*escala,y=origemY+z.y*escala;
+      o(x,y,25,25,'#31294e','#ffe1a6',2);
+      Animacao.coruja(a,x,y+19,t,!!s.feito.segredo20,.43);
+      if(s.feito.segredo20){a.fillStyle='#afffdd';a.fillText('✓',x+20,y+18)}
+      pontos.push({x,y,destino:z});
+    }
     for(const z of Pescaria.baixios){
       const x=50+z.x*escala,y=origemY+z.y*escala;
       o(x,y,23,23,'#102941',z.cor,2);
@@ -1605,8 +1618,16 @@ function mundo(){
     f();c.restore();
   }
   if(esc>0){
-    c.save();c.globalAlpha=esc;ret(c,cx,cy,w,h,'#0b103c');c.restore();
-    luz(c,p.x,p.y-16,120,'#ffdf9680');
+    c.save();c.globalAlpha=esc;
+    const lua=Ilhas.soneca,naPraca=!s.mina&&!chefe&&dist(p,lua)<840;
+    if(naPraca){
+      // A luz abre a sombra da noite sem encobrir o desenho da coruja.
+      const g=c.createRadialGradient(lua.x,lua.y-35,23,lua.x,lua.y-35,312);
+      g.addColorStop(0,'#0b103c33');g.addColorStop(.52,'#0b103cb0');g.addColorStop(1,'#0b103c');
+      ret(c,cx,cy,w,h,g);
+    }else ret(c,cx,cy,w,h,'#0b103c');
+    c.restore();
+    luz(c,p.x,p.y-16,120,naPraca?'#ffdf9638':'#ffdf9680');
     for(const {o,x,y} of itens())if(o.tipo==='tocha')luz(c,x,y-28,90,'#ffad45d9');
     if(!s.mina)for(const [k,v] of [[13,13],[10,19],[19,15],[26,18],[33,16],[29,25],[38,25],[23,9]]){
       luz(c,pos(i,k),v*16-30,70,'#ffbb5b99');

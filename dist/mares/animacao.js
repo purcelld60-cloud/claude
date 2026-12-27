@@ -743,15 +743,18 @@ const Animacao=(()=>{
     c.restore();
   }
   // Fiscal do trapiche. A ponta da asa acompanha o pulso após a dobra do cotovelo.
-  function pelicano(c,x,y,t,lado=1,tam=1,voo=false){
+  function pelicano(c,x,y,t,lado=1,tam=1,voo=false,pousando=0,impacto=-1){
     const {q,o,g,r}=pincel(c),azul='#15304b',ouro='#ffd465',leite='#fffbea';
     const f=floor(t*(voo?65:22))%32*PI/16,a=sin(f),b=cos(f),pulso=sin(f-1.05);
     c.save();c.translate(x,y);c.scale(lado*tam,tam);
+    const toque=impacto>=0&&impacto<.32?sin(impacto*PI/.32):0;
+    c.rotate(voo?-.09+.24*pousando:0);
     function asa(fundo){
       c.save();c.translate(fundo?1:-6,-30);
       if(voo){
         c.scale(fundo?-.79:1,fundo?.83:1);
-        c.rotate(.16*a);
+        c.rotate(.16*a-.47*pousando);
+        c.scale(1-.60*pousando,1-.54*pousando);
         const u=-48+8*a,v=-12-26*a,z=-35*pulso;
         q('M3 4 Q-19 '+(v-13)+' '+u+' '+v+' Q-64 '+v+' -80 '+(z-3)+' L-47 '+(v+22)+' Q-25 34 3 14Z',
           g(-32,26,leite,fundo?'#76b6cb':'#c6f3fe','#5984b0'),azul,2.5);
@@ -770,11 +773,11 @@ const Animacao=(()=>{
     }
     if(voo)asa(true);
     for(const d of [-1,1]){
-      c.save();c.translate(10*d,-12);if(voo)c.rotate(1+.09*b);
+      c.save();c.translate(10*d,-12);if(voo)c.rotate((1+.09*b)*(1-pousando));
       r(-3,-6,7,14,3,'#e88531',azul,1.8);
       q('M-4 6Q0 3 6 5L13 11L6 10L3 12L-6 11Z','#ffa636',azul,2);c.restore();
     }
-    c.translate(0,a*1.5);
+    c.translate(0,a*1.5+toque*5);
     q('M-15 -26L-44 -35L-38 -24L-44 -21L-20 -13','#346081',azul,2.1);
     o(-2,-27,28,20,g(-45,-8,leite,'#fffdea','#94c5d6'),azul,2.5);
     q('M-16 -36Q-27 -58 13 -64Q12 -39 21 -29Q24 -17 14 -12',g(-48,-12,leite,'#ecfcfc','#88bace'),azul,2);
@@ -784,7 +787,7 @@ const Animacao=(()=>{
     o(12,-34,5.8,5.8,ouro,azul,1.6);
     q('M12 -39L13 -35L17 -34L13 -33L12 -29L11 -33L7 -34L11 -35Z',leite);
     asa(false);
-    c.save();c.translate(3,-61+1.6*pulso);c.rotate(.055*sin(f-.63));
+    c.save();c.translate(3,-61+1.6*pulso+toque*3);c.rotate(.055*sin(f-.63));
     q('M-19 -13Q-40 -8 -32 9L-27 4L-29 13L-14 11',leite,azul,2);
     o(0,1,27,23,g(-22,23,'#fff4ca',leite,'#b5e4ef'),azul,2.2);
     // A bolsa dilata enquanto o bico abre.
@@ -896,5 +899,83 @@ const Animacao=(()=>{
       c.restore();
     }
   }
-  return {festejar,andorinha,flamula,pelicano,arraia,baixio,sirizinho,bigode,panorama,jubarte,golfinho,caleb,recife,nadar,passo,marcas,impacto,ataque,derrubar,folhas,susto,sarue};
+  // Coruja da Soneca. Respiração, asas, pálpebras e guizo têm fases diferentes.
+  function coruja(c,x,y,t,acordada=false,tam=1,olhar=0){
+    const {o,q,g,r}=pincel(c),contorno='#30223e',ouro='#ffe39b',leite='#fff4d9';
+    const f=floor(t*(acordada?19:13))%36*PI/18,a=sin(f),b=cos(f),pulso=sin(f-.8);
+    const abre=acordada?1-.95*max(0,cos(f-4))**30:0;
+    c.save();c.translate(x,y);c.scale(tam,tam);
+    for(const d of [-1,1]){
+      c.save();c.scale(d,1);
+      q('M2 -13Q12 -16 17 -10L22 0L8 -3Z','#684764',contorno,2);
+      for(let j=0;j<3;j++)o(6+4*j,-3+abs(j-1),3,4.2,'#fbb557',contorno,1.3);
+      c.restore();
+    }
+    c.save();c.translate(0,1.8*a);
+    o(0,-26,28,22,g(-48,-8,'#513661','#cb794c','#ffdfa7'),contorno,2.4);
+    o(0,-22,19,15,g(-35,-6,'#ffda88',leite));
+    for(let j=-1;j<=1;j++)for(let i=0;i<2;i++){
+      c.save();c.translate(j*9+i*2,-22+i*7);q('M-3 0L0 3L3 0',null,'#db8c60',1.8);c.restore();
+    }
+    for(const d of [-1,1]){
+      c.save();c.scale(d,1);c.translate(20,-39);c.rotate(acordada?-.42-.32*b:.06*pulso);
+      q('M0 -1Q14 -1 12 17L8 30Q-1 25 -4 11Z',g(0,26,'#80516b','#482c56','#252648'),contorno,1.9);
+      q('M-1 8Q2 14 5 11L9 15L12 13 M2 16Q3 21 7 18L10 21',null,'#c78866',1.4);
+      c.restore();
+    }
+    q('M-22 -34L-34 -22L-27 -22L-29 -12L-12 -30Z','#238fa0',contorno,1.8);
+    q('M-25 -41Q0 -33 24 -42L21 -32Q0 -23 -22 -33Z',g(-40,-29,'#64ebe1','#0c6786'),contorno,1.8);
+    o(0,-30,5.2,5.2,ouro,'#54324a',1.4);
+    q('M0 -34L1 -31L4 -30L1 -29L0 -26L-1 -29L-4 -30L-1 -31Z','#c46d3c');
+    c.translate(0,-55+2*pulso);c.rotate(acordada?.08*sin(f-.4):.14+.08*b);
+    q('M-33 -25Q-21 -22 -14 -16Q0 -21 13 -17Q25 -21 33 -26L30 -6Q42 21 10 24Q0 27 -15 23Q-43 19 -30 -8Z',g(-22,23,'#392745','#ad5c4b','#f0a658'),contorno,2.1);
+    for(const d of [-1,1]){
+      c.save();c.scale(d,1);
+      q('M21 -11L30 -21L28 -7Z','#ec9761');
+      q('M-1 -7C10 -19 29 -14 30 3Q33 14 26 16L28 18Q12 27 -1 20',g(-10,19,'#ffe4ac',leite,'#ffc488'));
+      q('M20 12L31 9L27 14L32 14L23 18Z','#ffd28c');
+      o(20,11,6,2.4,'#ff957c');
+      c.save();c.translate(13,3);
+      if(abre>.18){
+        c.scale(1,abre);o(0,0,9,10,'#fffdf0',contorno,1.5);
+        c.translate(olhar*d*1.4,0);o(0,0,7,9,g(-8,9,'#442050','#ae544c','#ffbc3a'),contorno,1);
+        o(0,-1,4.6,6,contorno);o(-2*d,-4,2.9,3,leite);o(3*d,3,1.2,1.2,'#fff');
+      }else q('M-8 0Q-1 9 9 -1L11 -3',null,contorno,2.6);
+      c.restore();
+      q('M2 -5Q11 -18 27 -9Q19 -10 16 -6L14 -8L8 -4Z',leite,'#c27b57',.9);
+      c.restore();
+    }
+    q('M-5 7Q0 2 5 7L0 15Z','#ffa633','#6d3443',1.5);q('M-2 7L2 7L0 9Z',ouro);
+    // Gorro de veludo com lua crescente e pompom.
+    c.save();c.rotate(-.13);
+    q('M-23 -18Q-11 -54 28 -34Q38 -29 40 -16Q32 -24 20 -18Z',g(-39,-17,'#718bd8','#3f468a','#222549'),contorno,2);
+    q('M-7 -34A8 8 0 1 0 4 -26Q-6 -25 -7 -34',ouro);
+    q('M10 -34L12 -30L16 -29L12 -28L10 -25L9 -28L6 -29L9 -30Z',leite);
+    r(-25,-23,49,10,4,g(-23,-13,'#fff7cf','#ffcd7c','#cf7142'),contorno,1.9);
+    o(39+2*pulso,-16+b*2,6.4,6.4,leite,contorno,1.7);c.restore();
+    c.restore();c.restore();
+  }
+  function lampiaoDaLua(c,x,y,t,cor,aceso,progresso){
+    const {o,q,g,r}=pincel(c);
+    c.save();c.translate(x,y);
+    o(0,0,23,7,'#25334570');
+    r(-14,-10,28,12,4,g(-10,1,'#b6b3bf','#555570'),'#3f3656',1.5);
+    r(-6,-39,12,34,3,g(-36,-4,'#7d644f','#54354b'),'#432f47',1.6);
+    for(const dy of [-28,-11])r(-8,dy,16,4,2,'#ebaf62','#402740',1.3);
+    r(-13,-56,26,25,6,g(-56,-31,'#fff9d3',cor,'#8b596c'),'#4b3051',2);
+    for(const dx of [-9,9])q('M'+dx+' -54v22',null,'#663950',2.5);
+    q('M-18 -53Q-9 -56 0 -70Q7 -58 18 -53Q0 -50 -18 -53Z',g(-70,-50,'#93add8','#434e80','#333357'),'#302641',2);
+    o(0,-68,3,4,'#f9cf74','#412f49',1.4);
+    q('M0 -51L6 -43L0 -34L-6 -43Z',aceso?'#fffee5':'#43335f','#945850',1.1);
+    if(aceso||progresso>0){
+      luz(c,0,-42,57+5*sin(t*3),cor+'62');luz(c,0,-43,15,'#fff9cbee');
+      for(let j=0;j<6;j++){
+        const u=(j/6+t*.46)%1;
+        c.save();c.globalAlpha=sin(u*PI);
+        o(16*sin(j+u*6),-46-u*53,1.5,2.3,'#fffddb',cor,.68);c.restore();
+      }
+    }
+    c.restore();
+  }
+  return {coruja,lampiaoDaLua,festejar,andorinha,flamula,pelicano,arraia,baixio,sirizinho,bigode,panorama,jubarte,golfinho,caleb,recife,nadar,passo,marcas,impacto,ataque,derrubar,folhas,susto,sarue};
 })();

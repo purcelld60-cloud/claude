@@ -18,6 +18,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
   const baixios=criarBaixios({s,p,v,c,mar,dist,marcar,salvar,painel,fechar,som,faisca,legenda,noite,descobrir});
   const pesqueiro=()=>baixios.rede()||v.ativo&&!v.corrida&&recifes.find(a=>dist(a)<104);
   const mangue=criarMangue({s,p,v,c,dist,painel,fechar,marcar,descobrir,salvar,legenda,som,avisar,faisca,noite});
+  const soneca=criarSoneca({s,p,v,c,dist,painel,fechar,marcar,descobrir,salvar,som,faisca,legenda,noite,avisar});
   const coro=criarCoro({s,p,v,c,mar,dist,painel,fechar,marcar,descobrir,salvar,legenda,som,avisar,faisca,noite});
   const estaleiro=criarEstaleiro({s,p,v,c,dist,painel,fechar,marcar,descobrir,salvar,legenda,som,avisar,noite});
   const jubartes=criarJubartes({s,p,v,c,dist,painel,fechar,marcar,descobrir,salvar,legenda,som,avisar,noite});
@@ -264,6 +265,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     coro.nadar(dt);
     baixios.nadar(dt,teclas,ancorado);
     trapiches.atualizar();
+    soneca.atualizar(dt,dx,dy);
     pipa.atualizar(dx,dy);
     mangue.atualizar();
     rajada.atualizar(dt,teclas);
@@ -291,6 +293,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     if(bola)return 'Copa • '+Math.ceil(bola.fim-s.tempo)+' s · faça um gol!';
     const resgate=estaleiro.objetivo();if(resgate)return resgate;
     const verso=jubartes.objetivo();if(verso)return verso;
+    if(!a||a.nome===Ilhas.soneca.nome){const dica=soneca.objetivo();if(dica)return dica}
     if(v.ativo&&carta.bloqueado(a))return 'Canal fechado • Rotas dos trapiches';
     if(v.ativo&&carta.buscando())return 'Traçando rota…';
     if(!a||a.nome===Ilhas.sinos.nome){const dica=coro.objetivo();if(dica)return dica}
@@ -335,7 +338,8 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     ['Recolha as três redes ao sul do Cais da Névoa.', 'Golpe baixo! Eu já sou baixo, pô!', 'Na primeira campanha, Menezes chamou Lucas de Sapo. No baixio, foi só ouvir o nome do lugar para Lucas lembrar da brincadeira.'],
     ['Registre os seis peixes no Aquário da turma e abra o papel que caiu na água.', 'Tudo certo aí, moral?', 'No começo das aulas, as bolinhas de papel voavam sempre que Almiro virava para o quadro. Uma virou a arma de Da Roça na primeira campanha. Aqui, outra virou uma boia.'],
     ['Pesque num trapiche de cinco pranchas e divida o lanche.', 'Fortalece o pai!', 'Igor, o Fiscal do Lanche, acabava de comer e já pedia um pedaço do lanche dos colegas. Até o pelicano do Porto aprendeu o bordão.'],
-    ['Leve o convite de um trapiche a outro pelo mar.', 'OPESTY!', 'Na primeira campanha, o grito de Aica numa comemoração pegou entre os colegas. Menezes juntou o bordão à torcida da Copa.']
+    ['Leve o convite de um trapiche a outro pelo mar.', 'OPESTY!', 'Na primeira campanha, o grito de Aica numa comemoração pegou entre os colegas. Menezes juntou o bordão à torcida da Copa.'],
+    ['Siga os pontos de luz e acenda os três lampiões na Ilha da Soneca.', 'Dedé Fumacinha', 'Na turma, Dedé parecia viver no meio da fumaça, sempre com sono. Até a coruja da ilha aprendeu a responder como ele.']
   ];
   function descobrir(i){
     if(s.feito['segredo'+i])return;
@@ -366,6 +370,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
       if(margem)op.push(['Pescar na praia',()=>{fechar();margem()}]);
       op.push(['Aquário da turma · '+colecionadas()+'/6',aquario]);
       op.push(['Rotas dos trapiches',trapiches.rotas]);
+      op.push([s.feito.segredo20?'✓ Luz da coruja':'Ilha da Soneca',soneca.diario]);
       op.push([s.feito.segredo18?'✓ Fiscal do trapiche':'O fiscal do trapiche',trapiches.abrir]);
       op.push([s.feito.segredo16?'✓ Arraia de Jade':'As asas do baixio',baixios.diario]);
       op.push([s.feito.segredo15?'✓ Rei Bigode':'O rei das tesouras',()=>{
@@ -463,6 +468,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     if(!p.agua&&dist(Ilhas.estaleiro)<81)return ['Ler bilhete',estaleiro.bilhete];
     if(!p.agua&&dist(Ilhas.borrifo)<72)return ['Olhar pela luneta',jubartes.mirante];
     if(!p.agua&&dist(Ilhas.espelho)<81)return ['Ver reflexos',fonteDosEspelhos];
+    const coruja=soneca.contexto();if(coruja)return coruja;
     const sino=coro.contexto();if(sino)return sino;
     const toca=mangue.contexto();if(toca)return toca;
     const norte=rajada.contexto();if(norte)return norte;
@@ -473,6 +479,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
   function decoracao(lista,cx,cy,w,h,t){
     const dentro=(a,r=80)=>a.x>cx-r&&a.x<cx+w+r&&a.y>cy-r&&a.y<cy+h+r;
     baixios.desenhar(dentro,t);
+    soneca.cenario(lista,t);
     if(v.ativo)Veleiro.trilha(c,p,carta.pontos(),t);
     if(dentro(Ilhas.tesoura,175)){
       const {x,y}=Ilhas.tesoura;
@@ -578,6 +585,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     jubartes.luzes(t);
     baixios.luzes(t);
     coro.marAberto();
+    soneca.luzes(t);
     trapiches.desenhar(t,ancorado);
     const m=v.marca;
     if(m?.costa&&alvo()===m&&!carta.bloqueado(m)&&dist(m)<540){
@@ -602,7 +610,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     c.restore();
   }
   trapiches.revisar();
-  return {v,trapiches,rotaMar:carta.pontos,atualizar,pesqueiro,catalogar,papel,baixios,comGolfinho:coro.acompanha,emRefugio:()=>dist(Ilhas.tesoura)<385||dist(Ilhas.estaleiro)<330||dist(Ilhas.borrifo)<310||dist(Ilhas.espelho)<351||dist(Ilhas.sinos)<315||dist(Ilhas.pipa)<215||dist(Ilhas.folego)<305||dist(ilha)<275||dist(Ilhas.moinho)<262||dist(Ilhas.mangue)<275,toqueMangue:mangue.toque,tocando:mangue.tocando,descobrir,album,embarcar,desembarcar,decoracao,guia,objetivo,bordo,contexto,alvo,marcar,rumos,
+  return {v,trapiches,rotaMar:carta.pontos,atualizar,pesqueiro,catalogar,papel,baixios,comGolfinho:coro.acompanha,emRefugio:()=>dist(Ilhas.soneca)<345||dist(Ilhas.tesoura)<385||dist(Ilhas.estaleiro)<330||dist(Ilhas.borrifo)<310||dist(Ilhas.espelho)<351||dist(Ilhas.sinos)<315||dist(Ilhas.pipa)<215||dist(Ilhas.folego)<305||dist(ilha)<275||dist(Ilhas.moinho)<262||dist(Ilhas.mangue)<275,toqueMangue:mangue.toque,tocando:mangue.tocando,descobrir,album,embarcar,desembarcar,decoracao,guia,objetivo,bordo,contexto,alvo,marcar,rumos,
     treinando:treino.ativo,emPartida:()=>!!bola||treino.ativo(),chutar,perto,emAgua:()=>mar(p.x,p.y),cancelar(){estaleiro.soltar(false);v.ativo=false;v.corrida=null;bola=null;delete v.treino}};
 }
 
@@ -1648,7 +1656,7 @@ function criarTrapiches({s,p,v,c,tipo,pode,marcar,carta,bordo,dist,painel,fechar
   const pe=()=>chave(floor(p.x/16),floor(p.y/16));
   const ponto=(u,v)=>({u,v,x:16*u+8,y:16*v+8});
   const pranchas=new Map();
-  let pendente=true,porto,pontas=[],pouso,largada,partida;
+  let pendente=true,porto,pontas=[],pouso,voo;
   function praia(){
     // Caminhe em anéis em torno da praia original. Uma ponte sem ligação
     // com a costa ou um quadrado de água cercado não serve como destino.
@@ -1671,6 +1679,7 @@ function criarTrapiches({s,p,v,c,tipo,pode,marcar,carta,bordo,dist,painel,fechar
     if(s.mina||s.torre)return;
     const anterior=v.marca?.costa==='trapiche'&&pranchas.get(chave(floor(v.marca.x/16),floor(v.marca.y/16)))?.grupo;
     carta.invalidar();
+    if(pouso)pouso.ativo=false;
     pendente=false;pranchas.clear();pontas=[];porto=null;
     for(const [k,b] of Object.entries(s.blocos)){
       if(b!=='ponte'||k.startsWith('m'))continue;
@@ -1703,7 +1712,7 @@ function criarTrapiches({s,p,v,c,tipo,pode,marcar,carta,bordo,dist,painel,fechar
       if(grupo.ponta&&grupo.casas.length>=5){
         grupo.valido=true;
         const {u,v:w,x,y}=grupo.ponta;
-        grupo.destino={u,v:w,x,y,nome:'Trapiche',costa:'trapiche'};
+        grupo.destino={u,v:w,x,y,ativo:true,poste:estaca(grupo.ponta),nome:'Trapiche',costa:'trapiche'};
         pontas.push(grupo.destino);
       }
     }
@@ -1867,42 +1876,218 @@ function criarTrapiches({s,p,v,c,tipo,pode,marcar,carta,bordo,dist,painel,fechar
     ]);
     retrato();
   }
+  // Uma estaca por trapiche, independente da posição do herói.
+  function estaca(a){
+    const agua=(du,dv)=>a.u+du>=0&&a.u+du<Ilhas.fim&&a.v+dv>=-63&&a.v+dv<187&&tipo(a.u+du,a.v+dv)==='mar';
+    for(const [du,dv] of [[-3,0],[3,0],[-3,2],[3,2],[-3,-2],[3,-2],[0,3],[0,-3]]){
+      if([1,2,3].every(j=>agua(Math.round(du*j/3),Math.round(dv*j/3))))
+        return {x:a.x+du*16,y:a.y+dv*16-7,lado:du>0?-1:1};
+    }
+    return {x:a.x,y:a.y-7,lado:1,semPoste:true};
+  }
+  function posicao(){
+    const b=pouso.poste;
+    const f=max(0,min(1,(s.tempo-voo.inicio)/voo.duracao));
+    const u=f*f*(3-2*f);
+    const altura=voo.altura*sin(PI*f);
+    const x=voo.x+(b.x-voo.x)*u,y=voo.y+(b.y-voo.y)*u;
+    return {x,y,altura,f};
+  }
   function atualizar(){
     if(pendente)revisar();
-    const a=maisPerto(p);
-    if(!a||dist(a)>360){pouso=null;return}
-    if(pouso===a)return;
-    // Uma edição distante não deve reiniciar o voo. Procure espaço livre
-    // para a estaca ao lado da ponte, inclusive em trapiches horizontais.
-    if(pouso?.x!==a.x||pouso.y!==a.y){largada=s.tempo;partida=p.x<a.x?1:-1}
+    const perto=maisPerto(p);
+    if(!perto||dist(perto)>580){pouso=null;return}
+    // Uma margem de 32 px evita idas e voltas no meio do caminho.
+    const a=pouso&&pouso.ativo&&dist(pouso)<dist(perto)+32?pouso:perto;
+    if(a===pouso)return;
+    const b=a.poste;
+    const anterior=pouso&&posicao();
+    if(!anterior||hypot(anterior.x-b.x,anterior.y-b.y)>900){
+      voo={x:b.x-284*b.lado,y:b.y-102,altura:47,inicio:s.tempo,duracao:1.75,lado:b.lado};
+    }else if(pouso.poste.x!==b.x||pouso.poste.y!==b.y){
+      // Mude de direção a partir da posição real, mesmo em pleno voo.
+      const {x,y,altura}=anterior,d=hypot(x-b.x,y-b.y);
+      voo={x,y:y-altura,altura:min(115,40+d*.18),inicio:s.tempo,
+        duracao:min(3.8,.84+d/225),lado:x>b.x?-1:1};
+    }
     pouso=a;
-    const livre=d=>tipo(a.u+3*d,a.v)==='mar'&&tipo(a.u+d,a.v)==='mar'&&tipo(a.u+2*d,a.v)==='mar';
-    if(!livre(partida)&&livre(-partida))partida*=-1;
-    pouso.desvio=livre(partida)?0:tipo(a.u+3*partida,a.v+2)==='mar'?32:-32;
+  }
+  function poste(a,t){
+    const {x,y,semPoste}=a.poste;
+    if(semPoste)return;
+    const dx=a.x-x,dy=a.y-y-14;
+    const {q,o,r,g}=Paisagem.pincel(c);
+    c.save();c.translate(x,y+14);
+    const corda='M0 -10Q'+dx*.48+' '+(5+dy*.5)+' '+dx+' '+dy;
+    q(corda,null,'#653739',3);q(corda,null,'#ffc570',1.6);
+    o(0,4,16,5,'#0432476b');
+    o(0,4,17+sin(t*4)*3,6,null,'#d9fff7b0',.9);
+    r(-6,-16,12,20,3,g(-16,4,'#a65535','#54334a'),'#312539',1.4);
+    for(let j=0;j<3;j++)r(-7,-12+j*2,14,2,1,'#ffca77','#5c3035',.6);
+    o(0,-15,9,4,'#ffc675','#542c32');
+    if(noite())Paisagem.luz(c,0,-22,61,'#ffb158b0');
+    c.restore();
   }
   function desenhar(t,ancorado){
     if(ancorado)return;
     for(const a of pontas){
-      if(dist(a)<560)Animacao.flamula(c,a.x+9,a.y-7,t,a.numero,cor(a),noite());
+      if(dist(a)>620)continue;
+      poste(a,t);
+      Animacao.flamula(c,a.x+9,a.y-7,t,a.numero,cor(a),noite());
     }
-    if(!pouso||dist(pouso)>370)return;
-    const {x,y}=pouso;
-    const d=partida,etapa=min(1,(s.tempo-largada)/1.7),r=1-etapa;
-    const h=pouso.desvio,u=x+d*(51+170*r),z=y+h-7-78*r-28*sin(r*PI);
-    const {q,o,r:ret,g}=Paisagem.pincel(c);
-    c.save();c.translate(x+51*d,y+h+7);
-    q('M0 -10Q'+(-18*d)+' '+(2-h/2)+' '+(-44*d)+' '+(-7-h),null,'#653739',3);
-    q('M0 -11Q'+(-18*d)+' '+(1-h/2)+' '+(-44*d)+' '+(-8-h),null,'#ffc570',1.6);
-    o(0,4,16,5,'#0432476b');
-    o(0,4,17+sin(t*4)*3,6,null,'#d9fff7b0',.9);
-    ret(-6,-16,12,20,3,g(-16,4,'#a65535','#54334a'),'#312539',1.4);
-    for(let j=0;j<3;j++)ret(-7,-12+j*2,14,2,1,'#ffca77','#5c3035',.6);
-    o(0,-15,9,4,'#ffc675','#542c32');
-    if(noite())Paisagem.luz(c,0,-22,61,'#ffb158b0');
-    c.restore();
-    Animacao.pelicano(c,u,z,t,-d,.53,r>0);
-    if(dist(pouso)<156&&etapa===1&&!pronto())legenda(x+d*82,y+h-72,'Fiscal do trapiche');
+    if(!pouso)return;
+    const {x,y,altura,f}=posicao(),b=pouso.poste;
+    const pousando=min(1,max(0,(f-.78)/.22));
+    const {o}=Paisagem.pincel(c);
+    o(x,y+10,17+altura*.06,5,'#11304445');
+    const impacto=(s.tempo-voo.inicio-voo.duracao);
+    if(impacto>=0&&impacto<.55){
+      c.save();c.globalAlpha=1-impacto/.55;
+      o(x,y+16,10+impacto*56,4+impacto*18,null,'#fffbd7',1.5);c.restore();
+    }
+    const lado=f<.96?voo.lado:b.lado;
+    Animacao.pelicano(c,x,y-altura,t,lado,.53,f<1,pousando,impacto);
+    if(dist(pouso)<156&&f===1&&!pronto())legenda(x-b.lado*28,y-67,'Fiscal do trapiche');
   }
   const chegou=m=>!v.ativo&&!s.carro.dentro&&!p.agua&&pe()===chave(floor(m.x/16),floor(m.y/16));
   return {revisar,abrir,rotas,lista,acompanhar,entregar,praiaDoPorto,desenhar,atualizar,visita,pronto,chegou};
+}
+
+// O sonho de Dedé. Só o lampião em andamento perde a carga ao sair do círculo.
+function criarSoneca({s,p,v,c,dist,painel,fechar,marcar,descobrir,salvar,som,faisca,legenda,noite,avisar}){
+  const {sin,cos,min,max,abs,PI}=Math;
+  const {pincel,luz,sorte}=Paisagem;
+  const ilha=Ilhas.soneca;
+  const lampioes=[[-120,-24,'Poente','#ffb44a'],[0,112,'Sul','#79edff'],[120,-24,'Nascente','#ffa6dc']]
+    .map(([x,y,nome,cor])=>({x:ilha.x+x,y:ilha.y+y,nome,cor}));
+  const n=()=>s.feito.soneca||0;
+  const fim=()=>!!s.feito.segredo20;
+  const perto=()=>dist(ilha)<310&&!v.ativo&&!s.carro.dentro&&!p.agua;
+  const alvo=()=>lampioes[n()]||ilha;
+  let carga=0;
+  function atualizar(dt,dx,dy){
+    const a=lampioes[n()];
+    if(!a||!perto()||dist(a)>32||dx||dy){carga=0;return}
+    carga=min(1,carga+dt/1.65);
+    if(carga<1)return;
+    carga=0;s.feito.soneca=n()+1;
+    faisca(a.x,a.y-39,a.cor,26,68);som(550,.28,'triangle',900);
+    avisar(n()===3?'A coruja acordou!':n()+'/3 • Lampião aceso!');
+    salvar();
+  }
+  function objetivo(){
+    if(!perto()||fim())return;
+    const a=alvo();
+    if(n()===3)return Veleiro.seta(a,p)+' Fale com a coruja';
+    return dist(a)<=32?'Fique parado • '+Math.floor(100*carga)+'%':
+      Veleiro.seta(a,p)+' Lampião do '+a.nome+' · '+n()+'/3';
+  }
+  function retrato(){
+    const cv=document.querySelector('.sonho canvas'),g=cv.getContext('2d');
+    function pintar(ms){
+      if(!cv.isConnected||!cv.closest('dialog')?.open)return;
+      g.clearRect(0,0,300,238);
+      Animacao.coruja(g,145,218,ms/1000,n()===3,2.06,sin(ms*.001));
+      requestAnimationFrame(pintar);
+    }
+    requestAnimationFrame(pintar);
+  }
+  function diario(){
+    const op=[];
+    if(fim())op.push([s.semLuar?'Acender luz da coruja':'Apagar luz da coruja',()=>{s.semLuar=!s.semLuar;fechar()}]);
+    op.push(['Marcar Ilha da Soneca',()=>marcar(ilha)],['Voltar',fechar]);
+    const texto=fim()?'A luz da coruja acompanha seus passos ao ar livre durante a noite.':
+      n()===3?'Os três lampiões estão acesos. Fale com a coruja na praça da lua.':
+      'A sudeste do Baixio de Âmbar, uma coruja adormeceu entre os jasmins. Desembarque e siga as luzes. Fique parado no círculo dourado até acender cada lampião. Depois, volte à coruja.';
+    painel('Ilha da Soneca','<div class="revoada sonho"><canvas width="300" height="238"></canvas><section><small>Lampiões · '+n()+'/3</small><p>'+texto+'</p></section></div>',op);
+    retrato();
+  }
+  function acordar(){
+    if(fim()||n()!==3)return diario();
+    descobrir(20);
+    painel('Dedé Fumacinha','<div class="revoada sonho"><canvas width="300" height="238"></canvas><section><small>A coruja desperta.</small><p>“Acorda, Dedé!”</p><p>“Hã? Eu tô acordado... acho.”</p></section></div>'+
+      '<p>Da Roça reconhece a voz do colega. A neblina se desfaz e um pontinho de luar começa a seguir seus passos.</p><p>+12 moedas · +28 XP · Luz da coruja</p>',
+      [['Guardar a luz',fechar]]);
+    retrato();
+  }
+  function contexto(){
+    if(perto()&&dist(ilha)<63)return [n()===3&&!fim()?'Acordar a coruja':'Ouvir a coruja',acordar];
+  }
+  function cenario(lista,t){
+    if(dist(ilha)>910)return;
+    for(const [i,a] of lampioes.entries()){
+      const ativo=i===n(),aceso=i<n();
+      const {o}=pincel(c);
+      o(a.x,a.y,32,26,'#41415d50','#fff6c277',1.6);
+      if(ativo||aceso)o(a.x,a.y,32,26,ativo?'#fff4a324':a.cor+'28',ativo?'#fffbb1':a.cor,2.3);
+      lista.push([a.y-19,()=>{
+        if(abs(p.x-a.x)<22&&p.y<a.y-19&&p.y>a.y-94)c.globalAlpha=.45;
+        Animacao.lampiaoDaLua(c,a.x,a.y-19,t,a.cor,aceso,ativo&&carga);
+      }]);
+    }
+    const {x,y}=ilha;
+    lista.push([y-12,()=>{
+      const {o,q,r,g}=pincel(c);
+      c.save();c.translate(x,y-15);
+      if(p.y<y-12&&p.y>y-104&&abs(p.x-x)<38)c.globalAlpha=.44;
+      o(0,3,48,9,'#20315f66');
+      r(-34,-12,68,17,5,g(-12,6,'#ddd8c2','#786681','#393659'),'#332744',1.8);
+      r(-39,-18,78,9,4,g(-18,-9,'#ffdfa8','#9c776a'),'#413253',1.8);
+      q('M-17 -7H17M0 -11L5 -6L0 0L-5 -6Z','#ffda82','#fee49c',1.2);
+      Animacao.coruja(c,0,-16,t,n()===3,.91,max(-1,min(1,(p.x-x)/60)));
+      if(n()<3){
+        c.textAlign='center';c.font='bold 13px Space';
+        for(let j=0;j<3;j++){
+          const u=(t*.46+j/3)%1;
+          c.save();c.globalAlpha=sin(u*PI);c.fillStyle='#fffced';
+          c.fillText('z',37+12*u+sin(u*7)*6,-72-u*46);c.restore();
+        }
+      }
+      c.restore();
+    }]);
+  }
+  function luzes(t){
+    if(fim()&&!s.semLuar&&noite()&&!v.ativo&&!s.carro.dentro){
+      luz(c,p.x,p.y-21,127,'#ffe3a72a');
+      const x=p.x+28*cos(1.6*t),y=p.y-42+7*sin(t*3);
+      luz(c,x,y,24,'#fff0a7cc');pincel(c).o(x,y,2.5,2.5,'#fffae2');
+    }
+    if(dist(ilha)>690)return;
+    const {q,o}=pincel(c);
+    const {x,y}=ilha;
+    if(!fim()){
+      for(let j=0;j<14;j++){
+        const u=(sorte(j*71)+t*.034)%1;
+        const h=y-195+412*sorte(j*19);
+        const d=x+516*u-258;
+        c.save();c.globalAlpha=.13*sin(u*PI);
+        c.translate(d,h+sin(t*.6+j)*5);c.scale(1,.17);
+        luz(c,0,0,128,'#dcfaff');c.restore();
+      }
+    }
+    if(noite())luz(c,x,y-71,122,'#ffcf9220');
+    for(const [i,a] of lampioes.entries()){
+      if(i<n())luz(c,a.x,a.y-55,91,a.cor+'53');
+      if(i!==n())continue;
+      c.save();c.translate(a.x,a.y);
+      o(0,0,32+sin(t*4)*3,26+sin(t*4)*2,null,'#ffef86',2);
+      if(carga){
+        c.beginPath();c.ellipse(0,0,32,26,0,-PI/2,PI*(2*carga-.5));
+        c.strokeStyle='#71fff1';c.lineWidth=5;c.stroke();
+      }
+      c.restore();
+    }
+    if(fim()||!perto())return;
+    const a=alvo();
+    if(dist(a)>35){
+      for(let j=0;j<12;j++){
+        const u=(j/12+t*.4)%1;
+        const px=p.x+(a.x-p.x)*u,py=p.y+(a.y-p.y)*u-9*sin(u*PI);
+        c.save();c.translate(px,py);c.globalAlpha=sin(PI*u);
+        luz(c,0,0,10,'#fff98cbf');q('M0 -4L1 -1L4 0L1 1L0 4L-1 1L-4 0L-1 -1Z','#fffbd8');c.restore();
+      }
+    }
+    if(n()===3&&dist(ilha)>63)legenda(x,y-127,'Acorde a coruja');
+  }
+  return {diario,atualizar,objetivo,contexto,cenario,luzes};
 }
