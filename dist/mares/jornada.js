@@ -1,4 +1,5 @@
 'use strict';
+const emEnsaio=typeof location!=='undefined'&&new URLSearchParams(location.search).get('ensaio')==='1';
 const prefixo='mare-blocos-v1-',hora=()=>s.tempo/15%24,dia=()=>1+floor(s.tempo/360);
 const maxPV=()=>120+15*s.colete;
 let plano='',forja=0,mesa=null,recarga=0,golpe=0,imune=0,esquiva=0,folego=0,magia=0;
@@ -12,12 +13,13 @@ function aviso(texto,id='aviso',ms=2250){
  clearTimeout(cronometros[id]);$(id).textContent=texto;cronometros[id]=setTimeout(()=>$(id).textContent='',ms)
 }
 function salvar(){
+ if(emEnsaio)return;
  try{localStorage.setItem(prefixo+s.seed,JSON.stringify(s));localStorage.setItem(prefixo+'ativo',s.seed)}
  catch{if(!erroSave)aviso('Não foi possível salvar neste navegador');erroSave=true}
 }
 function carregar(seed){
  let dados;
- try{
+ if(!emEnsaio)try{
   seed=seed||Number(localStorage.getItem(prefixo+'ativo'))||1978;
   dados=JSON.parse(localStorage.getItem(prefixo+seed))
  }catch{}
@@ -127,12 +129,32 @@ function agir(a=contexto()){
 }
 function inimigo(x,z,id,boss){
  const hp=boss?(duelo[localAtual()]?.[2]||190):40+s.sub*8;
- const a={x,z,id,boss,hp,max:hp,rec:.86,ang:-1.9,hit:0,passo:0};
+ const a={x,z,id,boss,hp,max:hp,rec:.86,ang:-1.9,hit:0,passo:0,preparo:0,impacto:0,recuo:null};
  bichos.push(a);if(boss)chefao=a
 }
-function ferir(a,n){
+// O deslocamento do recuo é integrado pela curva, independente da taxa de quadros.
+function desequilibrar(b,forca,duracao){
+ const ang=dist(b,s)>.01?atan2(b.x-s.x,b.z-s.z):s.ang;
+ b.recuo={ang,forca:forca*(b.boss?.28:1),duracao,t:0};
+ b.hit=.17
+}
+function ferir(a,n,golpeAtual=null,primeiro=true){
  if(a.hp<=0)return;
- a.hp-=n;a.hit=.19;impacto(a,'golpe',n>=45?'TUM!':'POW!',a.boss?1.18:.65);
+ const forte=golpeAtual?golpeAtual.tipo===2||golpeAtual.contra:n>=45;
+ const h=a.boss?1.18:a.noturno?1.04:.65;
+ a.hp-=n;
+ if(primeiro){
+  const abalo=gestos.abalo;
+  impacto(a,'golpe',forte?'TUM!':'POW!',h);
+  gestos.abalo=max(abalo,forte?.14:0)
+ }else salpico(a,'golpe',6,h);
+ if(forte)salpico(a,'poeira',5,.06);
+ desequilibrar(a,forte?.43+.28*(golpeAtual?.carga||0):.19,forte?.29:.14);
+ // Uma pancada pesada interrompe a preparação das criaturas pequenas.
+ if(forte&&!a.boss){
+  a.preparo=0;
+  riscos=riscos.filter(r=>r.origem!==a||r.t<=0)
+ }
  if(a.hp>0)return;
  s.stats.vitorias++;ganha({moeda:a.boss?40:3});
  if(!a.boss)return;
@@ -152,13 +174,17 @@ function avancarGolpe(dt){
    const bloco=cel(a.recurso.x,a.recurso.z);
    if(bloco===a.recurso&&dist(s,bloco)<2.65)extrair(bloco);
   }else{
+   let acertos=0;
    for(const b of bichos){
+    if(b.hp<=0)continue;
     const d=dist(s,b),frente=((b.x-s.x)*sin(a.ang)+(b.z-s.z)*cos(a.ang))/max(.001,d);
     if(d<[2.87,3.48,3.08][a.tipo]&&(frente>[.12,.74,.48][a.tipo]||d<.9)){
-     ferir(b,round((20+7*s.espada)*[1,1.18,1.84][a.tipo]*(1+(a.carga||0)*.92)*(a.contra?1.7:1)));
-     if(a.tipo===2)particulas(b,ouro)
+     const danoBase=(20+7*s.espada)*[1,1.18,1.84][a.tipo];
+     ferir(b,round(danoBase*(1+(a.carga||0)*.92)*(a.contra?1.7:1)),a,acertos===0);
+     acertos++
     }
    }
+   if(!acertos)balao(s,'SWOOSH!','#d1f6ff',2.28)
   }
  }
  if(a.f>=1)ataque=null
@@ -210,48 +236,95 @@ function feitico(){
  for(let j=0;j<36;j++){
   const a=j*PI/18;partes.push({x:s.x,y:s.y+.58,z:s.z,vx:sin(a)*8,vz:cos(a)*8,vy:1,t:.67,tom})
  }
- for(const b of bichos)if(dist(b,s)<6)ferir(b,[58,71,41][s.hero]+s.espada*5)
+ let acertos=0;
+ for(const b of bichos)if(b.hp>0&&dist(b,s)<6){
+  ferir(b,[58,71,41][s.hero]+s.espada*5,null,acertos===0);
+  acertos++
+ }
 }
-function dano(n){
+function dano(n,origem=null){
  if(imune>0||esquiva>0||$('painel').open)return;
  n=defender(n);
- if(!n){imune=.45;return}
- gestos.ferido=n>=17?.6:.28;gestos.carga=0;gestos.abalo=.145;somCurto('golpe');
- imune=.9;s.pv-=max(2,n-3*s.colete);particulas(s,brasa);
+ if(!n){
+  imune=.45;
+  if(origem&&dist(s,origem)<3.2){
+   encarar(origem);desequilibrar(origem,.46,.45);
+   origem.impacto=0;
+   salpico(origem,'metal',5,origem.boss?1.25:.79)
+  }
+  return
+ }
+ gestos.ferido=n>=17?.6:.28;gestos.carga=0;
+ if(!gestos.guarda){gestos.abalo=n>=17?.145:.07;somCurto('golpe')}
+ imune=.9;s.pv-=max(2,n-3*s.colete);
+ if(!gestos.guarda)salpico(s,'brasa',10,.86);
  if(s.pv<=0){s.pv=maxPV();s.pm=100;viajar(localAtual());aviso('Resgatado pela guilda  ·  Mochila intacta')}
 }
+function deslocarInimigo(b,ang,passada){
+ const x=b.x+sin(ang)*passada,z=b.z+cos(ang)*passada;
+ const antesX=b.x,antesZ=b.z;
+ if(!ocupado(x,b.z)&&!cel(x,b.z).agua)b.x=x;
+ if(!ocupado(b.x,z)&&!cel(b.x,z).agua)b.z=z;
+ b.passo+=hypot(b.x-antesX,b.z-antesZ)*5
+}
 function combater(dt){
+ const i=localAtual();
  for(const b of bichos){
   if(b.hp<=0)continue;
-  b.hit-=dt;b.rec-=dt;
-  const d=dist(b,s),i=localAtual();
-  if(d>7&&!b.boss)continue;
-  // Manter as silhuetas legíveis, mesmo durante o golpe de aproximação.
-  if(b.boss&&d<1.93){
-   const f=(1.93-d)*min(1,dt*11),ang=d>.01?atan2(b.x-s.x,b.z-s.z):PI;
-   const x=b.x+f*sin(ang),z=b.z+f*cos(ang);
-   if(!ocupado(x,z)){b.x=x;b.z=z}
+  b.hit-=dt;b.rec-=dt;b.preparo=0;b.impacto=max(0,b.impacto-dt*4);
+  if(b.recuo){
+   const q=b.recuo,antes=q.t;
+   q.t=min(1,q.t+dt/q.duracao);
+   const impulso=q.forca*((1-antes)**3-(1-q.t)**3);
+   deslocarInimigo(b,q.ang,impulso);
+   b.ang=q.ang+PI+.32*sin(q.t*PI*2)*(1-q.t);
+   if(q.t===1)b.recuo=null;
+   continue
   }
+  const d=dist(b,s);
+  if(d>7&&!b.boss)continue;
+  const avisoGolpe=riscos.find(r=>r.origem===b&&r.central&&r.t>0);
+  if(avisoGolpe)continue;
+  // Manter as silhuetas legíveis e permitir uma pausa de recuperação.
+  const espaco=b.boss?1.93:1.25;
+  if(b.boss&&d<espaco)deslocarInimigo(b,d>.01?atan2(b.x-s.x,b.z-s.z):PI,(espaco-d)*min(1,dt*11));
+  if(b.impacto>0)continue;
   b.ang=atan2(s.x-b.x,s.z-b.z);
   if(b.rec<=0&&d<(b.boss?5:1.55)){
    b.rec=b.boss?2.5:2;
    const r=b.boss?[1.95,1.18,2.76,1.85,2.1][i]:1.36;
-   for(let j=b.boss&&i===1?-1:0;j<=(b.boss&&i===1?1:0);j++)
-    riscos.push({x:s.x,z:s.z+2.3*j,r,t:b.boss?1:.68,dano:b.boss?18+i*3:10+i,dura:b.boss&&i===3?2:.1,salto:b.boss&&i===4?b:null})
-  }else if(d>1.25){
-   const v=dt*(b.boss?1.72:1.31);
-   const x=b.x+sin(b.ang)*v,z=b.z+cos(b.ang)*v;
-   if(!ocupado(x,b.z)&&!cel(x,b.z).agua)b.x=x;if(!ocupado(b.x,z)&&!cel(b.x,z).agua)b.z=z;b.passo+=v*5
-  }
+   const lados=b.boss&&i===1?1:0;
+   for(let j=-lados;j<=lados;j++)
+    riscos.push({x:s.x,z:s.z+2.3*j,r,t:b.boss?1:.68,dano:b.boss?18+i*3:10+i,dura:b.boss&&i===3?2:.1,origem:b,central:j===0})
+  }else if(d>espaco)deslocarInimigo(b,b.ang,min(d-espaco,dt*(b.boss?1.72:1.31)))
  }
  for(const r of riscos){
+  const b=r.origem,antes=r.t;
+  if(b.hp<=0)continue;
   r.t-=dt;
-  if(r.t<=0){
-   if(r.salto){r.salto.x=r.x;r.salto.z=r.z;r.salto=null}
-   if(dist(s,r)<r.r)dano(r.dano)
+  // O alvo fica fixo no chão. Só o círculo central conduz o corpo do atacante.
+  if(r.central&&antes>0){
+   const duracao=b.boss?1:.68;
+   const f=1-max(0,r.t)/duracao,ant=1-antes/duracao;
+   const arrancada=b.boss&&i===4;
+   const inicio=arrancada?.68:.76;
+   b.preparo=rampa(0,inicio,f)*(1-rampa(inicio,1,f));
+   if(!b.recuo||arrancada&&f>=inicio){
+    b.ang=atan2(r.x-b.x,r.z-b.z);
+    const volta=.2*(rampa(0,.56,f)-rampa(0,.56,ant));
+    const impulso=(arrancada?5:.54)*(rampa(inicio,1,f)-rampa(inicio,1,ant));
+    const passoLivre=max(0,dist(b,r)-(b.boss?1.65:.86));
+    deslocarInimigo(b,b.ang,min(passoLivre,impulso)-volta)
+   }
+   if(r.t<=0){
+    b.impacto=1;
+    salpico(r,b.boss&&i===2?'brasa':'poeira',b.boss?10:4,.08);
+    if(dist(s,r)>=r.r)somCurto(b.boss?'pedra':'vento')
+   }
   }
+  if(r.t<=0&&dist(s,r)<r.r)dano(r.dano,antes>0?b:null)
  }
- riscos=riscos.filter(r=>r.t>-r.dura);bichos=bichos.filter(b=>b.hp>0)
+ riscos=riscos.filter(r=>r.origem.hp>0&&r.t>-r.dura);bichos=bichos.filter(b=>b.hp>0)
 }
 
 function atualizar(dt){

@@ -120,28 +120,50 @@ function editar(x,z,tipo){
  const k=chave(floor(x/8),floor(z/8));
  if(setores.has(k)){limpar(setores.get(k));setores.delete(k)}
 }
+// Copa arredondada, mata com cipós, labaredas, patamares da serra e leque do farol.
+const portes=[
+ {altura:4.1,raio:1.07,largura:1.48,espessura:.94,ponta:.88},
+ {altura:5.1,raio:1.21,largura:1.48,espessura:1.13,ponta:1.08},
+ {altura:4.3,raio:.87,largura:1.13,espessura:1.46,ponta:1.68},
+ {altura:4.9,raio:1.14,largura:1.66,espessura:.57,ponta:1.5},
+ {altura:4.4,raio:1.4,largura:1.48,espessura:.72,ponta:.57}
+];
 function arvore(a){
- const {x,z,i}=a,n=ruido(x,z,s.seed),h=3.82+n*2.22,folha=copas[i];
- const b=cubo;
- b(0,h*.45,0,.438,h*.9,.445,0x79422a,5);
+ const {x,z,i}=a,n=ruido(x,z,s.seed),p=portes[i],folha=copas[i],b=cubo;
+ // Cacaueiros jovens na frente da praça, inclusive os de (0,9) e (9,6).
+ // Mantêm tronco, frutos, colisão e ponto de contato do machado.
+ const u=x-i*passoIlha,jovem=z>=3&&z<=12&&u>=-1&&u<=13&&abs(u-z)<=9;
+ const h=jovem?2.15+n*.16-min(.51,max(0,a.y-.85)*.48):p.altura+n*1.97;
+ b(0,h*.5,0,.438,h,.445,0x79422a,5);
  b(0,.37,0,.59,.93,.59,0x814632,5);
  for(let j=0;j<4;j++){
-  const ang=j*1.57+n*3;
-  local(0,0,0,0,ang,0,()=>{
+  const r=ruido(x,z,s.seed+143+j);
+  const raio=jovem?.42:p.raio*(.84+r*.3),larg=jovem?.62:p.largura*(1.1-r*.21);
+  const esp=jovem?.38:p.espessura*(.84+r*.32);
+  const y=h-(jovem?.48:1.85)+j*(jovem?.06:i===3?.44:.26);
+  const subida=jovem?.36:.57+r*.44;
+  local(0,0,0,0,j*PI/2+n*PI,0,()=>{
    b(.29,.14,0,.55,.2,.16,0x67382b,5,0,0,-.45);
-   const v=h-.92+j*.18;
-   b(.36,v-.05,0,.148,1.19,.175,0x754330,5,0,0,-.85);
-   b(.79,v+.42,.14,.12,.61,.13,0x854827,5,.58);
-   b(.91,v+.62,.06,1.57,.95,1.49,folha[j%2],7,0,0,0,.095);
-   b(1.09,v+1.23,.11,1.28,.65,1.21,folha[2],7,0,0,0,.12);
-   b(1.45,v+.75,-.28,.81,.51,.77,folha[1+j%2],7,0,0,0,.135);
-   if(j%2===0)b(.8,v+.2,.65,.12,1.21,.11,folha[0],7,0,0,.06,.15);
-   b(.315,1.15+j*.31,0,.23,.51,.21,j%2?0xe77c25:0xffbe33,13,0,0,-.35)
+   // A bifurcação acompanha a altura e o alcance de cada galho.
+   b(raio/2,y+subida/2,0,.175,hypot(raio,subida),.18,0x754330,5,0,0,-atan2(raio,subida));
+   const v=y+subida;
+   if(!jovem)b(raio*.76,v-.18,.22,.135,.73,.13,0x854827,5,.84);
+   b(raio,v+.34*esp,0,larg,esp,larg*.89,folha[j%2],7,0,0,0,.08);
+   b(raio*.96,v+.99*esp,.06,larg*.78,esp*.48,larg*.72,folha[2],7,0,0,0,.11);
+   if(!jovem){
+    b(raio+larg*.43,v+.53*esp,-.22,larg*.48,esp*.57,.67,folha[1+j%2],7,0,0,0,.13);
+    if((i===1&&j%2===0)||(i===0&&j===0)){
+     const queda=.85+r*1.24;
+     b(raio+.29,v-queda*.46,.46,.13,queda,.13,folha[0],7,0,0,.06,.15)
+    }
+   }
+   b(.31,jovem?1+.13*j:1.15+j*.31,0,.23,.49,.21,j%2?0xe77c25:0xffbe33,13,0,0,-.35)
   })
  }
- b(0,h+.62,0,2.14,1.58,2.12,folha[1],7,0,0,0,.08);
- b(.05,h+1.42,.01,1.86,.68,1.89,folha[2],7,0,0,0,.15);
- b(-.17,h+1.81,0,1.37,.23,1.31,folha[3],7,0,0,0,.17)
+ const w=jovem?.83:i===2?1.43:1.94,topo=jovem?.38:p.ponta;
+ b(0,h+.16*topo,0,w,topo*1.23,w,folha[1],7,0,0,0,.08);
+ b(.03,h+.91*topo,0,w*.83,topo*.58,w*.8,folha[2],7,0,0,0,.13);
+ b(-.08,h+1.3*topo,0,w*.57,topo*.27,w*.53,folha[3],7,0,0,0,.16)
 }
 function casinha(pequena=false){
  const b=cubo,r=pequena?1.1:1.65;
@@ -241,6 +263,40 @@ function marco(a){
  }
  if(o==='agua')b(0,.05,0,1,.11,1,0x24bedc,12)
 }
+const campos=[
+ [0x448c39,0xb7d94b,0xff634c,0xffce3b],
+ [0x17694d,0x7bcc5a,0xf597df,0xfff2cf],
+ [0x9a482b,0xffb43d,0xff4533,0xffeb85],
+ [0x276c71,0x8bd4be,0x92dcff,0xe5d5ff],
+ [0x537541,0xd6e872,0xff6790,0xfff4de]
+];
+const encostas=[0x756055,0x58595a,0x653b42,0x516074,0x886865];
+function relva(a,n){
+ const {x,z,y,i}=a,c=campos[i],r=ruido(x,z,s.seed+603);
+ const u=x+.48*(r-.5),v=z+.23*cos(x+z),h=.19+.21*r;
+ for(const d of [-1,1]){
+  cubo(u+d*.067,y+h*.41,v+d*.052,.083,h,.13,d<0?c[0]:c[1],7,0,r,-d*.56,.053)
+ }
+ if(n<.114){
+  const flor=c[2+(sin(x*.71)+cos(z*.46)>0?1:0)];
+  cubo(u,y+h*.5,v,.048,h,.048,c[0],7,0,0,0,.06);
+  cubo(u,y+h,v,.29,.104,.18,flor,7,0,r,0,.074);
+  cubo(u,y+h,v,.17,.102,.29,flor,7,0,r,0,.074);
+  cubo(u,y+h+.061,v,.112,.077,.112,0xffe077,7,0,r,0,.074)
+ }
+}
+function caminho(a,n){
+ const {x,y,z,i}=a,u=x-i*passoIlha;
+ // Filetes de areia e pedrinhas seguindo as margens da encruzilhada.
+ const lateral=abs(z)>1,beira=lateral?u:z;
+ if(beira&&n<.52){
+  const dx=lateral?beira*.37:0,dz=lateral?0:beira*.37;
+  cubo(x+dx,y+.005,z+dz,.58+n*.6,.016,.22,0xe8b977,3,0,lateral?PI/2:0);
+  cubo(x+dx*.6,y+.028,z+dz*.6,.17,.067,.12,0xad7649,4,0,n*6)
+ }else if(n<.31){
+  for(let k=0;k<3;k++)cubo(x+.24*cos(k*2.3+x),y+.015,z+.31*sin(k*2.3+z),.1+.052*k,.023,.099,k===2?0xf6ce8c:0xb77f49,3,0,k*.2)
+ }
+}
 function desenharCelula(a){
  const {x,z,y,i,tipo,obj}=a;
  if(a.parede&&!a.borda)return;
@@ -260,7 +316,7 @@ function desenharCelula(a){
  b(x,baseY-.12,z,1.001,.24,1.001,variacao,tipo==='piso'?15:tipo==='grama'?1:3);
  if(!s.sub){
   b(x,baseY*.5-.66,z,1,baseY+.86,1,i===2?0x943e36:0x98573b,2);
-  if(baseY>.82)b(x,(baseY-1.84)/2,z,1.004,baseY+.58,1.004,0x756055,4)
+  if(baseY>.82)b(x,(baseY-1.84)/2,z,1.004,baseY+.58,1.004,encostas[i],4)
  }
  if(obj==='ponte')b(x,y-.07,z,1,.21,1,0xc98046,6);
  if(obj==='bloco')for(let k=0;k<a.camadas;k++){
@@ -268,12 +324,9 @@ function desenharCelula(a){
   b(x,y-.36-k*.72,z,1,.72,1,p[1],p[2])
  }
  if(obj)local(x,y,z,0,0,0,()=>marco(a));
- else if(tipo==='grama'&&n<.24+.17*sin(x*.69+z*.52)){
-  for(let k=0;k<3;k++)b(x-.29+.18*k,y+.122,z+.21*sin(k+x),.058,.17+.156*n,.093,k%2?0x9bcb44:0x43903b,7,0,k,.4-k*.4,.05);
-  if(n<.124)b(x-.27,y+.29,z,.17,.146,.176,n<.04?0xffc737:n<.079?0xff5f46:0xfff1cc,7,0,0,0,.07)
-  }else if(tipo==='trilha'&&n<.36){
-  for(let i=0;i<3;i++)b(x+.24*cos(i*2.3+x),y+.015,z+.31*sin(i*2.3+z),.1+.052*i,.023,.099,i===2?0xf6ce8c:0xb77f49,3,0,i*.2)
- }else if(n<.19)b(x+.23,y+.018,z,.19,.057,.14,0xbd9263,4)
+ else if(tipo==='grama'&&n<.24+.17*sin(x*.69+z*.52))relva(a,n);
+ else if(tipo==='trilha')caminho(a,n);
+ else if(n<.19)b(x+.23,y+.018,z,.19,.057,.14,0xbd9263,4)
 }
 function vizinhanca(raio){
  const x0=floor((s.x-raio)/8),x1=floor((s.x+raio)/8),z0=floor((s.z-raio)/8),z1=floor((s.z+raio)/8);

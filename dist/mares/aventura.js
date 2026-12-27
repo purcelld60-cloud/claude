@@ -14,15 +14,120 @@ function anel(a,r,tom,y,t,n=24){
   cubo(a.x+r*sin(f),y,a.z+r*cos(f),4.36*r/n,.054,.074,tom,14,0,f)
  }
 }
+// A matriz da ferramenta já inclui os movimentos do corpo, punho e cabo.
+// Apenas a mão do jogador registra amostras, nunca o armamento dos guardiões.
+let pontaAtual=null;
+function registrarPonta(tipo,t){
+ if(typeof visor==='undefined'||typeof matriz==='undefined'||!matriz?.elements||typeof lote==='undefined'||lote!==visor.heroi)return;
+ if(!ataque&&!gestos.carga&&!gestos.guarda&&!gestos.rebater)return;
+ if(tipo!=='espada'&&tipo!=='machado'&&tipo!=='picareta')return;
+ const m=matriz.elements,h=tipo==='espada'?.96:.46,z=tipo==='espada'?0:tipo==='machado'?.32:.37;
+ pontaAtual={t,x:m[12]+m[4]*h+m[8]*z,y:m[13]+m[5]*h+m[9]*z,z:m[14]+m[6]*h+m[10]*z}
+}
+function rastroDaMao(t){
+ const p=pontaAtual,g=gestos;
+ if(!p)return;
+ if(!ataque){
+  const carga=min(1,g.carga/.92),cheio=carga>=1;
+  const cor=g.rebater?0x8affbf:g.guarda?0x70faff:cheio?0xffdc57:0xff8c39;
+  const pulso=.84+.16*sin(t*18);
+  brilhar(p.x,p.y,p.z,(.53+carga)*pulso,cor,.8);
+  if(cheio||g.rebater||g.guarda&&g.defesa>.83){
+   for(let i=0;i<2;i++)cubo(p.x,p.y,p.z,(i?.33:.53)*pulso,.052,.058,i?cor:0xfff5bf,14,0,.785,.22+i*PI/2)
+  }
+  return
+ }
+ const a=ataque;
+ if(a.f<.26||a.f>.78)return;
+ const amostras=a.trilha??=[];
+ if(a.f<.6&&amostras[amostras.length-1]?.t!==t)amostras.push(p);
+ const vida=a.carga?.16:a.recurso?.093:.127;
+ while(amostras.length&&(t-amostras[0].t>vida||amostras.length>24))amostras.shift();
+ const cor=a.contra?0x77ffb7:a.item==='machado'?0xffcb73:a.recurso?0xccedff:a.tipo===2?0xffac41:0x55defa;
+ for(let i=1;i<amostras.length;i++){
+  const u=amostras[i-1],v=amostras[i],x=v.x-u.x,y=v.y-u.y,z=v.z-u.z;
+  const d=hypot(x,y,z),peso=1-(t-v.t)/vida;
+  if(d<.001||d>2.7)continue;
+  const largura=(a.recurso?.065:.103+.059*(a.carga||0))*peso;
+  cubo((u.x+v.x)/2,(u.y+v.y)/2,(u.z+v.z)/2,largura,largura,d+largura*.55,
+   peso>.84?0xfff9d9:cor,14,-atan2(y,hypot(x,z)),atan2(x,z))
+ }
+ if(a.f>.31&&a.f<.58)brilhar(p.x,p.y,p.z,a.recurso?.42:.89,cor,.51)
+}
+function marcaDeExtracao(a,t){
+ const q=a.recurso,madeira=a.item==='machado';
+ const cor=madeira?0xffbc62:q.obj==='ferro'?0xff924b:q.obj==='cristal'?0x55ffff:0xe2ddcf;
+ const h=q.y+(madeira?1.03:.64),r=madeira?.29:.49;
+ const x=q.x-r*sin(a.ang),z=q.z-r*cos(a.ang);
+ if(!a.aplicado){
+  // A mira se fecha na face que recebe a ferramenta.
+  const raio=.28-.16*rampa(.07,.46,a.f);
+  local(x,h,z,0,a.ang,0,()=>{
+   for(const d of [-1,1]){
+    cubo(raio*d,0,0,.104,.052,.066,cor,14);
+    cubo(0,raio*d,0,.052,.104,.066,cor,14)
+   }
+  });
+  return
+ }
+ // Um golpe fora de alcance também cruza o instante de aplicação.
+ const idade=t-q.abalado;
+ if(!(idade>=0&&idade<.23&&idade<=(a.f-.48)*a.duracao+.001))return;
+ const quebrou=q.hp<=0,f=idade/.23,tam=quebrou?1.43:1;
+ brilhar(x,h,z,tam*(1.6-f),cor,.93*(1-f));
+ if(quebrou)anel(q,.43+.72*f,cor,q.y+.11+.35*f,a.ang,12);
+ for(let i=0;i<(quebrou?10:6);i++){
+  const ang=i*2.4+a.ang,raio=tam*(.08+f*(i%2?.66:.42)),w=.061*(1-f);
+  cubo(x+raio*sin(ang),h+f*(i%3-.68),z+raio*cos(ang),w,w,.26*tam*(1-f),
+   i%2?cor:0xfff6ce,14,.68-i%3,ang)
+ }
+}
 function besouro(b,t,tam){
- local(b.x,.4+sin(t*5+b.id)*.065,b.z,0,b.ang,0,()=>{
-  cubo(0,0,0,.83,.53,.92,0x352740,9);cubo(0,.24,-.07,.75,.25,.77,0xa94035,9);
+ const prepara=b.preparo||0,morde=b.impacto||0,dor=max(0,b.hit||0)/.19;
+ const impulso=tam*(.18*morde-.11*prepara-.14*dor);
+ const y=.4+sin(t*5+b.id)*.065+tam*(.09*morde+.16*dor-.073*prepara);
+ local(b.x+sin(b.ang)*impulso,y,b.z+cos(b.ang)*impulso,.21*morde-.2*prepara,b.ang,.26*dor,()=>{
+  cubo(0,0,0,.83,.53,.92,0x352740,9);
   for(const d of [-1,1]){
-   cubo(.21*d,.12,.48,.21,.12,.09,0xffd242,14);
-   cubo(.29*d,.04,.64,.09,.16,.33,ouro,9,0,-d*.35);
-   for(let i=-1;i<2;i++)cubo(.46*d,-.18,.29*i,.36,.12,.108,0x412136,9,0,sin(t*9+i)*.48,-d*.68)
+   // As duas metades da carapaça se erguem antes da mordida.
+   local(.19*d,.24+.046*prepara,-.07,0,d*.18*prepara,d*.29*prepara,()=>{
+    cubo(0,0,0,.356,.25,.77,dor>.65?0xff9060:0xa94035,9);
+    cubo(.047*d,.124,.11,.095,.025,.143,ouro,9)
+   });
+   cubo(.21*d,.12,.48,.21,.12-.054*prepara,.09,prepara>.5?0xff6025:0xffd242,14);
+   local(.26*d,.04,.49,0,d*(.66*prepara-.54-.32*morde),0,()=>{
+    cubo(0,0,.16,.102,.16,.34,ouro,9);
+    cubo(-d*.051,.028,.32,.164,.104,.083,0xffefb2,9)
+   });
+   for(let i=-1;i<2;i++)cubo(.46*d,-.18,.29*i,.36,.12,.108,0x412136,9,0,sin(t*9+i)*.48,-d*(.68-.36*prepara))
   }
  },tam)
+}
+function guardiaoEmAcao(b,t){
+ const i=localAtual(),p=b.preparo||0,m=b.impacto||0,recuo=max(0,b.hit||0)/.19;
+ const frente=.21*m-.13*p-.18*recuo;
+ local(b.x+sin(b.ang)*frente,.09*m,b.z+cos(b.ang)*frente,.14*m-.103*p,b.ang,.09*recuo,()=>{
+  pessoa(7+i,0,0,0,-.29*p+.18*m,t,b.passo,.72*(1-p),.83*p+.13*m,['','machado','martelo','cristal','espada'][i],1.47)
+ })
+}
+function sinalInimigo(b,t,alvo){
+ const y=cel(b.x,b.z).y,preparo=b.preparo||0;
+ if(b.hit>0)brilhar(b.x,y+(b.boss?1.42:.87),b.z,2,0xff4a23,min(1,b.hit*8));
+ if(alvo||preparo>.04){
+  const r=(b.boss?1.04:.66)+.044*sin(t*7)-.12*preparo;
+  const cor=preparo>.04?0xff6338:0xffde7e;
+  for(let i=0;i<4;i++){
+   const a=i*PI/2+.785;
+   cubo(b.x+r*sin(a),y+.102,b.z+r*cos(a),.32,.064,.082,cor,14,0,a)
+  }
+ }
+ if(!b.boss&&b.hp<b.max){
+  const f=limita(b.hp/b.max,0,1);
+  local(b.x,y+(b.noturno?2.24:1.16),b.z,0,PI/4,0,()=>{
+   cubo(0,0,0,1.07,.133,.107,0x291934,8);
+   cubo((f-1)*.5,.036,.035,f,.08,.087,b.hit>.1?0xffe6a8:brasa,14)
+  })
+ }
 }
 function desenhar(t){
  const luzes=[],diaAtual=limita(.24+.97*sin((hora()-6)*PI/12),0,1),nado=molhado()&&!s.barco;
@@ -56,17 +161,17 @@ function desenhar(t){
   }
   gatoDaOficina(t);
   for(const p of peixes)if(dist(s,p)<alcance&&!(s.pescados[p.id]>s.tempo))peixe3d(p.x,-.22+.16*sin(t*3+p.id),p.z,p.ang,t);
+  const mira=!plano&&forja<=0&&!nado&&!ataque?.recurso&&maisPerto(bichos,2.85);
   for(const b of bichos)if(dist(s,b)<alcance){
    if(b.boss)luz(b.x,2.1,b.z+.8,0xffad54,.8);
    if(b.noturno)sombraDoCacau(b,t);
    else if(!b.boss||!localAtual())besouro(b,t,b.boss?2.45:1);
-   else pessoa(7+localAtual(),b.x,0,b.z,b.ang,t,b.passo,.72,b.rec>1.35?.65:0,['','machado','martelo','cristal','espada'][localAtual()],1.47);
-   if(b.hit>0)brilhar(b.x,1,b.z,2,0xff4a23,1);
-   if(!b.boss&&b.hp<b.max)cubo(b.x,b.noturno?cel(b.x,b.z).y+2.24:1.16,b.z,b.hp/b.max,.071,.074,brasa,14,0,.785)
+   else guardiaoEmAcao(b,t);
+   sinalInimigo(b,t,mira===b)
   }
   for(const r of riscos){
    const chao=cel(r.x,r.z).y;anel(r,r.r,brasa,chao+.09,t*1.4);
-   if(r.t<0){brilhar(r.x,.6,r.z,3.5,0xff4133,.74);anel(r,r.r*.68,0xffb344,.54,t)}
+   if(r.t<0){brilhar(r.x,chao+.6,r.z,3.5,0xff4133,.74);anel(r,r.r*.68,0xffb344,chao+.54,t)}
    else anel(r,r.r*(1-r.t),0xff9945,chao+.08,-t)
   }
   detalhes(t,luz);
@@ -79,7 +184,7 @@ function desenhar(t){
   const g=gestos,of=g.oficio,etapa=of?faseForja(of.f):-1;
   let item=ataque?ataque.item:forja>0?'martelo':golpe>0?arma:plano?({bloco:'pedra',ponte:'madeira',tocha:'tocha',agua:'agua'})[plano]||'martelo':s.item;
   if(item==='espada'&&!ataque&&!golpe&&!g.espada)item='';
-  if(of?.metal)item=etapa<4?'tenaz':etapa<7?'martelo':etapa===7?'tenaz':of.k==='espada'?'espada':'picareta';
+  if(of?.metal)item=etapa<4?'tenaz':etapa<7?'martelo':etapa===7?'tenaz':etapa===8||of.k==='colete'?'':of.k;
   if(!ataque&&!of){
    if(g.acao?.tipo==='comer')item='lanche';
    if(g.acao?.tipo==='pescar')item='vara';
@@ -88,19 +193,10 @@ function desenhar(t){
   const golpeAtual=of?.metal?pulsoMartelo(of.f):forja>0?abs(sin(forja*7)):golpe>0?sin(PI*golpe/.33):0;
   if(item==='tocha')luz(s.x,s.y+1.62,s.z,0xff9729);
   if(imune>.01&&s.pv<maxPV())brilhar(s.x,s.y+1,s.z,2,0xff8561,.41);
+  pontaAtual=null;
   preencher(visor.heroi,()=>pessoa(s.hero,s.x,s.y+(molhado()?.064*sin(t*5):0)-g.nado*.38,s.z,g.rumo,t,passo,s.barco?0:g.vel,golpeAtual,nado&&!golpeAtual?'':item,1,max(0,esquiva/.39),s.colete,nado,ataque,g),true);
-  if(ataque&&!ataque.recurso&&ataque.f>.32&&ataque.f<.66){
-   const {tipo,f,ang}=ataque,progresso=(f-.32)/.34;
-   local(s.x,s.y,s.z,0,ang,0,()=>{
-    for(let j=0;j<12;j++){
-     const p=limita(progresso-.021*j,0,1),a=(p-.46)*2.55;
-     const x=tipo===0?sin(a)*1.94:0;
-     const z=tipo===0?cos(a)*1.94:tipo===1?.98+p*1.89:1.91*cos(a-.12);
-     const y=ataque.diagonal?1.96-1.42*p:tipo===2?1.41-1.21*sin(a):1.18-.28*p;
-     cubo(x,y,z,.11-j*.006,.084,.13,tipo===2?0xffab40:0x90f5ff,14)
-    }
-   })
-  }
+  rastroDaMao(t);
+  if(ataque?.recurso)marcaDeExtracao(ataque,t);
   if(plano){
    const a=naFrente(),c=valido(a)?0x4dffbd:0xff4330,r=plano==='abrigo'?1.5:.5,h=a.agua?0:a.y+.08;
    for(const d of [-1,1]){
@@ -177,8 +273,8 @@ function hud(){
  $('nome').textContent=herois[s.hero];$('nivel').textContent=['Palha','Ferro','Aço','Cristal','Maré'][min(s.colete,4)];$('vida').style.width=100*s.pv/maxPV()+'%';
  $('pv').textContent=s.pv+' / '+maxPV();$('mana').style.width=s.pm+'%';
  $('hora').textContent=(hora()<6||hora()>18?'☾  ':'☀  ')+[floor(hora()),floor(hora()*60)%60].map(v=>String(v).padStart(2,'0')).join(':');
- $('capitulo').textContent=s.sub?ilhas[localAtual()]:s.fim?'Maré de Cacau':s.feito[0]?'Faíscas  '+faiscas()+'/3':'A maré de cacau';
- $('objetivo').textContent=gestos.oficio?.metal?etapas[faseForja(gestos.oficio.f)]:gestos.rebater?'Contra-ataque  ·  J':txt;
+ $('capitulo').textContent=emEnsaio?'Ensaio  ·  '+(cenaAtiva+1)+'/6':s.sub?ilhas[localAtual()]:s.fim?'Maré de Cacau':s.feito[0]?'Faíscas  '+faiscas()+'/3':'A maré de cacau';
+ $('objetivo').textContent=gestos.oficio?.metal?etapas[faseForja(gestos.oficio.f)]:gestos.rebater?'Contra-ataque  ·  J':emEnsaio?'Pausa para escolher outra cena':txt;
  const a=proximo=contexto();$('acao').hidden=!a;
  if(a)$('acao').innerHTML='<span class="e">E　</span>'+legenda(a);
  $('chefe').hidden=!chefao;document.body.classList.toggle('duelo',!!chefao);
@@ -206,10 +302,53 @@ function diario(){
 function ajuda(){
  painel('Guia da guilda','<p><strong>Andar</strong>　WASD, setas ou analógico. Segure Shift ou empurre até a borda para correr. Entre no mar para nadar. Toque no chão para caminhar.</p><p><strong>Interagir</strong>　E ou botão central. A placa junto à casa azul recebe pedidos da guilda. Use a bancada de madeira para forjar.</p><p><strong>Atacar</strong>　Segure J ou a espada para lutar, derrubar árvores, minerar ou pescar perto dos cardumes. K ativa a magia, espaço esquiva e H come bolo.</p><p><strong>Guarda</strong>　F bloqueia. Ao aparar no instante certo, use J para contra-atacar. Segure e solte R para um ataque pesado. X saca ou guarda a espada e C examina a lâmina.</p><p><strong>Construir</strong>　B ou martelo. Aponte o herói e confirme com E ou toque num bloco próximo. B encerra. Use V com o balde na praia e de novo perto da grama.</p><p><strong>Explorar</strong>　M abre o mapa, I abre a mochila, Z muda a câmera. Use o retrato ou 1, 2 e 3 para trocar de herói.</p>',[['Voltar ao jogo',fechar]])
 }
+// A sala de ensaios usa um mundo temporário. A simulação e os desenhos
+// continuam os do jogo. Uma nova cena começa com o relógio limpo.
+const cenasDeEnsaio=['Praça e controles','Corrida pela trilha','Forja da espada','Combate na mina','Extração de ferro','Vigília noturna'];
+let cenaAtiva=-1,relogioEnsaio=0,marcasEnsaio=[];
+function menuEnsaios(){
+ painel('Sala de ensaios','<p>Escolha uma cena. A pausa abre esta lista de novo. Estes ensaios não alteram a sua partida.</p>',
+  [...cenasDeEnsaio.map((nome,i)=>[nome,()=>iniciarEnsaio(i)]),
+   ['Voltar à partida',()=>{const url=new URL(location.href);url.searchParams.delete('ensaio');location.replace(url.href)}]])
+}
+function iniciarEnsaio(i){
+ fechar();carregar(1978);cenaAtiva=i;relogioEnsaio=0;marcasEnsaio=[];
+ passo=sequencia=0;zoom=i!==0;dimensionar();
+ if(i===3||i===4){viajar(0,true);bichos=[]}
+ if(i===1){
+  s.x=13;s.ang=PI/2;
+  tecla.shift=tecla.d=tecla.s=true;
+  marcasEnsaio=[[1.5,soltar]]
+ }else if(i===2){
+  s.x=2;s.z=-1;s.ang=PI;
+  s.espada=1;trabalhar(cel(2,-2),'espada')
+ }else if(i===3){
+  s.x=47;s.z=s.ang=0;
+  inimigo(47,2.27,1,false);
+  bichos[0].hp=bichos[0].max=85;bichos[0].rec=1.4;
+  marcasEnsaio=[.18,.78,1.38].map(t=>[t,()=>atacar()])
+ }else if(i===4){
+  s.x=2;s.z=7.72;s.ang=0;
+  marcasEnsaio=[.12,.78,1.44].map(t=>[t,()=>{const a=cel(2,9);if(a.obj==='ferro')atacar(a)}])
+ }else if(i===5){
+  s.tempo=303;s.x=16;s.z=0;s.ang=0;
+  inimigo(16,4.1,1,false);bichos[0].noturno=true
+ }
+ gestos.rumo=s.ang;s.y=altura();antes=performance.now();
+ aviso(cenasDeEnsaio[i],'area')
+}
+function passoEnsaio(dt){
+ relogioEnsaio+=dt;
+ while(marcasEnsaio.length&&marcasEnsaio[0][0]<=relogioEnsaio)marcasEnsaio.shift()[1]()
+}
 function pausa(){
+ if(emEnsaio)return menuEnsaios();
  salvar();
  painel('Maré de Cacau','<em>Itabuna  ·  Mundo '+s.seed+'</em><p>'+(erroSave?'Armazenamento indisponível neste navegador.':'O progresso fica neste navegador. Cada semente tem seu próprio salvamento. Digite o número de um mundo anterior para voltar.')+'</p><input id="semente" type="number" aria-label="Semente do mundo" min="1" max="99999999" value="'+s.seed+'">',
- [['Continuar',fechar],['Como jogar',ajuda],[s.mudo?'Ativar efeitos sonoros':'Silenciar efeitos',()=>{s.mudo=!s.mudo;salvar();pausa()}],['Sortear semente',()=>{$('semente').value=1+floor(Math.random()*99999998)}],['Abrir mundo da semente',()=>{
+ [['Continuar',fechar],['Como jogar',ajuda],['Sala de ensaios',()=>{
+  if(erroSave)return aviso('Salve a partida antes de sair');
+  const url=new URL(location.href);url.searchParams.set('ensaio','1');location.assign(url.href)
+ }],[s.mudo?'Ativar efeitos sonoros':'Silenciar efeitos',()=>{s.mudo=!s.mudo;salvar();pausa()}],['Sortear semente',()=>{$('semente').value=1+floor(Math.random()*99999998)}],['Abrir mundo da semente',()=>{
   const n=Number($('semente').value);if(n>0&&n<1e8&&Number.isInteger(n)){fechar();carregar(n)}else $('semente').reportValidity()
  }]])
 }
@@ -276,10 +415,15 @@ let antes=performance.now();
 function frame(agora){
  const dt=min(.15,max(0,(agora-antes)*.001));antes=agora;
  if(!$('painel').open&&!document.hidden){
-  for(let resto=dt;resto>0;resto-=.03)atualizar(min(.03,resto));
+  for(let resto=dt;resto>0;resto-=.03){
+   const passoTempo=min(.03,resto);
+   if(emEnsaio)passoEnsaio(passoTempo);
+   atualizar(passoTempo)
+  }
   desenhar(s.tempo);
   if(s.tempo>=tempoHUD){hud();tempoHUD=s.tempo+.1}
  }
  requestAnimationFrame(frame)
 }
 carregar();frame(performance.now());
+if(emEnsaio)menuEnsaios();

@@ -54,11 +54,15 @@ function ajustarContato(a){
 }
 const etapas=['Alimentar a fornalha','Aquecer','Pegar com a tenaz','Apoiar na bigorna','Empunhar o martelo',
  'Martelar','Moldar a lâmina','Resfriar','Afiar','Examinar'];
+const estacoesForja={fogo:[-.46,-.08,1.27],bigorna:[.4,0,1.30],tina:[1.14,.04,.88]};
+const golpesForja=[.49,.58,.67];
 function trabalhar(a,k){
  const metal=['espada','colete','picareta'].includes(k),primeira=!s.oficios[k];
  forja=metal?(primeira?6.8:3.25):1.35;
  mesa=a;gestos.oficio={k,metal,duracao:forja,f:0,batida:0};s.oficios[k]=true;
  gestos.guarda=gestos.carga=gestos.olhar=0;gestos.acao=null;gestos.emPunho=0;
+ etapas[6]=k==='colete'?'Curvar a placa':k==='picareta'?'Moldar as pontas':'Moldar a lâmina';
+ etapas[8]=k==='colete'?'Polir e rebitar':'Afiar';
  encarar(a)
 }
 function faseForja(f){
@@ -66,17 +70,55 @@ function faseForja(f){
  let i=0;while(i<9&&f>=marcos[i+1])i++;
  return i
 }
+function postoForja(tipo){
+ const [dx,dz,h]=estacoesForja[tipo];
+ return {x:mesa.x+dx,z:mesa.z+dz,h,baseForja:cel(mesa.x,mesa.z).y}
+}
+// Coordenadas locais da peça. O topo da bigorna está a 1,30 do chão em serra.js.
+function pecaForja(k,f){
+ const [xf,zf,hf]=estacoesForja.fogo,[xb,zb,hb]=estacoesForja.bigorna,[xt,zt,ht]=estacoesForja.tina;
+ const entrada=rampa(0,.094,f),apoio=rampa(.238,.33,f);
+ const ida=rampa(.7,.734,f),volta=rampa(.774,.806,f),lado=ida-volta;
+ const mergulho=rampa(.734,.74,f)+.28*rampa(.74,.753,f)-1.28*rampa(.764,.774,f);
+ const forma=golpesForja.reduce((soma,n)=>soma+rampa(n,n+.019,f)/3,0);
+ const placa=k==='colete',pico=k==='picareta';
+ const largura=mix(.236,placa?.49:pico?.155:.135,forma);
+ const comprimento=mix(.32,placa?.55:pico?.63:.73,forma);
+ const esp=mix(.144,placa?.066:pico?.109:.072,forma);
+ const x=mix(xf,xb,apoio)+(xt-xb)*lado;
+ const z=mix(zf,zb,apoio)+(zt-zb)*lado+.56*(1-entrada);
+ const h=mix(hf,hb,apoio)+esp/2+.33*(1-entrada)+.39*sin(PI*apoio)
+  +.2*sin(PI*lado)-(hb-ht)*mergulho;
+ const calor=rampa(.09,.217,f)*(1-.26*forma)*(1-rampa(.74,.767,f));
+ const curso=rampa(.806,.875,f),lima=sin(PI*curso);
+ const atrito=-.36*cos(4*PI*curso)*comprimento;
+ return {x,z,h,esp,forma,largura,comprimento,calor,lima,atrito}
+}
+function contatoForja(o,f,tipo,txt,q){
+ const p=pecaForja(o.k,f);
+ const pos=postoForja(tipo==='vapor'?'tina':tipo==='brasa'?'fogo':'bigorna');
+ if(tipo==='metal'||tipo==='lima'){
+  pos.h=p.h+p.esp/2;
+  if(tipo==='lima'){pos.z+=p.atrito;pos.x+=p.largura*.32}
+ }
+ salpico(pos,tipo,q,pos.h);somCurto(tipo);
+ balao(pos,txt,tipo==='vapor'?'#c7faff':'#ffde72',pos.h+.66);
+ if(golpesForja.includes(f)){o.batida++;gestos.abalo=.105}
+}
 function avancarOficio(dt){
  const o=gestos.oficio;if(!o)return;
  const ant=o.f;o.f=limita(1-forja/o.duracao,0,1);
  if(o.f<.32)ajustarContato(mesa);
  if(o.metal){
-  for(const [f,tipo,letreiro] of [[.1,'brasa',''],[.33,'metal',''],[.49,'metal','CLANG!'],[.58,'metal',''],[.67,'metal','TUM!'],[.74,'vapor','TSSS!'],[.84,'pedra','']]){
-   if(ant<f&&o.f>=f){
-    const pos=postoForja(tipo==='vapor'?'tina':tipo==='brasa'?'fogo':'bigorna');
-    impacto(pos,tipo,letreiro,pos.h);if(tipo==='metal')o.batida++
-   }
+  const evento=(f,tipo,txt='',q=5)=>{if(ant<f&&o.f>=f)contatoForja(o,f,tipo,txt,q)};
+  evento(.094,'brasa','',9);evento(.182,'brasa');
+  evento(.33,'metal','',3);
+  golpesForja.forEach((f,i)=>evento(f,'metal',['CLANG!','','TUM!'][i],10+i*2));
+  evento(.74,'vapor','TSSS!',15);
+  if(ant<.76&&o.f>=.76){
+   const tina=postoForja('tina');salpico(tina,'vapor',7,tina.h)
   }
+  evento(.827,'lima');evento(.855,'lima')
  }else if(ant<.57&&o.f>=.57)impacto(mesa,o.k==='bolo'?'vapor':'madeira','',1.09);
  if(forja<=0){
   gestos.oficio=null;gestos.humor=1.2;
@@ -84,14 +126,9 @@ function avancarOficio(dt){
   balao(s,'✦','#fff0a3',2.47)
  }
 }
-function postoForja(tipo){
- // A ancoragem usa a orientação fixa da bancada, não a da câmera.
- const [dx,dz,h]=({tina:[.93,.07,.81],bigorna:[.4,0,1.32],fogo:[-.55,-.23,1.31]})[tipo];
- return {x:mesa.x+dx,z:mesa.z+dz,h}
-}
 function pulsoMartelo(f){
  let maior=0;
- for(const n of [.49,.58,.67])maior=max(maior,rampa(n-.041,n,f)*(1-rampa(n,n+.047,f)));
+ for(const n of golpesForja)maior=max(maior,rampa(n-.041,n,f)*(1-rampa(n,n+.047,f)));
  return maior
 }
 function atualizarGestos(dt,andou){
@@ -146,11 +183,11 @@ function atualizarGestos(dt,andou){
 }
 const residuos={
  madeira:[0xfdb952,0xcd7437],pedra:[0xa4aabc,0x636f81],metal:[0xffef80,0xff782e],cristal:[0xcaffff,0x5dddea],
- brasa:[0xffb139,0xff6426],agua:[0x66fafa,0xb9eaff],vapor:[0xd3edf0,0xc3e3de],folha:[0xabc853,0x618d32],poeira:[0xe5bb86,0xe7cfaa],golpe:[0xff7140,0xffd871]
+ lima:[0xffefb1,0xffb946],brasa:[0xffb139,0xff6426],agua:[0x66fafa,0xb9eaff],vapor:[0xd3edf0,0xc3e3de],folha:[0xabc853,0x618d32],poeira:[0xe5bb86,0xe7cfaa],golpe:[0xff7140,0xffd871]
 };
 function salpico(a,tipo,q,h){
  const z=cel(a.x,a.z),tons=residuos[tipo]||residuos.poeira;
- const altura=z.agua?-.22:z.y;
+ const altura=a.baseForja??(z.agua?-.22:z.y);
  for(let i=0;i<q&&partes.length<110;i++){
   const ang=i*2.39+s.tempo,v=.47+i%5*.31,vapor=tipo==='vapor';
   partes.push({x:a.x,y:altura+h,z:a.z,vx:sin(ang)*v*(vapor?.24:1),vz:cos(ang)*v*(vapor?.24:1),vy:vapor?.7:1.05+i%4*.51,
@@ -161,7 +198,7 @@ function balao(a,txt,cor,h){
  const lista=gestos.sons;
  if(!txt||lista.length>=3||lista.some(b=>b.t<.27||b.txt===txt))return;
  const q=cel(a.x,a.z);
- lista.push({x:a.x,z:a.z,h:(q.agua?-.22:q.y)+h,t:0,txt,cor})
+ lista.push({x:a.x,z:a.z,h:(a.baseForja??(q.agua?-.22:q.y))+h,t:0,txt,cor})
 }
 let audioEfeito=null;
 function iniciarSom(){
@@ -172,7 +209,7 @@ addEventListener('pointerdown',iniciarSom);addEventListener('keydown',iniciarSom
 function somCurto(tipo){
  const ctx=audioEfeito;
  if(!ctx||ctx.state!=='running'||s.mudo)return;
- const [freq,dur,ruido,misto]=({metal:[1100,.26,.09,2.64],pedra:[192,.12,.6,1.7],cristal:[1660,.28,.04,1.49],madeira:[117,.14,.26,2.2],
+ const [freq,dur,ruido,misto]=({lima:[1320,.126,.83,1.61],metal:[1100,.26,.09,2.64],pedra:[192,.12,.6,1.7],cristal:[1660,.28,.04,1.49],madeira:[117,.14,.26,2.2],
   agua:[530,.26,.83,1.3],vapor:[2800,.39,1,1],vento:[210,.16,.96,1],brasa:[133,.19,.67,2],golpe:[91,.17,.41,1.4]})[tipo]||[110,.14,.5,2];
  const n=floor(ctx.sampleRate*dur),buffer=ctx.createBuffer(1,n,ctx.sampleRate),canal=buffer.getChannelData(0);
  let som=0;
@@ -205,14 +242,17 @@ function vigilia(dt){
  combater(dt)
 }
 function sombraDoCacau(b,t){
- const y=cel(b.x,b.z).y,queda=pow(max(0,cos(t*1.22+b.id)),30);
- local(b.x,y+.85-.26*queda,b.z,.18+queda*.81,b.ang,.09*sin(b.passo),()=>{
+ const y=cel(b.x,b.z).y,armar=b.preparo||0,golpear=b.impacto||0;
+ const queda=(1-armar)*(1-golpear)*pow(max(0,cos(t*1.22+b.id)),30);
+ local(b.x,y+.85-.26*queda-.1*armar,b.z,.18+queda*.81-.39*armar+.55*golpear,b.ang,.09*sin(b.passo)-.16*armar,()=>{
   cubo(0,.05,0,.65,.79,.46,0x472744,5);
   for(let d of [-1,1]){
    cubo(.159*d,-.55,0,.27,.62,.31,0x23374a,8,sin(b.passo)*d*.67);
-   cubo(.43*d,.03,.27,.217,.27,.85,0x574060,5,.2+sin(t*4+d)*.15);
-   cubo(.44*d,.07,.72,.236,.24,.18,0x7ec07b,7);
-   cubo(.16*d,.61,.327,.17,.078,.061,0x53ff9f,14,0,0,d*.28);
+   local(.43*d,.14,-.09,.2+sin(t*4+d)*.15-armar*.95+golpear*.19,d*armar*.61,0,()=>{
+    cubo(0,0,.36,.217,.27,.85,0x574060,5);
+    cubo(0,0,.81,.236,.24,.18,0x7ec07b,7)
+   });
+   cubo(.16*d,.61,.327,.17,.078+.045*armar,.061,armar>.52?0xffbf59:0x53ff9f,14,0,0,d*(.28+.33*armar));
    cubo(.25*d,1,0,.37,.29,.29,0x4baf79,7,0,0,d*.52)
   }
   cubo(0,.61,0,.71,.63,.65,0x381e3b,5);
@@ -228,21 +268,57 @@ function efeitoForja(t,luz){
   b(mesa.x-.35,y+1.12,mesa.z,.47,.13+.1*sin(f*PI),.33,o.k==='bolo'?0xb95623:ouro,6);
   return
  }
+ const p=pecaForja(o.k,f),[xf,zf,hf]=estacoesForja.fogo,[xt,zt,ht]=estacoesForja.tina;
+ const fogo=.38+.62*rampa(.04,.18,f)-.63*rampa(.24,.56,f);
  local(mesa.x,y,mesa.z,0,0,0,()=>{
-  b(-.55,1.22,-.23,.64,.56,.61,0x4b4859,11);
-  b(-.55,1.26,.087,.47,.29,.036,0xff7632,14);
-  b(.93,.42,.07,.47,.82,.64,couro,6);b(.93,.84,.07,.43,.055,.58,0x49c9ea,12);
-  b(-.55,1.56,-.23,.49,.13,.45,ferro,4);
-  const x=mix(-.55,.4,rampa(.22,.35,f))+.53*rampa(.69,.73,f)-.53*rampa(.79,.86,f);
-  const h=1.36+.43*sin(PI*rampa(.21,.35,f))-.57*rampa(.69,.74,f)+.57*rampa(.79,.85,f);
-  const quente=f>.13&&f<.75;
-  if(f<.92){
-   const alonga=rampa(.46,.69,f);
-   b(x,h,.08,.24-alonga*.098,.135-alonga*.054,.33+alonga*.47,quente?0xff943a:aco,quente?14:9);
-   if(f>.22&&f<.39)for(let d of [-1,1])b(x+d*.12,h+.06,.32,.052,.047,.64,ferro,9,0,-d*.18)
+  // Braseiro aberto, com a peça apoiada diretamente sobre as brasas.
+  b(xf,1.09,zf,.64,.28,.66,0x494456,11);
+  b(xf,hf-.023,zf,.53,.046,.54,0xff6223,14);
+  for(const d of [-1,1]){
+   b(xf+d*.295,1.25,zf,.09,.16,.68,ferro,9);
+   for(let i=-1;i<=1;i++){
+    const altura=fogo*(.22+.071*sin(19*t+i*4+d));
+    b(xf+d*.194,hf+altura/2,zf+i*.157,.089,altura,.112,i?0xff8122:0xffe483,14)
+   }
   }
+  // A água fica inteiramente fora do tampo e a tina tem fundo rebaixado.
+  b(xt,.32,zt,.64,.64,1,couro,6);
+  b(xt,ht-.12,zt,.56,.24,.92,0x49c9ea,12);
+  for(const d of [-1,1]){
+   b(xt+d*.3,.77,zt,.04,.31,1,couro,6);
+   b(xt,.77,zt+d*.48,.56,.31,.04,couro,6);
+   b(xt,.53,zt+d*.502,.65,.062,.015,ferro,9)
+  }
+  if(f>=.9&&o.k!=='colete')return;
+  const {x,h,z,esp,forma,largura:w,comprimento:c,calor,lima,atrito}=p;
+  const tom=calor>.8?0xffe27a:calor>.5?0xff9937:calor>.18?0xe54a23:aco;
+  const mat=calor>.18?14:9,placa=o.k==='colete',pico=o.k==='picareta';
+  const mostra=placa?rampa(.9,.956,f):0;
+  local(x,h+.44*mostra,z,-1.1*mostra,mostra*.35,0,()=>{
+   b(0,0,0,w,esp,c,tom,mat);
+   if(forma>0){
+    if(placa){
+     for(const d of [-1,1]){
+      b(d*w*.47,.025*forma,0,.084*forma,esp,c*.85,tom,mat,0,0,d*.4);
+      if(f>.855)for(const j of [-1,1])b(d*w*.32,esp*.56,j*c*.34,.058,.038,.058,ouro,9)
+     }
+     if(f>.88)b(0,esp*.7,0,.115,.055,.115,0x69eeed,14,0,.78)
+    }else if(pico){
+     b(0,.012,0,w*1.35,esp*1.25,.131,tom,mat);
+     for(const d of [-1,1])b(.044*forma,0,d*c*.51,w*.69,esp*.92,.16*forma,tom,mat,0,d*.68)
+    }else{
+     b(0,0,-c*.5,.09*forma,esp,.09*forma,tom,mat,0,.785);
+     if(f>.875)b(0,0,c*.41,.37,.105,.068,ouro,9)
+    }
+   }
+   if(lima>0){
+    b(w*.32,esp*.5+.039,atrito,.374,.078,.087,ferro,9,0,.22);
+    b(w*.32+.247,esp*.5+.039,atrito-.055,.144,.092,.099,couro,6,0,.22)
+   }
+  })
  });
- luz(mesa.x-.55,y+1.51,mesa.z,0xff6609,1.2+sin(t*18)*.22)
+ luz(mesa.x+xf,y+hf+.21,mesa.z+zf,0xff6609,fogo*1.34+sin(t*18)*.09);
+ if(p.calor>.18)luz(mesa.x+p.x,y+p.h+.12,mesa.z+p.z,0xff9e32,.82*p.calor+.41*pulsoMartelo(f))
 }
 function detalhes(t,luz){
  efeitoForja(t,luz);

@@ -134,6 +134,29 @@ const {chromium}=require('playwright');
  assegurar(cel(4,3).obj==='','fratura');
  return ret
 }));
+ // Compare todo o armazenamento, inclusive a semente ativa, após os seis ensaios.
+ await run(()=>salvar());
+ const armazenamento=()=>run(()=>JSON.stringify(Object.entries(localStorage).sort()));
+ const original=await armazenamento();
+ if(process.argv[2])await page.route('**/offline/?ensaio=1',r=>r.fulfill({path:process.argv[2],contentType:'text/html'}));
+ await page.goto(page.url()+'?ensaio=1');
+ if(!await run(()=>emEnsaio&&$('painel').open))throw Error('Sala de ensaios');
+ for(let i=0;i<6;i++)await page.evaluate(i=>{
+  iniciarEnsaio(i);
+  const ataques=new Set(),etapasVistas=new Set();
+  for(let k=0;k<360;k++){
+   passoEnsaio(.02);atualizar(.02);
+   if(ataque)ataques.add(ataque);
+   if(gestos.oficio)etapasVistas.add(faseForja(gestos.oficio.f));
+   if(k%5===0)desenhar(s.tempo)
+  }
+  salvar();hud();
+  const ok=[s.seed===1978&&!s.sub,s.x>21&&s.x<22,etapasVistas.size===10&&!gestos.oficio,
+   ataques.size===3,ataques.size===3&&s.bolsa.ferro===2,bichos.some(b=>b.noturno)&&s.pv<maxPV()];
+  if(!ok[i])throw Error('Ensaio '+i);
+ },i);
+ if(await armazenamento()!==original)throw Error('Um ensaio alterou a partida');
+ console.log('Seis ensaios sem gravar');
  if(erros.length)throw Error(erros.join(' '));
  console.log('Jornada 3D aprovada');
  }finally{await b.close()}
