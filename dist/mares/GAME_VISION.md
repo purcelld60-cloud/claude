@@ -1,0 +1,129 @@
+# Maré de Cacau • Visão do jogo
+
+Este guia orienta toda atualização do RPG em `dist/mares`. Deve ser lido junto com [a pesquisa de referências](PESQUISA.md) e o [mural de colaboração](../../docs/COLABORACAO.md) antes de alterar o jogo. Os requisitos abaixo definem o que queremos alcançar. A implementação e os testes de cada entrega ficam registrados no mural. A numeração segue a seção fornecida pelo criador.
+
+## 11. Animações avançadas, expressivas e cheias de personalidade
+
+O objetivo é um mundo que pareça uma **animação tridimensional interativa**. A liberdade de viver a própria aventura inclui sentir prazer em ações simples como minerar uma pedra, cortar uma árvore e fabricar uma espada. A silhueta permanece cúbica. O movimento deve comunicar peso, esforço, intenção, personalidade e emoção, superando a rigidez de uma passada pendular simples.
+
+### Direção de arte e referências
+
+- **Minecraft Dungeons** orienta a fluidez, a leitura do combate com câmera elevada, o movimento de corpo inteiro e os efeitos de impacto.
+- **Actions & Stuff** orienta a expressividade dos gestos, os pormenores da animação, os acessórios e o uso de objetos.
+- **Fresh Animations** orienta o comportamento natural, as expressões, o olhar e a movimentação das criaturas.
+- **Minecraft: Story Mode** orienta a atuação corporal, as expressões faciais e a linguagem cinematográfica.
+- Estudar também pacotes de recursos e animações da comunidade de Minecraft com soluções criativas de postura, transição, locomoção e uso de ferramentas. Registrar as fontes e distinguir o que se observou em movimento do que se leu na documentação.
+
+Criar personagens, criaturas, poses, texturas e efeitos originais do universo de Da Roça. Preservar as identidades da turma, a história, os diálogos centrais e os dois finais. Usar proporções cúbicas coerentes entre heróis e moradores, com roupas e acessórios que permitam reconhecer cada um de longe. Privilegiar diversão, cor e legibilidade.
+
+A câmera elevada e afastada permite explorar o relevo. Árvores mais altas que os personagens conservam a copa inteira sempre que qualquer parte do jogador continuar visível. Somente a oclusão total autoriza um círculo local de transparência parcial. Conferir a leitura com vento, diferentes horas do dia, luz de tochas, chão texturizado, florestas, água e monstros à noite. Reservar espaço entre estruturas interativas. A interface usa botões quadrados ilustrados e a progressão de poder vem dos equipamentos da forja. Priorizar a superfície e a atuação. Nas cavernas, explorar luz de lava, água e minérios sem antecipar a reformulação completa das masmorras.
+
+### 11.1. Animações completas de combate
+
+Cada ataque tem **preparação, execução, impacto e recuperação**. Coordenar apoio dos pés, transferência de peso, quadril, tronco, braços, cabeça, olhar e arma. O contato visual da lâmina, a aplicação do dano, a reação do alvo e o som devem coincidir. A espada permanece presa à mão durante todo o arco.
+
+- Retirar a espada da bainha, empunhar, assentar os pés e assumir postura de combate. Alternar entre uma e duas mãos conforme a arma e o esforço.
+- Criar cortes horizontais, verticais e diagonais com silhuetas e trajetórias distintas, estocadas, sequências encadeadas e ataques carregados com tensão visível antes de soltar.
+- Permitir bloqueio com espada ou escudo, contra-ataque, esquiva e rolamento. Distinguir aparar na hora certa, absorver um impacto e perder o equilíbrio após um golpe forte.
+- Mostrar recuperação, retorno à guarda, exame da arma e o gesto de guardá-la na bainha.
+- Armas pesadas exigem apoio mais largo, maior antecipação e desaceleração. As leves permitem resposta rápida. Testar os lados, diagonais, inversões de direção e séries interrompidas. Um golpe cancelado antes do contato não causa dano.
+
+### 11.2. Animações de mineração
+
+Posicionar os pés diante do veio, olhar o alvo, ajustar a empunhadura da picareta, erguer com braços e tronco, golpear a superfície e reagir à resistência. Variar a fase, a altura e o lado entre golpes. Materiais resistentes exigem mais esforço e provocam recuo mais perceptível. A picareta precisa alcançar a face real atingida.
+
+Exibir rachaduras progressivas, fragmentos, poeira e partículas no ponto de contato. Distinguir madeira, pedra, ferro, cristal e outros minérios por timbre, recuo, resíduos, faíscas e resposta do material. A fratura final deve ser reconhecível mesmo com o áudio desligado. Interromper e retomar a extração deve respeitar o dano já aplicado.
+
+### 11.3. Animações de ferraria e fabricação
+
+O menu escolhe o trabalho. O personagem o executa no cenário. Para fabricar uma espada, encenar as dez etapas abaixo.
+
+1. Colocar o metal na fornalha.
+2. Acompanhar o aquecimento com o olhar e proteger o rosto do calor.
+3. Retirar o metal incandescente com a tenaz.
+4. Posicionar a peça sobre a bigorna.
+5. Firmar a base e empunhar o martelo.
+6. Martelar com peso, expressão de esforço, recuo e pausas entre batidas.
+7. Mostrar a peça se alongando e adquirindo o perfil da lâmina.
+8. Resfriar a lâmina na água, produzindo vapor e chiado.
+9. Afiar a lâmina, com movimento e som de atrito.
+10. Examinar o acabamento e reagir ao resultado.
+
+Sincronizar faíscas, calor, luz dinâmica, fumaça, vapor e som metálico com a ferramenta e a posição real da peça. Mostrar satisfação, cansaço ou frustração conforme o resultado. Oferecer versões curtas nas repetições, conservando início, contato e conclusão legíveis. Evitar perder material ou duplicar o item ao pausar, salvar ou interromper o trabalho.
+
+### 11.4. Animações para atividades cotidianas
+
+Toda atividade importante deve ter poses próprias. Uma ferramenta deve permanecer na palma da mão, alcançar o ponto correto e mudar a postura conforme peso, formato e uso. Para objetos de duas mãos, manter os dois apoios durante a atividade. Variar a amplitude com a altura, distância e orientação do alvo.
+
+| Atividade | Atuação, contato e reação esperados |
+|---|---|
+| Cortar uma árvore e serrar madeira | Rotação de tronco e golpe lateral de machado. Na serra, alternar empurrar e puxar, com serragem na linha do corte. |
+| Construir | Medir o lugar com o olhar, erguer o bloco, assentá-lo e ajustar a peça. |
+| Carregar caixas, sacos e cargas pesadas | Agachar, levantar com as pernas e compensar o peso ao caminhar e ao soltar. |
+| Plantar, regar e colher | Abrir a cova, soltar a semente, virar o balde e recolher o alimento com o braço adequado. |
+| Pescar | Preparar a vara, arremessar, reagir à mordida, tensionar e recolher a linha até o peixe. |
+| Cozinhar, comer e beber | Misturar e servir, levar a comida à boca, mastigar, inclinar o recipiente e engolir. |
+| Acender fogueiras | Abaixar, produzir a primeira chama e afastar as mãos quando o fogo crescer. |
+| Abrir portas e baús | Alcançar maçaneta ou trinco e acompanhar o arco da porta ou da tampa. |
+| Subir escadas | Alternar mãos e pés nos degraus e transferir o peso no topo. |
+| Empurrar e puxar | Firmar os pés, inclinar o corpo e fazer o objeto responder à força aplicada. |
+| Montar e desmontar animais | Apoiar, passar a perna, acomodar-se, acompanhar o animal e amortecer a descida. |
+| Dormir, acordar e sentar | Usar a altura de camas, cadeiras e bancos. Mostrar respiração, espreguiçamento e apoio ao levantar. |
+| Cumprimentar, entregar e receber | Estabelecer contato visual, acenar e sincronizar as mãos para passar o objeto. |
+| Ler livros ou mapas | Abrir, sustentar, acompanhar a página com os olhos, mudar a página e guardar. |
+| Examinar itens e usar equipamentos | Virar o objeto, observar detalhes, ajustar a pegada e demonstrar uma reação ao achado. |
+
+### 11.5. Onomatopeias e efeitos visuais expressivos
+
+Ancorar as palavras na posição do acontecimento no mundo 3D. Orientá-las para leitura pela câmera, animar surgimento, escala, deslocamento e desaparecimento. Usar cor, contorno e inclinação que combinem com o contexto. Evitar cobrir o alvo, o risco no chão, o herói ou os controles.
+
+| Sinal | Contexto |
+|---|---|
+| **CLANG!** | Choque entre metais ou aparo |
+| **TUM!** | Impacto pesado |
+| **CRACK!** | Fratura de pedra ou madeira |
+| **SWOOSH!** | Corte rápido da espada |
+| **POW!** | Golpe de combate |
+| **PLOFT!** | Queda engraçada |
+| **SPLASH!** | Impacto na água |
+| **ZZZ…** | Sono de personagens e criaturas |
+| **ATCHIM!** | Espirro |
+| **GRRR…** | Irritação de uma criatura |
+
+Combinar com interrogações, exclamações, estrelas, gotas de suor e sinais de surpresa. Limitar simultaneidade e frequência por evento. Um momento dramático tem precedência sobre a piada visual.
+
+### 11.6. Efeitos naturais e ambientais
+
+- Corrida e aterrissagem levantam poeira em solo seco. Pés deixam impressões em superfícies adequadas. Ambientes frios tornam a respiração visível.
+- Folhas respondem ao vento. Cabelos, capas, roupas e acessórios reagem com atraso, inércia e acomodação ao parar ou virar.
+- Metais emitem faíscas. Mineração solta fragmentos. Madeira solta serragem. Fabricação produz fumaça, calor e vapor conforme a etapa.
+- Água reage com ondulações e respingos. Distinguir a passada no raso, entrada na água, flutuação, braçada, mergulho e saída.
+- Golpes deixam rastros curtos que acompanham a ponta da arma. Objetos atingidos reagem fisicamente. Reservar pequenos tremores de câmera para impactos importantes.
+- Combinar efeitos visuais e sons específicos para cada ambiente. Limitar partículas, luzes e vozes simultâneas para manter fluidez e clareza em telas pequenas.
+
+### 11.7. Humor visual e personalidade
+
+Usar o contexto e a reação corporal para criar situações engraçadas mesmo sem diálogo. Explorar uma carga que quase desequilibra o herói, um aldeão assustado que deixa cair o que carrega, um escorregão seguido de recuperação, um espirro na poeira, um porco correndo desajeitado e um morto-vivo que tropeça durante a perseguição. Na forja, uma martelada errada pode provocar dor no dedo, vergonha e uma reação do observador. Os moradores devem reagir às atitudes do jogador.
+
+Reservar tempo para antecipação, surpresa, breve pausa cômica e retomada. Usar exagero moderado e som pontual. Aplicar intervalos entre ocorrências e impedir repetições previsíveis. Proteger cenas dramáticas, revelações, decisões finais e ações críticas do jogador.
+
+### 11.8. Princípios profissionais de animação
+
+Combinar antecipação, aceleração e desaceleração naturais, continuidade após a ação, movimento secundário, exagero controlado, ritmo, peso, poses marcantes, expressão facial legível, deformação sutil e transições sem saltos. Preservar a silhueta cúbica. Diferenciar personagens pelo centro de gravidade, cadência, postura, direção do olhar, sobrancelhas e reação ao esforço.
+
+Usar variações para a mesma atividade e modular a interpretação conforme emoção, cansaço, situação e personalidade. Conferir repouso, caminhada, corrida, parada, giro, água, transporte e combate em oito direções. Para animações por quadros, manter o mínimo de 15 poses por animação de ser vivo e 20 por direção de caminhada do protagonista. No modelo 3D contínuo, inspecionar pelo menos essas quantidades de amostras distintas por ciclo, sem confundir amostras com taxa de quadros do aparelho.
+
+### 11.9. Regra obrigatória de qualidade para todas as atualizações
+
+Ao conceber ou revisar qualquer mecânica, responder às oito perguntas abaixo e conferir a execução no jogo.
+
+- [ ] Como o personagem executa fisicamente a ação e distribui o peso?
+- [ ] Qual animação própria conduz da intenção à recuperação?
+- [ ] Como os objetos reagem e como o contato é conferido?
+- [ ] Quais efeitos visuais tornam a ação legível?
+- [ ] Quais sons acompanham cada etapa e em que instante tocam?
+- [ ] Quais expressões faciais comunicam intenção, esforço e resultado?
+- [ ] Como o ambiente reage? Existe oportunidade de humor ou personalidade adequada à cena?
+- [ ] Como preservar a fluidez e o desempenho com vários atores e em tela pequena?
+
+**Critério de conclusão.** O funcionamento técnico por si só não conclui a parte visual. Conferir o movimento em tempo real e quadro a quadro, incluindo ações interrompidas ou repetidas. Verificar câmera afastada e próxima, dia e noite, teclado e toque, visibilidade parcial e total, sincronismo e recuperação. Registrar a cena observada, o método de teste, as limitações e o que ainda exige revisão. Uma atividade sem validação visual permanece pendente. Testes com simulação de tempo, inspeção do código e capturas estáticas complementam a avaliação em movimento.
