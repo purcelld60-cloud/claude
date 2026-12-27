@@ -1147,6 +1147,7 @@ function menu(m){
     a.save();a.translate(50,origemY);a.scale(escala,escala);
     Ilhas.mar(a,-50/escala,-origemY/escala,cv.width/escala,cv.height/escala,t);
     if(barco.ativo)Veleiro.trilha(a,p,viagem.rotaMar(),t,escala);
+    viagem.pontes.mapa(a,escala);
     a.restore();
     const {o,q}=Paisagem.pincel(a);
     a.textAlign='center';a.font='bold 22px Space';
@@ -1359,6 +1360,7 @@ function radar(){
     a.save();a.translate(66-p.x*.14,66-p.y*.14);a.scale(.14,.14);
     Ilhas.mar(a,p.x-480,p.y-480,960,960,t);
     if(barco.ativo)Veleiro.trilha(a,p,viagem.rotaMar(),t,.14);
+    viagem.pontes.mapa(a,.14);
     a.restore();
     for(const z of Ilhas.externas)o(66+(z.x-p.x)*.14,66+(z.y-p.y)*.14,3,3,'#ffc054','#1e3446');
     const guia=viagem.alvo();
@@ -1594,7 +1596,9 @@ function mundo(){
     if(!s.mina)Ilhas.mar(c,cx,cy,w,h,t);else ret(c,cx,cy,w,h,'#161328');
     for(let u=floor(cx/L);u<=floor((cx+w)/L);u++){
       for(let v=floor(cy/L);v<=floor((cy+h)/L)+1;v++){
-        Ilhas.piso(c,u,v,ilha(u*16),tipo(u,v),t,s.mina,id(u,v) in s.blocos,tipo);
+        const piso=tipo(u,v);
+        if(piso==='ponte'&&!s.mina&&viagem.pontes.movel(u,v))continue;
+        Ilhas.piso(c,u,v,ilha(u*16),piso,t,s.mina,id(u,v) in s.blocos,tipo);
       }
     }
   }

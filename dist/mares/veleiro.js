@@ -463,10 +463,12 @@ const Veleiro=(()=>{
       ultima={x:p.x,y:p.y};
       while(rota.length>1&&visada(p,rota[1]))rota.shift();
       if(rota.length&&visada(p,rota[0]))return;
-      if(!rota.length&&(a.costa||hypot(p.x-origem.x,p.y-origem.y)<96))return;
+      // Para um alvo na água o canal só pode reabrir com uma edição
+      // do terreno ou com o motor de uma ponte. Ambos invalidam a carta.
+      if(!rota.length&&(a.costa||mar(a.x,a.y)||hypot(p.x-origem.x,p.y-origem.y)<96))return;
       alvo=null;rota=[];
     }
-    const bloqueado=a=>!!a?.costa&&alvo===a&&!chegou&&!busca&&!rota.length;
+    const bloqueado=a=>!!a&&alvo===a&&!chegou&&!busca&&!rota.length&&(!!a.costa||mar(a.x,a.y));
     return {atualizar,atracou,acessos,bloqueado,invalidar(){canal=null;atualizar(null,null)},pontos:()=>rota,buscando:()=>!!busca,desembarque:()=>chegou};
   }
 

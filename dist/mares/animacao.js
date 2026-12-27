@@ -1079,5 +1079,114 @@ const Animacao=(()=>{
     }
     c.restore();
   }
-  return {tartaruga,jardimCoral,coruja,lampiaoDaLua,festejar,andorinha,flamula,pelicano,arraia,baixio,sirizinho,bigode,panorama,jubarte,golfinho,caleb,recife,nadar,passo,marcas,impacto,ataque,derrubar,folhas,susto,sarue};
+  // Guardião da oficina. A ponta da cauda segue o quadril com atraso.
+  function jaglion(c,x,y,t,lado=1,tam=1,salto=0,acordado=false){
+    const {q,o,g}=pincel(c),a=floor(t*20)%40*PI/20;
+    const pelo='#ffbd54',linha='#4d2932',creme='#fff1bf',sombra='#a6452f';
+    const ar=sin(a)*1.5,olhos=acordado&&t%3.85>.14;
+    c.save();c.translate(x,y);c.scale(lado*tam,tam);
+    const curva=sin(a-.5)*9;
+    const cauda='M-15 -11C-52 -2 '+(-59+salto*14)+' '+(-42+curva)+' -47 '+(-43+curva)+' Q-33 '+(-46+curva)+' -39 '+(-34+curva);
+    q(cauda,null,linha,10);q(cauda,null,pelo,6);
+    c.save();c.translate(-39,-34+curva);c.rotate(.42*sin(a));
+    q('M-3 -3Q-10 0 -3 9L-1 6 2 10Q10 2 3 -4Z',sombra,linha,1.9);
+    q('M-3 -1L0 5 1 0','#ff9e3b');c.restore();
+    c.save();c.rotate(-salto*.16);
+    o(-8,-18,22+salto*6,16,g(-34,0,'#fdb748','#d97438'),linha,2.6);
+    o(-12,-9,12,6,creme);
+    for(let k=0;k<3;k++)o(-24+k*5,-20+4*sin(k*3.8),2.4,2.6,'#883738');
+    for(const d of [-1,1]){
+      c.save();c.translate(-14+d*7,-10);c.rotate(salto*(1.13+d*.21));
+      q('M-8 -5Q-13 2 -7 6L3 9Q14 10 8 0L5 -5',pelo,linha,2);
+      o(3,4,7,4,creme);c.restore();
+    }
+    for(const d of [-1,1]){
+      c.save();c.translate(9+d*7,-19);
+      c.rotate(-salto*(1.35+d*.33));
+      q('M-6 0L-6 12Q-9 19 -1 19L8 19Q15 17 9 10L5 -1',pelo,linha,2.2);
+      o(3,14,7.5,4.2,creme);
+      for(const k of [2,6])q('M'+k+' 15v3',null,'#b47152',1);c.restore();
+    }
+    c.restore();
+    c.translate(2+6*salto,ar-1-4*salto);
+    c.save();c.translate(-9,-26);c.rotate(.1*sin(a)+salto*.48);
+    q('M4 0Q-16 4 -32 -5L-28 1 -39 5Q-29 16 3 8Z','#009b9a','#113952',2.2);
+    q('M1 5Q-16 11 -31 3Q-10 6 1 2','#5df0cd');c.restore();
+    q('M-15 -29Q3 -20 22 -29L20 -20Q3 -13 -14 -22Z','#0db5a2','#163844',2);
+    o(8,-18,5,5,'#ffce47',linha,1.4);o(7,-20,2,1.3,creme);o(9,-16,1,1,linha);
+    c.translate(1,-47+ar*.32);c.rotate(.048*sin(a-.6)-salto*.1);
+    q('M-24 -18L-31 -6 -27 -6 -35 7 -30 6Q-31 14 -24 22L-23 17 -13 28 -10 22 0 26 9 21 16 25 21 16 28 20 27 11 32 12 28 -5 23 -17Z',
+      g(-22,26,'#ffb32d','#d96728','#9b3534'),linha,2.4);
+    for(const d of [-1,1]){
+      c.save();c.translate(d*21,-16);c.scale(d,1);c.rotate(.11*sin(a+d)-.25*salto);
+      o(0,0,11,12,g(-12,10,'#6e2e32','#ffb139'),linha,2.1);
+      o(0,1,7,8,'#a34744',linha,1.5);o(0,3,5,5,'#ff9670');
+      q('M-7 7L-1 1 -1 6 4 4 1 10',creme);c.restore();
+    }
+    q('M-25 1Q-28 -15 -12 -20L-16 -25Q-8 -27 -4 -24L-6 -30Q4 -30 8 -22L14 -25 13 -20Q28 -15 26 3L30 8 25 9Q24 21 2 22Q-16 23 -25 12L-30 10 -26 7 -31 5Z',
+      g(-30,21,'#fff199','#ffbc46','#f79538'),linha,2.1);
+    q('M-15 -18Q-8 -23 0 -19L-8 -15 0 -16 -4 -12Q-11 -17 -15 -18','#fff095');
+    q('M-23 9Q-12 11 -7 6Q0 1 7 7Q14 12 25 8Q20 21 2 21Q-17 21 -23 9',creme);
+    for(const d of [-1,1]){
+      c.save();c.scale(d,1);
+      for(const [u,w,b] of [[20,-9,2.3],[16,-14,2],[22,4,1.7],[19,8,1.2],[5,-15,1.8]])o(u,w,b,b*.82,'#974134');
+      if(olhos){
+        o(11,0,7.8,9.6,'#fffbe0',linha,1.6);
+        o(10,0,6,8.9,g(-7,8,'#0d2137','#115769','#45ead1'));
+        o(10,-1,4,6.5,'#112536');o(8,-4,2.8,2.7,'white');o(13,3,1.4,1.4,'#bcffff');
+        q('M3 -4Q8 -12 20 -8L18 -5Q12 -10 3 -4',linha);
+      }else q('M4 1Q10 8 18 1L20 0',null,linha,2.5);
+      o(16,10,4,1.6,'#f28d68');c.restore();
+    }
+    q('M-3 7Q0 5 4 7Q1 13 -3 7',linha,linha,1);
+    q('M-5 12Q-3 15 0 11Q3 15 6 12',null,linha,1.5);
+    c.restore();
+  }
+
+  // Cada meia-ponte corre por dentro do próprio apoio. A cremalheira,
+  // os dentes das rodas e a sombra acompanham o curso do tabuleiro.
+  function ponteMovel(c,a,t,f){
+    const {o,q,g,r}=pincel(c);
+    c.save();c.translate(a.x,a.y);
+    if(a.vertical)c.rotate(PI/2);
+    const metal='#3d2634',bronze=g(-10,10,'#ffe989','#c87333','#774033');
+    for(const d of [-1,1]){
+      c.save();c.scale(d,1);
+      o(56,6,22,16,'#0b3a5255');
+      o(57,3,20+sin(t*3)*2,15,null,'#cdffff92',1);
+      if(f>.03){
+        c.save();c.globalAlpha*=f;
+        for(let i=0;i<5;i++){
+          const u=(t*.58+i*.2)%1;
+          q('M'+(10+32*u)+' -20q-4 9 0 15t0 18',null,'#b4fff296',1.3);
+        }
+        c.restore();
+      }
+      c.save();c.beginPath();c.rect(-.5,-13,49,27);c.clip();
+      c.translate(48*f,0);
+      r(-.2,-9,50,20,1,'#613136',metal,1.4);
+      for(let j=0;j<8;j++){
+        const x=j*6;
+        r(x,-8,6,16,1,g(-8,8,'#ffe3a0',j%2?'#d78947':'#ffc169','#8f472f'),metal,.7);
+        q('M'+(x+2)+' -6q2 5 0 11',null,'#9a4e36',.7);
+      }
+      for(const y of [-9,6]){
+        r(0,y,49,3,.4,'#25747d','#342735',.9);
+        for(let x=3;x<=48;x+=6)o(x,y+1,1,1,'#ffdf81');
+      }
+      r(-.3,-10,4,20,1,bronze,metal,1);c.restore();
+      r(47,-13,18,27,3,g(-14,14,'#77dcd3','#096273','#103247'),metal,1.7);
+      r(49,-11,14,22,2,bronze,metal,1);
+      for(const y of [-11,11]){
+        c.save();c.translate(56,y);c.rotate(f*PI*(y>0?-1:1));
+        for(let j=0;j<8;j++){c.rotate(PI/4);r(-2,4,4,4,.5,'#fdca64',metal,.8)}
+        o(0,0,6,6,'#ec9740',metal,1);o(0,0,4,4,'#077183',metal,1);o(-1,-1,1.7,1.7,'#b6fff4');
+        c.restore();
+      }
+      o(56,0,6,6,metal);o(56,0,4,4,f>.98?'#70ffde':'#ffc464');o(55,-1,2,2,'white');
+      c.restore();
+    }
+    c.restore();
+  }
+  return {jaglion,ponteMovel,tartaruga,jardimCoral,coruja,lampiaoDaLua,festejar,andorinha,flamula,pelicano,arraia,baixio,sirizinho,bigode,panorama,jubarte,golfinho,caleb,recife,nadar,passo,marcas,impacto,ataque,derrubar,folhas,susto,sarue};
 })();

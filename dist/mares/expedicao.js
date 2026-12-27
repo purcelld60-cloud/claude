@@ -13,8 +13,13 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
   const {recifes}=Pescaria,ilha=Ilhas.confeitaria;
   const pescado=a=>!!s.feito['recife'+a.i];
   const especies=()=>recifes.filter(pescado).length;
-  const carta=Veleiro.cartografo(mar);
-  const trapiches=criarTrapiches({s,p,v,c,tipo,pode,marcar,carta,bordo,dist,painel,fechar,descobrir,dia,noite,ganha,avisar,legenda});
+  const pontes=criarPontes({s,p,v,c,dist,mar,painel,fechar,noite,avisar,legenda,descobrir,som,faisca});
+  const carta=Veleiro.cartografo(pontes.canal);
+  function reverMar(pranchas){
+    pontes.revisar();
+    tartarugas.revisar(pranchas);
+  }
+  const trapiches=criarTrapiches({s,p,v,c,tipo,pode,marcar,carta,reverMar,pontes,bordo,dist,painel,fechar,descobrir,dia,noite,ganha,avisar,legenda});
   const baixios=criarBaixios({s,p,v,c,mar,dist,marcar,salvar,painel,fechar,som,faisca,legenda,noite,descobrir});
   const pesqueiro=()=>baixios.rede()||v.ativo&&!v.corrida&&recifes.find(a=>dist(a)<104);
   const mangue=criarMangue({s,p,v,c,dist,painel,fechar,marcar,descobrir,salvar,legenda,som,avisar,faisca,noite});
@@ -27,7 +32,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
   const treino=criarTreino({s,p,v,c,dist,painel,fechar,marcar,descobrir,salvar,legenda,som,avisar,faisca,noite,preparar,tipo});
   const rajada=criarRajada({s,v,c,dist,painel,fechar,marcar,descobrir,ganha,salvar,legenda,som,tipo,noite});
   // Reposiciona só o veleiro se uma ilha nova surgiu no ponto de um save anterior.
-  if(!s.mina&&!s.torre&&!mar(v.x,v.y)){
+  if(!s.mina&&!s.torre&&!pontes.canal(v.x,v.y)){
     const orla=Veleiro.margem(v,mar,656)||proximo();
     Object.assign(v,{x:orla.x,y:orla.y,vx:0,vy:0});
     if(v.ativo){p.x=s.x=v.x;p.y=s.y=v.y}
@@ -182,6 +187,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     v.ativo=v.carpa=v.vela=v.embalo=false;v.vx=v.vy=p.vx=p.vy=0;
     v.corrida=null;
     estaleiro.soltar(false);
+    pontes.ancorar();
     p.agua=!local;coordenadas();p.chao=!!local;
     preparar();som(170,.26);fechar();
     if(m?.revoada){
@@ -231,7 +237,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
   }
   function atualizar(dt,dx,dy,teclas,ancorado){
     if(v.ativo){
-      if(!ancorado)Veleiro.mover(v,dt,dx,dy,teclas,s.tempo,mar,5*total(),s.feito.segredo6,s.pet===6,pipa.ativa(),tartarugas.perto());
+      if(!ancorado)Veleiro.mover(v,dt,dx,dy,teclas,s.tempo,pontes.canal,5*total(),s.feito.segredo6,s.pet===6,pipa.ativa(),tartarugas.perto());
       else v.vela=v.carpa=v.embalo=false;
       Veleiro.espuma(v,dt);
       p.x=v.x;p.y=v.y;p.vx=v.vx;p.vy=v.vy;p.agua=true;
@@ -266,6 +272,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     jubartes.atualizar(dt,teclas,ancorado);
     coro.nadar(dt);
     baixios.nadar(dt,teclas,ancorado);
+    pontes.atualizar();
     tartarugas.atualizar(dt,ancorado);
     trapiches.atualizar();
     soneca.atualizar(dt,dx,dy);
@@ -298,7 +305,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     if(tartarugas.perto())return tartarugas.objetivo();
     const verso=jubartes.objetivo();if(verso)return verso;
     if(!a||a.nome===Ilhas.soneca.nome){const dica=soneca.objetivo();if(dica)return dica}
-    if(v.ativo&&carta.bloqueado(a))return 'Canal fechado • Rotas dos trapiches';
+    if(v.ativo&&carta.bloqueado(a))return 'Canal fechado • Ponte do Jaglion (B)';
     if(v.ativo&&carta.buscando())return 'Traçando rota…';
     if(!a||a.nome===Ilhas.sinos.nome){const dica=coro.objetivo();if(dica)return dica}
     if(!a||a.pipa){const dica=pipa.objetivo();if(dica)return dica}
@@ -344,7 +351,8 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     ['Pesque num trapiche de cinco pranchas e divida o lanche.', 'Fortalece o pai!', 'Igor, o Fiscal do Lanche, acabava de comer e já pedia um pedaço do lanche dos colegas. Até o pelicano do Porto aprendeu o bordão.'],
     ['Leve o convite de um trapiche a outro pelo mar.', 'OPESTY!', 'Na primeira campanha, o grito de Aica numa comemoração pegou entre os colegas. Menezes juntou o bordão à torcida da Copa.'],
     ['Siga os pontos de luz e acenda os três lampiões na Ilha da Soneca.', 'Dedé Fumacinha', 'Na turma, Dedé parecia viver no meio da fumaça, sempre com sono. Até a coruja da ilha aprendeu a responder como ele.'],
-    ['Atravesse devagar os três círculos do Jardim das Tartarugas.', 'Allef Sem Freio', 'Na turma, era a zoação que o Allef não sabia frear. “Passou do ponto, Allef!” “É resenha, pô!” Aqui no recife até ele aprendeu a ir devagar.']
+    ['Atravesse devagar os três círculos do Jardim das Tartarugas.', 'Allef Sem Freio', 'Na turma, era a zoação que o Allef não sabia frear. “Passou do ponto, Allef!” “É resenha, pô!” Aqui no recife até ele aprendeu a ir devagar.'],
+    ['Cruze de veleiro uma ponte móvel construída por você.', 'JAGLION!!!', 'Amanda apareceu com um casaco de onça. Da Roça era o leão da história. Juntando os dois, a turma descobriu o jaglion. No arquipélago, o filhote virou guardião das pontes de Kaua.']
   ];
   function descobrir(i){
     if(s.feito['segredo'+i])return;
@@ -375,6 +383,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
       if(margem)op.push(['Pescar na praia',()=>{fechar();margem()}]);
       op.push(['Aquário da turma · '+colecionadas()+'/6',aquario]);
       op.push(['Rotas dos trapiches',trapiches.rotas]);
+      op.push(['Ponte do Jaglion',()=>pontes.diario(trapiches.revisar)]);
       op.push([s.feito.segredo21?'✓ Jardim das Tartarugas':'Jardim das Tartarugas',tartarugas.diario]);
       op.push([s.feito.segredo20?'✓ Luz da coruja':'Ilha da Soneca',soneca.diario]);
       op.push([s.feito.segredo18?'✓ Fiscal do trapiche':'O fiscal do trapiche',trapiches.abrir]);
@@ -484,6 +493,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
   }
   function decoracao(lista,cx,cy,w,h,t){
     const dentro=(a,r=80)=>a.x>cx-r&&a.x<cx+w+r&&a.y>cy-r&&a.y<cy+h+r;
+    pontes.desenhar(dentro,t);
     tartarugas.desenhar(dentro,t);
     baixios.desenhar(dentro,t);
     soneca.cenario(lista,t);
@@ -605,6 +615,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
       c.restore();
     }
     if(v.ativo)Veleiro.desenhar(c,v,t,noite(),ancorado?undefined:s.h,s.tempo);
+    pontes.luzes(t);
     trapiches.acompanhar(t);
     pipa.luzes(t);
     mangue.bordo(t);
@@ -618,7 +629,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     c.restore();
   }
   trapiches.revisar();
-  return {v,trapiches,tartarugas,rotaMar:carta.pontos,atualizar,pesqueiro,catalogar,papel,baixios,comGolfinho:coro.acompanha,emRefugio:()=>dist(Ilhas.soneca)<345||dist(Ilhas.tesoura)<385||dist(Ilhas.estaleiro)<330||dist(Ilhas.borrifo)<310||dist(Ilhas.espelho)<351||dist(Ilhas.sinos)<315||dist(Ilhas.pipa)<215||dist(Ilhas.folego)<305||dist(ilha)<275||dist(Ilhas.moinho)<262||dist(Ilhas.mangue)<275,toqueMangue:mangue.toque,tocando:mangue.tocando,descobrir,album,embarcar,desembarcar,decoracao,guia,objetivo,bordo,contexto,alvo,marcar,rumos,
+  return {v,trapiches,pontes,tartarugas,rotaMar:carta.pontos,atualizar,pesqueiro,catalogar,papel,baixios,comGolfinho:coro.acompanha,emRefugio:()=>dist(Ilhas.soneca)<345||dist(Ilhas.tesoura)<385||dist(Ilhas.estaleiro)<330||dist(Ilhas.borrifo)<310||dist(Ilhas.espelho)<351||dist(Ilhas.sinos)<315||dist(Ilhas.pipa)<215||dist(Ilhas.folego)<305||dist(ilha)<275||dist(Ilhas.moinho)<262||dist(Ilhas.mangue)<275,toqueMangue:mangue.toque,tocando:mangue.tocando,descobrir,album,embarcar,desembarcar,decoracao,guia,objetivo,bordo,contexto,alvo,marcar,rumos,
     treinando:treino.ativo,emPartida:()=>!!bola||treino.ativo(),chutar,perto,emAgua:()=>mar(p.x,p.y),cancelar(){estaleiro.soltar(false);v.ativo=false;v.corrida=null;bola=null;delete v.treino}};
 }
 
@@ -1657,7 +1668,7 @@ function criarBaixios({s,p,v,c,mar,dist,marcar,salvar,painel,fechar,som,faisca,l
 
 // A mesma grade que recebe pranchas e muros determina o pouso e a pesca.
 // Refaça as ligações só ao abrir o save ou editar a superfície.
-function criarTrapiches({s,p,v,c,tipo,pode,marcar,carta,bordo,dist,painel,fechar,descobrir,dia,noite,ganha,avisar,legenda}){
+function criarTrapiches({s,p,v,c,tipo,pode,marcar,carta,reverMar,pontes,bordo,dist,painel,fechar,descobrir,dia,noite,ganha,avisar,legenda}){
   const {floor,abs,hypot,min,max,sin,PI}=Math;
   const lados=[[0,1],[1,0],[-1,0],[0,-1]];
   const chave=(u,v)=>u+','+v;
@@ -1694,6 +1705,7 @@ function criarTrapiches({s,p,v,c,tipo,pode,marcar,carta,bordo,dist,painel,fechar
       const [u,w]=k.split(',').map(Number);
       pranchas.set(k,ponto(u,w));
     }
+    reverMar(pranchas);
     for(const origem of pranchas.values()){
       if(origem.grupo)continue;
       const grupo={casas:[origem]},fila=[];
@@ -1792,7 +1804,7 @@ function criarTrapiches({s,p,v,c,tipo,pode,marcar,carta,bordo,dist,painel,fechar
     op.push(['Como construir um trapiche',abrir],['Diário de bordo',bordo]);
     painel('Rotas dos trapiches','<div class="revoada"><canvas width="300" height="216"></canvas><section><small>'+
       (emCurso?'Carta a bordo':s.feito.segredo19?'✓ A festa da Aica':'A festa da Aica')+'</small><p>'+texto+'</p></section></div>'+
-      '<p class="avisoCanal" hidden>× Canal fechado. Desembarque e abra uma passagem com a picareta ou embarque do outro lado da ponte.</p>'+
+      '<p class="avisoCanal" hidden>× Canal fechado. Instale a Ponte do Jaglion pelo diário, retire pranchas ou embarque do outro lado.</p>'+
       (v.marca?.cabo?'<p>Solte o cabo do reboque antes de escolher uma rota.</p>':'')+
       '<div class="atracadouros"></div>',op);
     const cv=document.querySelector('.revoada canvas');
@@ -1978,7 +1990,9 @@ function criarTrapiches({s,p,v,c,tipo,pode,marcar,carta,bordo,dist,painel,fechar
     for(const a of pontas){
       if(dist(a)>620)continue;
       poste(a,t);
-      Animacao.flamula(c,a.x+9,a.y-7,t,a.numero,cor(a),noite());
+      const apoio=pontes.apoio(a);
+      if(apoio)Paisagem.linha(c,a.x,a.y-4,30,0,'#834537',4);
+      Animacao.flamula(c,a.x+(apoio?30:9),a.y-7,t,a.numero,cor(a),noite());
     }
     if(!pouso)return;
     const {x,y,altura,f}=posicao(),b=pouso.poste;
@@ -1992,7 +2006,7 @@ function criarTrapiches({s,p,v,c,tipo,pode,marcar,carta,bordo,dist,painel,fechar
     }
     const lado=f<.96?voo.lado:b.lado;
     Animacao.pelicano(c,x,y-altura,t,lado,.53,f<1,pousando,impacto);
-    if(dist(pouso)<156&&f===1&&!pronto())legenda(x-b.lado*28,y-67,'Fiscal do trapiche');
+    if(dist(pouso)<156&&f===1&&!pronto()&&!(v.ativo&&pontes.apoio(pouso)))legenda(x-b.lado*28,y-67,'Fiscal do trapiche');
   }
   const chegou=m=>!v.ativo&&!s.carro.dentro&&!p.agua&&pe()===chave(floor(m.x/16),floor(m.y/16));
   return {revisar,abrir,rotas,lista,observar,acompanhar,entregar,praiaDoPorto,desenhar,atualizar,visita,pronto,chegou};
@@ -2141,7 +2155,51 @@ function criarSoneca({s,p,v,c,dist,painel,fechar,marcar,descobrir,salvar,som,fai
 function criarTartarugas({s,p,v,c,dist,mar,painel,fechar,marcar,descobrir,salvar,som,faisca,legenda,noite,avisar}){
   const {sin,cos,PI,hypot,min,max,round}=Math;
   const {luz,pincel}=Paisagem;
-  const jardins=[[6144,1664],[6544,1792],[6960,1664]].map(([x,y],i)=>({x,y,i}));
+  // O alvo, o recife e o nado usam a mesma origem. Uma tabela de somas
+  // permite examinar cada quadrado de água sem percorrer o seu interior.
+  const originais=[[6144,1664],[6544,1792],[6960,1664]].map(([x,y],i)=>({x,y,i}));
+  const jardins=originais.slice();
+  function desviar(a){
+    const alcance=24,borda=8,lado=2*(alcance+borda),passo=lado+1;
+    const inicioX=a.x-lado*8,inicioY=a.y-lado*8;
+    const soma=new Uint16Array(passo*passo);
+    for(let j=0;j<lado;j++){
+      let linha=0;
+      for(let i=0;i<lado;i++){
+        if(!mar(inicioX+i*16+8,inicioY+j*16+8))linha++;
+        soma[(j+1)*passo+i+1]=linha+soma[j*passo+i+1];
+      }
+    }
+    for(const r of [8,7]){
+      let melhor,valor=Infinity;
+      for(let dv=-alcance;dv<=alcance;dv++)for(let du=-alcance;du<=alcance;du++){
+        const d=du*du+dv*dv;
+        if(d>=valor)continue;
+        const k=(lado/2+dv-r)*passo+lado/2+du-r,w=r*2;
+        if(soma[k+w*passo+w]+soma[k]-soma[k+w]-soma[k+w*passo])continue;
+        const x=a.x+16*du,y=a.y+16*dv;
+        if(jardins.some(b=>b.i!==a.i&&hypot(b.x-x,b.y-y)<240))continue;
+        if(Pescaria.baixios.some(b=>hypot(b.x-x,b.y-y)<264))continue;
+        melhor={x,y,i:a.i};valor=d;
+      }
+      if(melhor)return melhor;
+    }
+    return {...a,bloqueado:true};
+  }
+  function revisar(pranchas){
+    for(const a of originais)jardins[a.i]=a;
+    if(pranchas.size)for(const a of originais){
+      for(const {x,y} of pranchas.values()){
+        if(Math.abs(x-a.x)>128||Math.abs(y-a.y)>128)continue;
+        jardins[a.i]=desviar(a);break;
+      }
+    }
+    if(v.marca?.tartaruga){
+      const destino=alvo();
+      if(destino)marcar(destino,true);
+      else{v.marca=null;avisar('Recife coberto • retire pranchas e marque de novo no diário.')}
+    }
+  }
   const fim=()=>!!s.feito.segredo21;
   const n=()=>fim()?3:s.feito.tartarugas||0;
   const seguindo=()=>v.marca?.tartaruga&&!v.corrida&&!v.busca&&!fim();
@@ -2151,12 +2209,14 @@ function criarTartarugas({s,p,v,c,dist,mar,painel,fechar,marcar,descobrir,salvar
   const mergulhos=[0,0,0],profundidade=[0,0,0];
   function alvo(){
     const a=jardins[fim()?1:n()];
-    return {...a,...Veleiro.margem(a,mar,96),nome:fim()?'Jardim das Tartarugas':'Tartaruga '+(n()+1)+'/3',tartaruga:!fim()};
+    if(a.bloqueado)return;
+    return {...a,nome:fim()?'Jardim das Tartarugas':'Tartaruga '+(n()+1)+'/3',tartaruga:!fim()};
   }
   function diario(){
     const op=[];
     if(fim())op.push([s.semFlores?'Acender rastro de flores':'Apagar rastro de flores',()=>{s.semFlores=!s.semFlores;fechar()}]);
-    if(seguindo())op.push(['Pausar travessia',()=>{v.marca=null;fechar()}]);
+    if(!alvo())op.push(['Recife coberto • retire algumas pranchas',null,false]);
+    else if(seguindo())op.push(['Pausar travessia',()=>{v.marca=null;fechar()}]);
     else op.push([fim()?'Voltar ao jardim':'Marcar tartaruga '+(n()+1)+'/3',()=>marcar(alvo()),!v.marca?.cabo]);
     op.push(['Voltar',fechar]);
     painel('Jardim das Tartarugas','<div class="revoada"><canvas width="300" height="216"></canvas><section><small>'+
@@ -2197,7 +2257,10 @@ function criarTartarugas({s,p,v,c,dist,mar,painel,fechar,marcar,descobrir,salvar
     if(i===2){
       v.marca=null;descobrir(21);diario();
     }else{
-      marcar(alvo(),true);salvar();avisar('Travessia '+(i+1)+'/3 • Siga a bússola');
+      const destino=alvo();
+      if(destino){marcar(destino,true);avisar('Travessia '+(i+1)+'/3 • Siga a bússola')}
+      else{v.marca=null;avisar('Próximo recife coberto • retire pranchas e volte ao diário.')}
+      salvar();
     }
   }
   function objetivo(){
@@ -2217,7 +2280,7 @@ function criarTartarugas({s,p,v,c,dist,mar,painel,fechar,marcar,descobrir,salvar
   }
   function desenhar(dentro,t){
     for(const a of jardins){
-      if(!dentro(a,244))continue;
+      if(a.bloqueado||!dentro(a,244))continue;
       const {i,x,y}=a;
       Animacao.jardimCoral(c,x,y,t,i,mar);
       if(i===n()&&seguindo())circulo(t);
@@ -2255,5 +2318,144 @@ function criarTartarugas({s,p,v,c,dist,mar,painel,fechar,marcar,descobrir,salvar
     if(noite())luz(c,x,y,178,'#2effc768');
     legenda(x,y-131,'Tartaruga '+(n()+1)+'/3 · até 20 km/h',cor);
   }
-  return {centro:jardins[1],alvo,diario,perto,objetivo,atualizar,desenhar,luzes};
+  return {centro:originais[1],revisar,alvo,diario,perto,objetivo,atualizar,desenhar,luzes};
+}
+
+// A ponte retrátil é um acessório. O piso e a numeração dos trapiches
+// continuam intactos. Só a carta e a física do veleiro usam a passagem.
+function criarPontes({s,p,v,c,dist,mar,painel,fechar,noite,avisar,legenda,descobrir,som,faisca}){
+  const {floor,hypot,abs,max,min,PI,sin}=Math;
+  const trechos=[],abertas=new Set();
+  const chave=(u,w)=>u+','+w;
+  const movel=(u,w)=>abertas.size>0&&abertas.has(chave(u,w));
+  const canal=(x,y)=>mar(x,y)||movel(floor(x/16),floor(y/16));
+  const apoio=b=>trechos.some(a=>a.vertical?b.x===a.x&&abs(b.y-a.y)===56:b.y===a.y&&abs(b.x-a.x)===56);
+  const meio=([u,w,vertical])=>({x:u*16+(vertical?8:0),y:w*16+(vertical?0:8),vertical});
+  const celula=([u,w,vertical],j)=>[u+(vertical?0:j),w+(vertical?j:0)];
+  function valido(base){
+    for(let j=-4;j<4;j++){
+      const [u,w]=celula(base,j),k=chave(u,w);
+      if(s.blocos[k]!=='ponte'||s.objetos[k])return false;
+      if(j===-4||j===3)continue;
+      for(const d of [-16,16])if(!mar(u*16+8+(base[2]?d:0),w*16+8+(base[2]?0:d)))return false;
+    }
+    return true;
+  }
+  function revisar(){
+    if(s.mina||s.torre)return;
+    trechos.length=0;abertas.clear();
+    if(!s.pontes)return;
+    s.pontes=s.pontes.filter(base=>{
+      if(!valido(base))return false;
+      trechos.push({...meio(base),base});
+      for(let j=-3;j<3;j++)abertas.add(chave(...celula(base,j)));
+      return true;
+    });
+  }
+  revisar();
+  function ancorar(){
+    delete v.entradaPonte;
+    if(!movel(floor(v.x/16),floor(v.y/16)))return;
+    const a=Veleiro.margem(v,mar,48);
+    if(a)Object.assign(v,a);
+  }
+  function procurar(){
+    const u=floor(p.x/16),w=floor(p.y/16);
+    let melhor,limite=112;
+    for(let i=u-7;i<=u+7;i++)for(let j=w-7;j<=w+7;j++){
+      if(s.blocos[chave(i,j)]!=='ponte')continue;
+      for(const vertical of [false,true]){
+        const base=[i,j,vertical],a=meio(base),d=dist(a);
+        if(d>limite||!valido(base)||trechos.some(b=>hypot(b.x-a.x,b.y-a.y)<128))continue;
+        limite=d;melhor=base;
+      }
+    }
+    return melhor;
+  }
+  function diario(rever){
+    const atual=trechos.filter(a=>dist(a)<=112).sort((a,b)=>dist(a)-dist(b))[0];
+    const base=atual?.base||procurar();
+    const perto=atual&&v.ativo&&dist(atual)<68;
+    const texto=atual?(perto?'Afaste o barco do vão antes de retirar o motor.':'O motor recolhe a madeira quando o veleiro se aproxima. Cruze pelo meio para acordar o guardião.'):
+      base?'Encaixe o motor de Kaua na fileira de pranchas mais próxima. A ponte abre para o veleiro e fecha para quem anda a pé.':
+      'Na água, construa uma fileira reta de 8 pranchas sem objetos, com mar livre dos dois lados. Aproxime-se do meio e abra este painel. Na bancada, 3 madeiras e 2 pedras rendem 8 pranchas.';
+    const op=[];
+    if(base)op.push([atual?'Retirar motor':'Instalar motor grátis',()=>{
+      if(atual)s.pontes=s.pontes.filter(b=>b!==base);
+      else (s.pontes??=[]).push(base);
+      rever();som(atual?280:560,.26);fechar();
+      avisar(atual?'Motor retirado • pranchas preservadas':'Motor instalado • atravesse de veleiro pelo meio');
+    },!perto]);
+    op.push(['Voltar',fechar]);
+    painel('Ponte do Jaglion','<div class="revoada"><canvas width="300" height="216"></canvas><section><small>'+
+      (s.feito.segredo22?'★ JAGLION!!!':'Oficina de Kaua')+' · '+trechos.length+' em uso</small><p>'+texto+'</p></section></div>'+
+      (base?'<p>O motor não consome materiais. Alterar o vão desmonta o mecanismo.</p>':''),op);
+    const cv=document.querySelector('.revoada canvas'),g=cv.getContext('2d');
+    function pintar(ms){
+      if(!cv.isConnected||!cv.closest('dialog')?.open)return;
+      g.clearRect(0,0,300,216);
+      Animacao.jaglion(g,140,188,ms/1000,1,2.1,0,true);
+      requestAnimationFrame(pintar);
+    }
+    requestAnimationFrame(pintar);
+  }
+  function atualizar(){
+    // Só há travessia se o casco entrou por uma margem e saiu pela outra.
+    // Guarde o lado de entrada ao salvar no meio do vão.
+    const entrada=v.entradaPonte;
+    if(v.ativo&&!v.corrida)for(const a of trechos){
+      const dx=p.x-a.x,dy=p.y-a.y;
+      const tangente=a.vertical?dy:dx,normal=a.vertical?dx:dy;
+      if(abs(tangente)>=48||abs(normal)>68)continue;
+      const mesmo=entrada?.x===a.x&&entrada.y===a.y;
+      if(abs(normal)<=14){
+        if(!mesmo&&entrada)delete v.entradaPonte;
+        return;
+      }
+      const lado=Math.sign(normal);
+      if(mesmo&&entrada.lado===lado)return;
+      v.entradaPonte={x:a.x,y:a.y,lado};
+      if(mesmo){
+        a.salto=s.tempo;a.de=a.margem||-1;a.margem=-a.de;
+        if(!s.feito.segredo22){
+          som(742,.3);faisca(p.x,p.y-22,'#ffce77',36);descobrir(22);
+        }
+      }
+      return;
+    }
+    if(entrada)delete v.entradaPonte;
+  }
+  function desenhar(dentro,t){
+    for(const a of trechos){
+      if(!dentro(a,160))continue;
+      const f=v.ativo?min(1,max(0,(196-dist(a))/110)):0;
+      Animacao.ponteMovel(c,a,t,f*f*(3-2*f));
+    }
+  }
+  function luzes(t){
+    for(const a of trechos){
+      if(dist(a)>730)continue;
+      const f=a.salto==null?1:min(1,max(0,(s.tempo-a.salto)/.95));
+      const salto=sin(f*PI),d=56*(f<1?a.de*Math.cos(PI*f):a.margem||-1);
+      const x=a.x+(a.vertical?0:d),y=a.y+(a.vertical?d:0);
+      if(noite())for(const j of [-56,56])Paisagem.luz(c,a.x+(a.vertical?0:j),a.y+(a.vertical?j:0)-12,64,'#ffad4fbb');
+      const alerta=dist(a)<184;
+      c.save();
+      if(!v.ativo&&hypot(p.x-x,p.y-y)<29)c.globalAlpha=.35;
+      Animacao.jaglion(c,x,y-10-105*salto,t,f<1?-a.de:d<0?1:-1,.6,salto,alerta);
+      c.restore();
+      if(v.ativo&&alerta&&dist(a)>94&&!s.feito.segredo22)legenda(a.x,a.y-(a.vertical?125:69),'Cruze pelo meio');
+    }
+  }
+  function mapa(g,escala){
+    const {o,r}=Paisagem.pincel(g);
+    for(const a of trechos){
+      g.save();g.translate(a.x,a.y);g.scale(1/escala,1/escala);
+      if(a.vertical)g.rotate(PI/2);
+      r(-9,-2,18,4,2,'#ffda75','#12363f',1);
+      for(const d of [-1,1])o(7*d,0,2,2,'#5affef','#154552',1);
+      g.restore();
+    }
+  }
+  return {canal,movel,apoio,revisar,ancorar,diario,atualizar,desenhar,luzes,mapa};
 }
