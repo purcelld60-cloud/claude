@@ -1235,13 +1235,8 @@ function menu(m){
       if(s.feito.segredo12){a.fillStyle='#afffdd';a.fillText('✓',x+20,y+21)}
       pontos.push({x,y,destino:z});
     }
-    const cais=viagem.trapiches.proximo();
-    if(cais){
-      const x=50+cais.x*escala,y=origemY+cais.y*escala;
-      o(x,y,20,20,'#193353','#ffdd72',2);
-      Animacao.pelicano(a,x,y+15,.4,1,.35);
-      pontos.push({x,y,destino:cais});
-    }
+    const podeConsultar=!(chefe||s.torre||s.mina||prova||s.carro.dentro||viagem.emPartida()||barco.corrida);
+    const trapiches=podeConsultar?viagem.trapiches.lista():[];
     for(const z of Pescaria.baixios){
       const x=50+z.x*escala,y=origemY+z.y*escala;
       o(x,y,23,23,'#102941',z.cor,2);
@@ -1261,17 +1256,39 @@ function menu(m){
     a.save();a.translate(50+p.x*escala,origemY+p.y*escala);
     q('M0 0Q-30 -32 -15 -43A20 20 0 1 1 15 -43Q30 -32 0 0Z','#de4649','#fff4be',3);
     o(0,-31,7,7,'#fff1ca');a.restore();
+    // Agrupe símbolos que cairiam no mesmo alvo de toque da carta.
+    const grupos=[];
+    for(const cais of trapiches){
+      const x=50+cais.x*escala,y=origemY+cais.y*escala;
+      const grupo=grupos.find(g=>hypot(x-g.x,y-g.y)<52);
+      if(grupo)grupo.itens.push(cais);
+      else grupos.push({x,y,itens:[cais]});
+    }
+    for(const {x,y,itens} of grupos){
+      const fechado=itens.every(z=>z.fechado),varios=itens.length>1;
+      const cor=fechado?'#ff8369':'#ffdd72';
+      o(x,y,22,22,fechado?'#3b2134':varios?'#12314c':itens[0].cor,cor,3);
+      a.fillStyle='#fffadb';a.fillText(fechado?'×':varios?'×'+itens.length:itens[0].numero,x,y+7);
+      pontos.push({x,y,lista:fechado||varios||!!barco.marca?.cabo,destino:itens[0]});
+    }
     cv.onclick=e=>{
       const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*cv.width/r.width,y=(e.clientY-r.top)*cv.height/r.height;
       const distancia=z=>hypot(x-z.x,y-z.y);
       const ponto=pontos.filter(z=>distancia(z)<64).sort((a,b)=>distancia(a)-distancia(b))[0];
       if(!ponto)return;
+      if(ponto.lista)return viagem.trapiches.rotas();
       if(ponto.destino)return viagem.marcar(ponto.destino);
       if(barco.ativo||ponto.btn.disabled){
         viagem.marcar({x:(ponto.x-50)/escala,y:(ponto.y-origemY)/escala,nome:'Destino'});
       }else ponto.btn.click();
     };
     $('conteudo').querySelector('div').appendChild(cv);
+    if(trapiches.length){
+      const rotas=document.createElement('button');
+      rotas.textContent='Rotas dos trapiches · '+trapiches.length;
+      rotas.onclick=viagem.trapiches.rotas;
+      cv.before(rotas);rotas.style.margin='0 0 8px';
+    }
     const sul=document.createElement('button');
     sul.textContent='⚓ Mar do Sul • diário e eventos';sul.onclick=viagem.bordo;
     sul.disabled=!!(chefe||s.torre||s.mina||prova||s.carro.dentro||viagem.emPartida());

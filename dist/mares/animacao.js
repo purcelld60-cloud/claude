@@ -808,5 +808,93 @@ const Animacao=(()=>{
     q('M-3 -24V-17M-10 -23Q-4 -14 4 -23',null,ouro,2);
     c.restore();c.restore();
   }
-  return {pelicano,arraia,baixio,sirizinho,bigode,panorama,jubarte,golfinho,caleb,recife,nadar,passo,marcas,impacto,ataque,derrubar,folhas,susto,sarue};
+  // Andorinha da festa. A dobra da asa antecede as penas longas.
+  function andorinha(c,x,y,t,lado=1,tam=1,carta=true,planar=false){
+    const fase=floor(t*(planar?23:48))%36*PI/18;
+    const a=sin(fase),b=cos(fase),onda=sin(fase-.9);
+    const {q,g,o,r}=pincel(c),tinta='#132544',ouro='#ffd066',branco='#fffbe4';
+    c.save();c.translate(x,y+2.5*a);c.scale(lado*tam,tam);
+    c.rotate((planar?-.09:.04)+b*.055);
+    function asa(longe){
+      c.save();c.translate(longe?2:-5,0);
+      if(longe)c.scale(-.78,.79);
+      const cotovelo=planar?-11+a*4:-9-19*a;
+      const ponta=planar?-18+8*onda:-8-38*onda;
+      const u=planar?-55:-42+10*a;
+      q('M1 -3Q-8 '+(cotovelo-9)+' -23 '+cotovelo+'L'+u+' '+ponta+
+        'Q-41 '+(ponta+17)+' -25 '+(cotovelo+16)+'Q-11 13 1 7Z',
+        g(-27,15,'#66bfea','#225298','#151f52'),tinta,1.8);
+      for(let i=3;i>=0;i--){
+        const px=u+i*6-4,py=ponta+i*3.8;
+        q('M-18 '+(cotovelo+i*2-1)+'Q'+(px+6)+' '+(py+1)+' '+px+' '+py+
+          'Q'+(px+2)+' '+(py+8)+' -17 '+(cotovelo+i*2+6),i<2?'#263367':'#4269a7',tinta,1.1);
+      }
+      q('M0 2Q-8 '+(cotovelo-10)+' -25 '+cotovelo+'L-32 '+(cotovelo+2)+'L-21 '+(cotovelo+5)+
+        'L-23 '+(cotovelo+8)+'L-13 '+(cotovelo+6)+'Q-9 9 0 8',g(cotovelo-4,cotovelo+12,'#67e7ea','#2c75ae','#293964'),tinta,1.2);
+      q('M-21 '+(cotovelo+1)+'q6 -2 11 4l-6 -1Z',branco);
+      c.restore();
+    }
+    asa(true);
+    // Cauda em tesoura e brilho na parte azul do dorso.
+    q('M-12 -4Q-24 2 -49 '+(4+b*7)+'L-31 10L-45 '+(23+a*6)+'Q-27 13 -9 11Z','#223564',tinta,1.7);
+    q('M-27 6L-41 '+(6+b*6)+'L-30 8Z M-25 10L-38 '+(18+a*6)+'L-30 11Z','#72c9e0');
+    o(-2,4,21,12,g(-7,16,'#1d376a','#6eafcf',branco),tinta,1.8);
+    q('M-17 9Q-8 18 8 14Q16 10 15 1Q2 9 -17 9',branco);
+    if(carta){
+      c.save();c.translate(8,17);c.rotate(.14+b*.12);
+      r(-10,-3,20,13,2,'#ffe6ae',tinta,1.4);
+      q('M-10 -2L0 5L10 -2',branco,'#a15e49',1);
+      o(0,4,2.3,2.3,'#eb4553','#8c2834',.9);c.restore();
+    }
+    c.save();c.translate(11,-7);c.rotate(-.07+.06*a);
+    o(0,0,15,14,g(-13,14,'#76d9ed','#234889','#162949'),tinta,1.8);
+    q('M-10 3Q-6 -6 3 -4Q12 -3 15 0Q13 12 1 13Q-8 11 -10 3Z',branco);
+    q('M-7 -10Q-3 -16 5 -11L-2 -10L0 -8Z','#bdf4ed');
+    q('M13 -2L23 2L13 5L10 1Z',ouro,tinta,1.3);
+    q('M13 2L20 2L13 4Z','#e77b39');
+    if(fase===0)q('M-3 1Q2 -3 6 1',null,tinta,1.8);
+    else{
+      o(2,-.6,4.3,5.3,g(-6,4,tinta,'#104c71','#33adae'),tinta,1.2);
+      o(1,-2.7,1.6,1.6,'#fff');o(3,1,.65,.65,'#efffff');
+    }
+    o(-4,4,3.4,1.6,'#ffa48a');
+    c.restore();
+    q('M-6 3Q8 10 21 2L18 8Q8 15 -5 9Z','#e84046',tinta,1.5);
+    q('M-3 6Q-12 15 -21 '+(13+b*4)+'L-24 '+(22+b*4)+'Q-9 21 2 9Z','#f24844',tinta,1.5);
+    o(9,10,3.4,3.4,ouro,'#723332',1);o(8,9,1.3,1.3,branco);
+    asa(false);c.restore();
+  }
+  function flamula(c,x,y,t,numero,cor,noite){
+    const {q,r,o,g}=pincel(c);
+    c.save();c.translate(x,y);
+    const f=sin(t*4+numero)*3;
+    r(-1.6,-43,3.2,43,1,g(-43,0,'#efa65a','#7b4534'),'#3c2a37',1);
+    q('M1 -38Q9 -41 17 -38L30 '+(-39+f)+'L24 '+(-29+f)+'L30 '+(-20+f)+
+      'L16 -19Q8 -22 1 -19Z',cor,'#21253c',1.5);
+    q('M2 -36Q8 -39 17 -36L26 '+(-37+f)+'M2 -21Q8 -24 17 -21',null,'#ffd67e',1);
+    c.font='bold 12px Space';c.textAlign='center';c.fillStyle='#fff9db';c.fillText(numero,12,-24);
+    if(noite)luz(c,0,-43,54,'#ffcf7cd9');
+    o(0,-43,4,4,'#ffe196','#5b3435',1.3);o(-1,-44,2,2,'#fffde2');
+    c.restore();
+  }
+  // Fitas de papel em dois arcos. O relógio para com o painel da entrega.
+  function festejar(c,x,y,t){
+    const {r,q}=pincel(c);
+    const cores=['#ffe483','#ff7668','#7ff7eb','#fffbe2','#9bb8ff'];
+    for(let j=0;j<62;j++){
+      const seg=t-sorte(j*41)*.55;
+      if(seg<0)continue;
+      const altura=90+100*sorte(j*27+18);
+      const d=j%2?1:-1,a=seg*6+j*2.3;
+      const py=seg*(seg*64-altura)+5*sin(a);
+      if(py>8)continue;
+      c.save();c.translate(x+d*(24+seg*(12+55*sorte(j*7)))+6*cos(a),y-22+py);
+      c.globalAlpha=min(1,(4-t)*2,(8-py)/28);
+      c.rotate(a);c.scale(.28+.72*abs(cos(a*.7)),1);
+      if(j%5)r(-2,-4,4,8,.7,cores[j%5],'#80223d55',.6);
+      else q('M0 -7L2 -2 6 0 2 2 0 7 -2 2 -6 0 -2 -2Z','#fffbd1','#e69142',1);
+      c.restore();
+    }
+  }
+  return {festejar,andorinha,flamula,pelicano,arraia,baixio,sirizinho,bigode,panorama,jubarte,golfinho,caleb,recife,nadar,passo,marcas,impacto,ataque,derrubar,folhas,susto,sarue};
 })();

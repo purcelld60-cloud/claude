@@ -13,12 +13,12 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
   const {recifes}=Pescaria,ilha=Ilhas.confeitaria;
   const pescado=a=>!!s.feito['recife'+a.i];
   const especies=()=>recifes.filter(pescado).length;
-  const trapiches=criarTrapiches({s,p,v,c,tipo,pode,marcar,dist,painel,fechar,descobrir,dia,noite,ganha,avisar,legenda});
+  const carta=Veleiro.cartografo(mar);
+  const trapiches=criarTrapiches({s,p,v,c,tipo,pode,marcar,carta,bordo,dist,painel,fechar,descobrir,dia,noite,ganha,avisar,legenda});
   const baixios=criarBaixios({s,p,v,c,mar,dist,marcar,salvar,painel,fechar,som,faisca,legenda,noite,descobrir});
   const pesqueiro=()=>baixios.rede()||v.ativo&&!v.corrida&&recifes.find(a=>dist(a)<104);
   const mangue=criarMangue({s,p,v,c,dist,painel,fechar,marcar,descobrir,salvar,legenda,som,avisar,faisca,noite});
   const coro=criarCoro({s,p,v,c,mar,dist,painel,fechar,marcar,descobrir,salvar,legenda,som,avisar,faisca,noite});
-  const carta=Veleiro.cartografo(mar);
   const estaleiro=criarEstaleiro({s,p,v,c,dist,painel,fechar,marcar,descobrir,salvar,legenda,som,avisar,noite});
   const jubartes=criarJubartes({s,p,v,c,dist,painel,fechar,marcar,descobrir,salvar,legenda,som,avisar,noite});
   const pipa=criarPipa({s,v,c,dist,painel,fechar,marcar,descobrir,salvar,legenda,som,avisar,faisca,noite,tipo});
@@ -175,13 +175,18 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     if(!v.ativo)return;
     const terra=(x,y)=>pode(x,y)&&tipo(floor(x/16),floor(y/16))!=='mar';
     const m=v.marca;
-    const local=m?.costa&&dist(m)<=28&&terra(m.x,m.y)?m:Veleiro.margem(p,terra,48);
+    const local=m?.costa&&carta.atracou(p,m)&&terra(m.x,m.y)?m:Veleiro.margem(p,terra,48);
     if(local){p.x=local.x;p.y=local.y}
     v.ativo=v.carpa=v.vela=v.embalo=false;v.vx=v.vy=p.vx=p.vy=0;
     v.corrida=null;
     estaleiro.soltar(false);
     p.agua=!local;coordenadas();p.chao=!!local;
     preparar();som(170,.26);fechar();
+    if(m?.revoada){
+      v.marca=null;
+      if(local===m){trapiches.entregar();return}
+      avisar('Entrega interrompida. Tente de novo junto a um trapiche.');salvar();return;
+    }
     avisar(local?'Veleiro ancorado.':'Você está nadando. Use Embarcar para voltar.',2);
   }
   function iniciar(){
@@ -203,12 +208,15 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
   }
   function marcar(a,ajuste=false){
     if(!a){fechar();avisar('Sem margem livre no Porto. Retire algumas pranchas.');return}
+    if(!ajuste&&a.numero&&v.marca?.revoada&&a.x===v.marca.x&&a.y===v.marca.y){fechar();return}
     if(!ajuste&&treino.ativo())return avisar('Termine a volta antes de marcar outra rota.');
     if(a===Ilhas.folego)a=Ilhas.largada;
     v.marca={x:a.x,y:a.y,nome:a.nome,movel:!!a.movel,trilha:!!a.trilha};
     if(!ajuste)v.busca=false;
     if(a.costa){
       v.marca.costa=a.costa;
+      if(a.numero)v.marca.numero=a.numero;
+      if(a.revoada)v.marca.revoada=true;
       const d=Pescaria.orla(floor(a.x/16),floor(a.y/16),tipo);
       if(d)v.marca.agua={x:a.x+16*d.dx,y:a.y+16*d.dy};
     }
@@ -283,6 +291,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     if(bola)return 'Copa • '+Math.ceil(bola.fim-s.tempo)+' s · faça um gol!';
     const resgate=estaleiro.objetivo();if(resgate)return resgate;
     const verso=jubartes.objetivo();if(verso)return verso;
+    if(v.ativo&&carta.bloqueado(a))return 'Canal fechado • Rotas dos trapiches';
     if(v.ativo&&carta.buscando())return 'Traçando rota…';
     if(!a||a.nome===Ilhas.sinos.nome){const dica=coro.objetivo();if(dica)return dica}
     if(!a||a.pipa){const dica=pipa.objetivo();if(dica)return dica}
@@ -293,7 +302,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     if(dica&&(!a||a.movel||a.nome===Ilhas.moinho.nome))return dica;
     if(a){
       const nome=v.corrida?'Boia '+(1+v.corrida.proxima)+'/8 · '+Math.ceil(40+s.veleiro.corrida.inicio-s.tempo)+' s':v.busca?'Carta '+(1+(v.recados||0))+'/5':a.nome;
-      if(naPraia(a))return 'Desembarque • '+nome;
+      if(naPraia(a))return a.revoada?'Desembarque • entregar carta':'Desembarque • '+nome;
       return seta(rumo(a),p)+' '+nome+' · '+Math.ceil(dist(a)/8)+' m';
     }
     if(!v.ativo&&dist(Ilhas.folego)<285)return dist(Ilhas.largada)<50?'Volta do Caleb':'Ilha do Fôlego • arco ao sul';
@@ -325,7 +334,8 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     ['Na ilha ao norte do Cais da Névoa, vença o dono das pinças.', 'De graça só o cheirinho da loção!', 'Na primeira campanha, Da Roça pede um corte grátis a Davi Costa na Bigodon, a barbearia que o pai do Davi administra. Aqui o aprendiz da casa virou seu companheiro.'],
     ['Recolha as três redes ao sul do Cais da Névoa.', 'Golpe baixo! Eu já sou baixo, pô!', 'Na primeira campanha, Menezes chamou Lucas de Sapo. No baixio, foi só ouvir o nome do lugar para Lucas lembrar da brincadeira.'],
     ['Registre os seis peixes no Aquário da turma e abra o papel que caiu na água.', 'Tudo certo aí, moral?', 'No começo das aulas, as bolinhas de papel voavam sempre que Almiro virava para o quadro. Uma virou a arma de Da Roça na primeira campanha. Aqui, outra virou uma boia.'],
-    ['Pesque num trapiche de cinco pranchas e divida o lanche.', 'Fortalece o pai!', 'Igor, o Fiscal do Lanche, acabava de comer e já pedia um pedaço do lanche dos colegas. Até o pelicano do Porto aprendeu o bordão.']
+    ['Pesque num trapiche de cinco pranchas e divida o lanche.', 'Fortalece o pai!', 'Igor, o Fiscal do Lanche, acabava de comer e já pedia um pedaço do lanche dos colegas. Até o pelicano do Porto aprendeu o bordão.'],
+    ['Leve o convite de um trapiche a outro pelo mar.', 'OPESTY!', 'Na primeira campanha, o grito de Aica numa comemoração pegou entre os colegas. Menezes juntou o bordão à torcida da Copa.']
   ];
   function descobrir(i){
     if(s.feito['segredo'+i])return;
@@ -355,6 +365,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
       const margem=praia();
       if(margem)op.push(['Pescar na praia',()=>{fechar();margem()}]);
       op.push(['Aquário da turma · '+colecionadas()+'/6',aquario]);
+      op.push(['Rotas dos trapiches',trapiches.rotas]);
       op.push([s.feito.segredo18?'✓ Fiscal do trapiche':'O fiscal do trapiche',trapiches.abrir]);
       op.push([s.feito.segredo16?'✓ Arraia de Jade':'As asas do baixio',baixios.diario]);
       op.push([s.feito.segredo15?'✓ Rei Bigode':'O rei das tesouras',()=>{
@@ -569,7 +580,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     coro.marAberto();
     trapiches.desenhar(t,ancorado);
     const m=v.marca;
-    if(m?.costa&&alvo()===m&&dist(m)<540){
+    if(m?.costa&&alvo()===m&&!carta.bloqueado(m)&&dist(m)<540){
       c.save();c.translate(m.x,m.y);
       const {q,o}=pincel(c);
       o(0,0,12+sin(4*t)*2,9,'#ffda5544','#ffef97',1.8);
@@ -578,10 +589,11 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
       c.restore();
     }
     if(v.ativo)Veleiro.desenhar(c,v,t,noite(),ancorado?undefined:s.h,s.tempo);
+    trapiches.acompanhar(t);
     pipa.luzes(t);
     mangue.bordo(t);
     rajada.sobreMar(t);
-    const a=alvo();if(!a||dist(a)<(a.movel?97:48)||a.socorro&&dist(a)<78||a.jubarte&&dist(a)<116)return;
+    const a=alvo();if(!a||carta.bloqueado(a)||dist(a)<(a.movel?97:48)||a.socorro&&dist(a)<78||a.jubarte&&dist(a)<116)return;
     const r=rumo(a),ang=atan2(r.y-p.y,r.x-p.x);
     c.save();c.translate(p.x,p.y-(v.ativo?30:17));c.rotate(ang);
     c.translate(70+sin(t*4)*3,0);
@@ -1629,7 +1641,7 @@ function criarBaixios({s,p,v,c,mar,dist,marcar,salvar,painel,fechar,som,faisca,l
 
 // A mesma grade que recebe pranchas e muros determina o pouso e a pesca.
 // Refaça as ligações só ao abrir o save ou editar a superfície.
-function criarTrapiches({s,p,v,c,tipo,pode,marcar,dist,painel,fechar,descobrir,dia,noite,ganha,avisar,legenda}){
+function criarTrapiches({s,p,v,c,tipo,pode,marcar,carta,bordo,dist,painel,fechar,descobrir,dia,noite,ganha,avisar,legenda}){
   const {floor,abs,hypot,min,max,sin,PI}=Math;
   const lados=[[0,1],[1,0],[-1,0],[0,-1]];
   const chave=(u,v)=>u+','+v;
@@ -1658,6 +1670,7 @@ function criarTrapiches({s,p,v,c,tipo,pode,marcar,dist,painel,fechar,descobrir,d
   function revisar(){
     if(s.mina||s.torre)return;
     const anterior=v.marca?.costa==='trapiche'&&pranchas.get(chave(floor(v.marca.x/16),floor(v.marca.y/16)))?.grupo;
+    carta.invalidar();
     pendente=false;pranchas.clear();pontas=[];porto=null;
     for(const [k,b] of Object.entries(s.blocos)){
       if(b!=='ponte'||k.startsWith('m'))continue;
@@ -1694,6 +1707,9 @@ function criarTrapiches({s,p,v,c,tipo,pode,marcar,dist,painel,fechar,descobrir,d
         pontas.push(grupo.destino);
       }
     }
+    // Numeração geográfica de oeste a leste, independente da ordem de construção.
+    pontas.sort((a,b)=>a.x-b.x||a.y-b.y);
+    pontas.forEach((a,i)=>{a.numero=i+1;a.nome='Trapiche '+a.numero});
     const m=v.marca;
     if(m?.costa||m?.nome==='Praia do Porto'){
       // Se o cais for desmontado, não redirecione para outra ilha.
@@ -1706,7 +1722,7 @@ function criarTrapiches({s,p,v,c,tipo,pode,marcar,dist,painel,fechar,descobrir,d
           alvo=maisPerto(m,restos);
         }
       }else alvo=praiaDoPorto();
-      if(alvo)marcar(alvo,true);
+      if(alvo)marcar({...alvo,revoada:v.ativo&&m.revoada},true);
       else{v.marca=null;avisar('O destino mudou • escolha outra margem.')}
     }
   }
@@ -1717,6 +1733,86 @@ function criarTrapiches({s,p,v,c,tipo,pode,marcar,dist,painel,fechar,descobrir,d
   }
   const pronto=()=>!!atual()?.valido;
   const completo=()=>s.feito.segredo18;
+  const paleta=['#b43844','#17647b','#70438e','#187359','#a44423'];
+  const cor=a=>paleta[(a.numero-1)%paleta.length];
+  function lista(){
+    const livre=v.ativo&&pontas.length?carta.acessos(p):null;
+    return pontas.map(a=>({...a,cor:cor(a),fechado:!!livre&&!livre(a)}));
+  }
+  function rotas(){
+    const cais=lista().sort((a,b)=>dist(a)-dist(b));
+    const aqui=v.ativo&&cais.find(a=>!a.fechado&&dist(a)<=48);
+    const emCurso=v.ativo&&v.marca?.revoada;
+    const texto=emCurso?'Leve a carta ao trapiche '+v.marca.numero+' e desembarque na ponta. Escolher outra rota interrompe a entrega.':
+      s.feito.segredo19?'A andorinha conhece as rotas. Você pode chamar ou dispensar a companheira aqui.':
+      'Construa dois trapiches com pelo menos 24 m entre as pontas. Embarque junto a um deles, abra este painel e escolha Levar a carta. Pilote até o outro e desembarque na marca.';
+    const op=[];
+    if(s.feito.segredo19)op.push([v.semAndorinha?'Chamar andorinha':'Dispensar andorinha',()=>{
+      v.semAndorinha=!v.semAndorinha;fechar();
+    }]);
+    if(emCurso)op.push(['Cancelar entrega',()=>{v.marca=null;fechar()}]);
+    op.push(['Como construir um trapiche',abrir],['Diário de bordo',bordo]);
+    painel('Rotas dos trapiches','<div class="revoada"><canvas width="300" height="216"></canvas><section><small>'+
+      (emCurso?'Carta a bordo':s.feito.segredo19?'✓ A festa da Aica':'A festa da Aica')+'</small><p>'+texto+'</p></section></div>'+
+      (cais.some(a=>a.fechado)?'<p class="avisoCanal">× Canal fechado. Desembarque e abra uma passagem com a picareta ou embarque do outro lado da ponte.</p>':'')+
+      (v.marca?.cabo?'<p>Solte o cabo do reboque antes de escolher uma rota.</p>':'')+
+      '<div class="atracadouros"></div>',op);
+    const cv=document.querySelector('.revoada canvas');
+    retratoAve(cv);
+    const el=document.querySelector('.atracadouros');
+    for(const a of cais){
+      const linha=document.createElement('div');
+      const perto=a.numero===aqui?.numero;
+      const marcado=a.x===v.marca?.x&&a.y===v.marca?.y;
+      const estado=a.fechado?'× Canal fechado':perto?'Você está aqui':marcado?'Na bússola':v.ativo?'Canal livre':'Marcar';
+      const local=Ilhas.vizinha(a.u,a.v)?.nome||Veleiro.portos.reduce((m,b)=>
+        hypot(a.x-b.x,a.y-b.y)<hypot(a.x-m.x,a.y-m.y)?b:m).nome;
+      const botao=document.createElement('button');
+      botao.disabled=!!(a.fechado||v.marca?.cabo||v.corrida||perto||marcado);
+      botao.innerHTML='<b style="background:'+a.cor+'">'+a.numero+'</b><span>Trapiche '+a.numero+' · '+Veleiro.seta(a,p)+' '+Math.ceil(dist(a)/8)+' m<small>'+local+'</small></span><em>'+estado+'</em>';
+      botao.onclick=()=>marcar(a);
+      linha.append(botao);
+      if(aqui&&!a.fechado&&!s.feito.segredo19&&!emCurso&&!v.marca?.cabo&&!v.corrida&&hypot(a.x-aqui.x,a.y-aqui.y)>=192){
+        const enviar=document.createElement('button');
+        enviar.textContent='Levar a carta ao trapiche '+a.numero;
+        enviar.className='enviar';
+        enviar.onclick=()=>marcar({...a,revoada:true});
+        linha.append(enviar);
+      }
+      el.append(linha);
+    }
+  }
+  function retratoAve(cv){
+    const g=cv.getContext('2d');
+    function pintar(ms){
+      if(!cv.isConnected||!cv.closest('dialog')?.open)return;
+      g.clearRect(0,0,cv.width,cv.height);
+      Animacao.andorinha(g,155,123,ms/1000,1,2.25,true);
+      requestAnimationFrame(pintar);
+    }
+    requestAnimationFrame(pintar);
+  }
+  let festa;
+  function entregar(){
+    if(s.feito.segredo19)return;
+    festa={x:p.x,y:p.y,inicio:s.tempo};
+    descobrir(19);
+    painel('A festa da Aica','<div class="revoada"><canvas width="300" height="216"></canvas><section><small>O convite chegou!</small><p>Aica abriu o envelope e soltou um “OPEEEESTIIIIIIIII!” que se ouviu até no Porto. Menezes respondeu do outro lado da água.</p><p>“OPEESTY DA ROÇA!”</p></section></div>'+
+      '<p>+12 moedas · +28 XP</p><p>A andorinha vai acompanhar seu veleiro. Para dispensá-la, abra Rotas dos trapiches.</p>',[['Voltar à praia',fechar]]);
+    retratoAve(document.querySelector('.revoada canvas'));
+  }
+  function acompanhar(t){
+    if(festa){
+      const seg=s.tempo-festa.inicio;
+      if(seg>=4)festa=null;
+      else Animacao.festejar(c,festa.x,festa.y,seg);
+    }
+    if(!v.ativo||v.corrida||v.marca?.cabo||!(v.marca?.revoada||s.feito.segredo19&&!v.semAndorinha))return;
+    const rapida=hypot(v.vx,v.vy)>105;
+    const x=p.x-64*Math.cos(v.angulo)+12*sin(t*1.9),y=p.y-98-13*sin(v.angulo)+7*sin(t*2.3);
+    if(noite())Paisagem.luz(c,x,y,47,'#fecc748a');
+    Animacao.andorinha(c,x,y,t,Math.cos(v.angulo)<0?-1:1,.72,!!v.marca?.revoada,rapida);
+  }
   function abrir(){
     const grupo=atual(),alvo=grupo?.destino||maisPerto(p);
     const tarefa=completo()?'O pelicano traz duas pranchas por dia. Volte ao trapiche e abra este diário para recolher a entrega.':
@@ -1729,7 +1825,11 @@ function criarTrapiches({s,p,v,c,tipo,pode,marcar,dist,painel,fechar,descobrir,d
         s.feito.entregaFiscal=dia();ganha({prancha:2});fechar();avisar('O fiscal trouxe duas pranchas!');
       },!hoje]);
     }
-    if(alvo)op.push(['Marcar meu trapiche',()=>marcar(alvo)]);
+    if(alvo){
+      const livre=!v.ativo||carta.acessos(p)(alvo);
+      op.push([livre?'Marcar meu trapiche':'Canal fechado',()=>marcar(alvo),livre&&!v.marca?.cabo]);
+    }
+    if(pontas.length)op.push(['Rotas dos trapiches',rotas]);
     op.push(['Marcar Praia do Porto',()=>marcar(praiaDoPorto())]);
     painel('O fiscal do trapiche','<small>Trapiches de pesca · '+pontas.length+' &nbsp; ✦ &nbsp; Pranchas · '+s.bolsa.prancha+'</small><p>'+tarefa+'</p>'+
       (grupo?'<p>Peças ligadas · '+grupo.casas.length+' &nbsp; '+(grupo.valido?'Pronto para pescar!':!grupo.ponta?'Ligue à terra e deixe uma borda com água livre.':grupo.casas.length===4?'Falta uma prancha.':'Faltam '+(5-grupo.casas.length)+' pranchas.')+'</p>':'')+
@@ -1781,7 +1881,11 @@ function criarTrapiches({s,p,v,c,tipo,pode,marcar,dist,painel,fechar,descobrir,d
     pouso.desvio=livre(partida)?0:tipo(a.u+3*partida,a.v+2)==='mar'?32:-32;
   }
   function desenhar(t,ancorado){
-    if(!pouso||ancorado||dist(pouso)>370)return;
+    if(ancorado)return;
+    for(const a of pontas){
+      if(dist(a)<560)Animacao.flamula(c,a.x+9,a.y-7,t,a.numero,cor(a),noite());
+    }
+    if(!pouso||dist(pouso)>370)return;
     const {x,y}=pouso;
     const d=partida,etapa=min(1,(s.tempo-largada)/1.7),r=1-etapa;
     const h=pouso.desvio,u=x+d*(51+170*r),z=y+h-7-78*r-28*sin(r*PI);
@@ -1800,5 +1904,5 @@ function criarTrapiches({s,p,v,c,tipo,pode,marcar,dist,painel,fechar,descobrir,d
     if(dist(pouso)<156&&etapa===1&&!pronto())legenda(x+d*82,y+h-72,'Fiscal do trapiche');
   }
   const chegou=m=>!v.ativo&&!s.carro.dentro&&!p.agua&&pe()===chave(floor(m.x/16),floor(m.y/16));
-  return {revisar,abrir,praiaDoPorto,desenhar,atualizar,visita,pronto,chegou,proximo:()=>maisPerto(p)};
+  return {revisar,abrir,rotas,lista,acompanhar,entregar,praiaDoPorto,desenhar,atualizar,visita,pronto,chegou};
 }

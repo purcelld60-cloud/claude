@@ -286,6 +286,39 @@ const Veleiro=(()=>{
       }
       return true;
     }
+    // A carta e a bússola aceitam os mesmos pontos de atracação.
+    // Uma ponte pode dividir a água da frente e a de trás do trapiche.
+    function faces(a){
+      const lados=[];
+      for(const [dx,dy] of [[0,16],[16,0],[0,-16],[-16,0]]){
+        const x=a.x+dx,y=a.y+dy;
+        if(mar(x,y))lados.push({x,y});
+      }
+      return lados;
+    }
+    // Só ao consultar os trapiches a bordo. Compartilhe uma varredura entre
+    // todos os destinos até editar o terreno ou embarcar em outro canal.
+    let canal;
+    function acessos(p){
+      if(!canal||canal[bloco(p)]!==1){
+        canal=new Int8Array(n);
+        const fila=new Int32Array(n);
+        let fim=0;
+        function visitar(u,v){
+          if(u<0||u>=largura||v< -63||v>=altura-63)return;
+          const k=id(u,v);
+          if(canal[k])return;
+          if(!mar(u*16+8,v*16+8)){canal[k]=-1;return}
+          canal[k]=1;fila[fim++]=k;
+        }
+        visitar(floor(p.x/16),floor(p.y/16));
+        for(let j=0;j<fim;j++){
+          const u=fila[j]%largura,v=floor(fila[j]/largura)-63;
+          visitar(u+1,v);visitar(u-1,v);visitar(u,v+1);visitar(u,v-1);
+        }
+      }
+      return a=>faces(a).some(b=>canal[bloco(b)]===1);
+    }
     function* calcular(origem,destino){
       const inicio=bloco(origem);
       if(!agua){
@@ -295,7 +328,14 @@ const Veleiro=(()=>{
       agua.fill(0);
       // Em terra firme a rota termina na face da praia voltada ao veleiro.
       // Um trapiche pode se estender bem além da praia original.
-      let fim=destino.agua&&mar(destino.agua.x,destino.agua.y)?destino.agua:destino;
+      const opcoes=destino.costa?faces(destino):null;
+      if(opcoes){
+        if(canal?.[inicio]===1&&!opcoes.some(a=>canal[bloco(a)]===1))return [];
+        opcoes.sort((a,b)=>hypot(a.x-origem.x,a.y-origem.y)-hypot(b.x-origem.x,b.y-origem.y));
+        for(const a of opcoes)if(visada(origem,a))return [a];
+        if(!opcoes.length)return [];
+      }
+      let fim=opcoes?opcoes[0]:destino;
       if(!mar(fim.x,fim.y)){
         const rumo=atan2(origem.y-fim.y,origem.x-fim.x);
         const ilha=Ilhas.vizinha(floor(fim.x/16),floor(fim.y/16));
@@ -311,9 +351,10 @@ const Veleiro=(()=>{
         }
         if(fim===destino)return [];
       }
-      if(visada(origem,fim))return [fim];
+      if(!opcoes&&visada(origem,fim))return [fim];
       const meta=bloco(fim),gx=meta%largura,gy=floor(meta/largura)-63;
       if(meta<0||meta>=n||inicio<0||inicio>=n)return [];
+      const alvos=opcoes?new Map(opcoes.map(a=>[bloco(a),a])):null;
       fechado.fill(0);custo.fill(0);
       const fila=[];
       function inserir(k,peso){
@@ -343,8 +384,8 @@ const Veleiro=(()=>{
         if(++passos%240===0)yield;
         const k=retirar();
         if(fechado[k])continue;
-        if(k===meta){
-          const pontos=[fim];
+        if(k===meta||alvos?.has(k)){
+          const pontos=[alvos?.get(k)||fim];
           for(let l=pai[k];l!==inicio;l=pai[l])pontos.push(centro(l));
           pontos.reverse();
           // Pula os vértices intermediários apenas se o trecho for todo água.
@@ -374,8 +415,14 @@ const Veleiro=(()=>{
     let busca,alvo,rota=[],ultima,origem,chegou=false;
     // Uma enseada pode oferecer várias praias. Se o barco chegar a outra
     // face do destino, não mande voltar ao ponto de atracação original.
+    function atracou(p,a){
+      if(hypot(p.x-a.x,p.y-a.y)>28)return false;
+      // Uma quina fechada por duas pranchas impede o salto na diagonal.
+      const u=floor(p.x/16),v=floor(p.y/16);
+      return faces(a).some(b=>abs(floor(b.x/16)-u)+abs(floor(b.y/16)-v)<=1);
+    }
     function praia(p,a){
-      if(a.costa)return hypot(p.x-a.x,p.y-a.y)<=28;
+      if(a.costa)return atracou(p,a);
       if(hypot(p.x-a.x,p.y-a.y)>610||mar(a.x,a.y))return false;
       const ang=atan2(a.y-p.y,a.x-p.x);
       const x=p.x+48*cos(ang),y=p.y+48*sin(ang);
@@ -401,10 +448,11 @@ const Veleiro=(()=>{
       ultima={x:p.x,y:p.y};
       while(rota.length>1&&visada(p,rota[1]))rota.shift();
       if(rota.length&&visada(p,rota[0]))return;
-      if(!rota.length&&hypot(p.x-origem.x,p.y-origem.y)<96)return;
+      if(!rota.length&&(a.costa||hypot(p.x-origem.x,p.y-origem.y)<96))return;
       alvo=null;rota=[];
     }
-    return {atualizar,pontos:()=>rota,buscando:()=>!!busca,desembarque:()=>chegou};
+    const bloqueado=a=>!!a?.costa&&alvo===a&&!chegou&&!busca&&!rota.length;
+    return {atualizar,atracou,acessos,bloqueado,invalidar(){canal=null;atualizar(null,null)},pontos:()=>rota,buscando:()=>!!busca,desembarque:()=>chegou};
   }
 
   function trilha(c,p,pontos,t,escala=1){
