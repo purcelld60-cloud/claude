@@ -24,7 +24,7 @@ const Veleiro=(()=>{
   }
   // A pena do moinho só ajuda se a proa estiver apontando a favor do vento.
   const favoravel=(v,seg)=>Math.cos(vento(seg)-v.angulo)>.70;
-  function mover(v,dt,dx,dy,teclas,seg,mar,bonus,pena=false,sarue=false,pipa=false){
+  function mover(v,dt,dx,dy,teclas,seg,mar,bonus,pena=false,sarue=false,pipa=false,cautela=false){
     const forca=hypot(dx,dy);
     const a=forca?atan2(dy,dx):v.angulo;
     const dif=atan2(sin(a-v.angulo),cos(a-v.angulo));
@@ -38,7 +38,8 @@ const Veleiro=(()=>{
     // O bote acrescenta arrasto e demora mais para ganhar velocidade.
     // A frenagem é a mesma para manter a precisão entre as boias.
     const carga=!!v.marca?.cabo&&!v.corrida;
-    const velocidade=forca&&!freio?(carga?.81:1)*(158+bonus+brisa+(rajada?135:0))*min(1,forca):0;
+    // Só junto à tartaruga marcada, leme + freio permite avançar a passo lento.
+    const velocidade=cautela&&freio&&forca?48*min(1,forca):forca&&!freio?(carga?.81:1)*(158+bonus+brisa+(rajada?135:0))*min(1,forca):0;
     v.folego=max(0,min(100,v.folego+dt*(v.embalo?-9:rajada?-18:sarue?20:10)));
     if(!v.folego)v.exausto=true;
     if(v.folego>28)v.exausto=false;
@@ -317,13 +318,15 @@ const Veleiro=(()=>{
         proxima=limite=0;
         visitar(floor(p.x/16),floor(p.y/16));
       }
-      return a=>{
+      return (a,ate=Infinity)=>{
         const metas=faces(a).map(bloco);
         if(!metas.length)return false;
         // Retome a fila na próxima consulta, sem percorrer o oceano inteiro
         // para mostrar um único trapiche ao lado do veleiro.
         if(metas.some(k=>canal[k]===1))return true;
         while(proxima<limite){
+          // null = consulta ainda aberta. Prossiga na mesma fila no próximo quadro.
+          if((proxima&63)===0&&performance.now()>=ate)return null;
           const k=filaCanal[proxima++],u=k%largura,v=floor(k/largura)-63;
           visitar(u+1,v);visitar(u-1,v);visitar(u,v+1);visitar(u,v-1);
           if(metas.includes(k))return true;

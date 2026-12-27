@@ -18,6 +18,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
   const baixios=criarBaixios({s,p,v,c,mar,dist,marcar,salvar,painel,fechar,som,faisca,legenda,noite,descobrir});
   const pesqueiro=()=>baixios.rede()||v.ativo&&!v.corrida&&recifes.find(a=>dist(a)<104);
   const mangue=criarMangue({s,p,v,c,dist,painel,fechar,marcar,descobrir,salvar,legenda,som,avisar,faisca,noite});
+  const tartarugas=criarTartarugas({s,p,v,c,dist,mar,painel,fechar,marcar,descobrir,salvar,som,faisca,legenda,noite,avisar});
   const soneca=criarSoneca({s,p,v,c,dist,painel,fechar,marcar,descobrir,salvar,som,faisca,legenda,noite,avisar});
   const coro=criarCoro({s,p,v,c,mar,dist,painel,fechar,marcar,descobrir,salvar,legenda,som,avisar,faisca,noite});
   const estaleiro=criarEstaleiro({s,p,v,c,dist,painel,fechar,marcar,descobrir,salvar,legenda,som,avisar,noite});
@@ -222,6 +223,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
       if(d)v.marca.agua={x:a.x+16*d.dx,y:a.y+16*d.dy};
     }
     if(a.rede)v.marca.baixio=true;
+    if(a.tartaruga)v.marca.tartaruga=true;
     if(a.pipa)v.marca.pipa=true;
     if(a.jubarte)v.marca.jubarte=true;
     if(a.socorro)v.marca.socorro=true;
@@ -229,7 +231,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
   }
   function atualizar(dt,dx,dy,teclas,ancorado){
     if(v.ativo){
-      if(!ancorado)Veleiro.mover(v,dt,dx,dy,teclas,s.tempo,mar,5*total(),s.feito.segredo6,s.pet===6,pipa.ativa());
+      if(!ancorado)Veleiro.mover(v,dt,dx,dy,teclas,s.tempo,mar,5*total(),s.feito.segredo6,s.pet===6,pipa.ativa(),tartarugas.perto());
       else v.vela=v.carpa=v.embalo=false;
       Veleiro.espuma(v,dt);
       p.x=v.x;p.y=v.y;p.vx=v.vx;p.vy=v.vy;p.agua=true;
@@ -247,7 +249,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
             salvar();
           }
         }
-      }else if(noturna()&&!v.marca?.socorro&&!v.marca?.jubarte&&dist(garrafa())<46){
+      }else if(noturna()&&!v.marca?.socorro&&!v.marca?.jubarte&&!v.marca?.tartaruga&&dist(garrafa())<46){
         v.recados=(v.recados||0)+1;som(795,.23);
         if(v.recados===garrafas.length){
           v.recados=0;v.noite=floor((s.tempo+30)/360);v.busca=false;
@@ -264,13 +266,14 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     jubartes.atualizar(dt,teclas,ancorado);
     coro.nadar(dt);
     baixios.nadar(dt,teclas,ancorado);
+    tartarugas.atualizar(dt,ancorado);
     trapiches.atualizar();
     soneca.atualizar(dt,dx,dy);
     pipa.atualizar(dx,dy);
     mangue.atualizar();
     rajada.atualizar(dt,teclas);
     const m=v.marca;
-    if(m&&!m.socorro&&!m.jubarte&&!m.pipa&&!m.movel&&!m.trilha){
+    if(m&&!m.socorro&&!m.jubarte&&!m.tartaruga&&!m.pipa&&!m.movel&&!m.trilha){
       const raio=pesqueiro()?.nome===m.nome?104:m.nome===Ilhas.espelho.nome?81:m.nome===Ilhas.tesoura.nome?94:54;
       const chegou=m.costa?trapiches.chegou(m):m.baixio?Pescaria.perto(m,p):dist(m)<raio;
       if(chegou){avisar('Chegamos • '+m.nome);v.marca=null}
@@ -292,6 +295,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     if(treino.ativo())return treino.objetivo();
     if(bola)return 'Copa • '+Math.ceil(bola.fim-s.tempo)+' s · faça um gol!';
     const resgate=estaleiro.objetivo();if(resgate)return resgate;
+    if(tartarugas.perto())return tartarugas.objetivo();
     const verso=jubartes.objetivo();if(verso)return verso;
     if(!a||a.nome===Ilhas.soneca.nome){const dica=soneca.objetivo();if(dica)return dica}
     if(v.ativo&&carta.bloqueado(a))return 'Canal fechado • Rotas dos trapiches';
@@ -339,7 +343,8 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     ['Registre os seis peixes no Aquário da turma e abra o papel que caiu na água.', 'Tudo certo aí, moral?', 'No começo das aulas, as bolinhas de papel voavam sempre que Almiro virava para o quadro. Uma virou a arma de Da Roça na primeira campanha. Aqui, outra virou uma boia.'],
     ['Pesque num trapiche de cinco pranchas e divida o lanche.', 'Fortalece o pai!', 'Igor, o Fiscal do Lanche, acabava de comer e já pedia um pedaço do lanche dos colegas. Até o pelicano do Porto aprendeu o bordão.'],
     ['Leve o convite de um trapiche a outro pelo mar.', 'OPESTY!', 'Na primeira campanha, o grito de Aica numa comemoração pegou entre os colegas. Menezes juntou o bordão à torcida da Copa.'],
-    ['Siga os pontos de luz e acenda os três lampiões na Ilha da Soneca.', 'Dedé Fumacinha', 'Na turma, Dedé parecia viver no meio da fumaça, sempre com sono. Até a coruja da ilha aprendeu a responder como ele.']
+    ['Siga os pontos de luz e acenda os três lampiões na Ilha da Soneca.', 'Dedé Fumacinha', 'Na turma, Dedé parecia viver no meio da fumaça, sempre com sono. Até a coruja da ilha aprendeu a responder como ele.'],
+    ['Atravesse devagar os três círculos do Jardim das Tartarugas.', 'Allef Sem Freio', 'Na turma, era a zoação que o Allef não sabia frear. “Passou do ponto, Allef!” “É resenha, pô!” Aqui no recife até ele aprendeu a ir devagar.']
   ];
   function descobrir(i){
     if(s.feito['segredo'+i])return;
@@ -370,6 +375,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
       if(margem)op.push(['Pescar na praia',()=>{fechar();margem()}]);
       op.push(['Aquário da turma · '+colecionadas()+'/6',aquario]);
       op.push(['Rotas dos trapiches',trapiches.rotas]);
+      op.push([s.feito.segredo21?'✓ Jardim das Tartarugas':'Jardim das Tartarugas',tartarugas.diario]);
       op.push([s.feito.segredo20?'✓ Luz da coruja':'Ilha da Soneca',soneca.diario]);
       op.push([s.feito.segredo18?'✓ Fiscal do trapiche':'O fiscal do trapiche',trapiches.abrir]);
       op.push([s.feito.segredo16?'✓ Arraia de Jade':'As asas do baixio',baixios.diario]);
@@ -478,6 +484,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
   }
   function decoracao(lista,cx,cy,w,h,t){
     const dentro=(a,r=80)=>a.x>cx-r&&a.x<cx+w+r&&a.y>cy-r&&a.y<cy+h+r;
+    tartarugas.desenhar(dentro,t);
     baixios.desenhar(dentro,t);
     soneca.cenario(lista,t);
     if(v.ativo)Veleiro.trilha(c,p,carta.pontos(),t);
@@ -586,6 +593,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     baixios.luzes(t);
     coro.marAberto();
     soneca.luzes(t);
+    tartarugas.luzes(t);
     trapiches.desenhar(t,ancorado);
     const m=v.marca;
     if(m?.costa&&alvo()===m&&!carta.bloqueado(m)&&dist(m)<540){
@@ -601,7 +609,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     pipa.luzes(t);
     mangue.bordo(t);
     rajada.sobreMar(t);
-    const a=alvo();if(!a||carta.bloqueado(a)||dist(a)<(a.movel?97:48)||a.socorro&&dist(a)<78||a.jubarte&&dist(a)<116)return;
+    const a=alvo();if(!a||carta.bloqueado(a)||dist(a)<(a.tartaruga?110:a.movel?97:48)||a.socorro&&dist(a)<78||a.jubarte&&dist(a)<116)return;
     const r=rumo(a),ang=atan2(r.y-p.y,r.x-p.x);
     c.save();c.translate(p.x,p.y-(v.ativo?30:17));c.rotate(ang);
     c.translate(70+sin(t*4)*3,0);
@@ -610,7 +618,7 @@ function criarExpedicao({s,p,c,tipo,pode,hora,dia,noite,ganha,xp,avisar,som,salv
     c.restore();
   }
   trapiches.revisar();
-  return {v,trapiches,rotaMar:carta.pontos,atualizar,pesqueiro,catalogar,papel,baixios,comGolfinho:coro.acompanha,emRefugio:()=>dist(Ilhas.soneca)<345||dist(Ilhas.tesoura)<385||dist(Ilhas.estaleiro)<330||dist(Ilhas.borrifo)<310||dist(Ilhas.espelho)<351||dist(Ilhas.sinos)<315||dist(Ilhas.pipa)<215||dist(Ilhas.folego)<305||dist(ilha)<275||dist(Ilhas.moinho)<262||dist(Ilhas.mangue)<275,toqueMangue:mangue.toque,tocando:mangue.tocando,descobrir,album,embarcar,desembarcar,decoracao,guia,objetivo,bordo,contexto,alvo,marcar,rumos,
+  return {v,trapiches,tartarugas,rotaMar:carta.pontos,atualizar,pesqueiro,catalogar,papel,baixios,comGolfinho:coro.acompanha,emRefugio:()=>dist(Ilhas.soneca)<345||dist(Ilhas.tesoura)<385||dist(Ilhas.estaleiro)<330||dist(Ilhas.borrifo)<310||dist(Ilhas.espelho)<351||dist(Ilhas.sinos)<315||dist(Ilhas.pipa)<215||dist(Ilhas.folego)<305||dist(ilha)<275||dist(Ilhas.moinho)<262||dist(Ilhas.mangue)<275,toqueMangue:mangue.toque,tocando:mangue.tocando,descobrir,album,embarcar,desembarcar,decoracao,guia,objetivo,bordo,contexto,alvo,marcar,rumos,
     treinando:treino.ativo,emPartida:()=>!!bola||treino.ativo(),chutar,perto,emAgua:()=>mar(p.x,p.y),cancelar(){estaleiro.soltar(false);v.ativo=false;v.corrida=null;bola=null;delete v.treino}};
 }
 
@@ -1744,13 +1752,34 @@ function criarTrapiches({s,p,v,c,tipo,pode,marcar,carta,bordo,dist,painel,fechar
   const completo=()=>s.feito.segredo18;
   const paleta=['#b43844','#17647b','#70438e','#187359','#a44423'];
   const cor=a=>paleta[(a.numero-1)%paleta.length];
+  function verificar(cais){
+    if(!v.ativo||!cais.length)return;
+    const ate=performance.now()+2.5,livre=carta.acessos(p);
+    let mudou=false;
+    for(const a of cais){
+      if(!a.pendente)continue;
+      const ok=livre(a,ate);
+      if(ok===null)break;
+      a.pendente=false;a.fechado=!ok;mudou=true;
+    }
+    return mudou;
+  }
+  function observar(cais,el,mostrar){
+    if(!cais.some(a=>a.pendente))return;
+    function consultar(){
+      if(!el.isConnected||!el.closest('dialog')?.open||!v.ativo)return;
+      if(verificar(cais))mostrar();
+      if(cais.some(a=>a.pendente))requestAnimationFrame(consultar);
+    }
+    requestAnimationFrame(consultar);
+  }
   function lista(){
-    const livre=v.ativo&&pontas.length?carta.acessos(p):null;
-    return pontas.map(a=>({...a,cor:cor(a),fechado:!!livre&&!livre(a)}));
+    const cais=pontas.map(a=>({...a,cor:cor(a),pendente:!!v.ativo,fechado:false})).sort((a,b)=>dist(a)-dist(b));
+    verificar(cais);
+    return cais;
   }
   function rotas(){
-    const cais=lista().sort((a,b)=>dist(a)-dist(b));
-    const aqui=v.ativo&&cais.find(a=>!a.fechado&&dist(a)<=48);
+    const cais=lista();
     const emCurso=v.ativo&&v.marca?.revoada;
     const texto=emCurso?'Leve a carta ao trapiche '+v.marca.numero+' e desembarque na ponta. Escolher outra rota interrompe a entrega.':
       s.feito.segredo19?'A andorinha conhece as rotas. Você pode chamar ou dispensar a companheira aqui.':
@@ -1763,33 +1792,42 @@ function criarTrapiches({s,p,v,c,tipo,pode,marcar,carta,bordo,dist,painel,fechar
     op.push(['Como construir um trapiche',abrir],['Diário de bordo',bordo]);
     painel('Rotas dos trapiches','<div class="revoada"><canvas width="300" height="216"></canvas><section><small>'+
       (emCurso?'Carta a bordo':s.feito.segredo19?'✓ A festa da Aica':'A festa da Aica')+'</small><p>'+texto+'</p></section></div>'+
-      (cais.some(a=>a.fechado)?'<p class="avisoCanal">× Canal fechado. Desembarque e abra uma passagem com a picareta ou embarque do outro lado da ponte.</p>':'')+
+      '<p class="avisoCanal" hidden>× Canal fechado. Desembarque e abra uma passagem com a picareta ou embarque do outro lado da ponte.</p>'+
       (v.marca?.cabo?'<p>Solte o cabo do reboque antes de escolher uma rota.</p>':'')+
       '<div class="atracadouros"></div>',op);
     const cv=document.querySelector('.revoada canvas');
     retratoAve(cv);
     const el=document.querySelector('.atracadouros');
-    for(const a of cais){
-      const linha=document.createElement('div');
-      const perto=a.numero===aqui?.numero;
-      const marcado=a.x===v.marca?.x&&a.y===v.marca?.y;
-      const estado=a.fechado?'× Canal fechado':perto?'Você está aqui':marcado?'Na bússola':v.ativo?'Canal livre':'Marcar';
-      const local=Ilhas.vizinha(a.u,a.v)?.nome||Veleiro.portos.reduce((m,b)=>
-        hypot(a.x-b.x,a.y-b.y)<hypot(a.x-m.x,a.y-m.y)?b:m).nome;
-      const botao=document.createElement('button');
-      botao.disabled=!!(a.fechado||v.marca?.cabo||v.corrida||perto||marcado);
-      botao.innerHTML='<b style="background:'+a.cor+'">'+a.numero+'</b><span>Trapiche '+a.numero+' · '+Veleiro.seta(a,p)+' '+Math.ceil(dist(a)/8)+' m<small>'+local+'</small></span><em>'+estado+'</em>';
-      botao.onclick=()=>marcar(a);
-      linha.append(botao);
-      if(aqui&&!a.fechado&&!s.feito.segredo19&&!emCurso&&!v.marca?.cabo&&!v.corrida&&hypot(a.x-aqui.x,a.y-aqui.y)>=192){
-        const enviar=document.createElement('button');
-        enviar.textContent='Levar a carta ao trapiche '+a.numero;
-        enviar.className='enviar';
-        enviar.onclick=()=>marcar({...a,revoada:true});
-        linha.append(enviar);
-      }
-      el.append(linha);
+    const aviso=document.querySelector('.avisoCanal');
+    const linhas=cais.map(()=>el.appendChild(document.createElement('div')));
+    function mostrar(){
+      const aqui=v.ativo&&cais.find(a=>!a.pendente&&!a.fechado&&dist(a)<=48);
+      aviso.hidden=!cais.some(a=>a.fechado);
+      cais.forEach((a,i)=>{
+        const linha=linhas[i];
+        if(linha.firstChild&&!!linha.firstChild.dataset.pendente===a.pendente)return;
+        linha.replaceChildren();
+        const perto=a.numero===aqui?.numero;
+        const marcado=a.x===v.marca?.x&&a.y===v.marca?.y;
+        const estado=a.pendente?'Consultando…':a.fechado?'× Canal fechado':perto?'Você está aqui':marcado?'Na bússola':v.ativo?'Canal livre':'Marcar';
+        const local=Ilhas.vizinha(a.u,a.v)?.nome||Veleiro.portos.reduce((m,b)=>
+          hypot(a.x-b.x,a.y-b.y)<hypot(a.x-m.x,a.y-m.y)?b:m).nome;
+        const botao=document.createElement('button');
+        if(a.pendente)botao.dataset.pendente='1';
+        botao.disabled=!!(a.pendente||a.fechado||v.marca?.cabo||v.corrida||perto||marcado);
+        botao.innerHTML='<b style="background:'+a.cor+'">'+a.numero+'</b><span>Trapiche '+a.numero+' · '+Veleiro.seta(a,p)+' '+Math.ceil(dist(a)/8)+' m<small>'+local+'</small></span><em>'+estado+'</em>';
+        botao.onclick=()=>marcar(a);
+        linha.append(botao);
+        if(aqui&&!a.pendente&&!a.fechado&&!s.feito.segredo19&&!emCurso&&!v.marca?.cabo&&!v.corrida&&hypot(a.x-aqui.x,a.y-aqui.y)>=192){
+          const enviar=document.createElement('button');
+          enviar.textContent='Levar a carta ao trapiche '+a.numero;
+          enviar.className='enviar';
+          enviar.onclick=()=>marcar({...a,revoada:true});
+          linha.append(enviar);
+        }
+      });
     }
+    mostrar();observar(cais,el,mostrar);
   }
   function retratoAve(cv){
     const g=cv.getContext('2d');
@@ -1834,15 +1872,22 @@ function criarTrapiches({s,p,v,c,tipo,pode,marcar,carta,bordo,dist,painel,fechar
         s.feito.entregaFiscal=dia();ganha({prancha:2});fechar();avisar('O fiscal trouxe duas pranchas!');
       },!hoje]);
     }
-    if(alvo){
-      const livre=!v.ativo||carta.acessos(p)(alvo);
-      op.push([livre?'Marcar meu trapiche':'Canal fechado',()=>marcar(alvo),livre&&!v.marca?.cabo]);
+    const consulta=alvo&&{...alvo,pendente:!!v.ativo},indice=op.length;
+    const texto=()=>consulta.pendente?'Consultando canal…':consulta.fechado?'Canal fechado':'Marcar meu trapiche';
+    const pode=()=>!consulta.pendente&&!consulta.fechado&&!v.marca?.cabo;
+    if(consulta){
+      verificar([consulta]);
+      op.push([texto(),()=>marcar(alvo),pode()]);
     }
     if(pontas.length)op.push(['Rotas dos trapiches',rotas]);
     op.push(['Marcar Praia do Porto',()=>marcar(praiaDoPorto())]);
     painel('O fiscal do trapiche','<small>Trapiches de pesca · '+pontas.length+' &nbsp; ✦ &nbsp; Pranchas · '+s.bolsa.prancha+'</small><p>'+tarefa+'</p>'+
       (grupo?'<p>Peças ligadas · '+grupo.casas.length+' &nbsp; '+(grupo.valido?'Pronto para pescar!':!grupo.ponta?'Ligue à terra e deixe uma borda com água livre.':grupo.casas.length===4?'Falta uma prancha.':'Faltam '+(5-grupo.casas.length)+' pranchas.')+'</p>':'')+
       '<p>Perto do veleiro, use Pescar na praia no diário. Na bancada, 3 madeiras e 2 pedras rendem 8 pranchas.</p>',op);
+    if(consulta?.pendente){
+      const btn=document.querySelectorAll('#conteudo>button:not(.fechar)')[indice];
+      observar([consulta],btn,()=>{btn.textContent=texto();btn.disabled=!pode()});
+    }
     retrato();
   }
   function retrato(){
@@ -1950,7 +1995,7 @@ function criarTrapiches({s,p,v,c,tipo,pode,marcar,carta,bordo,dist,painel,fechar
     if(dist(pouso)<156&&f===1&&!pronto())legenda(x-b.lado*28,y-67,'Fiscal do trapiche');
   }
   const chegou=m=>!v.ativo&&!s.carro.dentro&&!p.agua&&pe()===chave(floor(m.x/16),floor(m.y/16));
-  return {revisar,abrir,rotas,lista,acompanhar,entregar,praiaDoPorto,desenhar,atualizar,visita,pronto,chegou};
+  return {revisar,abrir,rotas,lista,observar,acompanhar,entregar,praiaDoPorto,desenhar,atualizar,visita,pronto,chegou};
 }
 
 // O sonho de Dedé. Só o lampião em andamento perde a carga ao sair do círculo.
@@ -2090,4 +2135,125 @@ function criarSoneca({s,p,v,c,dist,painel,fechar,marcar,descobrir,salvar,som,fai
     if(n()===3&&dist(ilha)>63)legenda(x,y-127,'Acorde a coruja');
   }
   return {diario,atualizar,objetivo,contexto,cenario,luzes};
+}
+
+// Canal entre o Jardim do Trio e o Pontal. Nenhuma peça de terreno é substituída.
+function criarTartarugas({s,p,v,c,dist,mar,painel,fechar,marcar,descobrir,salvar,som,faisca,legenda,noite,avisar}){
+  const {sin,cos,PI,hypot,min,max,round}=Math;
+  const {luz,pincel}=Paisagem;
+  const jardins=[[6144,1664],[6544,1792],[6960,1664]].map(([x,y],i)=>({x,y,i}));
+  const fim=()=>!!s.feito.segredo21;
+  const n=()=>fim()?3:s.feito.tartarugas||0;
+  const seguindo=()=>v.marca?.tartaruga&&!v.corrida&&!v.busca&&!fim();
+  const perto=()=>v.ativo&&seguindo()&&dist(v.marca)<180;
+  const raio=110,percurso=9;
+  let metros=0,ultimo=null;
+  const mergulhos=[0,0,0],profundidade=[0,0,0];
+  function alvo(){
+    const a=jardins[fim()?1:n()];
+    return {...a,...Veleiro.margem(a,mar,96),nome:fim()?'Jardim das Tartarugas':'Tartaruga '+(n()+1)+'/3',tartaruga:!fim()};
+  }
+  function diario(){
+    const op=[];
+    if(fim())op.push([s.semFlores?'Acender rastro de flores':'Apagar rastro de flores',()=>{s.semFlores=!s.semFlores;fechar()}]);
+    if(seguindo())op.push(['Pausar travessia',()=>{v.marca=null;fechar()}]);
+    else op.push([fim()?'Voltar ao jardim':'Marcar tartaruga '+(n()+1)+'/3',()=>marcar(alvo()),!v.marca?.cabo]);
+    op.push(['Voltar',fechar]);
+    painel('Jardim das Tartarugas','<div class="revoada"><canvas width="300" height="216"></canvas><section><small>'+
+      (fim()?'★ Allef Sem Freio':'Ao sul do Jardim do Trio · '+n()+'/3')+'</small><p>'+
+      (fim()?'“Passou do ponto, Allef!”<br>“É resenha, pô!”<br>+12 moedas · +28 XP<br>O veleiro ganhou um rastro de flores luminosas.':
+       'Pilote até o círculo dourado. Segure Freio (J) e uma direção. Percorra 9 m dentro dele sem passar de 20 km/h. Se acelerar, a tartaruga mergulha. Tente de novo quando ela voltar.')+'</p></section></div>',op);
+    const cv=document.querySelector('.revoada canvas'),g=cv.getContext('2d');
+    function pintar(ms){
+      if(!cv.isConnected||!cv.closest('dialog')?.open)return;
+      g.clearRect(0,0,300,216);
+      Animacao.tartaruga(g,148,102,ms/1000,1,2.57,n()%3);
+      requestAnimationFrame(pintar);
+    }
+    requestAnimationFrame(pintar);
+  }
+  function atualizar(dt,ancorado){
+    for(let i=0;i<3;i++){
+      mergulhos[i]=max(0,mergulhos[i]-dt);
+      profundidade[i]=min(mergulhos[i]*2.2,1,profundidade[i]+3.6*dt);
+    }
+    const a=v.marca;
+    if(!perto()||ancorado||dist(a)>raio){metros=0;ultimo=null;return}
+    const i=n(),rapido=round(hypot(v.vx,v.vy)*.36)>20;
+    if(rapido||mergulhos[i]){
+      if(rapido){
+        if(!mergulhos[i])avisar('Passou do ponto, Allef! • Use o freio');
+        mergulhos[i]=1.35;
+      }
+      metros=0;ultimo=null;return;
+    }
+    // Conte o deslocamento real do casco. Empurrar uma ponte não dá pontos.
+    if(ultimo&&ultimo.marca===a)metros+=min(56*dt,hypot(p.x-ultimo.x,p.y-ultimo.y))/8;
+    else metros=0;
+    ultimo={x:p.x,y:p.y,marca:a};
+    if(metros<percurso)return;
+    metros=0;ultimo=null;s.feito.tartarugas=i+1;
+    faisca(p.x,p.y-24,'#b9ffcf',38);som(540+100*i,.33);
+    if(i===2){
+      v.marca=null;descobrir(21);diario();
+    }else{
+      marcar(alvo(),true);salvar();avisar('Travessia '+(i+1)+'/3 • Siga a bússola');
+    }
+  }
+  function objetivo(){
+    if(mergulhos[n()])return 'Freie • espere a tartaruga subir';
+    return 'Freio + direção · '+Math.floor(metros)+' / 9 m';
+  }
+  const corDoAro=()=>mergulhos[n()]?'#ff9476':metros?'#85ffcd':'#ffdc76';
+  function circulo(t){
+    const {x,y}=v.marca,{o}=pincel(c),cor=corDoAro();
+    o(x,y,raio,raio,'#fff3a515','#00375180',5);
+    c.save();c.setLineDash([8,6]);c.lineDashOffset=-t*14;
+    o(x,y,raio,raio,null,cor,2.5);c.restore();
+    if(metros){
+      c.beginPath();c.arc(x,y,raio,-PI/2,-PI/2+2*PI*metros/percurso);
+      c.lineWidth=6;c.strokeStyle=cor;c.stroke();
+    }
+  }
+  function desenhar(dentro,t){
+    for(const a of jardins){
+      if(!dentro(a,244))continue;
+      const {i,x,y}=a;
+      Animacao.jardimCoral(c,x,y,t,i,mar);
+      if(i===n()&&seguindo())circulo(t);
+      const u=t*.54+i*1.8,d=profundidade[i];
+      const tx=x+sin(u)*69,ty=y-77+sin(u*2)*18;
+      if(!mar(tx,ty))continue;
+      Paisagem.oval(c,tx,ty+12,36,14,'#06375858');
+      // O eixo do casco acompanha a tangente da trajetória em oito.
+      c.save();c.translate(tx,ty);c.rotate(Math.atan2(36*cos(2*u),69*cos(u)));
+      Animacao.tartaruga(c,0,0,t+.4*i,1,.84,i,d);
+      c.restore();
+      if(d>0){
+        const {o}=pincel(c);
+        o(tx,ty,36+12*d,11+6*d,null,'#edffffb8',1.6);
+        for(let j=0;j<6;j++)o(tx+sin(j*4)*22,ty+12-(j+t*3)%6*8,1+j*.45,1+j*.45,'#effbff55','#f3fffd',1);
+      }
+    }
+  }
+  function luzes(t){
+    if(fim()&&v.ativo&&!s.semFlores&&hypot(v.vx,v.vy)>25){
+      const {o}=pincel(c);
+      for(let j=0;j<9;j++){
+        const u=(t*1.55+j/9)%1,l=(j%2?1:-1)*(10+18*u);
+        const x=v.x-cos(v.angulo)*(31+65*u)-sin(v.angulo)*l,y=v.y-sin(v.angulo)*(31+65*u)+cos(v.angulo)*l;
+        if(!mar(x,y))continue;
+        c.save();c.globalAlpha*=sin(PI*u);c.translate(x,y);c.rotate(j+t*2);
+        luz(c,0,0,16,'#ffb383be');
+        for(let k=0;k<5;k++){c.rotate(.4*PI);o(0,-3.2,1.9,3,j%2?'#fff6ba':'#ff9890')}
+        o(0,0,2,2,'#ffe260');c.restore();
+      }
+    }
+    if(!seguindo()||dist(v.marca)>640)return;
+    const {x,y}=v.marca;
+    const cor=corDoAro();
+    if(noite())luz(c,x,y,178,'#2effc768');
+    legenda(x,y-131,'Tartaruga '+(n()+1)+'/3 · até 20 km/h',cor);
+  }
+  return {centro:jardins[1],alvo,diario,perto,objetivo,atualizar,desenhar,luzes};
 }

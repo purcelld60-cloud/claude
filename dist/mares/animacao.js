@@ -977,5 +977,107 @@ const Animacao=(()=>{
     }
     c.restore();
   }
-  return {coruja,lampiaoDaLua,festejar,andorinha,flamula,pelicano,arraia,baixio,sirizinho,bigode,panorama,jubarte,golfinho,caleb,recife,nadar,passo,marcas,impacto,ataque,derrubar,folhas,susto,sarue};
+  // Tartarugas-de-flor. A braçada parte do ombro, a ponta da nadadeira
+  // acompanha com atraso. Cabeça e patas traseiras compensam o balanço.
+  function tartaruga(c,x,y,t,lado=1,tam=1,i=0,mergulho=0){
+    const {q,o,g}=pincel(c),fase=floor(t*24)%36*PI/18;
+    const tinta='#10384b',ouro='#ffdf88',cor=['#ff645b','#bd85ff','#ffb02e'][i];
+    c.save();c.translate(x,y+sin(fase)*2+mergulho*17);
+    c.scale(lado*tam,tam);c.globalAlpha*=1-.66*mergulho;
+    c.rotate(.055*sin(fase-.5)+mergulho*.38);
+    const pele=g(-16,18,'#b1ffd6','#58d7ae','#258790');
+    q('M-31 2Q-47 3 -50 10Q-41 13 -27 9',pele,tinta,2);
+    for(const d of [-1,1]){
+      c.save();c.translate(-23,10*d);c.scale(1,d);
+      c.rotate(-.3+.29*cos(fase+d*.5));
+      q('M-2 -4Q-22 1 -19 17Q-7 22 7 2Z',pele,tinta,2);
+      q('M-17 14Q-12 6 -6 5Q-6 12 -17 14','#1e8588');
+      c.restore();
+    }
+    function nadadeira(d){
+      const a=fase+.26*d,b=sin(a-.68);
+      c.save();c.translate(15,d*13);c.scale(1,d*(.81+.14*cos(a)));
+      c.rotate(.48*sin(a)-.18);
+      q('M-9 0C-11 11 '+(-3+7*b)+' 30 '+(21+5*b)+' 36Q'+(35+6*b)+' 38 25 20Q18 -1 5 -4Z',
+        g(0,35,'#319a97','#6de0ac','#ffefad'),tinta,2.1);
+      q('M-6 3Q1 25 '+(22+5*b)+' 33Q10 23 8 1','#15718791');
+      q('M9 5Q19 8 23 22Q16 15 9 5','#cdffd6');
+      for(let k=0;k<4;k++)o(5+k*5+b*k,9+k*6,3.1-k*.31,2.8-k*.3,'#207980');
+      c.restore();
+    }
+    nadadeira(-1);
+    c.save();c.translate(35+cos(fase-1)*3,-2+sin(fase+.7)*3);
+    c.rotate(.095*sin(fase-1));
+    q('M-21 -9Q-10 -11 -5 -16C14 -24 27 -9 21 6Q16 21 -8 14L-21 10Z',pele,tinta,2.3);
+    q('M-11 9Q7 8 21 2Q16 19 -7 13','#fff1b3');
+    q('M11 5Q15 9 21 4',null,tinta,1.4);o(18,-2,1.1,1.4,tinta);
+    for(let k=0;k<3;k++)o(-6+4*k,-10-3*sin(k),1.7,1.25,'#298486');
+    o(2,5,4,1.8,'#ffa68b');
+    if(t%4.5<.14)q('M-1 0Q4 -5 10 -1',null,tinta,2.4);
+    else{
+      o(5,-3,6.1,7.7,'#fffbdc',tinta,1.6);
+      o(6,-3,4.8,6.8,g(-6,4,'#142341','#275b75','#48dcdf'));
+      o(6,-4,3.3,4.3,'#0b2033');o(4,-6,2.1,2.1,'white');o(8,-1,1,1,'white');
+      q('M-3 -9L1 -8Q7 -14 11 -6Q5 -10 0 -5Z',tinta);
+    }
+    c.restore();
+    o(-4,2,35,24,g(-18,26,'#fffaad','#e7a54b','#ffea99'),tinta,2.5);
+    for(let k=0;k<14;k++){
+      const a=k*PI/7;
+      o(-4+31*cos(a),2+21*sin(a),2.4,1.62,'#b07342');
+    }
+    o(-4,-2,31,22,g(-24,16,'#7df6d5','#147b77','#122d4e'),tinta,1.6);
+    q('M-32 -9L-19 -7 -12 -15 -14 -22M-19 -7L-20 4 -31 8M-20 4L-9 12 -9 19M-9 12L6 10 13 16M6 10L13 -2 25 0M13 -2L6 -14 12 -20M6 -14L-12 -15',null,'#ffd880',1.5);
+    q('M-16 -6L-10 -12 4 -11 10 -2 4 7 -8 9 -17 3Z',g(-14,9,'#51e5af','#1b8883','#214e66'));
+    q('M-26 -14Q-12 -28 7 -20L-8 -17Q-16 -19 -26 -14','#d1ffda');
+    q('M-5 -10Q-4 -3 5 -2Q-4 -1 -5 7Q-6 -1 -14 -2Q-6 -3 -5 -10',ouro);
+    nadadeira(1);
+    c.translate(22,-14);c.rotate(sin(fase)*.23);
+    for(let k=0;k<5;k++){
+      c.rotate(.4*PI);
+      q('M0 0C-13 -9 1 -16 4 -9Q6 -6 0 0',cor,'#75394b',1.1);
+      o(0,-7,1.6,2.5,'#ffedbd88');
+    }
+    o(0,0,4,4,'#ffdc57','#aa562c',1);o(-1,-1,1.6,1.6,'#fff8d3');
+    c.restore();
+  }
+  // Leques de coral, ervas e bolhas sobre manchas irregulares de areia clara.
+  function jardimCoral(c,x,y,t,i,mar){
+    c.save();c.translate(x,y);
+    const {o,q,g}=pincel(c),semente=51+i*97;
+    for(let k=0;k<14;k++){
+      const a=2*PI*k/14,r=74+42*sorte(k+semente);
+      const u=r*cos(a),v=r*sin(a)*.81;
+      if(!mar(x+u,y+v))continue;
+      luz(c,u,v,74,'#85ecc586');
+      o(u,v,24+27*sorte(k+56),21,'#61cfbc5c');
+      for(let j=0;j<7;j++){
+        const z=semente+8*k+j;
+        o(u+sorte(z)*62-31,v+sorte(-z)*36-18,1+sorte(z)*4,1.3,j%2?'#21698155':'#fff0b765');
+      }
+      if(k%2!==i%2)continue;
+      c.save();c.translate(u,v);c.globalAlpha*=.78;
+      const tam=.5+sorte(k*17+semente)*.7;c.scale(tam,tam);
+      o(0,7,33,12,'#08486466');
+      for(let j=-3;j<=3;j++){
+        c.save();c.rotate(j*.41+.16*sin(2*t+j+k));c.scale(.78,.47+.54*sorte(k*8+j));
+        q('M0 5Q-18 -13 -3 -40Q12 -22 0 5',g(-40,4,'#ddf67a','#36b884','#116785'),'#186f7e',1);
+        q('M0 1Q-4 -13 -3 -32',null,'#c5ffb4a8',1);c.restore();
+      }
+      for(let j=-1;j<=1;j++){
+        c.save();c.translate(8*j,4);c.rotate(j*.69+sin(t+k)*.05);
+        const tr='M0 1Q2 -11 -2 -25M0 -10Q10 -14 9 -21M0 -6Q-10 -9 -10 -15';
+        q(tr,null,'#79465f',6);q(tr,null,g(-27,1,'#ffeda0',['#ff7472','#da91ff','#ffa252'][i],'#b54868'),4);
+        c.restore();
+      }
+      for(let j=-2;j<=2;j++)o(9*j,8+cos(j)*3,7,4,g(4,13,'#97deb7','#21658a'));
+      c.restore();
+      const f=(t*.48+sorte(k))%1;
+      c.save();c.globalAlpha*=sin(PI*f);
+      o(u+7*sin(6*f),v-56*f,3+2*f,3+2*f,'#8ff5ff49','#dfffff',1);
+      o(u+7*sin(6*f)-1,v-56*f-2,1,1,'#faffe6');c.restore();
+    }
+    c.restore();
+  }
+  return {tartaruga,jardimCoral,coruja,lampiaoDaLua,festejar,andorinha,flamula,pelicano,arraia,baixio,sirizinho,bigode,panorama,jubarte,golfinho,caleb,recife,nadar,passo,marcas,impacto,ataque,derrubar,folhas,susto,sarue};
 })();

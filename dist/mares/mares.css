@@ -320,3 +320,33 @@ dialog{border-radius:19px;border-width:2px}
  .revoada p{font-size:13px}
  #conteudo .atracadouros button{padding:6px 10px;font-size:14px;min-height:38px}
 }
+
+/* A agulha segue a próxima curva da rota, inclusive na diagonal. */
+#rumo[data-seta]{display:flex;align-items:center;gap:9px;padding:5px 12px 5px 6px;line-height:1.2}
+#rumo[data-seta]::before{
+ content:'';flex:none;width:24px;height:24px;margin:0;border-radius:50%;
+ background:radial-gradient(circle,#104257 55%,transparent 57%),repeating-conic-gradient(#ffdf94 0deg 5deg,#143c50 6deg 45deg);
+ box-shadow:0 0 0 1px #efc376,inset 0 0 5px #071328;
+}
+#rumo[data-seta]::after{
+ content:'';position:absolute;left:10px;top:calc(50% - 7px);width:17px;height:14px;
+ background:linear-gradient(#fff7c5 50%,#ffb73e 50%);
+ clip-path:polygon(0 0,100% 50%,0 100%,23% 50%);transform:rotate(var(--agulha))
+}
+@media(orientation:portrait) and (max-width:760px){
+ #mundo:not(.pescando) #hora{top:calc(var(--u)*1.17 + 28px);left:93px;right:auto;font-size:11px;padding:4px 8px}
+ #mundo:not(.pescando) #rumo{top:calc(var(--u)*1.17 + 59px);left:10px;right:auto;max-width:calc(100vw - 65px);font-size:13px;min-height:35px}
+ #mundo:not(.pescando) #nautica,#bicho,#volante{top:calc(var(--u)*1.17 + 111px);font-size:11px;padding:6px 8px}
+ #mundo:not(.pescando) #nautica{left:10px}
+ #bicho{left:99px}
+ #volante{left:175px}
+ #aviso{top:max(196px,24%);max-width:90%}
+}
+@media(orientation:landscape) and (max-height:530px){
+ #mundo:not(.pescando):not(.ancorado) #rumo{top:7px;right:calc(var(--r) + 16px);left:auto;max-width:calc(100vw - 210px - var(--r));font-size:12px}
+ #hora{top:56px}
+ #mundo:not(.pescando) #nautica,#bicho{top:99px}
+ .navegando:not(.pescando) #leme{bottom:10px}
+ .navegando:not(.pescando) #acao{bottom:50px}
+ #aviso{top:28%;max-width:52%;padding:4px 9px}
+}

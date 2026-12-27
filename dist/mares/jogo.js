@@ -1138,7 +1138,7 @@ function menu(m){
       ilhas.slice(1).map((n,j)=>(s.selos.includes(j+1)?'✓ ':'◇ ')+n+' — '+chefes[j+1][1].split(' •')[0]).join('<br>')+'</p><hr><small>Pedidos da turma</small><p>'+
       ['Ouça o plano de Seu Edilson','Leve 3 cacaus ao Lucas no porto','Aprenda o toque com Jorge','Acerte o toque do Fred','Leve 3 cristais à Tia Paulinha','Ajude seu pai a conferir o farol'].map((n,i)=>(s.feito[i]?'✓ ':'◇ ')+n).join('<br>')+'</p><em>'+s.bau.length+'/5 baús · '+s.reliquias.length+'/5 relíquias · '+guildas.filter((_,i)=>s.feito['guilda'+i]).length+'/5 guildas '+(s.fim?'· '+s.fim:'')+'</em>',[['Ver mapa',()=>menu('mapa')],['Como jogar',()=>menu('pausa')]]);
   }else if(m==='mapa'){
-    painel('Carta das ilhas','<small>'+ilhas[ilha(p.x)]+' · Dia '+dia()+'</small><p>Toque em um símbolo para marcar o destino. As três arraias ao sul da Serra da Fumaça marcam as redes. A coruja indica a Ilha da Soneca. A tesoura indica a ilha do Rei Bigode. O leme marca o Estaleiro, o cristal indica a Fonte dos Espelhos e a baleia marca o Borrifo. No veleiro, siga a linha pontilhada até a praia. A pé, escolha uma vila conhecida para viajar de carro.</p>',
+    painel('Carta das ilhas','<small>'+ilhas[ilha(p.x)]+' · Dia '+dia()+'</small><p>Toque em um símbolo para marcar o destino. As três arraias ao sul da Serra da Fumaça marcam as redes. A tartaruga abre a travessia dos corais e a coruja indica a Ilha da Soneca. A tesoura indica a ilha do Rei Bigode. O leme marca o Estaleiro, o cristal indica a Fonte dos Espelhos e a baleia marca o Borrifo. No veleiro, siga a linha pontilhada até a praia. A pé, escolha uma vila conhecida para viajar de carro.</p>',
       ilhas.map((n,i)=>[(s.visitas.includes(i)?'Dirigir  ·  ':'Explorar  ·  ')+n+(s.selos.includes(i)?' ✓':''),()=>{
         rota(pos(i,20),308,n);
       },s.visitas.includes(i)&&podeDirigir()]));
@@ -1250,6 +1250,14 @@ function menu(m){
       if(s.feito.segredo20){a.fillStyle='#afffdd';a.fillText('✓',x+20,y+18)}
       pontos.push({x,y,destino:z});
     }
+    {
+      // Símbolo fixo no centro do canal, longe do ícone da arraia de Ametista.
+      const z=viagem.tartarugas.centro,x=50+z.x*escala,y=origemY+z.y*escala;
+      o(x,y,24,24,'#0a4852','#b1ffe3',2);
+      Animacao.tartaruga(a,x-2,y,t,1,.42,z.i);
+      if(s.feito.segredo21){a.fillStyle='#afffdd';a.fillText('✓',x+20,y+18)}
+      if(podeConsultar)pontos.push({x,y,abrir:viagem.tartarugas.diario});
+    }
     for(const z of Pescaria.baixios){
       const x=50+z.x*escala,y=origemY+z.y*escala;
       o(x,y,23,23,'#102941',z.cor,2);
@@ -1277,18 +1285,27 @@ function menu(m){
       if(grupo)grupo.itens.push(cais);
       else grupos.push({x,y,itens:[cais]});
     }
-    for(const {x,y,itens} of grupos){
-      const fechado=itens.every(z=>z.fechado),varios=itens.length>1;
-      const cor=fechado?'#ff8369':'#ffdd72';
-      o(x,y,22,22,fechado?'#3b2134':varios?'#12314c':itens[0].cor,cor,3);
-      a.fillStyle='#fffadb';a.fillText(fechado?'×':varios?'×'+itens.length:itens[0].numero,x,y+7);
-      pontos.push({x,y,lista:fechado||varios||!!barco.marca?.cabo,destino:itens[0]});
+    for(const g of grupos){
+      g.ponto={x:g.x,y:g.y,destino:g.itens[0]};
+      pontos.push(g.ponto);
     }
+    function desenharCais(){
+      for(const {x,y,itens,ponto} of grupos){
+        const fechado=itens.every(z=>z.fechado),varios=itens.length>1,pendente=itens.some(z=>z.pendente);
+        const cor=fechado?'#ff8369':'#ffdd72';
+        o(x,y,22,22,fechado?'#3b2134':varios?'#12314c':itens[0].cor,cor,3);
+        a.fillStyle='#fffadb';a.fillText(pendente?'…':fechado?'×':varios?'×'+itens.length:itens[0].numero,x,y+7);
+        ponto.lista=pendente||fechado||varios||!!barco.marca?.cabo;
+      }
+    }
+    desenharCais();
+    viagem.trapiches.observar(trapiches,cv,desenharCais);
     cv.onclick=e=>{
       const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*cv.width/r.width,y=(e.clientY-r.top)*cv.height/r.height;
       const distancia=z=>hypot(x-z.x,y-z.y);
       const ponto=pontos.filter(z=>distancia(z)<64).sort((a,b)=>distancia(a)-distancia(b))[0];
       if(!ponto)return;
+      if(ponto.abrir)return ponto.abrir();
       if(ponto.lista)return viagem.trapiches.rotas();
       if(ponto.destino)return viagem.marcar(ponto.destino);
       if(barco.ativo||ponto.btn.disabled){
@@ -1400,9 +1417,20 @@ function hud(){
     $('leme').lastChild.hidden=!!pesca;
     $('leme').lastChild.value=barco.folego;
   }
+  const textoRumo=pesca?'':objetivo();
+  const direcao=Veleiro.setas.indexOf(textoRumo[0]),guia=$('rumo');
+  if(direcao>=0){
+    if(guia.dataset.seta!==textoRumo[0]){
+      guia.dataset.seta=textoRumo[0];
+      guia.style.setProperty('--agulha',direcao*45+'deg');
+    }
+    if(guia.getAttribute('aria-label')!==textoRumo)guia.setAttribute('aria-label',textoRumo);
+  }else if(guia.dataset.seta){
+    delete guia.dataset.seta;guia.removeAttribute('aria-label');
+  }
   if(pesca){
     escrever('rumo',pesca.recife?.rede?'Cubra a pérola • Segure →  Solte ←':pesca.fase==='fisgada'?'Segure →   Solte ←':pesca.fase==='mira'?'Lance na faixa verde':pesca.golfinho?'Golfinho ♪ Agite a isca':'Agite para atrair o peixe');
-  }else escrever('rumo',objetivo());
+  }else escrever('rumo',direcao<0?textoRumo:textoRumo.slice(2));
   escrever('moedas','✦ '+s.bolsa.moeda);radar();
   $('chefe').hidden=!chefe;
   $('chefe').classList.toggle('tesoura',chefe?.i===rei);
