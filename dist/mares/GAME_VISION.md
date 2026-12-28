@@ -163,3 +163,43 @@ Cada item pede pegada e ação próprias. Observar o punho e a mão de apoio ao 
 A carta e o radar devem refletir o terreno percorrido, construções, pontos de interesse e objetivos. Permitir marcar rotas e comparar sementes sem sacrificar uma partida. As vilas e a sequência narrativa podem usar referências fixas. A diferença de relevo, costa, água, matas, recursos, segredos e galerias deve poder ser constatada em jogo. Registrar a semente usada. Preservar a geografia de arquivos anteriores.
 
 Antes de entregar, repetir os quinze testes de movimentação, capa, inventário, salvamento e desempenho do pedido. Conferir a interface real e separar medições de simulação de taxa de quadros. Documentar o que foi visto em sequência, os dispositivos usados, amostras limitadas e o que falta medir em hardware real.
+
+## 13. Diretriz definitiva · Mundo aberto, exploração, fabricação e progressão
+
+A partir do gerador continental, o arquipélago delimitado deixa de ser o modelo de mundo. Continentes, oceanos e ilhas naturais podem se formar em qualquer direção. Preservar as partidas antigas com o gerador de origem. As seções 11 e 12 continuam valendo para todos os sistemas compatíveis, inclusive atuação, corte de câmera, controles, dash, rolo, capa, combate e personagens. A lista abaixo orienta o desenvolvimento progressivo. O mural e os testes distinguem entregas de objetivos futuros.
+
+### 13.1. Território vivo
+
+- Cada partida nova recebe uma semente. Versão, semente e coordenadas determinam os mesmos blocos independentemente da ordem de exploração. Carregar e liberar chunks progressivamente. Persistir edições, construções, encontros, descoberta de lugares, objetos e estado de cada estação separadamente da geração. Explorar até os limites técnicos da plataforma.
+- Combinar altitude, temperatura, umidade, erosão, continentalidade, vegetação e campos subterrâneos. Trabalhar em escalas diferentes para gerar rios, desníveis, corredores naturais e transições suaves. Evitar fronteiras de chunk perceptíveis, repetição geométrica e sobreposição de estruturas.
+- Biomas comuns incluem planícies, florestas temperadas e densas, savanas, desertos, pântanos, taigas, montanhas, neve, florestas tropicais, praias, oceanos e campos de flores. Os especiais incluem matas encantadas e corrompidas, terras vulcânicas, montanhas cristalinas, pântanos amaldiçoados, árvores gigantes, terras devastadas, vales de neblina, galerias luminosas e cavernas de cristais. Diferenciar cada região por relevo, vegetação, recurso exclusivo, fauna, risco, clima, arquitetura e mecânica.
+- Gerar pequenas grutas, complexos ramificados, passagens inundadas, rios, lagos, ravinas profundas, abismos, túneis em alturas distintas, lava, minas abandonadas, vegetação, cristais, ruínas soterradas, segredos, santuários e entradas ocultas. Distribuir recompensas por risco e profundidade.
+
+### 13.2. Destinos e história
+
+- Combinar módulos autorais, terreno e variantes de planta, escala, conservação e conteúdo. Vilarejos, cidades, fazendas, acampamentos, postos, oficinas, estalagens, torres, fortalezas e assentamentos de diferentes povos devem ter moradores e funções concretas.
+- Espalhar aldeias destruídas, casas vazias, castelos, torres partidas, templos, fortalezas esquecidas, minas, bibliotecas, prisões, cemitérios, naufrágios, acampamentos destruídos, pontes antigas, laboratórios e santuários. Incluir covis, saqueadores, templos com armadilhas, catacumbas, feiticeiros, cidades subterrâneas, fortalezas corrompidas, arenas e portais.
+- Cada local deve oferecer história, inimigos, recompensa, documento, mistério ou pista. Conectar objetos, marcas, diários e depoimentos de sobreviventes às antigas civilizações e aos acontecimentos da festa de Itabuna. Deixar espaço para interpretação.
+- Preservar Seu Edilson, Lucas, Jorge, Fred, Paulinha, os três heróis, o motor, as faíscas, Reeis e os dois finais. Sortear e persistir posições narrativas com separação e acesso garantidos. Conservar rotas de ida e volta, desbloqueios e um plano de recuperação quando faltar algum recurso.
+- Orientar por rumores, viajantes, mapas vendidos ou achados, inscrições, manuscritos, estradas, símbolos, bússolas, enigmas, fragmentos e marcos naturais que correspondam ao terreno. Tornar a orientação direta opcional. Moradores viajam, exercem ofícios, negociam, pedem ajuda, procuram recursos, organizam expedições, fogem, acompanham o jogador e comentam descobertas e equipamentos. Manter atuação contextual em eventos espontâneos.
+- Variar portais em ruínas, cavernas, fortalezas, templos, montanhas, florestas especiais, cidades subterrâneas e santuários. Alguns abertos, outros ativados por cristais, chaves, artefatos, runas, enigmas, guardiões, mecanismos, missões ou ritos fictícios. Sincronizar atuação, reação de testemunhas, pedras móveis, luz, partículas e som.
+- Montar dungeons de catacumbas, fortalezas, templos elementais e vulcânicos, minas amaldiçoadas, matas corrompidas, castelos enterrados, cavernas de cristal, santuários de gelo e dimensões próprias. Misturar módulos artesanais, atalhos e salas procedurais com enigmas, armadilhas, criaturas, mecanismos, minichefes, chefes, baús, segredos e narrativa. Garantir rota válida e recompensas úteis, incluindo receitas e equipamentos exclusivos.
+
+### 13.3. Mochila e objetos
+
+Unificar inventário, barra e equipamento. Acrescentar acessórios, mão principal e secundária, armadura e capa. Usar metal, madeira e couro em molduras próprias, ícones pixelados e abertura breve com sons. Preservar visualização do personagem, comparação, transferência rápida, filtros, ordenação, empilhamento, divisão, descarte e expansão por aquisição ou costura. Conferir a ergonomia em telas estreitas.
+
+Modelar em 3D armas, arco, ferramentas, armaduras, escudos, minérios, cristais, comida, poções, livros, chaves, artefatos, materiais e itens de missão. Inspecionar e girar o objeto selecionado. Manter coerência entre a forma na mão, na barra, no chão, nos expositores, nas estações e nas cenas. Usar miniaturas em cache para limitar custo e uma animação de flutuação e brilho proporcional à raridade.
+
+### 13.4. Artesanato e descoberta
+
+- Bancada física com grade 3 × 3, combinações originais manuais, experimentação, resultado 3D, preenchimento automático, produção em lote e livro compartilhado. Mostrar materiais disponíveis e faltantes, estação, propriedades e opção de acompanhar uma receita. Ensinar pelo contato com materiais, NPCs, mestres, comerciantes, livros, documentos, ruínas, missões, dungeons e tentativas do jogador.
+- Separar trabalho básico, fornalha com combustível, entrada, calor, fumaça e saída, forja com bigorna, alquimia, encantamentos, carpintaria, culinária, costura e couro, e restauração de artefatos. Dar a cada estação um uso, modelo, interface e atuação. Garantir transação única de insumos e resultado, inclusive ao salvar e interromper.
+- Mostrar a organização dos materiais, montagem de componentes, ferramentas ajustadas às mãos e exame da peça. Manter as dez fases da forja. Na alquimia mostrar mistura, agitação, líquidos e surpresa. Coordenar som, partículas, humor e expressões. Agilizar repetições.
+- Diferenciar madeira, pedra, cobre, ferro, aço, ligas, cristais, rocha vulcânica, materiais encantados, fragmentos e recursos de dungeon. Armas leves e pesadas trocam velocidade por potência. Incorporar componentes como cabo, guarda, lâmina e fixação, além de efeitos, técnicas e habilidades especiais.
+
+### 13.5. Integração e critérios de entrega
+
+Fechar um percurso verificável entre conversa, pista, preparação, viagem, bioma, ravina ou ruína, recuperação do artefato, aprendizado, estação, equipamento, portal e dungeon. Uma descoberta deve abrir outra possibilidade. Cada semente deve oferecer outra jornada para a mesma história.
+
+Repetir testes com múltiplas sementes. Medir diferenças geográficas, continuidade e descarregamento, cobertura de biomas, cavernas, ravinas, sobreposição, acessibilidade narrativa, portais, conectividade e conclusão de dungeons. Exercitar persistência, inventário cheio, consumo, cancelamento, receitas, combustível, duplicação, animações, locomoção, combate, cenas e exploração prolongada. Registrar resultados e limitações com a seção 11.9. Usar somente a branch de teste autorizada e recursos próprios ou licenciados. Preservar os sistemas compatíveis e fazer mudanças progressivas com commits verificáveis.
