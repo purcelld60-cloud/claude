@@ -203,3 +203,50 @@ Modelar em 3D armas, arco, ferramentas, armaduras, escudos, minérios, cristais,
 Fechar um percurso verificável entre conversa, pista, preparação, viagem, bioma, ravina ou ruína, recuperação do artefato, aprendizado, estação, equipamento, portal e dungeon. Uma descoberta deve abrir outra possibilidade. Cada semente deve oferecer outra jornada para a mesma história.
 
 Repetir testes com múltiplas sementes. Medir diferenças geográficas, continuidade e descarregamento, cobertura de biomas, cavernas, ravinas, sobreposição, acessibilidade narrativa, portais, conectividade e conclusão de dungeons. Exercitar persistência, inventário cheio, consumo, cancelamento, receitas, combustível, duplicação, animações, locomoção, combate, cenas e exploração prolongada. Registrar resultados e limitações com a seção 11.9. Usar somente a branch de teste autorizada e recursos próprios ou licenciados. Preservar os sistemas compatíveis e fazer mudanças progressivas com commits verificáveis.
+
+## 14. Diretriz permanente · O sandbox vem primeiro
+
+Esta hierarquia substitui a ordem anterior de produção e o requisito de dobrar cotovelos ou joelhos. As responsabilidades de 11.9, os controles e as salvaguardas das seções 12 e 13 continuam válidos. As metas abaixo devem ser conferidas no jogo. Consultar o mural para distinguir o que está disponível na versão de testes.
+
+### 14.1. Mundo e geografia
+
+1. Gerar por semente versionada e coordenadas globais. Carregar, descartar e reconstruir chunks em todas as direções. Separar dados de geração dos registros persistentes de construção, cultivo, saques, baús e missões. Testar em ordens distintas e nos dois lados do zero. Reservar terreno estável para os objetivos da história.
+2. Cruzar continentalidade, erosão, altitude, temperatura, umidade, drenagem e vegetação. Buscar silhuetas legíveis de montanhas, planícies largas, colinas, vales, penhascos, lagos, rios conectados, quedas d’água, grandes oceanos e ilhas naturais. Evitar crateras de ruído e cortes artificiais nas transições.
+3. Priorizar planícies, carvalhos, bétulas, mata fechada e tropical, taiga, savana, deserto, pântano, montanha, neve, campos floridos, praia, oceano e rio. Associar a cada ambiente textura, cobertura do solo, recursos, fauna, clima, sons e estruturas. Manter os biomas míticos do projeto.
+4. Variar largura, dunas e rochedos da praia. Incluir coqueiros, plantas, conchas, caranguejos, tartarugas, peixes, naufrágios, grutas e tesouros. Mostrar a transição da areia para o fundo submerso, com rochas, algas, animais, destroços, profundidade progressiva, transparência, espuma, movimento e som das ondas.
+5. Formar túneis naturais de alturas distintas, ravinas profundas, salões, rios e lagos subterrâneos, trechos inundados, lava, formações minerais, estalactites, estalagmites, vegetação, cristais, minas e ruínas. Relacionar riqueza e raridade à profundidade, ao perigo e ao bioma. Testar cada passagem com a colisão real do jogador.
+
+### 14.2. Arte e leitura
+
+Desenhar texturas originais de 16 ou 32 pixels com variação por face e filtragem nítida. Incluir grama, terra, rochas, areia, cascalho, argila, veios, madeira, casca, anéis, folhas, tábuas, tijolo, vidro, água, lava, neve, gelo, musgo e alvenaria antiga. Variar tronco, porte, ramificação e copa dos carvalhos, bétulas, pinheiros, acácias, palmeiras, mangues, árvores tropicais, gigantes, mortas e míticas. Agrupar arbustos, gramíneas, flores, fungos, samambaias, cipós, plantas aquáticas, folhas e gravetos segundo o habitat.
+
+Recortar a folhagem pixel a pixel também nas sombras. Manter volume cúbico, galhos internos, variações de luz, vento moderado e folhas caindo. Conferir a leitura do herói sem remover árvores. Revelação circular somente em oclusão total.
+
+### 14.3. Seis partes principais
+
+O esqueleto do protagonista tem cabeça de 8 × 8 × 8, tronco de 8 × 12 × 4 e quatro membros de 4 × 12 × 4. A cabeça sem adornos ocupa um quarto das 32 unidades de altura. Cada membro é um prisma contínuo com rotação no quadril ou ombro. Evitar juntas intermediárias e alongamento aparente. Rosto, equipamento, chapéu e capa têm atuação independente. Preservar corrida, transições, esquiva, rolamento rápido, impulso, nado, salto e combinação de comandos. Expressar esforço e intenção com tempo, olhar, ombros, tronco, inclinações, contato, partículas e som.
+
+### 14.4. Interfaces e fabricação
+
+Manter identidade de Itabuna com tipografia legível, molduras retangulares, relevo em pixels, texturas discretas, realce, foco e som. Aplicar aos menus de entrada, mundos, pausa, opções, trocas, mochila, baús, livro e estações. Projetar para toque e teclado, inclusive paisagem curta.
+
+Usar nove atalhos, 27 casas iniciais, ampliação, armadura, capa, mão secundária, visualização do herói e inspeção giratória de itens. Preferir miniaturas renderizadas dos modelos em cache. Preservar durabilidade, separação, transferência, empilhamento, arrasto, descarte e descrições. Oferecer grade portátil 2 × 2, bancada 3 × 3 com seta, resultado, inventário e livro. Validar combinações próprias com e sem formato, reservas, cancelamento, falta de espaço, cliques repetidos e fabricação em lote.
+
+Fornalhas devem exibir ingrediente, combustível, chama, progresso e saída, com fogo, luz e fumaça no mundo. Bigorna e forja devem mostrar equipamento, componentes, custo e resultado, com contato e faíscas. Baús devem animar tampa e persistir conteúdos. Alquimia, encantamento, carpintaria, cozinha, costura e restauro seguem a mesma linguagem, com ferramentas e ações específicas e versões rápidas em repetições.
+
+### 14.5. Sobrevivência, coleta e construção
+
+- Distribuir vacas, porcos, galinhas, ovelhas, coelhos, cavalos, burros, cabras, lobos, raposas, tartarugas, peixes, caranguejos, veados, patos e javalis por habitat. Diferenciar postura, pelagem, sons, alimentação, repouso, passos, susto, fuga, atração, interação social e criação. Oferecer leite, ovos e lã sem abate.
+- Configurar probabilidades, condições e quantidades de carne, pescado, ovos, penas, pele, lã e outros recursos por espécie. Mostrar itens em três dimensões no chão, animar coleta e registrar uma única entrada na mochila. Equilibrar saciedade, vida, regeneração, alimentos crus e preparados, frutas, plantio, pesca e criação sem obrigar a comer o tempo todo.
+- Desenvolver famílias originais de mortos-vivos, arqueiros, aranhas gigantes, criaturas explosivas, habitantes de grutas, saqueadores, guardiões, corrompidos e monstros aquáticos. Cada uma exige modelo, comportamento, golpes, reação, som e recompensa. Escolher surgimento por luz, hora, habitat e perigo.
+- Usar seleção por face, contorno, tempo por material, ferramenta, desgaste, rachaduras, partículas, sons e itens físicos. Persistir alterações livres de terreno e construção, protegendo locais indispensáveis da história.
+
+### 14.6. Exploração, dungeons e narrativa
+
+Quando a base estiver sólida, ampliar as estruturas de 13.2, inclusive vilas, casas abandonadas, torres, fortalezas, castelos, templos, minas, acampamentos, naufrágios, santuários, catacumbas, bibliotecas, pontes e portais em ruínas. Conferir apoio no terreno e junções de chunks. Dar motivo para investigar cada uma. Depois, integrar chaves, cristais, mecanismos, pistas e artefatos aos portais. Combinar salas autorais em percursos com alternativas, enigmas, armadilhas, segredos, grupos de inimigos, mini-chefes, chefes, recompensas e progressão. Por fim, aprofundar a atuação cinematográfica e as escolhas sem perder personagens, trama ou finais.
+
+### 14.7. Orçamento e validação em todas as fases
+
+A ordem é mundo, arte, personagem, interfaces, sobrevivência, exploração, dungeons e narrativa. Em todas as etapas limitar separadamente desenho e simulação, descartar regiões distantes e usar neblina na borda configurável. Medir descarte por campo de visão, oclusão, níveis de detalhe, fusão de faces contíguas, remoção de faces ocultas, atlas, instâncias na GPU, geração assíncrona e custo dos atores. Não confundir renderização instanciada com fusão de faces ou um mapa de sombra com descarte por oclusão.
+
+Estudar visualmente as edições Java e Bedrock, Caves & Cliffs, Dungeons, Legends, Story Mode, trailers, Actions & Stuff, Fresh Animations e pacotes de texturas quando acessíveis. Registrar fontes e limitações em PESQUISA.md. Criar recursos próprios ou licenciados. Testar sementes distintas, persistência, ações em movimento, compatibilidade e custo em sessões longas. Registrar os testes reais, pendências e commits apenas na branch de testes, preservando o restante do projeto.
