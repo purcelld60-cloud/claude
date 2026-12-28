@@ -1,5 +1,5 @@
 'use strict';
-const rotulo={fibra:'Fibra',resina:'Resina',erva:'Erva',cobre:'Cobre',eter:'Éter',basalto:'Basalto',lingote:'Lingote',aco:'Aço',fragmento:'Fragmento',chave:'Chave solar',elixir:'Elixir',cabo:'Cabo',madeira:'Madeira',pedra:'Pedra',ferro:'Ferro',cacau:'Cacau',cristal:'Cristal',bolo:'Bolo',peixe:'Peixe',tocha:'Tocha',moeda:'Moeda'};
+const rotulo={carne:'Carne crua',assado:'Assado',leite:'Leite',ovo:'Ovo',la:'Lã',pele:'Couro',pena:'Pena',fibra:'Fibra',resina:'Resina',erva:'Erva',cobre:'Cobre',eter:'Éter',basalto:'Basalto',lingote:'Lingote',aco:'Aço',fragmento:'Fragmento',chave:'Chave solar',elixir:'Elixir',cabo:'Cabo',madeira:'Madeira',pedra:'Pedra',ferro:'Ferro',cacau:'Cacau',cristal:'Cristal',bolo:'Bolo',peixe:'Peixe',tocha:'Tocha',moeda:'Moeda'};
 const custos=o=>Object.entries(o).map(([k,v])=>v+' '+rotulo[k]).join(' · ');
 const tem=o=>Object.keys(o).every(k=>s.bolsa[k]>=o[k]);
 function ganha(o,f=1){for(const k in o)s.bolsa[k]+=o[k]*f}
@@ -17,11 +17,13 @@ function painel(titulo,texto,op=[]){
 }
 function fechar(){$('painel').close();salvar()}
 function recuperar(){
+ if(continental()&&s.bolsa.bolo)return alimentar('bolo');
  if(s.pv>=maxPV())return aviso('Vida cheia');
  if(!tem({bolo:1}))return aviso('Procure bolo na feira ou fale com Lucas');
  gesto('comer',.84);s.bolsa.bolo--;s.pv=min(s.pv+60,maxPV());aviso('Bolo de cacau  ·  '+s.bolsa.bolo+' na mochila');particulas(s,0x64fdb7)
 }
 function oficina(a){
+ if(continental())return atelier(a);
  const receitas=[
   ['Forjar espada','espada',{ferro:2,madeira:2},3],['Reforçar colete','colete',{ferro:3,cristal:1},3],
   ['Ferramentas de ferro','picareta',{ferro:2,pedra:2},1],['Balde de rega','balde',{madeira:3,ferro:1},1],
@@ -134,9 +136,10 @@ function regar(){
 
 // Um único conjunto de pilhas. A campanha consulta seus totais por s.bolsa.
 const equipamento=['colete','capa','escudo'],resistencia={espada:160,picareta:112,machado:96,arco:80,martelo:96};
-const nomes={...rotulo,espada:'Espada',picareta:'Picareta',machado:'Machado',arco:'Arco',martelo:'Martelo',
+const vestido=i=>i>=36&&i<=38;
+const nomes={bolsao:'Mochila +9',runa:'Runa de maré',...rotulo,espada:'Espada',picareta:'Picareta',machado:'Machado',arco:'Arco',martelo:'Martelo',
  garrafa:'Água com gás',balde:'Balde',escudo:'Escudo',colete:'Colete',capa:'Capa'};
-const coresItem={fibra:0xefd888,resina:0xf59526,erva:0x74d654,cobre:0xd87349,eter:0xef80fc,basalto:0x655272,lingote:0xff9a52,aco:0xbaceff,fragmento:0xffce63,chave:0xfdae1b,elixir:0xbf64ff,cabo:0xb17a42,espada:0x8ce7ff,picareta:0xbde5ed,machado:0xb5c7df,arco:0xebac50,martelo:0x86adbe,
+const coresItem={carne:0xd84c45,assado:0xcf7136,leite:0xf5eee0,ovo:0xf8d990,la:0xf2edd9,pele:0x915235,pena:0xc5ebeb,bolsao:0xaf6934,runa:0x52efcb,fibra:0xefd888,resina:0xf59526,erva:0x74d654,cobre:0xd87349,eter:0xef80fc,basalto:0x655272,lingote:0xff9a52,aco:0xbaceff,fragmento:0xffce63,chave:0xfdae1b,elixir:0xbf64ff,cabo:0xb17a42,espada:0x8ce7ff,picareta:0xbde5ed,machado:0xb5c7df,arco:0xebac50,martelo:0x86adbe,
  madeira:0xca7f37,pedra:0x9eafbb,ferro:0xcceaff,cacau:0xd87737,cristal:0x43f9cf,bolo:0xffc38e,peixe:0x36ccd9,
  tocha:0xffb334,moeda:0xffcd38,escudo:0x53bed4,colete:0x8dbfe8,capa:0xe8584d,garrafa:0x54defd,balde:0x87a2ad};
 const limitePilha=k=>rotulo[k]?64:k==='garrafa'?16:1;
@@ -169,7 +172,7 @@ function guardarPilha(k,n){
   if(o?.k!==k)continue;
   const cabe=min(n,limite-o.n);o.n+=cabe;n-=cabe
  }
- for(let i=0;n&&i<36;i++)if(!s.slots[i]){
+ for(let i=0;n&&i<s.slots.length;i++)if(!vestido(i)&&!s.slots[i]){
   const cabe=min(n,limite);s.slots[i]={k,n:cabe};n-=cabe
  }
  return n
@@ -185,7 +188,7 @@ function largado(k,n,esperar){
  else s.solo.push({k,n,x:s.x,z:s.z,sub:zona(),esperar})
 }
 function consumir(k,n){
- for(let j=-1;j<36&&n>0;j++){
+ for(let j=-1;j<s.slots.length&&n>0;j++){
   const i=j<0?s.slot:j,o=s.slots[i];if(o?.k!==k)continue;
   const q=min(n,o.n);n-=q;o.n-=q;if(!o.n)s.slots[i]=null
  }
@@ -228,6 +231,8 @@ function usar(){
  if(forja>0||mov.acao)return;
  const k=s.item;
  if(k==='bolo')return recuperar();
+ if(continental()&&nutricao[k])return alimentar(k);
+ if(k==='elixir'){consumir(k,1);gesto('beber',1.2);s.pm=100;s.pv=min(maxPV(),s.pv+36);somCurto('gole');return}
  if(k==='garrafa'){
   if(s.pm>=100)return aviso('Mana cheia');
   consumir(k,1);gesto('beber',1.26);s.pm=min(100,s.pm+60);return
@@ -248,7 +253,7 @@ function descricao(k){
  capa:'Tecido ao vento',colete:'+'+15*s.colete+' PV · −'+3*s.colete+' de dano',escudo:'F bloqueia 70% de dano',
  bolo:'Recupera 60 PV',garrafa:'Recupera 60 de mana',balde:s.cheio?'Regue a grama':'Encha na praia',
  moeda:'Compras na feira',madeira:'Ponte ou material de construção',pedra:'Coloque um bloco',tocha:'Ilumine a trilha ou coloque no chão',
- cristal:'Reforça o colete na forja',peixe:'Ingrediente da moqueca',cacau:'Ingrediente de bolo',ferro:'Melhora armas na forja'})[k]
+ cristal:'Reforça o colete na forja',peixe:'Ingrediente da moqueca',cacau:'Ingrediente de bolo',ferro:'Melhora armas na forja',runa:'Dobra a recuperação de mana',bolsao:'Adiciona nove espaços',chave:'Abre portais de âmbar',elixir:'Recupera mana e vida'})[k]||(nutricao[k]?'Alimento · +'+nutricao[k]+' de saciedade':'Material de fabricação')
 }
 const imagens=new Map();
 function iconeItem(k){
@@ -256,7 +261,12 @@ function iconeItem(k){
  const c=document.createElement('canvas');c.width=c.height=16;
  const p=c.getContext('2d'),cor='#'+coresItem[k].toString(16).padStart(6,'0'),luz='#fff4c8',sombra='#57343a',metal='#a3ced3';
  const r=(x,y,w,h,f=cor)=>{p.fillStyle=f;p.fillRect(x,y,w,h)};
- if(resistencia[k]&&k!=='arco'){
+ if(k==='chave'||k==='fragmento'||k==='runa'){
+  r(4,1,8,8);r(6,3,4,4,sombra);r(7,9,2,6);r(9,12,3,2);r(4,1,6,1,luz)
+ }else if(k==='cabo'||k==='fibra'||k==='erva'){
+  for(let j=1;j<13;j++)r(j,14-j,2,k==='cabo'?3:4);
+  if(k!=='cabo'){r(4,5,3,6);r(8,7,6,3)}
+ }else if(resistencia[k]&&k!=='arco'){
   for(let i=1;i<12;i++){
    r(i,13-i,3,3,sombra);r(i,13-i,2,2,k==='espada'&&i>4?cor:'#e89948')
   }
@@ -287,7 +297,7 @@ function iconeItem(k){
  imagens.set(k,c.toDataURL());return imagens.get(k)
 }
 function casa(i,ativo){
- const o=s.slots[i],nome=o?nomes[o.k]:i>35?nomes[equipamento[i-36]]:'Vazio';
+ const o=s.slots[i],nome=o?nomes[o.k]:vestido(i)?nomes[equipamento[i-36]]:'Vazio';
  return '<button data-casa="'+i+'" title="'+nome+'" class="casa'+(ativo?' atual':'')+'">'+
  (i<9?'<small>'+(i+1)+'</small>':'')+
  (o?'<img draggable="false" alt="'+nome+'" src="'+iconeItem(o.k)+'">'+
@@ -307,7 +317,7 @@ function barra(){
 
 function transferir(i,j,metade=false){
  const a=s.slots[i],b=s.slots[j];
- if(!a||i===j||j>=36&&equipamento[j-36]!==a.k||i>=36&&b&&equipamento[i-36]!==b.k)return false;
+ if(!a||i===j||vestido(j)&&equipamento[j-36]!==a.k||vestido(i)&&b&&equipamento[i-36]!==b.k)return false;
  if(metade&&(a.n<2||b&&a.k!==b.k))return false;
  if(b?.k===a.k||metade){
   const n=min(metade?floor(a.n/2):a.n,limitePilha(a.k)-(b?.n||0));
@@ -318,7 +328,7 @@ function transferir(i,j,metade=false){
  s.pv=min(s.pv,maxPV());sincronizar();gestos.emPunho=s.item==='espada'?Infinity:0;somCurto('abrir');return true
 }
 let provador,anguloModelo=-.44;
-function verRoupa(){
+function verRoupa(item){
  if(!provador){
   const grupo=new T.Scene(),modelo=iniciarLote(410),camera=new T.OrthographicCamera(-1.33,1.33,1.51,-1.51,.1,16);
   const alvo=new T.WebGLRenderTarget(220,250);
@@ -331,7 +341,7 @@ function verRoupa(){
  }
  const {grupo,modelo,camera,alvo}=provador;
  const g={...gestos,espada:1,virar:0,nado:0,ferido:0,olhar:0,acao:null,oficio:null,curva:0,ar:0,impulso:0,apoio:0,subida:0,acel:0,troca:0};
- preencher(modelo,()=>pessoa(s.hero,0,0,0,anguloModelo,1,0,0,0,s.item,1,0,protecao(),false,null,g));
+ preencher(modelo,()=>item?local(0,resistencia[item]&&item!=='arco'?.68:.99,0,.09,anguloModelo,0,()=>ferramenta(item,1,0,gestoArco(0)),resistencia[item]?1.62:2.49):pessoa(s.hero,0,0,0,anguloModelo,1,0,0,0,s.item,1,0,protecao(),false,null,g));
  const antigo=render.getRenderTarget(),pixels=new Uint8Array(220*250*4);
  try{
   render.setRenderTarget(alvo);render.render(grupo,camera);
@@ -344,22 +354,22 @@ function verRoupa(){
 function mochila(){
  painel('Mochila','<section id="inventario"></section>');
  const raiz=$('inventario');
- let alvo=s.slot,origem=null,metade=false,arrasto=null;
+ let alvo=s.slot,origem=null,metade=false,arrasto=null,ver=false,filtro=0;
  function listar(){
   const o=s.slots[alvo],k=o?.k;
   const grupo=(i,n)=>Array.from({length:n},(_,j)=>casa(i+j,alvo===i+j)).join('');
   const divisao=o?.n>1,vestir=equipamento.includes(k);
-  raiz.innerHTML='<div class="traje"><button id="girar" title="Girar modelo"><canvas id="modelo" width="220" height="250"></canvas>↻ '+herois[s.hero]+'</button>'+
-   '<div class="armadura">'+grupo(36,3)+'</div></div><div class="conteudo"><div class="pilhas">'+grupo(9,27)+'</div>'+
+  raiz.innerHTML='<div class="traje"><button id="girar" title="Girar modelo"><canvas id="modelo" width="220" height="250"></canvas>↻ '+(ver&&k?nomes[k]:herois[s.hero])+'</button>'+
+   '<div class="armadura">'+grupo(36,3)+'</div></div><div class="conteudo"><div class="pilhas">'+grupo(9,27)+grupo(39,s.slots.length-39)+'</div>'+
    '<div class="pilhas rapida">'+grupo(0,9)+'</div><div class="detalhe"><strong>'+(k?nomes[k]:'Espaço livre')+
-   (o?.hp!=null?' · '+o.hp+'/'+resistencia[k]:'')+'</strong>　'+(k?descricao(k):alvo>=36?nomes[equipamento[alvo-36]]:'')+'</div></div>'+
+   (o?.hp!=null?' · '+o.hp+'/'+resistencia[k]:'')+'</strong>　'+(k?descricao(k):vestido(alvo)?nomes[equipamento[alvo-36]]:'')+'</div></div>'+
    '<div class="opcoes"><div id="dica">'+(metade?'Toque no destino da metade.':origem!==null?'Toque no destino para mover.':'Arraste ou toque na origem e no destino.')+'</div></div>';
   function opcao(label,fn){
    const b=document.createElement('button');b.textContent=label;b.onclick=fn;raiz.querySelector('.opcoes').append(b)
   }
-  $('girar').onclick=()=>{anguloModelo+=PI/2;verRoupa()};
-  if(o&&vestir)opcao(alvo>=36?'Retirar':'Vestir',()=>{
-   const i=alvo>=36?s.slots.findIndex((o,i)=>!o&&i<36):36+equipamento.indexOf(k);
+  $('girar').onclick=()=>{anguloModelo+=PI/3;verRoupa(ver&&k)};
+  if(o&&vestir)opcao(vestido(alvo)?'Retirar':'Vestir',()=>{
+   const i=vestido(alvo)?s.slots.findIndex((o,i)=>!o&&!vestido(i)):36+equipamento.indexOf(k);
    if(i<0){$('dica').textContent='Abra espaço na mochila.';return}
    mover(alvo,i)
   });
@@ -378,7 +388,21 @@ function mochila(){
   });
   if(s.feito[1]&&s.bolsa.cacau>=2)opcao('Assar · 2 cacaus',()=>{s.bolsa.cacau-=2;s.bolsa.bolo++;listar()});
   opcao('Guia',ajuda);opcao('Turma',turma);
-  verRoupa();barra()
+  if(continental()){
+   if(k)opcao(ver?'Ver herói':'Ver item 3D',()=>{ver=!ver;listar()});
+   opcao('Grade 2 × 2',()=>atelier());opcao('Receitas',()=>livro());
+   opcao('Organizar',()=>{ordenar();origem=null;metade=false;listar()});
+   opcao(['Todos','Equipamento','Alimento','Material'][filtro]+' ↻',()=>{filtro=(filtro+1)%4;listar()});
+   if(filtro)for(const el of raiz.querySelectorAll('.conteudo [data-casa]')){
+    const m=s.slots[el.dataset.casa]?.k;
+    if(m&&(nutricao[m]?2:rotulo[m]?3:1)!==filtro)el.style.opacity=.26
+   }
+   if(o&&!vestir)opcao('Transferir',()=>{
+    const j=s.slots.findIndex((q,i)=>!q&&!vestido(i)&&(alvo<9?i>=9:i<9));
+    if(j<0)$('dica').textContent='Sem espaço livre.';else mover(alvo,j)
+   })
+  }
+  verRoupa(ver&&k);barra()
  }
  function mover(i,j){
   if(!transferir(i,j,metade)){$('dica').textContent='Escolha um espaço compatível.';return}
@@ -408,5 +432,189 @@ function mochila(){
   if(i===j)tocar(i);else{listar();mover(i,j)}
  };
  raiz.onclick=e=>{const b=e.target.closest('[data-casa]');if(b&&!e.detail)tocar(+b.dataset.casa)};
+ listar()
+}
+
+// As casas da receita reservam unidades, sem retirar nada da mochila até a confirmação.
+const postos=['Bancada','Fornalha','Bigorna','Alquimia','Encantamentos','Carpintaria','Cozinha','Costura','Restauro','Baú da vila'];
+const materiais={m:'madeira',p:'pedra',f:'ferro',l:'lingote',a:'aco',x:'cristal',t:'fibra',c:'cacau',b:'peixe',r:'fragmento',v:'erva',e:'eter',h:'cabo',u:'cobre',g:'carne'};
+const formulas=[
+ ['tocha',0,'m/m',3],['cabo',0,'mt',1,true],['balde',0,'m.m/.f./.m.',1],
+ ['espada',2,'f/f/h',1],['picareta',2,'pfp/.h./.m.',1],['colete',2,'fxf/.f.',1],
+ ['elixir',3,'vv/x.',1,true],['runa',4,'xex/.a.',1],['cabo',5,'m/m',4],
+ ['bolo',6,'bc',2,true],['assado',6,'gc',2,true],['bolsao',7,'ttt/tmt/ttt',1],
+ ['chave',8,'rur/.l./.u.',1],['aco',2,'lfl',1,true],['fibra',0,'m',2]
+].map(([k,posto,desenho,n,livre],id)=>{
+ const linhas=desenho.split('/'),itens=linhas.map(l=>[...l].map(c=>materiais[c]||''));
+ const custo={};for(const m of itens.flat())if(m)custo[m]=(custo[m]||0)+1;
+ return {k,posto,itens,custo,n,livre,id}
+});
+function conheco(f){
+ return !['elixir','runa','chave','bolo'].includes(f.k)||s.livros?.[f.k]||
+  f.k==='elixir'&&s.bolsa.erva||f.k==='runa'&&s.bolsa.eter||f.k==='bolo'&&s.feito[1]
+}
+function disponivel(f){
+ const lim={balde:1,espada:3,picareta:1,colete:3,runa:1,bolsao:1};
+ return !(f.k in lim)||(s[f.k]||0)<lim[f.k]
+}
+function conferirGrade(g,tam,posto){
+ const usados=g.filter(Boolean);
+ if(!usados.length)return;
+ const x=min(...g.map((v,i)=>v?i%tam:tam)),y=floor(g.findIndex(Boolean)/tam);
+ return formulas.find(f=>{
+  if(f.posto!==posto||f.itens.flat().filter(Boolean).length!==usados.length)return false;
+  if(f.livre)return f.itens.flat().filter(Boolean).sort().join()===usados.slice().sort().join();
+  return f.itens.every((l,j)=>l.every((k,i)=>!k||x+i<tam&&g[(j+y)*tam+i+x]===k))
+ })
+}
+function produzir(f,a,mult){
+ if(!f||!disponivel(f)||forja>0||!Number.isInteger(mult)||mult<1||mult>64)return false;
+ const c={};for(const k in f.custo)c[k]=f.custo[k]*mult;
+ const simples=['bolsao','runa','balde','espada','colete','picareta'].includes(f.k);
+ if(!tem(c)||simples&&mult!==1)return false;
+ ganha(c,-1);s.livros[f.k]=true;
+ if(simples){
+  s[f.k]=(s[f.k]||0)+1;
+  if(f.k==='balde')receber('balde',1);
+  if(f.k==='bolsao')s.slots.push(...Array(9).fill(null))
+ }else receber(f.k,f.n*mult);
+ if(a){
+  const anim=f.posto===2&&simples?f.k:[3,6].includes(f.posto)?'bolo':f.posto===5||f.k==='tocha'?'tocha':'balde';
+  trabalhar(a,anim);gestos.oficio.produto=f.k;gestos.oficio.posto=f.posto
+ }else gesto('receber',.48);
+ somCurto('encaixe');fechar();hud();return true
+}
+function mini(k,n=''){
+ return k?'<img draggable="false" alt="'+nomes[k]+'" src="'+iconeItem(k)+'"><b>'+n+'</b>':'·'
+}
+function deposito(){
+ const linha=(a,b)=>s.slots.slice(a,b).map((o,i)=>casa(i+a,false)).join('');
+ return '<div class="pilhas">'+linha(9,36)+linha(39)+'</div><div class="pilhas rapida">'+linha(0,9)+'</div>'
+}
+function atelier(a=null,inicial=null){
+ const posto=a?.local?.id||0,tam=a?3:2;
+ if(posto===1)return forno(a);
+ if(posto===9)return cofre(a);
+ const grade=Array(tam*tam).fill('');
+ let material='',feita=false;
+ painel(a?postos[posto]:'Fabricação de viagem','<section id="artesao"></section>');
+ const r=$('artesao');
+ function aplicar(f){
+  grade.fill('');f.itens.forEach((l,j)=>l.forEach((k,i)=>grade[j*tam+i]=k));mostrar()
+ }
+ function mostrar(){
+  const f=conferirGrade(grade,tam,posto),ok=f&&disponivel(f)&&tem(f.custo);
+  const lista=formulas.filter(v=>v.posto===posto&&conheco(v)&&v.itens.length<=tam&&v.itens[0].length<=tam);
+  const total=ok&&rotulo[f.k]?min(64,...Object.entries(f.custo).map(([k,n])=>floor(s.bolsa[k]/n))):1;
+  r.innerHTML='<div class="montagem"><div class="grade" style="--lado:'+tam+'">'+grade.map((k,i)=>'<button class="casa" data-pos="'+i+'">'+mini(k)+'</button>').join('')+
+   '</div><strong>➜</strong><button class="casa produto" id="resultado" '+(ok?'':'disabled')+'>'+mini(f?.k,f?.n)+'</button>'+
+   '<button id="giro"><canvas width="220" height="250" id="modelo"></canvas></button></div>'+
+   '<div class="resumo">'+(f?nomes[f.k]+' · '+(disponivel(f)?saldo(f):'Melhoria completa'):material?nomes[material]+' · toque na grade':'Escolha um material ou uma receita. Toque na peça para retirá-la.')+'</div>'+
+   '<div class="opcoes"><button id="fazer" '+(ok?'':'disabled')+'>Fabricar</button>'+(total>1?'<button id="lote">× '+total+'</button>':'')+
+   '<button id="limpar">Limpar</button><button id="livro">Receitas</button></div>'+
+   '<div class="receitas">'+lista.map(v=>'<button data-formula="'+v.id+'">'+nomes[v.k]+'</button>').join('')+'</div>'+deposito();
+  $('livro').onclick=()=>livro(a);
+  $('limpar').onclick=()=>{material='';grade.fill('');mostrar()};
+  const confirmar=n=>{if(!feita&&r.isConnected&&ok)feita=produzir(f,a,n)};
+  $('resultado').onclick=$('fazer').onclick=()=>confirmar(1);
+  if($('lote'))$('lote').onclick=()=>confirmar(total);
+  for(const el of r.querySelectorAll('[data-formula]'))el.onclick=()=>aplicar(formulas[el.dataset.formula]);
+  for(const el of r.querySelectorAll('[data-casa]')){
+   const k=s.slots[el.dataset.casa]?.k;
+   el.classList.toggle('atual',!!k&&k===material);
+   el.onclick=()=>{material=k||'';mostrar()}
+  }
+  for(const el of r.querySelectorAll('[data-pos]'))el.onclick=()=>{
+   const j=+el.dataset.pos;
+   if(grade[j])grade[j]='';
+   else if(material&&grade.filter(k=>k===material).length<s.bolsa[material])grade[j]=material;
+   else return aviso('Selecione um material disponível');
+   somCurto('abrir');mostrar()
+  };
+  const modelo=()=>verRoupa(f?.k||material);
+  $('giro').onclick=()=>{anguloModelo+=.84;modelo()};modelo()
+ }
+ if(inicial)aplicar(inicial);else mostrar()
+}
+function saldo(f){
+ return Object.entries(f.custo).map(([k,n])=>nomes[k]+' '+(s.bolsa[k]||0)+'/'+n).join(' · ')
+}
+function livro(a=null){
+ const op=[];
+ for(const f of formulas.filter(conheco)){
+  const cabe=f.posto===(a?.local?.id||0)&&(a||f.itens.length<=2&&f.itens[0].length<=2);
+  op.push([(s.fixar===f.id?'★ ':'')+nomes[f.k]+' × '+f.n+' · '+postos[f.posto]+' · '+saldo(f),()=>{
+   painel(nomes[f.k],'<p>'+postos[f.posto]+' · '+(f.livre?'Sem formato':'Por formato')+'</p><p>'+saldo(f)+'</p><em>'+descricao(f.k)+'</em>',
+    [['Preencher grade',()=>atelier(a,f),!!cabe&&disponivel(f)],[s.fixar===f.id?'Desafixar':'Fixar objetivo',()=>{s.fixar=s.fixar===f.id?null:f.id;fechar()}],['Voltar',()=>livro(a)]])
+  }])
+ }
+ painel('Caderno de receitas','<p>Aprenda novas combinações com ingredientes, documentos e experiências.</p>',[['Voltar',()=>a?atelier(a):mochila()],...op])
+}
+function ordenar(){
+ const itens=[],contagem={};
+ for(let i=9;i<s.slots.length;i++){
+  if(vestido(i))continue;
+  const o=s.slots[i];if(!o)continue;
+  if(limitePilha(o.k)>1)contagem[o.k]=(contagem[o.k]||0)+o.n;
+  else itens.push(o);
+  s.slots[i]=null
+ }
+ for(const [k,n] of Object.entries(contagem))for(let j=0;j<n;j+=limitePilha(k))itens.push({k,n:min(n-j,limitePilha(k))});
+ itens.sort((a,b)=>nomes[a.k].localeCompare(nomes[b.k],'pt-BR'));
+ let i=9;for(const o of itens){if(i===36)i=39;s.slots[i++]=o}
+ somCurto('encaixe');salvar()
+}
+
+const nutricao={bolo:42,carne:9,assado:51,cacau:7,leite:22,ovo:13,peixe:12};
+function alimentar(k){
+ if(s.fome>=100&&s.pv>=maxPV())return aviso('Você está satisfeito');
+ if(!s.bolsa[k])return;
+ consumir(k,1);s.fome=min(100,s.fome+nutricao[k]);s.pv=min(maxPV(),s.pv+(k==='bolo'?60:nutricao[k]*.32));
+ gesto(k==='leite'?'beber':'comer',.92);somCurto('gole');aviso(nomes[k]+' · saciedade '+round(s.fome)+'%');salvar()
+}
+function forno(a,material='cobre'){
+ const k=chave(a.x,a.z),f=s.fornos[k],saida={cobre:'lingote',carne:'assado',peixe:'assado'};
+ if(f)material=f.material;
+ const n=f?.n||1,resta=f?max(0,f.fim-s.tempo):0;
+ const fileira=(m,q)=>'<div><div class="casa">'+mini(m,q)+'</div>'+nomes[m]+'</div>';
+ const op=f?[[resta?'Continuar explorando':'Recolher',()=>{
+  if(s.fornos[k]===f&&!resta){delete s.fornos[k];receber(saida[material],n);somCurto('encaixe')}
+  fechar()
+ }]]:[];
+ if(!f){
+  const iniciar=q=>{
+   if(s.fornos[k]||!tem({[material]:q,madeira:Math.ceil(q/3)}))return;
+   ganha({[material]:q,madeira:Math.ceil(q/3)},-1);
+   s.fornos[k]={material,n:q,fim:s.tempo+4*q};gesto('receber',.65,a);somCurto('brasa');fechar()
+  };
+  const qtd=min(12,s.bolsa[material],s.bolsa.madeira*3);
+  op.push(['Acender · 1 madeira',()=>iniciar(1),qtd>0]);
+  if(qtd>1)op.push(['Processar '+qtd+' · '+Math.ceil(qtd/3)+' madeiras',()=>iniciar(qtd)]);
+  for(const m in saida)if(m!==material)op.push([nomes[m]+' · '+s.bolsa[m],()=>forno(a,m)])
+ }
+ painel('Fornalha','<div class="fundir">'+fileira(material,f?n:s.bolsa[material])+' + '+fileira('madeira',f?Math.ceil(n/3):s.bolsa.madeira)+' ➜ '+fileira(saida[material],n)+'</div><progress max="1" value="'+(f?1-resta/(4*n):0)+'"></progress><p>'+(f?resta?'Em brasa · faltam '+Math.ceil(resta)+' s de jogo. Feche para continuar.':'Pronto para recolher.':'Uma madeira processa até três unidades. O fogo continua enquanto você explora.')+'</p>',op)
+}
+function cofre(a){
+ const k=chave(a.x,a.z),itens=s.baus[k]??=Array(27).fill(null);
+ gestos.tampa={k,ate:s.tempo+.58};gesto('bau',.77,a);somCurto('madeira');
+ painel('Baú da vila','<section id="armazem"></section>');
+ function listar(){
+  const el=$('armazem');
+  el.innerHTML='<div class="pilhas">'+itens.map((o,i)=>'<button data-bau="'+i+'" class="casa">'+mini(o?.k,o?.n)+'</button>').join('')+'</div><p>Toque numa pilha para transferir.</p>'+deposito();
+  el.onclick=e=>{
+   const d=e.target.closest('button')?.dataset;if(!d)return;
+   if(d.bau!=null){
+    const o=itens[d.bau];if(!o)return;
+    o.n=guardarPilha(o.k,o.n);if(!o.n)itens[d.bau]=null
+   }else{
+    const o=s.slots[d.casa];if(!o)return;
+    if(limitePilha(o.k)===1)return aviso('Equipamento pessoal fica na mochila');
+    for(const p of itens)if(p?.k===o.k){const q=min(o.n,limitePilha(o.k)-p.n);p.n+=q;o.n-=q}
+    const j=itens.indexOf(null);if(o.n&&j>=0){itens[j]={...o};o.n=0}
+    if(!o.n)s.slots[d.casa]=null
+   }
+   somCurto('encaixe');sincronizar();salvar();listar()
+  }
+ }
  listar()
 }

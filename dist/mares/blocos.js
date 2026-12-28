@@ -77,9 +77,11 @@ function atualizarMapaLuz(alvo){
  relevoLuz.needsUpdate=true
 }
 const anguloSolar={value:0};
-const luzUniformes={anguloSolar,instante:relogio,vento,foco,clima,atlasLuz,origemLuz};
+const limiteVisual={value:34};
+const luzUniformes={limiteVisual,anguloSolar,instante:relogio,vento,foco,clima,atlasLuz,origemLuz};
 const luzGLSL=`
  uniform float instante,anguloSolar;
+ uniform float limiteVisual;
  uniform vec3 foco,clima;
  uniform vec2 origemLuz;
  uniform sampler2D atlasLuz;
@@ -164,11 +166,13 @@ base.onBeforeCompile=s=>{
  }
  if(dadosV.x==7.)outgoingLight+=diffuseColor.rgb*topo*luzDia*vec3(.33,.19,.035)*solto;
  if(dadosV.y<0.)outgoingLight+=diffuseColor.rgb*(.12+.17*(1.-dia));
- float longe=smoothstep(2.,21.,length(p-foco.xz));
+ float distanciaCamera=length(p-foco.xz);
+ if(distanciaCamera>limiteVisual)discard;
+ float longe=smoothstep(2.,21.,distanciaCamera);
  float nevoa=longe*(.033+.074*ouro+.045*caverna);
  vec3 ar=mix(vec3(.034,.11,.34),vec3(.52,.84,.96),dia);
  ar=mix(ar,vec3(1.,.34,.14),ouro);
- outgoingLight=mix(outgoingLight,ar,nevoa);
+ outgoingLight=mix(outgoingLight,ar,max(nevoa,smoothstep(limiteVisual-5.,limiteVisual,distanciaCamera)));
  outgoingLight+=vec3(1.,.56,.17)*ouro*(.008+.084*feixe*feixe)*solto;
  #include <opaque_fragment>
  `)
@@ -212,6 +216,7 @@ const oceano=new T.Mesh(new T.PlaneGeometry(100,100,112,112).rotateX(-PI/2),new 
  void main(){
   float t=instante,dia=clima.x,ouro=clima.y;
   vec2 p=v.xz;
+  if(length(p-foco.xz)>limiteVisual)discard;
   float prof=amostra(p).b;
   float a=sin(p.x*2.+t+cos(p.y*3.))+.48*sin(p.y*7.-t*2.+sin(p.x*3.3+t));
   vec2 q=vec2(p.x-p.y,p.x+p.y)*.7071;
@@ -252,7 +257,7 @@ function ambiente(t,dia,sub,alvo,claroe,horaLocal=t/15%24){
  const poente=sub?0:max(0,1-abs(alturaSol-.14)/.56)**1.5;
  anguloSolar.value=ang;atualizarMapaLuz(alvo);
  relogio.value=t;vento.value=sub?.09:.9+.5*sin(t*.51)+.25*cos(t*1.1);
- foco.value.copy(alvo);clima.value.set(k,poente,sub?1:0);
+ limiteVisual.value=s.distancia||34;foco.value.copy(alvo);clima.value.set(k,poente,sub?1:0);
  oceano.position.set(round(alvo.x),-.22,round(alvo.z));oceano.visible=!sub;
  sol.intensity=sub?.52:.82+2.96*k+poente*4.3;
  ceu.intensity=sub?1.15:1.08+.31*k;

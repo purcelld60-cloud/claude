@@ -28,6 +28,9 @@ function carregar(seed,versao=emEnsaio?2:3){
   item:'espada',espada:0,picareta:0,colete:0,balde:0,cheio:false,edicoes:{},feito:{},stats:{vitorias:0,obras:0},
   achados:{},runas:{},selos:[],portos:[0],tarefas:{},mudas:{},pescados:{},fim:''};
  if(continental()&&!s.cidades){s.cidades=distribuirVilas();Object.assign(s,centro(0))}
+ if(continental()){
+  s.livros??={};s.fornos??={};s.baus??={};s.fome??=100;s.cacas??={};s.coletas??={}
+ }
  s.pilhas??={};s.oficios??={};s.cores??={};
  // O XP antigo permanece como histórico. Somente o equipamento altera vida e dano.
  s.pv=min(s.pv,maxPV());carregarCena();salvar()
@@ -98,7 +101,7 @@ function legenda(a){
  return a.nome||a.local?.nome||({mesa:'Bancada',abrigo:'Descansar no chalé'})[a.obj]
 }
 function agir(a=contexto()){
- if(!a||gestos.carga||forja>0||ataque||$('painel').open)return;
+ if(!a||mov.ritual||gestos.carga||forja>0||ataque||$('painel').open)return;
  const i=localAtual(),l=a.local;
  if(plano)return colocar(naFrente());
  if(l)encarar(a);
@@ -405,7 +408,12 @@ function combater(dt){
 function atualizar(dt){
  const partida={x:s.x,z:s.z};
  s.tempo+=dt;recarga-=dt;magia-=dt;imune-=dt;golpe-=dt;forja-=dt;
- s.pm=min(100,s.pm+dt*5);
+ s.pm=min(100,s.pm+dt*(s.runa?10:5));
+ if(continental()){
+  s.fome=max(0,s.fome-dt*(.045+vel*.073));
+  if(s.fome>68&&s.pv<maxPV()&&imune<=0){s.pv=min(maxPV(),s.pv+dt*.74);s.fome-=dt*.45}
+  if(s.fome<=0&&s.pv>12)s.pv=max(12,s.pv-dt*.28)
+ }
  locomover(dt);if($('painel').open)return;
  objetosSoltos(dt);
  if(s.expedicao&&cel(s.x,s.z).fluxo===1&&imune<=0&&!mov.ar)dano(5);

@@ -4,7 +4,7 @@ let alcance=15;
 function dimensionar(){
  const proporcao=innerWidth/innerHeight;
  const h=emEnsaio&&cenaAtiva===9&&zoom?max(3.7,5.4/proporcao):emEnsaio&&cenaAtiva===8&&zoom?max(2.95,3.7/proporcao):emEnsaio&&cenaAtiva===7&&zoom?max(2.2,2.06/proporcao):max(8.25,7.5/proporcao)*(zoom?.64:1),w=h*proporcao;
- alcance=Math.ceil((w+h*1.58)*.71+3.4);
+ alcance=min(s?.distancia||34,Math.ceil((w+h*1.58)*.71+3.4));
  Object.assign(cam,{left:-w,right:w,top:h,bottom:-h});cam.updateProjectionMatrix();
  render.setPixelRatio(min(1.5,devicePixelRatio,1600/max(innerWidth,innerHeight)));render.setSize(innerWidth,innerHeight)
 }
@@ -163,6 +163,20 @@ function desenhar(t){
     const h=y+(tipo==='poste'?1.74:.32);
     local(x,h,z,0,0,0,()=>chama(0,0,0,t+x),tipo==='poste'?1:1.86);luz(x,h+.15,z,0xff972f)
    }
+   if(tipo==='estacao'&&l.id===1){
+    const fogo=s.fornos[chave(x,z)];
+    if(fogo&&fogo.fim>s.tempo){
+     chama(x,y+.41,z+.47,t);luz(x,y+.64,z+.6,0xff7124,2.31);
+     for(let j=0;j<4;j++){
+      const q=(t+j*.38)%1.5;
+      cubo(x+.21*q,y+1.4+q,z-.28,.17,.15,.16,0x93959a,8,0,t)
+     }
+    }
+   }
+   if(tipo==='estacao'&&l.id===9){
+    const f=gestos.tampa?.k===chave(x,z)?limita((gestos.tampa.ate-s.tempo)*2,0,1):0;
+    local(x,y,z,0,0,0,()=>desenharBau(f))
+   }
    if(tipo==='memoria')luz(x,y+2,z,copas[l.i][3],2.8);
    if(tipo==='farol')luz(x,y+8,z-1,0xffdc89,5);
    if(tipo==='runa'&&s.runas[l.id]||tipo==='altar'||tipo==='cristal'&&cel(x,z).obj)luz(x,y+1,z,tipo==='altar'?ouro:0x66faff)
@@ -205,7 +219,7 @@ function desenhar(t){
    luz(p.x,p.y,p.z,0x57fff0,.7)
   }
   for(const a of s.solo)if(a.sub===zona()&&dist(a,s)<20){
-   cubo(a.x,cel(a.x,a.z).y+.48+.09*sin(t*3),a.z,.36,.36,.36,coresItem[a.k],9,.24,t)
+   local(a.x,cel(a.x,a.z).y+.46+.09*sin(t*3),a.z,.13,t,0,()=>ferramenta(a.k,t,0,gestoArco(0)),1.07)
   }
   if(s.barco)barquinho(s.x,-.1+sin(t*3)*.05,s.z,s.ang,t);
   if(molhado())anel(s,s.barco?1.56:.78+.06*cos(t*6),0xbefbf3,-.13,t*.28,14);
@@ -322,12 +336,19 @@ function hud(){
  if(tarefa){
   const receita=receitasAnimadas[tarefa.k];
   $('missao').style.setProperty('--andamento',(100*tarefa.f)+'%');
-  $('capitulo').textContent=tarefa.metal?'Forja':receita.nome;
+  $('capitulo').textContent=tarefa.produto?nomes[tarefa.produto]:tarefa.metal?'Forja':receita.nome;
   $('objetivo').textContent=tarefa.metal?etapas[faseForja(tarefa.f)]:receita.passos[tarefa.f<.15?0:tarefa.f<.76?1:2]
  }else{
   $('capitulo').textContent=emEnsaio?'Ensaio  ·  '+(cenaAtiva+1)+'/'+cenasDeEnsaio.length:s.sub?ilhas[localAtual()]:s.fim?'Maré de Cacau':s.feito[0]?'Faíscas  '+faiscas()+'/3':'A maré de cacau';
   $('objetivo').textContent=gestos.rebater?'Contra-ataque  ·  J':emEnsaio?cenaAtiva===9?'Arco na vigília  ·  J':cenaAtiva===6?'Luz e marés  ·  24 h em 16 s':'Pausa para escolher outra cena':mov.destino?(mov.destino.nome||'Marca')+' · '+Math.ceil(dist(s,mov.destino))+' blocos':txt;
  }
+ if(!tarefa&&continental()){
+   const f=formulas[s.fixar];
+   if(f)$('objetivo').textContent=nomes[f.k]+' · '+saldo(f);
+   $('capitulo').textContent=s.expedicao?.nome||(s.sub?ilhas[localAtual()]:natureza[cel(s.x,s.z).bioma][0]);
+  }
+ $('saciedade').hidden=!continental();
+ if(continental())$('saciedade').value=s.fome;
  const a=proximo=tarefa?null:contexto();$('acao').hidden=!a;
  if(a)$('acao').innerHTML='<span class="e">E　</span>'+legenda(a);
  $('chefe').hidden=!chefao;document.body.classList.toggle('duelo',!!chefao);
@@ -415,7 +436,7 @@ function pausa(){
  if(emEnsaio)return menuEnsaios();
  salvar();
  painel('Maré de Cacau','<em>Itabuna  ·  Mundo '+s.seed+'</em><p>'+(erroSave?'Armazenamento indisponível neste navegador.':'O progresso fica neste navegador. Cada semente tem seu próprio salvamento. Digite o número de um mundo anterior para voltar.')+'</p><input id="semente" type="number" aria-label="Semente do mundo" min="1" max="99999999" value="'+s.seed+'">',
- [['Continuar',fechar],['Novo mundo aberto · manter este salvo',novoMundo],['Teclas e atalhos',preferencias],['Como jogar',ajuda],['Sala de ensaios',()=>{
+ [['Continuar',fechar],['Novo mundo aberto · manter este salvo',novoMundo],['Alcance · '+(s.distancia||34)+' blocos',()=>{s.distancia=({34:18,18:24,24:34})[s.distancia||34];dimensionar();pausa()}],['Teclas e atalhos',preferencias],['Como jogar',ajuda],['Sala de ensaios',()=>{
   if(erroSave)return aviso('Salve a partida antes de sair');
   const url=new URL(location.href);url.searchParams.set('ensaio','1');location.assign(url.href)
  }],[s.mudo?'Ativar efeitos sonoros':'Silenciar efeitos',()=>{s.mudo=!s.mudo;salvar();pausa()}],['Sortear semente',()=>{$('semente').value=1+floor(Math.random()*99999998)}],['Abrir mundo da semente',()=>{
@@ -639,6 +660,7 @@ function mapa(i=localAtual()){
   }catch{}
  }
 }
+const saciedade=document.createElement('meter');saciedade.id='saciedade';saciedade.max=100;saciedade.low=30;saciedade.optimum=100;saciedade.title='Saciedade';$('mana').parentElement.after(saciedade);
 configurarEntradas();carregar();frame(performance.now());
 if(emEnsaio)menuEnsaios();
 

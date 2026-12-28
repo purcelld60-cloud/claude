@@ -218,6 +218,7 @@ function casinha(pequena=false){
 function marco(a){
  const b=cubo,o=a.obj,j=a.i;
  if(o==='arvore')arvore(a);
+ if(o==='estacao')modeloPosto(a.local.id);
  if(o==='casa'||o==='abrigo')casinha(o==='abrigo');
  if(o==='memoria'){
   const corLuz=[0xffcd56,0x66f19b,0xff542d,0x5fedff,0xff8dd1][j];
@@ -481,6 +482,7 @@ function abrirContinentes(){
   por(-2,0,'npc',['Seu Edilson','Jorge','Fred','Tia Paulinha','Seu Edilson'][i],[3,5,6,7,3][i]);
   por(-5,-3,'casa','Casa da guilda');por(-3,-2,'guilda','Guilda dos Cacaueiros');
   por(2,-2,'bancada','Bancada');por(3,-5,'tenda','Feira');
+  [[4,-2],[6,-2],[-7,-1],[-7,2],[3,5],[5,5],[-3,5],[-5,5],[2,1]].forEach(([u,v],j)=>por(u,v,'estacao',postos[j+1],j+1));
   por(11,0,i===4?'farol':'arco',i===4?'Entrar no farol':i?'Arco de '+ilhas[i]:'Mina do Porto');
   if(!i){por(3,2,'npc','Lucas Sapo',4);por(-4,3,'carro','Carro a gás')}
   por(0,3,'braseiro','Descansar na fogueira');por(6,1,'placa','Marco das estradas');
@@ -696,4 +698,27 @@ function arvoreEspecial(a,n,h){
   })
  }
  return true
+}
+
+function modeloPosto(id){
+ const b=cubo;
+ if(id===9)return;
+ if(id===1){
+  b(0,.61,0,1.12,1.22,.96,0x68647a,11);b(0,.49,.484,.72,.63,.04,0x201628);
+  b(0,.54,.51,.59,.34,.04,0x44211a);b(0,1.37,-.22,.51,.54,.46,0x743c2d,11);
+  b(0,1.63,-.22,.63,.12,.61,0x483752,4);return
+ }
+ const c=[0,0,0x8796a9,0x7eeeae,0xa678de,0xf0a05b,0xd14835,0xee678a,0x39cadd][id];
+ for(const d of [-1,1])b(.45*d,.4,0,.17,.8,.75,couro,5);
+ b(0,.78,0,1.31,.17,.88,0xad673a,6);
+ b(0,.6,.366,.77,.26,.053,c,8);b(0,.61,.41,.11,.12,.08,ouro,9);
+ if(id===2){b(0,1.02,0,.49,.34,.41,ferro,9);b(0,1.24,0,1.1,.15,.46,aco,9)}
+ if(id===3)for(let j=-1;j<2;j++){b(j*.33,1,0,.21,.26,.21,j?c:0xda78eb,12);b(j*.33,1.18,0,.11,.13,.11,ouro)}
+ if(id===4||id===8){
+  b(0,.96,0,.81,.15,.57,id===4?0x703453:0x486175,8);
+  b(0,1.26,0,.3,.3,.31,c,14,.69,.41,.65)
+ }
+ if(id===5)for(let j=-1;j<=1;j++)b(0,.964,0+j*.26,1.11,.18,.22,c,5);
+ if(id===6){b(0,1.02,0,.64,.37,.62,0x445263,9);b(0,1.21,0,.52,.044,.5,c,13)}
+ if(id===7)for(let j=-1;j<=1;j++)b(.31*j,1,0,.25,.28,.6,j?c:0xffcc74,8)
 }

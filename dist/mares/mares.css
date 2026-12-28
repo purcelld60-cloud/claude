@@ -279,3 +279,33 @@ dialog:has(#carta){width:724px}
  #painel:has(#inventario) h2{margin-bottom:6px;font-size:17px}
  #painel:has(#inventario) .fechar{top:5px;width:30px;height:30px}
 }
+
+/* Marcenaria da vila */
+dialog,dialog button,dialog input,button.casa,#barra,.pilhas{border-radius:0}
+dialog h2{font:700 clamp(16px,3vw,22px) Space,monospace;letter-spacing:.035em;text-shadow:2px 2px #211929}
+dialog{background:repeating-linear-gradient(90deg,#ffffff03 0 3px,transparent 3px 8px),#152d3a;box-shadow:0 0 0 3px #5d3c2c,0 0 0 6px #c58549,inset 0 0 0 3px #0a1b24}
+dialog button{box-shadow:inset 0 2px #ffffff2b,inset 0 -3px #07162577,0 2px #091823}
+dialog button:not(:disabled):hover{outline:2px solid #ffde8b;filter:brightness(1.15)}
+dialog:has(#artesao,#armazem){width:610px}
+.montagem,.fundir,.receitas{display:flex;align-items:center;justify-content:center;gap:12px}
+.montagem{background:#102130;padding:10px;border:2px solid #597889}
+.grade{display:grid;grid-template-columns:repeat(var(--lado),min(11vw,48px));gap:3px}
+#artesao .producto,.montagem .produto,.fundir>div{width:min(15vw,68px);text-align:center}
+.fundir .casa{margin-bottom:8px}
+.fundir{font-size:12px;margin:16px 0}
+#folha progress{width:100%;accent-color:#ffaa3f}
+#giro{width:min(24vw,108px);padding:0}
+.receitas{flex-wrap:wrap;gap:6px;margin:10px 0}
+.receitas button{font-size:12px;padding:7px 11px}
+.resumo{color:#ffdf9a;line-height:1.45;font-size:13px;margin:10px 0}
+#saciedade{grid-column:1/-1;accent-color:#ffa04c;width:100%;height:7px;display:block}
+#saciedade[hidden]{display:none}
+#saciedade::-webkit-meter-optimum-value{background:#ffad41}
+@media(max-height:530px){
+ .montagem{float:left;flex-direction:column;width:32%;margin:0 14px 5px 0;gap:6px}
+ .montagem strong{display:none}.grade{grid-template-columns:repeat(var(--lado),35px)}
+ #giro{width:77px}.montagem .produto{width:41px}
+ #artesao>.pilhas{max-width:64%}
+ .resumo{margin:5px 0;font-size:11px}
+}
+@media(max-width:470px){.montagem{gap:8px}.receitas button{padding:6px}.grade{grid-template-columns:repeat(var(--lado),10vw)}}

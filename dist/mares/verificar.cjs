@@ -388,6 +388,37 @@ const {chromium}=require('playwright');
   check(vilas.size===8&&biomas.size===natureza.length&&tipos.size===recantos.length,'cobertura '+biomas.size);
   return {vilas:vilas.size,biomas:biomas.size,recantos:tipos.size,objetivos:chegou}
  }));
+ console.log(await run(()=>{
+  carregar(603081,3);const c=centro(0),posto=id=>locais.find(p=>p.tipo==='estacao'&&p.id===id);
+  const perto=p=>{levar(p.x,p.z+1);agir(cel(p.x,p.z))};
+  const clicarCss=sel=>{const b=document.querySelector(sel);check(b&&!b.disabled,'controle '+sel);b.click()};
+  const bancada=locais.find(p=>p.tipo==='bancada');
+  perto(bancada);clicarCss('[data-casa="8"]');clicarCss('[data-pos="1"]');clicarCss('[data-pos="4"]');
+  check(s.bolsa.madeira===3,'reserva');fechar();check(s.bolsa.madeira===3,'cancelamento');
+  perto(bancada);clicarCss('[data-formula="0"]');
+  const botao=$('fazer');botao.click();botao.click();check(s.bolsa.tocha===6&&s.bolsa.madeira===1&&forja>0,'fabricação dupla');
+  avanca(3.6);check(!gestos.oficio,'recuperação');
+  ganha({madeira:11,cobre:3,fibra:9});perto(posto(1));clicarCss('.destaque');avanca(2);salvar();carregar(603081);
+  check(s.bolsa.cobre===2&&s.bolsa.madeira===11,'consumo parcial');avanca(2.2);
+  perto(posto(1));const pegar=document.querySelector('.destaque');pegar.click();pegar.click();
+  check(s.bolsa.lingote===1&&!Object.keys(s.fornos).length,'recolher uma vez');
+  perto(posto(9));clicarCss('#armazem [data-casa="8"]');check(!s.bolsa.madeira,'depósito');fechar();carregar(603081);
+  perto(posto(9));clicarCss('[data-bau="0"]');check(s.bolsa.madeira===11,'retirada');fechar();
+  perto(posto(7));clicarCss('[data-formula="11"]');clicarCss('#fazer');avanca(4);
+  check(s.slots.length===48&&s.bolsa.fibra===1,'expansão');
+  check(transferir(8,39)&&s.bolsa.madeira===10,'espaço extra');
+  atelier();clicarCss('[data-casa="39"]');clicarCss('[data-pos="2"]');
+  clicarCss('[data-casa="'+s.slots.findIndex(o=>o?.k==='fibra')+'"]');clicarCss('[data-pos="0"]');clicarCss('#resultado');
+  check(s.bolsa.cabo===1&&s.bolsa.madeira===9&&!s.bolsa.fibra,'grade 2 por 2 sem formato');
+  const anterior=JSON.stringify(s.bolsa);ordenar();salvar();carregar(603081);
+  check(JSON.stringify(s.bolsa)===anterior&&s.slots.length===48,'ordenar e recarregar');
+  s.fome=20;recuperar();check(s.fome===62&&s.bolsa.bolo===1,'alimentação');
+  for(let j=0;j<100;j++){
+   levar(c.x+j*19,c.z+j*9);renovarRegiao();vizinhanca(12);
+   check(setores.size<=16&&cache.size<28000,'limite de chunks')
+  }
+  return ['bancada, baú, costura, reserva, fornalha, alimento, 100 deslocamentos',setores.size,cache.size]
+ }));
  // Compare todo o armazenamento, inclusive a semente ativa, após os dez ensaios.
  await run(()=>salvar());
  const armazenamento=()=>run(()=>JSON.stringify(Object.entries(localStorage).sort()));
