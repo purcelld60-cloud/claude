@@ -28,7 +28,7 @@ const {chromium}=require('playwright');
   window.levar=(x,z)=>{s.x=x;s.z=z;s.y=altura();soltar()};
   check(s.x>1.35&&s.feito[0]===true,'Conversa e corrida');
   levar(-3,-1);agir();clicar(0);check(0 in s.tarefas,'guilda');fechar();
-  levar(2,-1);agir();clicar(3);check(s.balde&&forja>0,'balde');avanca(1.5);
+  levar(2,-1);agir();clicar(3);check(s.balde&&forja>0,'balde');avanca(forja+.1);
   levar(4,1.7);tecla.j=true;avanca(.95);soltar();avanca(.4);check(s.bolsa.pedra===5,'pedra');
   levar(-5,-.3);tecla.j=true;avanca(1.48);soltar();avanca(.4);check(s.bolsa.cacau===1,'árvore');
   levar(0,0);s.ang=1.57;plano='bloco';agir();check(cel(1,0).obj==='bloco','bloco');agir();check(cel(1,0).camadas===2&&ocupado(1,0),'empilhar');plano='remover';agir();plano='remover';agir();check(!cel(1,0).obj,'desmontar');
@@ -153,31 +153,55 @@ const {chromium}=require('playwright');
   avancar(.5);exigir(!gestos.acao,'fim da pesca');viajar(0);
   return 'garrafa • baú • pesca'
  }));
- // Compare todo o armazenamento, inclusive a semente ativa, após os sete ensaios.
+ console.log(await run(()=>{
+  carregar(923482);levar(2,-1);
+  Object.assign(s.bolsa,{madeira:7,ferro:1,peixe:1,cacau:1});
+  const fabricar=(i,k)=>{
+   oficina(cel(2,-2));clicar(i);
+   check(gestos.oficio?.k===k&&document.body.classList.contains('ocupado'),'iniciar '+k);
+   const duracao=forja;
+   agir();atacar();rolar();
+   check(!ataque&&esquiva<=0&&!$('painel').open,'bloqueio '+k);
+   avanca(.49*duracao);hud();desenhar(s.tempo);
+   const m=movimentoBancada(gestos.oficio);
+   check([m.cabo,m.ponta,m.segunda].flat().every(Number.isFinite)&&$('objetivo').textContent===receitasAnimadas[k].passos[1],'apoio '+k);
+   avanca(forja+.1);hud();
+   check(!gestos.oficio&&!document.body.classList.contains('ocupado'),'fim '+k);
+   return duracao
+  };
+  const tempo=fabricar(4,'tocha');
+  salvar();carregar(923482);
+  check(fabricar(4,'tocha')<tempo&&s.bolsa.tocha===9&&s.bolsa.madeira===3,'repetição da receita salva');
+  fabricar(5,'bolo');fabricar(3,'balde');
+  check(s.bolsa.bolo===4&&s.balde===1&&['madeira','ferro','peixe','cacau'].every(k=>s.bolsa[k]===0),'ingredientes da bancada');
+  return 'serrote • repetição após recarregar • moqueca • balde'
+ }));
+ // Compare todo o armazenamento, inclusive a semente ativa, após os oito ensaios.
  await run(()=>salvar());
  const armazenamento=()=>run(()=>JSON.stringify(Object.entries(localStorage).sort()));
  const original=await armazenamento();
  if(process.argv[2])await page.route('**/offline/?ensaio=1',r=>r.fulfill({path:process.argv[2],contentType:'text/html'}));
  await page.goto(page.url()+'?ensaio=1');
  if(!await run(()=>emEnsaio&&$('painel').open))throw Error('Sala de ensaios');
- for(let i=0;i<7;i++)await page.evaluate(i=>{
+ for(let i=0;i<8;i++)await page.evaluate(i=>{
   iniciarEnsaio(i);
-  const ataques=new Set(),etapasVistas=new Set();
-  for(let k=0;k<360;k++){
+  const ataques=new Set(),etapasVistas=new Set(),oficios=new Set();
+  for(let k=0;k<(i===7?510:360);k++){
    passoEnsaio(.02);atualizar(.02);
    if(ataque)ataques.add(ataque);
-   if(gestos.oficio)etapasVistas.add(faseForja(gestos.oficio.f));
+   if(gestos.oficio){etapasVistas.add(faseForja(gestos.oficio.f));oficios.add(gestos.oficio.k)}
    if(k%5===0)desenhar(s.tempo)
   }
   salvar();hud();
   const ok=[s.seed===1978&&!s.sub,s.x>21&&s.x<22,etapasVistas.size===10&&!gestos.oficio,
    ataques.size===3,ataques.size===3&&s.bolsa.ferro===2,bichos.some(b=>b.noturno)&&s.pv<maxPV(),
-   horaDaCena()>21&&horaDaCena()<22&&hora()<12&&clima.value.x===0&&sol.castShadow];
+   horaDaCena()>21&&horaDaCena()<22&&hora()<12&&clima.value.x===0&&sol.castShadow,
+   [...oficios].join()==='tocha,balde,bolo'&&!gestos.oficio];
   if(render.getContext().getError()!==0)throw Error('Erro WebGL no ensaio '+i);
   if(!ok[i])throw Error('Ensaio '+i);
  },i);
  if(await armazenamento()!==original)throw Error('Um ensaio alterou a partida');
- console.log('Sete ensaios sem gravar');
+ console.log('Oito ensaios sem gravar');
  if(erros.length)throw Error(erros.join(' '));
  console.log('Jornada 3D aprovada');
  }finally{await b.close()}

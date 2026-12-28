@@ -41,7 +41,7 @@ function oficina(a){
  painel('Forja e bancada','<p>Encontre ferro e cristal nos braços laterais das minas. A espada reforça golpes e magia. O colete aumenta a vida e absorve dano.</p>',
  receitas.filter(([,k,,lim])=>!(s[k]>=lim)).map(([nome,k,custo])=>[nome+'  ·  '+custos(custo),()=>{
   ganha(custo,-1);if(k==='tocha')s.bolsa.tocha+=3;else if(k==='bolo')s.bolsa.bolo+=2;else s[k]++;
-  trabalhar(a,k);s.item=k==='balde'||k==='tocha'?k:'espada';fechar();aviso(nome+'  •  Oficina')
+  trabalhar(a,k);s.item=k==='balde'||k==='tocha'?k:'espada';fechar();hud()
  },tem(custo)]))
 }
 function feira(){

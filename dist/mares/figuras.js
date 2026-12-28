@@ -63,13 +63,13 @@ function pernaEmApoio(fase,ritmo,corrida,altura,d,base,impulso,apoio,alcance){
 const entre=(a,b,t)=>a.map((v,i)=>mix(v,b[i],t));
 const distancia=(a,b)=>hypot(...a.map((v,i)=>v-b[i]));
 const esticar=(a,b,d)=>entre(a,b,d/max(.001,distancia(a,b)));
-function bracoComAlvo(destino,corpo,pele,level){
- const ombro=[-.418,.276,0];
+function bracoComAlvo(destino,corpo,pele,level,lado=-1){
+ const ombro=[lado*.418,.276,0];
  const mao=esticar(ombro,destino,limita(distancia(ombro,destino),.17,.71));
  const meio=entre(ombro,mao,.5),distanciaMao=distancia(ombro,mao);
  // O cotovelo mantém um plano de flexão lateral mesmo no topo do arco.
  const eixo=mao.map((v,i)=>(v-ombro[i])/distanciaMao);
- const plano=[-.61,-.82,-.28],proj=plano.reduce((s,v,i)=>s+v*eixo[i],0);
+ const plano=[lado*.61,-.82,-.28],proj=plano.reduce((s,v,i)=>s+v*eixo[i],0);
  const polo=meio.map((v,i)=>v+plano[i]-proj*eixo[i]);
  const junta=esticar(meio,polo,sqrt(max(0,.36**2-(distanciaMao*.5)**2)));
  function peca(a,b,fn){
@@ -87,6 +87,50 @@ function bracoComAlvo(destino,corpo,pele,level){
   cubo(0,d,0,.239,.195,.242,pele)
  });
  return {mao,peca}
+}
+// Pivôs no espaço do tórax. O cabo começa na palma mesmo durante o recuo.
+function maosBancada(o,corpo,pele,level){
+ const m=movimentoBancada(o),e=matriz.elements;
+ function relativo([x,y,z]){
+  return [0,4,8].map(i=>e[i]*(x-e[12])+e[i+1]*(y-e[13])+e[i+2]*(z-e[14]))
+ }
+ const solta=m.panela?rampa(0,.12,o.f)-rampa(.94,1,o.f):m.apoio;
+ const alvo=entre([-.44,-.28,.24],relativo(m.cabo),solta);
+ const {mao,peca}=bracoComAlvo(alvo,corpo,pele,level);
+ bracoComAlvo(entre([.45,-.31,.19],relativo(m.segunda),m.apoio),corpo,pele,level,1);
+ if(o.f<.046||o.f>(m.panela?.974:.864))return;
+ const ponta=relativo(m.ponta);
+ if(m.panela){
+  const provar=rampa(.755,.89,o.f)-rampa(.94,1,o.f);
+  const boca=[0,.565,.391];
+  for(let i=0;i<3;i++)ponta[i]=mix(ponta[i],boca[i],provar)
+ }
+ if(m.corte){
+  // Corpo e dentes do serrote avançam juntos, atravessando o veio.
+  ponta[1]+=.32*(1-m.apoio);
+  const direcao=esticar(mao,ponta,.97);
+  peca(mao,direcao,d=>{
+   cubo(0,.03,0,.125,.22,.15,0x963e25,5);
+   cubo(0,.13,0,.145,.05,.215,ouro,9);
+   cubo(0,.55,0,.046,.81,.172,aco,9);
+   cubo(0,.54,-.083,.056,.83,.034,0xe4f6ff,9);
+   for(let j=0;j<12;j++)cubo(0,.19+j*.063,.096,.034,.044,.05,ferro,9,.68)
+  })
+ }else if(m.panela){
+  peca(mao,ponta,d=>{
+   cubo(0,d*.5-.044,0,.059,d+.11,.058,0xb6642d,5);
+   cubo(0,d,0,.137,.136,.071,couro,5);
+   if(m.soltar>.15)cubo(0,d,.044,.11,.082,.034,0xff9630)
+  })
+ }else{
+  const levantar=(1-m.curso)*.5;
+  ponta[1]+=.38*levantar;
+  peca(mao,ponta,d=>{
+   cubo(0,d*.5-.06,0,.077,d+.12,.078,couro,5);
+   cubo(0,d,0,.17,.14,.24,ferro,9);
+   cubo(0,d,.112,.179,.147,.046,ouro,9)
+  })
+ }
 }
 function tomarAgua(f,corpo,pele,level){
  const levantar=rampa(0,.36,f)-rampa(.69,.98,f);
@@ -150,7 +194,8 @@ function pessoa(id,x,y,z,rumo,t,passo=0,vel=0,golpe=0,item='',tam=1,rolar=0,leve
  const beber=acao?.tipo==='beber'&&!ataque&&!of&&!rolar?arco:0;
  const abrir=acao?.tipo==='bau'&&!ataque?arco:0;
  const madeira=ataque?.recurso?.obj==='arvore';
- const trabalho=of?.metal?(etapa===1?.25:etapa===7?.44:etapa===9?0:.16):0;
+ const tarefa=of&&!of.metal?movimentoBancada(of):null;
+ const trabalho=tarefa?tarefa.apoio*(.29+.088*tarefa.curso):of?.metal?(etapa===1?.25:etapa===7?.44:etapa===9?0:.16):0;
  // Separar preparação, impacto e recuperação permite acertar o contato sem travar a passada.
  const f=ataque?.f||0,tipo=ataque?.tipo;
  const curva=(a,b)=>{const p=limita((f-a)/(b-a),0,1);return p*p*(3-2*p)};
@@ -165,7 +210,7 @@ function pessoa(id,x,y,z,rumo,t,passo=0,vel=0,golpe=0,item='',tam=1,rolar=0,leve
  const espirro=rampa(.36,.5,sopro)-rampa(.54,1,sopro);
  const sono=acao?.tipo==='sono'?arco:0;
  const peso=ataque?.recurso?.obj==='ferro'||ataque?.carga?1.24:1;
- const torcer=lateral?prepara*(.95+variar*.12)-estende*.78:tipo===1?prepara*.56-estende*.38:prepara*variar*.13;
+ const torcer=tarefa?tarefa.giro*.166*tarefa.apoio:lateral?prepara*(.95+variar*.12)-estende*.78:tipo===1?prepara*.56-estende*.38:prepara*variar*.13;
  const inclinar=(tipo===2&&!madeira||carga?-.31*prepara+.55*estende:estende*.25-prepara*.11)-recuo*.16*peso+trabalho-dor*.31+espirro*.59-inspirar*.27+sono*.36;
  const avancar=estende*(tipo===1?.4:.16)-dor*.11;
  const encolher=sin(PI*rolar)**2;
@@ -224,6 +269,10 @@ function pessoa(id,x,y,z,rumo,t,passo=0,vel=0,golpe=0,item='',tam=1,rolar=0,leve
    b(0,.227,0,.63,.126,.452,corpo,8);b(0,.207,.252,.125,.125,.062,ouro,9,0,0,.785);
    for(const d of [-1,1]){
     const mao=d===-1,segura=mao&&item;
+    if(tarefa){
+     if(mao)maosBancada(of,corpo,pele,level);
+     continue
+    }
     if(mao&&beber){
      tomarAgua(acao.t/acao.duracao,corpo,pele,level);continue
     }
@@ -273,12 +322,13 @@ function pessoa(id,x,y,z,rumo,t,passo=0,vel=0,golpe=0,item='',tam=1,rolar=0,leve
    const relance=t*.93*pressa+id*1.86+x*.03;
    const olhar=limita(virar*1.32+curioso*espiar(relance)-inspecao*.76,-1,1);
    const pisca=(t*pressa+.29*id)%(3.67+.074*id);
-   const fecharOlhos=max(rampa(.86,.99,beber),rampa(0,.052,pisca)-rampa(.067,.159,pisca),rampa(.26,.56,dor),rampa(.1,.32,sono),espirro);
-   const esforco=limita(prepara*.6+guarda*.66+corrida*.46+golpe*.38,0,1);
+   const provar=tarefa?.panela?rampa(.86,.91,of.f)-rampa(.94,1,of.f):0;
+   const fecharOlhos=max(provar,rampa(.86,.99,beber),rampa(0,.052,pisca)-rampa(.067,.159,pisca),rampa(.26,.56,dor),rampa(.1,.32,sono),espirro);
+   const esforco=limita((tarefa?.apoio||0)*.48+prepara*.6+guarda*.66+corrida*.46+golpe*.38,0,1);
    const alegria=rampa(0,.65,g?.humor||0);
    const abertura=(1-fecharOlhos)*(1-.26*esforco-.15*cansaco);
    local(0,.701,.022,-.082+sin(t*2.4)*.025-inclinar*.51-agua*(.27+.73*vel)+inspecao*.32+dor*.18
-    -.7*tronco*(1-agua)-.23*beber+.19*abrir+.35*espirro-.16*inspirar+.42*encolher,
+    -.7*tronco*(1-agua)-.23*beber-.076*provar+.19*abrir+.35*espirro-.16*inspirar+.42*encolher,
     bal*.086-torcer*.73+.19*curioso*espiar(relance-.18)+virar*.47,-.11*inspecao+.052*transferir+.09*virar,()=>{
     b(0,0,0,.67,.65,.626,pele);
     b(0,.083,-.186,.714,.58,.37,cabelo,5);

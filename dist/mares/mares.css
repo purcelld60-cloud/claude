@@ -175,3 +175,17 @@ h2::after{content:"";display:block;height:3px;margin-top:8px;background:linear-g
  button,.trilho span{transition:none}
  button:enabled:hover,button:enabled:active{transform:none}
 }
+
+/* A ação ocupa o centro. O nome da etapa e o tempo aparecem no diário. */
+body.ocupado #missao{padding-bottom:13px;overflow:hidden}
+body.ocupado #missao::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:var(--andamento);background:linear-gradient(90deg,#ff913b,#ffe093);box-shadow:0 0 7px #ffc25b}
+body.ocupado #area,body.ocupado #ajuda{display:none}
+body.ocupado #acao{display:none}
+body.ocupado #direcional,body.ocupado #atalhos,body.ocupado #luta{opacity:.25;pointer-events:none}
+@media(max-height:500px) and (orientation:landscape){
+ body.ocupado #missao{top:var(--topo);left:50%;right:auto;translate:-50% 0;max-width:36vw;font-size:12px}
+ body.ocupado #aviso{top:auto;bottom:10px;left:50%;right:auto;translate:-50% 0;max-width:70vw}
+}
+@media(max-width:620px) and (orientation:landscape){
+ body.ocupado #missao{left:auto;right:calc(var(--margem) + var(--r) + 12px);max-width:calc(100vw - 2 * var(--margem) - 283px);translate:none}
+}

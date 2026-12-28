@@ -1,6 +1,6 @@
 # Maré de Cacau · Sala de ensaios
 
-Na versão de testes, abra **Pausa → Sala de ensaios** e escolha uma das sete cenas. Use **Pausa** para repetir, trocar de cena ou voltar à partida. A sala abre a semente 1978 em memória. Você pode assumir os controles depois da demonstração. O que fizer ali é temporário.
+Na versão de testes, abra **Pausa → Sala de ensaios** e escolha uma das oito cenas. Use **Pausa** para repetir, trocar de cena ou voltar à partida. A sala abre a semente 1978 em memória. Você pode assumir os controles depois da demonstração. O que fizer ali é temporário.
 
 As prévias de 1 a 6 usam as funções de desenho, os modelos e os tempos de animação do jogo. Para inspecionar a silhueta e o contato, aproximei a câmera e renderizei os cubos por software. A luz e as texturas são simplificadas. Os GIFs não incluem som, interface, sombras do WebGL ou pós-processamento.
 
@@ -51,6 +51,18 @@ Capturas do próprio jogo no Chromium, com WebGL e sem a camada dos controles.
 ![Fogo da praça sob o luar](previas/luar.jpg)
 
 ![Quebra das ondas na areia](previas/costa.jpg)
+
+## 8 · Serrote, balde e moqueca
+
+![Da Roça corta a madeira, acende as tochas, ajusta o balde e prova a moqueca](previas/oficina.jpg)
+
+A cena dura cerca de dez segundos. Observe a mão que apoia a madeira, o curso da serra e a serragem que sai do corte. Em seguida, as ripas do balde sobem, o martelo assenta os aros e a alça se ergue. Por último, acompanhe a colher da panela até a boca de Da Roça. Use **Z** ou a lupa para alternar entre a câmera de detalhe e a de exploração.
+
+Na partida, aproxime-se da bancada de madeira na praça e use **E** ou o botão de interação. O diário mostra a etapa atual e o tempo transcorrido. A primeira fabricação de três tochas leva 3,15 s. A moqueca leva 3,4 s e mantém a recompensa de dois bolos da receita original. Repetir uma dessas receitas leva 58% do tempo inicial. O balde leva 2,65 s e só precisa ser feito uma vez.
+
+![Menezes e Nikolas Batata em horários diferentes na mesma bancada](previas/turma-bancada.jpg)
+
+Para comparar a luz, use o retrato ou as teclas **2** e **3** na partida. As capturas acima usam horários fixados durante a verificação no Chromium. Na cena 8, a demonstração começa de manhã com Da Roça.
 
 ## Gestos na partida
 

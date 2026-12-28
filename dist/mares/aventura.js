@@ -3,7 +3,7 @@ const atores=iniciarLote(6500),alvoCam=new T.Vector3(),vetorTela=new T.Vector3()
 let alcance=15;
 function dimensionar(){
  const proporcao=innerWidth/innerHeight;
- const h=max(8.25,7.5/proporcao)*(zoom?.64:1),w=h*proporcao;
+ const h=emEnsaio&&cenaAtiva===7&&zoom?max(2.2,2.06/proporcao):max(8.25,7.5/proporcao)*(zoom?.64:1),w=h*proporcao;
  alcance=Math.ceil((w+h*1.58)*.71+3.4);
  Object.assign(cam,{left:-w,right:w,top:h,bottom:-h});cam.updateProjectionMatrix();
  render.setPixelRatio(min(1.5,devicePixelRatio,1600/max(innerWidth,innerHeight)));render.setSize(innerWidth,innerHeight)
@@ -135,7 +135,13 @@ function horaDaCena(){
 }
 function desenhar(t){
  const luzes=[],diaAtual=limita(.24+.97*sin((horaDaCena()-6)*PI/12),0,1),nado=molhado()&&!s.barco;
- alvoCam.set(s.x,s.y,s.z);cam.position.copy(alvoCam).add(vetorTela.set(20,25.6,20));cam.lookAt(s.x,s.y+.6,s.z);if(gestos.abalo)cam.translateX(.56*sin(138*t)*gestos.abalo);cam.updateMatrixWorld();
+ const detalhe=emEnsaio&&cenaAtiva===7&&zoom;
+ alvoCam.set(s.x,s.y,s.z);
+ if(detalhe)alvoCam.add(vetorTela.set(.47,.59,-.32));
+ cam.position.copy(alvoCam).add(vetorTela.set(20,detalhe?18:25.6,20));
+ cam.lookAt(alvoCam.x,alvoCam.y+.6,alvoCam.z);
+ if(gestos.abalo)cam.translateX(.56*sin(138*t)*gestos.abalo);
+ cam.updateMatrixWorld();
  vizinhanca(alcance);
  function luz(x,y,z,cor,raio=1.8){
   luzes.push({x,y,z,cor,d:hypot(s.x-x,s.z-z)});brilhar(x,y,z,raio,cor,.63)
@@ -180,8 +186,8 @@ function desenhar(t){
   }
   detalhes(t,luz);
   for(const p of partes){
-   const d=p.tipo==='vapor'?.082+(1-p.t)*.136:p.tipo==='poeira'?.067:.093;
-   cubo(p.x,p.y,p.z,d,p.tipo==='metal'?.193:d,d*.72,p.tom,['vapor','poeira','folha','madeira'].includes(p.tipo)?8:14,t*5,t*3)
+   const d=p.tipo==='serragem'?.044:p.tipo==='vapor'?.082+(1-p.t)*.136:p.tipo==='poeira'?.067:.093;
+   cubo(p.x,p.y,p.z,d,p.tipo==='metal'?.193:p.tipo==='serragem'?.113:d,d*.72,p.tom,['vapor','poeira','folha','madeira','serragem'].includes(p.tipo)?8:14,t*5,t*3)
   }
   if(s.barco)barquinho(s.x,-.1+sin(t*3)*.05,s.z,s.ang,t);
   if(molhado())anel(s,s.barco?1.56:.78+.06*cos(t*6),0xbefbf3,-.13,t*.28,14);
@@ -195,7 +201,7 @@ function desenhar(t){
    if(g.acao?.tipo==='pescar')item='vara';
    if(g.acao?.tipo==='regar')item='agua'
   }
-  const golpeAtual=of?.metal?pulsoMartelo(of.f):forja>0?abs(sin(forja*7)):golpe>0?sin(PI*golpe/.33):0;
+  const golpeAtual=of?.metal?pulsoMartelo(of.f):golpe>0?sin(PI*golpe/.33):0;
   if(item==='tocha')luz(s.x,s.y+1.62,s.z,0xff9729);
   if(imune>.01&&s.pv<maxPV())brilhar(s.x,s.y+1,s.z,2,0xff8561,.41);
   pontaAtual=null;gestos.pontaVara=null;
@@ -279,9 +285,18 @@ function hud(){
  $('pv').textContent=s.pv+' / '+maxPV();$('mana').style.width=s.pm+'%';
  const horaLocal=horaDaCena();
  $('hora').textContent=(horaLocal<6||horaLocal>18?'☾  ':'☀  ')+[floor(horaLocal),floor(horaLocal*60)%60].map(v=>String(v).padStart(2,'0')).join(':');
- $('capitulo').textContent=emEnsaio?'Ensaio  ·  '+(cenaAtiva+1)+'/'+cenasDeEnsaio.length:s.sub?ilhas[localAtual()]:s.fim?'Maré de Cacau':s.feito[0]?'Faíscas  '+faiscas()+'/3':'A maré de cacau';
- $('objetivo').textContent=gestos.oficio?.metal?etapas[faseForja(gestos.oficio.f)]:gestos.rebater?'Contra-ataque  ·  J':emEnsaio?cenaAtiva===6?'Luz e marés  ·  24 h em 16 s':'Pausa para escolher outra cena':txt;
- const a=proximo=contexto();$('acao').hidden=!a;
+ const tarefa=gestos.oficio;
+ document.body.classList.toggle('ocupado',!!tarefa);
+ if(tarefa){
+  const receita=receitasAnimadas[tarefa.k];
+  $('missao').style.setProperty('--andamento',(100*tarefa.f)+'%');
+  $('capitulo').textContent=tarefa.metal?'Forja':receita.nome;
+  $('objetivo').textContent=tarefa.metal?etapas[faseForja(tarefa.f)]:receita.passos[tarefa.f<.15?0:tarefa.f<.76?1:2]
+ }else{
+  $('capitulo').textContent=emEnsaio?'Ensaio  ·  '+(cenaAtiva+1)+'/'+cenasDeEnsaio.length:s.sub?ilhas[localAtual()]:s.fim?'Maré de Cacau':s.feito[0]?'Faíscas  '+faiscas()+'/3':'A maré de cacau';
+  $('objetivo').textContent=gestos.rebater?'Contra-ataque  ·  J':emEnsaio?cenaAtiva===6?'Luz e marés  ·  24 h em 16 s':'Pausa para escolher outra cena':txt;
+ }
+ const a=proximo=tarefa?null:contexto();$('acao').hidden=!a;
  if(a)$('acao').innerHTML='<span class="e">E　</span>'+legenda(a);
  $('chefe').hidden=!chefao;document.body.classList.toggle('duelo',!!chefao);
  if(chefao){$('chefe').firstChild.textContent=chefes[localAtual()]+(innerWidth<541?'  ·  Você '+s.pv+' PV':'');$('chefe').querySelector('span span').style.width=100*chefao.hp/chefao.max+'%'}
@@ -310,7 +325,7 @@ function ajuda(){
 }
 // A sala de ensaios usa um mundo temporário. A simulação e os desenhos
 // continuam os do jogo. Uma nova cena começa com o relógio limpo.
-const cenasDeEnsaio=['Praça e controles','Corrida pela trilha','Forja da espada','Combate na mina','Extração de ferro','Vigília noturna','Luz e marés  ·  24 h em 16 s'];
+const cenasDeEnsaio=['Praça e controles','Corrida pela trilha','Forja da espada','Combate na mina','Extração de ferro','Vigília noturna','Luz e marés  ·  24 h em 16 s','Serrote, balde e moqueca'];
 let cenaAtiva=-1,relogioEnsaio=0,marcasEnsaio=[];
 function menuEnsaios(){
  painel('Sala de ensaios','<p>Escolha uma cena. A pausa abre esta lista de novo. Estes ensaios não alteram a sua partida.</p>',
@@ -336,12 +351,18 @@ function iniciarEnsaio(i){
  }else if(i===4){
   s.x=2;s.z=7.72;s.ang=0;
   marcasEnsaio=[.12,.78,1.44].map(t=>[t,()=>{const a=cel(2,9);if(a.obj==='ferro')atacar(a)}])
+ }else if(i===7){
+  const bancada=cel(2,-2);
+  s.x=1.04;s.z=-1.34;
+  const fazer=k=>{if(!gestos.oficio&&dist(s,bancada)<1.46&&!ataque)trabalhar(bancada,k)};
+  fazer('tocha');
+  marcasEnsaio=[[3.45,()=>fazer('balde')],[6.45,()=>fazer('bolo')]]
  }else if(i===5){
   s.tempo=303;s.x=16;s.z=0;s.ang=0;
   inimigo(16,4.1,1,false);bichos[0].noturno=true
  }
  gestos.rumo=s.ang;s.y=altura();antes=performance.now();
- aviso(cenasDeEnsaio[i],'area')
+ if(i!==7)aviso(cenasDeEnsaio[i],'area')
 }
 function passoEnsaio(dt){
  relogioEnsaio+=dt;
