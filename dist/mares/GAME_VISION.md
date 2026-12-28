@@ -115,7 +115,7 @@ Usar variações para a mesma atividade e modular a interpretação conforme emo
 
 ### 11.9. Regra obrigatória de qualidade para todas as atualizações
 
-Ao conceber ou revisar qualquer mecânica, responder às oito perguntas abaixo e conferir a execução no jogo.
+Ao conceber ou revisar qualquer mecânica, responder às nove perguntas abaixo e conferir a execução no jogo.
 
 - [ ] Como o personagem executa fisicamente a ação e distribui o peso?
 - [ ] Qual animação própria conduz da intenção à recuperação?
@@ -123,7 +123,17 @@ Ao conceber ou revisar qualquer mecânica, responder às oito perguntas abaixo e
 - [ ] Quais efeitos visuais tornam a ação legível?
 - [ ] Quais sons acompanham cada etapa e em que instante tocam?
 - [ ] Quais expressões faciais comunicam intenção, esforço e resultado?
-- [ ] Como o ambiente reage? Existe oportunidade de humor ou personalidade adequada à cena?
+- [ ] Como o ambiente reage ao contato, à luz, ao vento e ao deslocamento?
+- [ ] Existe oportunidade de humor ou personalidade adequada à cena?
 - [ ] Como preservar a fluidez e o desempenho com vários atores e em tela pequena?
 
 **Critério de conclusão.** O funcionamento técnico por si só não conclui a parte visual. Conferir o movimento em tempo real e quadro a quadro, incluindo ações interrompidas ou repetidas. Verificar câmera afastada e próxima, dia e noite, teclado e toque, visibilidade parcial e total, sincronismo e recuperação. Registrar a cena observada, o método de teste, as limitações e o que ainda exige revisão. Uma atividade sem validação visual permanece pendente. Testes com simulação de tempo, inspeção do código e capturas estáticas complementam a avaliação em movimento.
+
+
+#### Aplicação permanente na revisão de cada atualização
+
+Usar os itens 11.1 a 11.9 desde o planejamento até o teste jogável, inclusive ao revisar mecânicas antigas. Para cada ação alterada, registrar no mural uma sequência reproduzível com personagem, alvo, posição, comando, materiais e hora do jogo. Identificar as poses de antecipação, contato, reação e recuperação. Testar pelo menos duas repetições para observar variação, cansaço e pausas.
+
+Na revisão visual, comparar a ação com luz do dia, contraluz e pouca luz. Conferir se a sombra acompanha o movimento, se a mão alcança o objeto no espaço e se o alvo continua legível com efeitos ativos. Para a forja, conferir também a peça na tenaz, os três contatos do martelo, a têmpera e o gesto de inspeção na sequência longa e na curta.
+
+Distinguir no registro o que foi observado no jogo, o que passou em teste automatizado e o que ainda requer revisão. Uma prévia simplificada pode ajudar a acertar poses. Para aprovar iluminação, materiais, sombras ou interação com a interface, usar o jogo com os shaders ativos. A lista de ações desta seção descreve a direção permanente do projeto. Só marcar cada ação como concluída após a respectiva conferência.

@@ -11,7 +11,8 @@ render.shadowMap.enabled=true;render.shadowMap.type=T.PCFSoftShadowMap;
 const ceu=new T.HemisphereLight(0xfff8e2,0xadbdff,1.62),sol=new T.DirectionalLight(0xffe1a4,2.12);
 sol.castShadow=true;
 Object.assign(sol.shadow.camera,{left:-21,right:21,bottom:-21,top:21,near:.2,far:82});
-sol.shadow.mapSize.set(1024,1024);sol.shadow.normalBias=.035;sol.shadow.bias=-.00045;
+sol.shadow.mapSize.set(1024,1024);sol.shadow.normalBias=.024;sol.shadow.bias=-.00029;
+sol.shadow.camera.updateProjectionMatrix();
 cena.add(ceu,sol,sol.target,cam);
 const lanternas=Array.from({length:4},()=>{const l=new T.PointLight(0xff9235,0,6,1.5);cena.add(l);return l});
 cena.fog=new T.Fog(0x9acebc,37,63);cena.background=cena.fog.color;
@@ -52,22 +53,68 @@ function texturas(){
  }
  const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.magFilter=T.NearestFilter;tex.minFilter=T.LinearMipmapLinearFilter;tex.generateMipmaps=true;return tex
 }
+// A textura local codifica altura, oclusão junto a objetos e a lâmina de água.
+// É compartilhada pelos materiais de terreno e de mar, sem captura de tela.
+const ladoMapa=96,amostras=new Uint8Array(ladoMapa*ladoMapa*4);
+const relevoLuz=new T.DataTexture(amostras,ladoMapa,ladoMapa);
+relevoLuz.minFilter=relevoLuz.magFilter=T.LinearFilter;
+const origemLuz={value:new T.Vector2()},clima={value:new T.Vector3()},atlasLuz={value:relevoLuz};
+let revisaoLuz=-1;
+function atualizarMapaLuz(alvo){
+ const x=round(alvo.x/12)*12-48,z=round(alvo.z/12)*12-48;
+ if(revisaoLuz===revisaoTerreno&&origemLuz.value.x===x&&origemLuz.value.y===z)return;
+ revisaoLuz=revisaoTerreno;origemLuz.value.set(x,z);
+ for(let j=0,i=0;j<ladoMapa;j++)for(let k=0;k<ladoMapa;k++,i+=4){
+  const a=terreno(x+k,z+j),o=a.obj;
+  amostras[i]=limita(round(a.y*32+48),0,255);
+  amostras[i+1]=!o?0:o==='arvore'||o==='casa'||o==='carro'||o==='abrigo'?255:o==='poste'?80:152;
+  amostras[i+2]=a.agua?a.y>-.6?127:255:0;
+  amostras[i+3]=255
+ }
+ relevoLuz.needsUpdate=true
+}
+const anguloSolar={value:0};
+const luzUniformes={anguloSolar,instante:relogio,vento,foco,clima,atlasLuz,origemLuz};
+const luzGLSL=`
+ uniform float instante,anguloSolar;
+ uniform vec3 foco,clima;
+ uniform vec2 origemLuz;
+ uniform sampler2D atlasLuz;
+ vec3 amostra(vec2 p){return texture2D(atlasLuz,(p-origemLuz+.5)/96.).rgb;}
+`;
+// Vento idêntico no passe de profundidade, para a sombra acompanhar a copa.
+function moverFolhas(shader,visivel){
+ Object.assign(shader.uniforms,luzUniformes);
+ shader.vertexShader=`
+ attribute vec2 dados;
+ uniform float instante,vento;
+ varying vec3 ponto;
+ varying vec2 dadosV;
+ `+shader.vertexShader;
+ shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>',`
+ #include <begin_vertex>
+ dadosV=dados;
+ vec3 origem=instanceMatrix[3].xyz;
+ if(dados.y>0.){
+  float dx=dados.y*vento*(.65+.36*position.y)*sin(instante*2.2+origem.x*.68+origem.z*.45);
+  vec3 eixoX=vec3(instanceMatrix[0].x,instanceMatrix[1].x,instanceMatrix[2].x);
+  vec3 escala2=vec3(dot(instanceMatrix[0].xyz,instanceMatrix[0].xyz),
+   dot(instanceMatrix[1].xyz,instanceMatrix[1].xyz),dot(instanceMatrix[2].xyz,instanceMatrix[2].xyz));
+  transformed+=dx*eixoX/max(escala2,vec3(.00001));
+ }
+ ponto=(instanceMatrix*vec4(transformed,1.)).xyz;
+ `);
+ if(visivel)shader.vertexShader=shader.vertexShader.replace('#include <uv_vertex>',`
+ #include <uv_vertex>
+ vMapUv=(vec2(mod(dados.x,4.),3.-floor(dados.x/4.))+uv*.984+.008)/4.;
+ `)
+}
+const profundidade=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking});
+profundidade.onBeforeCompile=shader=>moverFolhas(shader,false);
 const base=new T.MeshLambertMaterial({map:texturas()});
 base.onBeforeCompile=s=>{
- Object.assign(s.uniforms,{instante:relogio,vento,foco});
- s.vertexShader='attribute vec2 dados; varying vec3 ponto;varying vec2 dadosV;uniform float instante,vento;\n'+s.vertexShader;
- s.vertexShader=s.vertexShader.replace('#include <uv_vertex>',`
- #include <uv_vertex>
- dadosV=dados;
- vMapUv=(vec2(mod(dados.x,4.),3.-floor(dados.x/4.))+uv*.984+.008)/4.;
- `).replace('#include <project_vertex>',`
- vec4 wp=modelMatrix*instanceMatrix*vec4(transformed,1.);
- if(dados.y>0.)wp.x+=dados.y*vento*(.65+.36*position.y)*sin(instante*2.2+wp.x*.68+wp.z*.45);
- ponto=wp.xyz;
- vec4 mvPosition=viewMatrix*wp;
- gl_Position=projectionMatrix*mvPosition;
- `);
- s.fragmentShader='varying vec3 ponto;varying vec2 dadosV;uniform vec3 foco;\n'+s.fragmentShader;
+ moverFolhas(s,true);
+ s.fragmentShader=luzGLSL+'varying vec3 ponto;varying vec2 dadosV;\n'+s.fragmentShader;
  s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`
  #include <color_fragment>
  if(dadosV.x==1.){
@@ -75,7 +122,47 @@ base.onBeforeCompile=s=>{
   float mancha=sin(g.x*1.4+sin(g.y*1.7))*.5+cos(g.y*1.3+g.x*.6)*.5;
   diffuseColor.rgb*=vec3(1.+.22*mancha,1.+.08*mancha,1.-.16*mancha);
  }
- if(dadosV.x==14.)totalEmissiveRadiance=diffuseColor.rgb*1.6;
+ if(dadosV.x==14.)totalEmissiveRadiance=diffuseColor.rgb*1.8;
+ `).replace('#include <opaque_fragment>',`
+ // Azul do céu na sombra e aberturas de luz em movimento.
+ float dia=clima.x,ouro=clima.y,caverna=clima.z;
+ vec3 n=inverseTransformDirection(normal,viewMatrix);
+ vec2 p=ponto.xz;
+ float topo=max(n.y,0.);
+ vec2 g=p+vec2(instante*.29,-instante*.12)+ponto.y*.27;
+ float sombra=sin(g.x*.61+g.y*.4+sin(g.y*.86))+.62*sin(g.x*.79-g.y*.53);
+ float solto=smoothstep(-1.25,.55,sombra);
+ float feixe=sin((g.x-.68*g.y)*1.7+sin(g.x*.56))*.5+.5;
+ float luzDia=(1.-caverna)*min(1.,dia+ouro*.6);
+ outgoingLight-=reflectedLight.directDiffuse*((1.-solto)*.39*luzDia);
+ if(dadosV.y>=0. && dadosV.x!=14.){
+  // Escurecer contatos de chão sem escurecer paredes e copas inteiras.
+  vec3 a=amostra(p);
+  float h=(a.r*255.-48.)/32.;
+  float pe=1.-smoothstep(.04,.77,abs(ponto.y-h));
+  float oclusao=a.g*.52*pe+.63*smoothstep(.006,.27,h-ponto.y)*topo;
+  vec2 passo=(p-foco.xz)*vec2(1.,1.15);
+  oclusao+=.58*(1.-smoothstep(.12,.77,length(passo)))*(1.-smoothstep(.04,.4,abs(ponto.y-foco.y)))*topo;
+  outgoingLight*=1.-min(.79,oclusao);
+ }
+ // Rebote frio do luar e recorte da armadura ao passar diante do sol.
+ float borda=pow(1.-max(0.,dot(normal,geometryViewDir)),3.);
+ vec3 recorte=mix(vec3(.14,.48,1.),vec3(1.,.87,.49),dia);
+ recorte=mix(recorte,vec3(1.,.37,.10),ouro);
+ outgoingLight+=recorte*borda*(dadosV.y<0.?.58:.18);
+ if(dadosV.x==9. || dadosV.x==12.){
+  float brilho=pow(max(0.,dot(normal,normalize(vec3(-.4,.65,.78)))),12.);
+  outgoingLight+=brilho*recorte*(.08+dia*.105);
+ }
+ if(dadosV.x==7.)outgoingLight+=diffuseColor.rgb*topo*luzDia*vec3(.33,.19,.035)*solto;
+ if(dadosV.y<0.)outgoingLight+=diffuseColor.rgb*(.12+.17*(1.-dia));
+ float longe=smoothstep(2.,21.,length(p-foco.xz));
+ float nevoa=longe*(.033+.074*ouro+.045*caverna);
+ vec3 ar=mix(vec3(.034,.11,.34),vec3(.52,.84,.96),dia);
+ ar=mix(ar,vec3(1.,.34,.14),ouro);
+ outgoingLight=mix(outgoingLight,ar,nevoa);
+ outgoingLight+=vec3(1.,.56,.17)*ouro*(.008+.084*feixe*feixe)*solto;
+ #include <opaque_fragment>
  `)
 };
 const eixo=new T.Matrix4(),temp=new T.Matrix4(),vet=new T.Vector3(),esc=new T.Vector3(),quat=new T.Quaternion(),euler=new T.Euler(),cor=new T.Color();
@@ -95,7 +182,7 @@ function cubo(x,y,z,w,h,d,tom,tipo=0,rx=0,ry=0,rz=0,balanco=0){
 function iniciarLote(limite,movel=false){
  const geo=new T.BoxGeometry();
  geo.setAttribute('dados',new T.InstancedBufferAttribute(new Float32Array(limite*2),2));
- const m=new T.InstancedMesh(geo,base,limite);m.count=0;m.castShadow=m.receiveShadow=true;
+ const m=new T.InstancedMesh(geo,base,limite);m.customDepthMaterial=profundidade;m.count=0;m.castShadow=m.receiveShadow=true;
  m.frustumCulled=false;cena.add(m);return m
 }
 function preencher(m,fn,movel=false){
@@ -106,22 +193,37 @@ function preencher(m,fn,movel=false){
  lote=anterior;animado=eraMovel
 }
 function limpar(m){cena.remove(m);m.dispose();m.geometry.dispose()}
-const aguaUniformes={tempo:relogio,claro:{value:1},lago:{value:0}};
-const oceano=new T.Mesh(new T.PlaneGeometry(84,84,165,165).rotateX(-PI/2),new T.ShaderMaterial({
- uniforms:aguaUniformes,transparent:true,depthWrite:false,
- vertexShader:`uniform float tempo; varying vec3 v;
+const oceano=new T.Mesh(new T.PlaneGeometry(100,100,112,112).rotateX(-PI/2),new T.ShaderMaterial({
+ uniforms:luzUniformes,transparent:true,depthWrite:false,
+ vertexShader:`uniform float instante; varying vec3 v;
  void main(){v=(modelMatrix*vec4(position,1.)).xyz;
- v.y+=sin(v.x*1.9+tempo*2.)*.045+.028*cos(v.z*3.2-v.x+tempo*2.4);
+ v.y+=sin(v.x*1.9+instante*2.)*.045+.028*cos(v.z*3.2-v.x+instante*2.4);
  gl_Position=projectionMatrix*viewMatrix*vec4(v,1.);}`,
- fragmentShader:`uniform float tempo,claro,lago;varying vec3 v;
+ fragmentShader:luzGLSL+`
+ varying vec3 v;
  void main(){
- float a=sin(v.x*2.+tempo+cos(v.z*3.))+sin(v.z*7.-tempo*2.+sin(v.x*3.3+tempo))*.48;
- float b=cos(v.x*6.+v.z*2.-tempo)+cos(v.z*13.1+tempo);
- float ondas=smoothstep(1.85,2.29,a+b*.5);
- float d=.45+.25*sin(v.x*.49+tempo*.24)+.22*cos(v.z*.64);
- vec3 oceano=mix(vec3(.023,.31,.46),vec3(.05,.76,.71),d);
- vec3 col=mix(oceano,vec3(.09,.42,.55),lago)+vec3(.15,.27,.29)*v.y+vec3(.63,.67,.58)*ondas;
- gl_FragColor=vec4(col*mix(vec3(.22,.32,.53),vec3(1.),claro),.76+ondas*.2);
+  float t=instante,dia=clima.x,ouro=clima.y;
+  vec2 p=v.xz;
+  float prof=amostra(p).b;
+  float a=sin(p.x*2.+t+cos(p.y*3.))+.48*sin(p.y*7.-t*2.+sin(p.x*3.3+t));
+  vec2 q=vec2(p.x-p.y,p.x+p.y)*.7071;
+  float b=cos(q.x*2.1+q.y*6.-t+a)+cos(q.y*13.1+t+.57*a);
+  float onda=sin(q.y*5.4+t*1.8+1.6*a)+.55*b;
+  float espuma=1.-smoothstep(.055,.15,abs(prof-.27-.038*onda));
+  float linha=(1.-smoothstep(.38,.56,prof))*(.55+.45*sin(21.*prof-t*2.+a));
+  vec3 funda=mix(vec3(.008,.086,.24),vec3(.008,.34,.43),.48+.22*a+.14*b);
+  vec3 agua=mix(vec3(.08,.87,.68),funda,smoothstep(.31,1.,prof));
+  vec3 luar=mix(vec3(.08,.16,.34),vec3(1.),dia);
+  agua*=luar;
+  // A faixa de reflexo se desloca com o sol, as cristas ficam fixas no mundo.
+  float faixa=q.x-(foco.x-foco.z)*.7071+4.*cos(anguloSolar);
+  float trilha=exp(-.054*faixa*faixa);
+  float reflexo=smoothstep(1.10,1.94,onda)*(.1+trilha*(.48+1.4*ouro));
+  vec3 luz=mix(vec3(.33,.68,1.),vec3(1.,.99,.72),dia);
+  luz=mix(luz,vec3(1.,.40,.075),ouro);
+  agua+=luz*(reflexo+.33*ouro*trilha)+vec3(.64,.95,1.)*(.23+dia*.77)*(.79*espuma+.37*linha);
+  gl_FragColor=vec4(agua,min(.98,.61+.21*prof+.28*espuma+.22*reflexo));
+  #include <colorspace_fragment>
  }`
 }));
 oceano.renderOrder=1;cena.add(oceano);
@@ -137,22 +239,26 @@ function brilhar(x,y,z,r,tom,intensidade){
  }
  const m=brilhos[usados++];m.visible=true;m.position.set(x,y,z);m.scale.setScalar(r);m.material.color.set(tom);m.material.opacity=intensidade
 }
-function ambiente(t,dia,sub,alvo,claroe){
- const k=sub?.08:dia;
- const ang=(t/15%24-6)*PI/12,poente=sub?0:max(0,1-abs(sin(ang))/.57);
+function ambiente(t,dia,sub,alvo,claroe,horaLocal=t/15%24){
+ const ang=(horaLocal-6)*PI/12,alturaSol=sin(ang),k=sub?0:dia;
+ const poente=sub?0:max(0,1-abs(alturaSol-.14)/.56)**1.5;
+ anguloSolar.value=ang;atualizarMapaLuz(alvo);
  relogio.value=t;vento.value=sub?.09:.9+.5*sin(t*.51)+.25*cos(t*1.1);
- foco.value.copy(alvo);aguaUniformes.claro.value=k;aguaUniformes.lago.value=sub?1:0;
+ foco.value.copy(alvo);clima.value.set(k,poente,sub?1:0);
  oceano.position.set(round(alvo.x),-.22,round(alvo.z));oceano.visible=!sub;
- sol.intensity=sub?.34:.38+2.24*k+poente*.52;ceu.intensity=(sub?1.25:.81)+1.01*k;
- ceu.color.set(sub?0xb4d9ff:0x7297f4).lerp(cor.set(0xfff6df),k);
- sol.color.set(0x9cbafa).lerp(cor.set(0xffefd0),k).lerp(cor.set(0xff974b),poente*.87);
+ sol.intensity=sub?.52:.82+2.96*k+poente*4.3;
+ ceu.intensity=sub?1.15:1.08+.31*k;
+ ceu.color.set(sub?0x99bdff:0x688bff).lerp(cor.set(0xc3eaff),k);
+ ceu.groundColor.set(sub?0x846fba:0x805dad).lerp(cor.set(0xffbd93),k);
+ sol.color.set(0x77acff).lerp(cor.set(0xffe6aa),k).lerp(cor.set(0xff923e),poente);
  const x=round(alvo.x),z=round(alvo.z);
- sol.position.set(x-12*cos(ang)-5,sub?21:11+13*k,z+10);sol.target.position.set(x,0,z);
- cena.fog.color.set(sub?0x1b2941:0x233862).lerp(cor.set(0xb0dad2),dia*(sub?0:1));
+ sol.position.set(x+(sub?-8:18*cos(ang)-7),sub?21:9+14*k,z+(sub?7:8-12*poente));
+ sol.target.position.set(x,0,z);
+ cena.fog.color.set(sub?0x1b2941:0x233862).lerp(cor.set(0xb0dad2),k).lerp(cor.set(0xffad6e),poente);
  cena.fog.near=(sub?35:40)+sin(t*.4)*1.3;cena.fog.far=sub?56:66;
  claroe.sort((a,b)=>a.d-b.d);
  lanternas.forEach((l,i)=>{
-  const f=claroe[i];l.intensity=f?(sub?13:8-k*5)*(1+.12*sin(t*10+i)):0;
+  const f=claroe[i];l.intensity=f?(sub?20:15-k*12)*(1+.105*sin(t*10+f.x)+.04*cos(t*17+f.z)):0;
   if(f){l.position.set(f.x,f.y+.21,f.z);l.color.set(f.cor)}
  });
  for(let i=usados;i<brilhos.length;i++)brilhos[i].visible=false;

@@ -1,14 +1,14 @@
 # Maré de Cacau · Sala de ensaios
 
-Na versão de testes, abra **Pausa → Sala de ensaios** e escolha uma das seis cenas. Use **Pausa** para repetir, trocar de cena ou voltar à partida. A sala abre a semente 1978 em memória. Você pode assumir os controles depois da demonstração. O que fizer ali é temporário.
+Na versão de testes, abra **Pausa → Sala de ensaios** e escolha uma das sete cenas. Use **Pausa** para repetir, trocar de cena ou voltar à partida. A sala abre a semente 1978 em memória. Você pode assumir os controles depois da demonstração. O que fizer ali é temporário.
 
-As imagens abaixo usam as funções de desenho, os modelos e os tempos de animação do jogo. Para inspecionar a silhueta e o contato, aproximei a câmera e renderizei os cubos por software. A luz e as texturas são simplificadas. Os GIFs não incluem som, interface, sombras do WebGL ou pós-processamento.
+As prévias de 1 a 6 usam as funções de desenho, os modelos e os tempos de animação do jogo. Para inspecionar a silhueta e o contato, aproximei a câmera e renderizei os cubos por software. A luz e as texturas são simplificadas. Os GIFs não incluem som, interface, sombras do WebGL ou pós-processamento.
 
 ## 1 · Praça e controles
 
 ![Praça da guilda com Da Roça entre Seu Edilson, Lucas, a fogueira e a bancada](previas/paisagem.gif)
 
-Os cacaueiros jovens em primeiro plano têm copa mais compacta. Os galhos acompanham a altura de cada espécie. No jogo, confira a visibilidade da trilha e experimente os novos botões de combate, a vida segmentada e os menus. A interface ainda precisa de inspeção em navegador.
+Os cacaueiros jovens em primeiro plano têm copa mais compacta. Os galhos acompanham a altura de cada espécie. No jogo, confira a visibilidade da trilha e experimente os novos botões de combate, a vida segmentada e os menus. A leitura em celular físico ainda precisa de conferência.
 
 ## 2 · Corrida pela trilha
 
@@ -39,6 +39,26 @@ A mira se fecha no ponto de contato. Compare o primeiro impacto com a quebra do 
 ![Criatura da noite se prepara para atacar Da Roça na trilha](previas/noite.gif)
 
 Observe o tronco recuar e os olhos mudarem de cor antes do golpe. Saia da área laranja com **Espaço** ou o botão de esquiva.
+
+## 7 · Luz e marés
+
+A cena percorre 24 horas em 16 segundos. Só a iluminação e a hora exibida avançam depressa. Você pode correr, usar a bancada e seguir a trilha para leste até a praia. Observe a sombra dos galhos e o contorno da espuma entre os blocos de areia e o mar.
+
+Capturas do próprio jogo no Chromium, com WebGL e sem a camada dos controles.
+
+![Sombras compridas no fim da tarde](previas/entardecer.jpg)
+
+![Fogo da praça sob o luar](previas/luar.jpg)
+
+![Quebra das ondas na areia](previas/costa.jpg)
+
+## Gestos na partida
+
+![Três momentos da bebida, da abertura do baú e do recolhimento da vara em WebGL](previas/gestos.jpg)
+
+- No carro vermelho da primeira ilha, pegue a garrafa uma vez para ver o gesto de beber e a reação de Da Roça.
+- Entre na mina e procure o baú em uma galeria lateral. A tampa acompanha a dobradiça e a recompensa só pode ser recolhida uma vez.
+- Aproxime-se de um cardume de barco e pressione **J** ou o botão da espada. Observe o recolhimento da linha.
 
 ---
 

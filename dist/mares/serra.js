@@ -7,11 +7,13 @@ const passoIlha=76;
 const memoria=['Engenho de Edilson','Tinteiro de Jorge','Fornalha de Fred','Fonte de Paulinha','Relógio de Reeis'];
 const regioes=x=>limita(round(x/passoIlha),0,4),dist=(a,b)=>hypot(a.x-b.x,a.z-b.z);
 const chave=(x,z)=>round(x)+','+round(z),idCasa=(x,z)=>s.sub+':'+chave(x,z);
+let revisaoTerreno=0;
 let s,cache=new Map(),setores=new Map(),salas=[],pisoMina=new Set(),locais=[],bichos=[],peixes=[],fogos=[],chefao=null;
 const localAtual=()=>s.sub?s.sub-1:regioes(s.x);
 const centro=i=>({x:i*passoIlha,z:0});
 function estrutura(x,z,tipo,nome,i=0,id=0){locais.push({x,z,tipo,nome,i,id})}
 function gerar(){
+ revisaoTerreno++;
  for(const m of setores.values())limpar(m);
  setores.clear();cache.clear();locais=[];bichos=[];peixes=[];pisoMina.clear();salas=[];chefao=null;
  const alea=(i,j)=>ruido(i,j,s.seed+s.sub*111);
@@ -116,6 +118,7 @@ function terreno(x,z){
 }
 const cel=(x,z)=>terreno(round(x),round(z));
 function editar(x,z,tipo){
+ revisaoTerreno++;
  s.edicoes[idCasa(x,z)]=tipo;cache.delete(chave(x,z));
  const k=chave(floor(x/8),floor(z/8));
  if(setores.has(k)){limpar(setores.get(k));setores.delete(k)}
@@ -256,7 +259,7 @@ function marco(a){
   b(0,.76,0,.113,1.59,.126,couro,5);b(0,1.54,0,.34,.25,.35,ferro,9);b(0,1.61,0,.38,.06,.39,ouro,9)
  }
  if(o==='braseiro')for(let j=0;j<8;j++)b(.46*sin(j*.785),.14,.46*cos(j*.785),.38,.28,.36,0x735545,4);
- if(o==='bau'){b(0,.35,0,1,.71,.66,0xb97533,6);b(0,.51,0,1.05,.09,.71,ouro);b(0,.39,.37,.13,.21,.09,ferro)}
+ if(o==='bau')desenharBau(0);
  if(o==='runa'||o==='altar'){
   b(0,.16,0,1.29,.32,1.29,ferro,11);
   b(0,.46,0,.65,.29,.68,ouro,9);b(0,.94,0,.48,.51,.46,o==='altar'?0xffbb4e:[0xff6548,0x35e9c2,0xbb68ff][a.local.id],14,.79,.1,.79)

@@ -5,7 +5,7 @@ const curvaAng=(a,b,k)=>a+atan2(sin(b-a),cos(b-a))*k;
 const gestos={};
 function resetarGestos(){
  Object.assign(gestos,{rumo:s.ang,vel:0,virar:0,nado:0,ferido:0,guarda:0,defesa:0,rebater:0,carga:0,
-  fase:0,oficio:null,humor:0,olhar:0,passada:0,espada:0,emPunho:0,ofegante:0,abalo:0,
+  fase:0,bau:null,pontaVara:null,oficio:null,humor:0,olhar:0,passada:0,espada:0,emPunho:0,ofegante:0,abalo:0,
   poeira:0,espirrar:0,sons:[],pegadas:[],minerar:0,flash:0,frio:0,submerso:molhado(),acao:null})
 }
 function gesto(tipo,duracao,alvo=null){
@@ -140,7 +140,23 @@ function atualizarGestos(dt,andou){
   }
  }
  for(const k of ['ferido','defesa','rebater','olhar','humor','emPunho','abalo','flash','frio'])g[k]=max(0,g[k]-dt);
- if(g.acao&&(g.acao.t+=dt)>=g.acao.duracao)g.acao=null;
+ if(g.bau){
+  const b=g.bau,antes=b.t;b.t+=dt;
+  if(antes<.46&&b.t>=.46){
+   somCurto('cristal');salpico(b,'metal',8,.71);balao(b,'✦','#ffdf6f',1.36);g.humor=.94
+  }
+  if(b.t>=1.24)g.bau=null
+ }
+ if(g.acao){
+  const a=g.acao,antes=a.t;a.t+=dt;
+  if(a.tipo==='beber'&&antes<.56&&a.t>=.56){
+   somCurto('gole');balao(s,'GLUP!','#91efff',2.45);g.humor=1
+  }
+  if(a.tipo==='pescar'&&a.alvo&&antes<.42&&a.t>=.42){
+   somCurto('agua');salpico(a.alvo,'agua',7,.04)
+  }
+  if(a.t>=a.duracao)g.acao=null
+ }
  if(g.guarda&&g.defesa<.4)g.guarda=0;
  if(g.carga){g.carga+=dt;if(g.carga>=1.48)soltarGolpe()}
  if(g.guarda||g.carga||ataque?.item==='espada')g.emPunho=2.6;
@@ -209,7 +225,7 @@ addEventListener('pointerdown',iniciarSom);addEventListener('keydown',iniciarSom
 function somCurto(tipo){
  const ctx=audioEfeito;
  if(!ctx||ctx.state!=='running'||s.mudo)return;
- const [freq,dur,ruido,misto]=({lima:[1320,.126,.83,1.61],metal:[1100,.26,.09,2.64],pedra:[192,.12,.6,1.7],cristal:[1660,.28,.04,1.49],madeira:[117,.14,.26,2.2],
+ const [freq,dur,ruido,misto]=({abrir:[1710,.165,.79,2.1],gole:[347,.25,.11,1.33],lima:[1320,.126,.83,1.61],metal:[1100,.26,.09,2.64],pedra:[192,.12,.6,1.7],cristal:[1660,.28,.04,1.49],madeira:[117,.14,.26,2.2],
   agua:[530,.26,.83,1.3],vapor:[2800,.39,1,1],vento:[210,.16,.96,1],brasa:[133,.19,.67,2],golpe:[91,.17,.41,1.4]})[tipo]||[110,.14,.5,2];
  const n=floor(ctx.sampleRate*dur),buffer=ctx.createBuffer(1,n,ctx.sampleRate),canal=buffer.getChannelData(0);
  let som=0;
@@ -320,7 +336,39 @@ function efeitoForja(t,luz){
  luz(mesa.x+xf,y+hf+.21,mesa.z+zf,0xff6609,fogo*1.34+sin(t*18)*.09);
  if(p.calor>.18)luz(mesa.x+p.x,y+p.h+.12,mesa.z+p.z,0xff9e32,.82*p.calor+.41*pulsoMartelo(f))
 }
+function desenharBau(abertura){
+ cubo(0,.23,0,1,.46,.66,0xb97533,6);
+ cubo(0,.46,0,.89,.035,.52,abertura>.1?ouro:couro,abertura>.1?14:6);
+ // Dobradiça traseira. O fecho viaja com a tampa.
+ local(0,.46,-.33,-abertura*1.76,0,0,()=>{
+  cubo(0,.125,.33,1,.25,.66,0xb97533,6);
+  cubo(0,.05,.33,1.05,.09,.71,ouro);
+  cubo(0,-.07,.7,.13,.21,.09,ferro)
+ })
+}
+function linhaDePesca(t){
+ const a=gestos.acao,p=gestos.pontaVara;
+ if(!p||a?.tipo!=='pescar')return;
+ const f=a.t/a.duracao,ida=rampa(.06,.42,f),volta=rampa(.49,.94,f);
+ const q=a.alvo||{x:s.x+2*sin(s.ang),z:s.z+2*cos(s.ang)};
+ const ponta=entre(p,[q.x,-.17,q.z],ida);
+ const fim=entre(ponta,[s.x,s.y+1.15,s.z],volta);
+ fim[1]+=.72*sin(PI*volta);
+ const [x,y,z]=fim.map((v,i)=>v-p[i]),d=hypot(x,y,z);
+ if(d>.02)local(...p,-atan2(y,hypot(x,z)),atan2(x,z),0,()=>cubo(0,0,d*.5,.02,.02,d,0xc4f9ff));
+ cubo(...fim,.09,.115,.09,brasa,14);
+ if(a.alvo&&f<.91)peixe3d(...(f<.42?[q.x,-.23,q.z]:fim),q.ang,t)
+}
 function detalhes(t,luz){
+ if(gestos.bau){
+  const {x,y,z,t:f}=gestos.bau,angulo=rampa(.19,.49,f)+.09*sin(22*(f-.49))*rampa(.49,.56,f)*(1-rampa(.56,.8,f));
+  local(x,y,z,0,0,0,()=>desenharBau(angulo),max(.001,1-rampa(1,1.24,f)));
+  if(f>.39&&f<1.18){
+   const u=rampa(.39,1.18,f);
+   brilhar(x,y+.56,z,1.86,ouro,.9*sin(u*PI));
+   cubo(mix(x,s.x,u),y+.64+sin(u*PI)*.98+u*.34,mix(z,s.z,u),.21,.21,.054,ouro,14,0,12*f)
+  }
+ }
  efeitoForja(t,luz);
  for(const p of gestos.pegadas)cubo(p.x,p.h,p.z,.148,.022,.23*min(1,p.vida),0xab734b,3,0,p.ang);
  for(let x=round(s.x)-3;x<=round(s.x)+3;x++)for(let z=round(s.z)-3;z<=round(s.z)+3;z++){

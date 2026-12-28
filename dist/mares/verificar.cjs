@@ -134,14 +134,33 @@ const {chromium}=require('playwright');
  assegurar(cel(4,3).obj==='','fratura');
  return ret
 }));
- // Compare todo o armazenamento, inclusive a semente ativa, após os seis ensaios.
+ console.log(await run(()=>{
+  const exigir=(x,n)=>{if(!x)throw Error(n)};
+  const avancar=t=>{for(let i=0;i<Math.round(50*t);i++)atualizar(.02)};
+  viajar(0);s.x=-4;s.z=1.8;
+  agir(cel(-4,3));$('folha').querySelector('button:not(.fechar)').click();
+  avancar(.6);desenhar(s.tempo);
+  exigir(gestos.acao?.tipo==='beber'&&gestos.sons.some(a=>a.txt==='GLUP!'),'garrafa');
+  avancar(.8);exigir(!gestos.acao,'recuperação da bebida');
+  viajar(0,true);bichos=[];
+  const l=locais.find(l=>l.tipo==='bau'),a=cel(l.x,l.z),moedas=s.bolsa.moeda;
+  s.x=l.x+1;s.z=l.z;agir(a);agir(a);avancar(.52);desenhar(s.tempo);
+  exigir(gestos.bau&&s.bolsa.moeda===moedas+10,'tampa e recompensa única');
+  avancar(.8);exigir(!gestos.bau&&!cel(l.x,l.z).obj,'fim do baú');
+  viajar(0);const peixe=peixes[0];s.x=peixe.x;s.z=peixe.z;s.barco=true;s.y=altura();
+  const antes=s.bolsa.peixe;atacar();avancar(.55);desenhar(s.tempo);
+  exigir(gestos.pontaVara?.every(Number.isFinite)&&s.bolsa.peixe===antes+1,'linha da vara');
+  avancar(.5);exigir(!gestos.acao,'fim da pesca');viajar(0);
+  return 'garrafa • baú • pesca'
+ }));
+ // Compare todo o armazenamento, inclusive a semente ativa, após os sete ensaios.
  await run(()=>salvar());
  const armazenamento=()=>run(()=>JSON.stringify(Object.entries(localStorage).sort()));
  const original=await armazenamento();
  if(process.argv[2])await page.route('**/offline/?ensaio=1',r=>r.fulfill({path:process.argv[2],contentType:'text/html'}));
  await page.goto(page.url()+'?ensaio=1');
  if(!await run(()=>emEnsaio&&$('painel').open))throw Error('Sala de ensaios');
- for(let i=0;i<6;i++)await page.evaluate(i=>{
+ for(let i=0;i<7;i++)await page.evaluate(i=>{
   iniciarEnsaio(i);
   const ataques=new Set(),etapasVistas=new Set();
   for(let k=0;k<360;k++){
@@ -152,11 +171,13 @@ const {chromium}=require('playwright');
   }
   salvar();hud();
   const ok=[s.seed===1978&&!s.sub,s.x>21&&s.x<22,etapasVistas.size===10&&!gestos.oficio,
-   ataques.size===3,ataques.size===3&&s.bolsa.ferro===2,bichos.some(b=>b.noturno)&&s.pv<maxPV()];
+   ataques.size===3,ataques.size===3&&s.bolsa.ferro===2,bichos.some(b=>b.noturno)&&s.pv<maxPV(),
+   horaDaCena()>21&&horaDaCena()<22&&hora()<12&&clima.value.x===0&&sol.castShadow];
+  if(render.getContext().getError()!==0)throw Error('Erro WebGL no ensaio '+i);
   if(!ok[i])throw Error('Ensaio '+i);
  },i);
  if(await armazenamento()!==original)throw Error('Um ensaio alterou a partida');
- console.log('Seis ensaios sem gravar');
+ console.log('Sete ensaios sem gravar');
  if(erros.length)throw Error(erros.join(' '));
  console.log('Jornada 3D aprovada');
  }finally{await b.close()}

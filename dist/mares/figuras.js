@@ -24,6 +24,8 @@ function ferramenta(tipo,t,acao){
   }else if(tipo==='tenaz'){
    for(const d of [-1,1])b(d*.08,.29,0,.063,.71,.081,aco,9,0,0,d*.15)
   }else if(tipo==='vara'){
+   const m=matriz.elements;
+   gestos.pontaVara=[0,1,2].map(i=>m[i+12]+m[i+4]*1.48);
    b(0,.84,0,.049,1.29,.063,couro,5);b(.084,.16,0,.146,.158,.141,aco,9)
   }else if(tipo==='lanche'){
    b(0,.16,0,.28,.23,.28,0xa55326,6);b(0,.31,0,.31,.066,.31,0xffdda7,8)
@@ -58,22 +60,11 @@ function pernaEmApoio(fase,ritmo,corrida,altura,d,base,impulso,apoio,alcance){
  const ponta=arco*(.2+.37*corrida+.55*cos(PI*q));
  return {coxa,joelho,tornozelo:ponta-coxa-joelho}
 }
-// Pivôs no quadril, nos ombros e no pescoço. Os elos da capa herdam a rotação do elo anterior.
-// Alvo no espaço do tórax. A matriz da pilha local é ortonormal para o herói.
-function bracoDaForja(o,corpo,pele,level){
- const m=matriz.elements,f=o.f,p=pecaForja(o.k,f);
- const ombro=[-.418,.276,0],martelo=f>=.39&&f<.7,lima=f>=.806;
- const batida=pulsoMartelo(f);
- const dx=mesa.x+p.x+(lima?p.largura*.32+.247:0)-m[12];
- const dy=cel(mesa.x,mesa.z).y+p.h+p.esp*.5+(martelo?.116:lima?.039:0)-m[13];
- const dz=mesa.z+p.z+(lima?p.atrito-.055:0)-m[14];
- const alvo=[0,4,8].map(i=>m[i]*dx+m[i+1]*dy+m[i+2]*dz);
- const entre=(a,b,t)=>a.map((v,i)=>mix(v,b[i],t));
- const distancia=(a,b)=>hypot(...a.map((v,i)=>v-b[i]));
- const esticar=(a,b,d)=>entre(a,b,d/max(.001,distancia(a,b)));
- const segurar=esticar(alvo,ombro,martelo?.46:lima?.02:.48);
- const erguer=1-batida;
- const destino=martelo?entre(segurar,[-.48,.75,.44],erguer):segurar;
+const entre=(a,b,t)=>a.map((v,i)=>mix(v,b[i],t));
+const distancia=(a,b)=>hypot(...a.map((v,i)=>v-b[i]));
+const esticar=(a,b,d)=>entre(a,b,d/max(.001,distancia(a,b)));
+function bracoComAlvo(destino,corpo,pele,level){
+ const ombro=[-.418,.276,0];
  const mao=esticar(ombro,destino,limita(distancia(ombro,destino),.17,.71));
  const meio=entre(ombro,mao,.5),distanciaMao=distancia(ombro,mao);
  // O cotovelo mantém um plano de flexão lateral mesmo no topo do arco.
@@ -95,6 +86,33 @@ function bracoDaForja(o,corpo,pele,level){
   cubo(0,d*.32,0,.261,.045,.274,ouro,9);
   cubo(0,d,0,.239,.195,.242,pele)
  });
+ return {mao,peca}
+}
+function tomarAgua(f,corpo,pele,level){
+ const levantar=rampa(0,.36,f)-rampa(.69,.98,f);
+ const inclinar=rampa(.23,.48,f)-rampa(.65,.82,f);
+ const {mao}=bracoComAlvo(entre([-.45,-.27,.29],[-.14,.59,.61],levantar),corpo,pele,level);
+ local(...mao,-1.74*inclinar,0,-.49*levantar,()=>{
+  cubo(0,0,0,.186,.318,.186,0x299bcf,12);
+  cubo(0,-.061,0,.198,.069,.198,0x95f4ff,9);
+  cubo(0,.168,0,.14,.061,.14,0x74dbff,12);
+  cubo(0,.222,0,.085,.076,.085,0x236ca4,9);
+  cubo(0,.267,0,.114,.036,.114,0xa9eaff,12)
+ })
+}
+// Alvo no espaço do tórax. A matriz da pilha local é ortonormal para o herói.
+function bracoDaForja(o,corpo,pele,level){
+ const m=matriz.elements,f=o.f,p=pecaForja(o.k,f);
+ const ombro=[-.418,.276,0],martelo=f>=.39&&f<.7,lima=f>=.806;
+ const batida=pulsoMartelo(f);
+ const dx=mesa.x+p.x+(lima?p.largura*.32+.247:0)-m[12];
+ const dy=cel(mesa.x,mesa.z).y+p.h+p.esp*.5+(martelo?.116:lima?.039:0)-m[13];
+ const dz=mesa.z+p.z+(lima?p.atrito-.055:0)-m[14];
+ const alvo=[0,4,8].map(i=>m[i]*dx+m[i+1]*dy+m[i+2]*dz);
+ const segurar=esticar(alvo,ombro,martelo?.46:lima?.02:.48);
+ const erguer=1-batida;
+ const destino=martelo?entre(segurar,[-.48,.75,.44],erguer):segurar;
+ const {mao,peca}=bracoComAlvo(destino,corpo,pele,level);
  if(martelo){
   const topo=entre(alvo,[-.53,1.21,.34],erguer);
   peca(mao,topo,d=>{
@@ -129,6 +147,8 @@ function pessoa(id,x,y,z,rumo,t,passo=0,vel=0,golpe=0,item='',tam=1,rolar=0,leve
  const emMao=g?rampa(0,1,g.espada):1,of=g?.oficio,etapa=of?faseForja(of.f):-1;
  const alimenta=acao?.tipo==='comer'?arco:0,entrega=acao?.tipo==='receber'?arco:0;
  const pesca=acao?.tipo==='pescar'?arco:0;
+ const beber=acao?.tipo==='beber'&&!ataque&&!of&&!rolar?arco:0;
+ const abrir=acao?.tipo==='bau'&&!ataque?arco:0;
  const madeira=ataque?.recurso?.obj==='arvore';
  const trabalho=of?.metal?(etapa===1?.25:etapa===7?.44:etapa===9?0:.16):0;
  // Separar preparação, impacto e recuperação permite acertar o contato sem travar a passada.
@@ -153,7 +173,7 @@ function pessoa(id,x,y,z,rumo,t,passo=0,vel=0,golpe=0,item='',tam=1,rolar=0,leve
  const marcha=ritmo*(1-.68*firmeza)*(1-encolher);
  const altura=mix(1.205,quadril,marcha)-estende*.115-guarda*.085-.132*carga-.072*espirro;
  const transferir=sin(passo+.47*corrida)*marcha*(1-agua);
- const tronco=vel*(.131+.115*corrida)+.08*cansaco+.025*folego*cansaco;
+ const tronco=vel*(.131+.115*corrida)+.08*cansaco+.025*folego*cansaco+.52*abrir-.1*beber;
  local(x+sin(rumo)*avancar,y+tam*(mix(altura,1.22,agua)+sin(rolar*PI)*.29),z+cos(rumo)*avancar,rolar*PI*2+agua*(.31+vel*.87),rumo,0,()=>{
   for(const d of [-1,1]){
    const perna=pernaEmApoio(fase,marcha,corrida,altura,d,.122*firmeza,avancar*.56,apoio,alcance);
@@ -204,6 +224,9 @@ function pessoa(id,x,y,z,rumo,t,passo=0,vel=0,golpe=0,item='',tam=1,rolar=0,leve
    b(0,.227,0,.63,.126,.452,corpo,8);b(0,.207,.252,.125,.125,.062,ouro,9,0,0,.785);
    for(const d of [-1,1]){
     const mao=d===-1,segura=mao&&item;
+    if(mao&&beber){
+     tomarAgua(acao.t/acao.duracao,corpo,pele,level);continue
+    }
     if(mao&&of?.metal&&etapa<9&&typeof matriz!=='undefined'){
      bracoDaForja(of,corpo,pele,level);continue
     }
@@ -212,7 +235,7 @@ function pessoa(id,x,y,z,rumo,t,passo=0,vel=0,golpe=0,item='',tam=1,rolar=0,leve
     const giro=lateral?-prepara*.7+estende*.88:tipo===1?.35*estende:0;
     const duas=armaLonga?limita(prepara+estende,0,1):0;
     const baixar=of?.metal&&etapa===7?.2:0;
-    const aceno=entrega*.96+pesca*(1.4+cos(t*7)*.51);
+    const aceno=abrir*1.84+entrega*.96+pesca*(1.4+cos(t*7)*.51);
     const livre=-bal*d*(rat?1.06:id===2?.8:.96)+.23*corrida-estende*.42-dor*.52-aceno-.61*espirro-.3*inspirar;
     const sacar=item==='espada'&&!ataque&&!golpe&&!of?(1-emMao):0;
     const martelo=of?.metal&&etapa>=4&&etapa<=6;
@@ -236,7 +259,7 @@ function pessoa(id,x,y,z,rumo,t,passo=0,vel=0,golpe=0,item='',tam=1,rolar=0,leve
       b(0,-.325,0,.239,.175,.242,pele);
       if(segura){
        const firme=item==='balde'||item==='agua'||item==='tocha';
-       const pulso=-braco-dobra-(firme?tronco:0)+(martelo?(-.82+2.76*golpe):golpe*.91)+estende*(tipo===2?1.61:1.28)+prepara*.39-.42*diagonal*prepara+.33*diagonal*estende;
+       const pulso=pesca?.38+1.41*pesca-braco-dobra:-braco-dobra-(firme?tronco:0)+(martelo?(-.82+2.76*golpe):golpe*.91)+estende*(tipo===2?1.61:1.28)+prepara*.39-.42*diagonal*prepara+.33*diagonal*estende;
        const giroMao=guarda*.98+inspecao*.67+(lateral?-prepara*.65+estende*.49:0);
        local(0,-.327,.062,pulso,0,giroMao,()=>ferramenta(item,t,golpe),sacar?max(.08,1-sacar):1)
       }
@@ -250,12 +273,12 @@ function pessoa(id,x,y,z,rumo,t,passo=0,vel=0,golpe=0,item='',tam=1,rolar=0,leve
    const relance=t*.93*pressa+id*1.86+x*.03;
    const olhar=limita(virar*1.32+curioso*espiar(relance)-inspecao*.76,-1,1);
    const pisca=(t*pressa+.29*id)%(3.67+.074*id);
-   const fecharOlhos=max(rampa(0,.052,pisca)-rampa(.067,.159,pisca),rampa(.26,.56,dor),rampa(.1,.32,sono),espirro);
+   const fecharOlhos=max(rampa(.86,.99,beber),rampa(0,.052,pisca)-rampa(.067,.159,pisca),rampa(.26,.56,dor),rampa(.1,.32,sono),espirro);
    const esforco=limita(prepara*.6+guarda*.66+corrida*.46+golpe*.38,0,1);
    const alegria=rampa(0,.65,g?.humor||0);
    const abertura=(1-fecharOlhos)*(1-.26*esforco-.15*cansaco);
    local(0,.701,.022,-.082+sin(t*2.4)*.025-inclinar*.51-agua*(.27+.73*vel)+inspecao*.32+dor*.18
-    -.7*tronco*(1-agua)+.35*espirro-.16*inspirar+.42*encolher,
+    -.7*tronco*(1-agua)-.23*beber+.19*abrir+.35*espirro-.16*inspirar+.42*encolher,
     bal*.086-torcer*.73+.19*curioso*espiar(relance-.18)+virar*.47,-.11*inspecao+.052*transferir+.09*virar,()=>{
     b(0,0,0,.67,.65,.626,pele);
     b(0,.083,-.186,.714,.58,.37,cabelo,5);
@@ -273,7 +296,7 @@ function pessoa(id,x,y,z,rumo,t,passo=0,vel=0,golpe=0,item='',tam=1,rolar=0,leve
      if(id===0||pai)b(.107*d,-.161,.338,.194,.067,.087,cabelo,0,0,0,-d*.13)
     }
     b(0,-.089,.344,id===2?.234:.105,.097,id===2?.232:.118,rat?escuro:0xb36b48);
-    const abrirBoca=.055*dor+.037*esforco+.064*inspirar+.044*cansaco*(.5+.5*folego)+.048*alimenta*abs(sin(t*11));
+    const abrirBoca=.06*beber+.055*dor+.037*esforco+.064*inspirar+.044*cansaco*(.5+.5*folego)+.048*alimenta*abs(sin(t*11));
     b(0,-.218,.321,.112+.085*alegria,.026+abrirBoca,.035,0x732d28);
     if(cansaco>.58||carga>.81)b(.296,.019-.18*((t*2)%1),.33,.062,.101,.052,0x7cdafa,12);
     if(id===0||pai){

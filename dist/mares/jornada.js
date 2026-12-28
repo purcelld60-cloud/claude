@@ -96,7 +96,7 @@ function agir(a=contexto()){
    if(novo){s.achados['ilha'+i]=true;ganha({cristal:2,moeda:15});salvar()}
    return painel(l.nome,'<p>'+texto+'</p><em>'+(novo?'2 cristais  ·  15 moedas':'Local descoberto')+'</em>')
   }
-  case 'carro':return painel('Carro a gás','<p>“Gasolina? Não! Gás!” O motor de Seu Edilson ainda está ligado ao farol. No porta-luvas há uma garrafa de água com gás.</p>',s.achados.carro?[]:[['Pegar a garrafa  ·  +1 bolo',()=>{s.achados.carro=true;gesto('comer',.88);s.bolsa.bolo++;s.pm=100;fechar()}]]);
+  case 'carro':return painel('Carro a gás','<p>“Gasolina? Não! Gás!” O motor de Seu Edilson ainda está ligado ao farol. No porta-luvas há uma garrafa de água com gás.</p>',s.achados.carro?[]:[['Pegar a garrafa  ·  +1 bolo',()=>{s.achados.carro=true;gesto('beber',1.26);somCurto('abrir');s.bolsa.bolo++;s.pm=100;fechar()}]]);
   case 'tenda':return feira();
   case 'bancada':case 'mesa':return oficina(a);
   case 'guilda':return guilda();
@@ -112,7 +112,8 @@ function agir(a=contexto()){
    return painel(legenda(a),i===4?'<p>As três faíscas se encaixam no motor. Acenda as runas de Da Roça, Menezes e Nikolas nas galerias. Troque de herói pelo retrato.</p>':'<p>O caminho central leva ao guardião. Galerias laterais escondem minério, cristais e baús.</p>',[['Entrar',()=>viajar(i,true)],['Preparar a turma',turma]]);
   case 'saida':return viajar(i,false,true);
   case 'bau':
-   gesto('receber',.71,a);somCurto('madeira');ganha({bolo:2,moeda:10,ferro:1});editar(a.x,a.z,'');particulas(a,ouro);aviso('Baú  ·  2 bolos, 10 moedas e ferro');break;
+   if(cel(a.x,a.z).obj!=='bau')return;
+   gesto('bau',1.24,a);gestos.bau={x:a.x,z:a.z,y:a.y,t:0};somCurto('madeira');ganha({bolo:2,moeda:10,ferro:1});editar(a.x,a.z,'');aviso('Baú  ·  2 bolos, 10 moedas e ferro');break;
   case 'runa':
    if(l.id!==s.hero)return painel(l.nome,'<p>Esta runa responde a '+herois[l.id]+'.</p>',[['Trocar de herói',turma]]);
    s.runas[l.id]=true;particulas(a,0x4beedd);aviso('Runa acesa  ·  '+Object.keys(s.runas).length+'/3');break;
@@ -195,8 +196,9 @@ function atacar(alvo){
  gestos.olhar=0;gestos.guarda=0;
  if(molhado()){
   const peixe=maisPerto(peixes.filter(p=>!(s.pescados[p.id]>s.tempo)),3.35);
-  animar('espada');gesto('pescar',.78,peixe);
-  if(peixe){encarar(peixe);s.pescados[peixe.id]=s.tempo+55;s.bolsa.peixe++;particulas(peixe,0x72eaea);aviso('Pescou!  ·  '+s.bolsa.peixe+' na mochila')}
+  if(gestos.acao?.tipo==='pescar')return;
+  animar('vara');gesto('pescar',.91,peixe?{...peixe}:null);somCurto('vento');
+  if(peixe){encarar(peixe);s.pescados[peixe.id]=s.tempo+55;s.bolsa.peixe++;aviso('Pescou!  ·  '+s.bolsa.peixe+' na mochila')}
   else aviso('Aproxime-se de um peixe');
   return
  }
