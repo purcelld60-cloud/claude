@@ -309,3 +309,11 @@ dialog:has(#artesao,#armazem){width:610px}
  .resumo{margin:5px 0;font-size:11px}
 }
 @media(max-width:470px){.montagem{gap:8px}.receitas button{padding:6px}.grade{grid-template-columns:repeat(var(--lado),10vw)}}
+
+/* As receitas rolam sem tirar a grade e o inventário da área útil. */
+#artesao .receitas {max-height:100px;overflow-y:auto;align-content:flex-start;scrollbar-color:#cf9e55 #102234}
+#artesao .receitas button.pronta {background:#216256;color:#fff5bc;border-color:#8fdda8}
+#carta #apelido {box-sizing:border-box;width:100%;padding:7px;background:#132d3f;color:#fff0cd;border:2px solid #877052}
+#carta #apelido::placeholder {color:#d2d2bb}
+#carta #marcar,#carta #baseCasa {margin-top:6px;font-size:12px;padding:8px}
+@media(max-height:540px){#artesao .receitas{max-height:70px}}

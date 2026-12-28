@@ -17,7 +17,7 @@ function salvar(){
  try{localStorage.setItem(prefixo+s.seed,JSON.stringify(s));localStorage.setItem(prefixo+'ativo',s.seed)}
  catch{if(!erroSave)aviso('Não foi possível salvar neste navegador');erroSave=true}
 }
-function carregar(seed,versao=emEnsaio?2:3){
+function carregar(seed,versao=emEnsaio?2:4){
  let dados;
  if(!emEnsaio)try{
   seed=seed||Number(localStorage.getItem(prefixo+'ativo'))||1+floor(Math.random()*99999998);
@@ -27,6 +27,10 @@ function carregar(seed,versao=emEnsaio?2:3){
   bolsa:{madeira:3,ferro:0,pedra:3,cristal:0,bolo:2,moeda:0,tocha:3,peixe:0,cacau:0},
   item:'espada',espada:0,picareta:0,colete:0,balde:0,cheio:false,edicoes:{},feito:{},stats:{vitorias:0,obras:0},
   achados:{},runas:{},selos:[],portos:[0],tarefas:{},mudas:{},pescados:{},fim:''};
+ if(sobrevivencia()){
+  s.nevoa??={};s.pinos??=[];s.vistos??={};s.colhidos??={};s.obras??={};s.pocos??={};s.fraturas??={};
+  if(!dados){s.slots=Array(39).fill(null);s.slots[37]={k:'capa',n:1};s.slot=0;s.item='';s.solo=[];s.bolsa={}}
+ }
  if(continental()&&!s.cidades){s.cidades=distribuirVilas();Object.assign(s,centro(0))}
  if(continental()){
   s.livros??={};s.fornos??={};s.baus??={};s.fome??=100;s.cacas??={};s.coletas??={}
@@ -38,11 +42,11 @@ function carregar(seed,versao=emEnsaio?2:3){
 function carregarCena(){
  soltar();ataque=null;ultimoCorte=-3;plano='';alvoToque=null;proximo=null;partes=[];riscos=[];
  recarga=golpe=magia=forja=esquiva=folego=vel=0;imune=.85;ultimaGravacao=tempoHUD=0;
- resetarGestos();iniciarMovimento();iniciarBolsa();gato=null;gerar();gestos.proxima=0;gestos.submerso=molhado();moverGato(0);s.y=altura();aviso(s.sub?'Galerias  •  '+ilhas[localAtual()]:ilhas[localAtual()],'area');
+ resetarGestos();iniciarMovimento();iniciarBolsa();gato=null;gerar();gestos.proxima=0;gestos.submerso=molhado();moverGato(0);s.y=altura();atualizarInicio();aviso(s.sub?'Galerias  •  '+ilhas[localAtual()]:ilhas[localAtual()],'area');
  dimensionar();retrato()
 }
 function viajar(i,sub=false,saida=false){
- const retorno=s.expedicao;
+ s.dentro=false;const retorno=s.expedicao;
  if(retorno&&!sub)delete s.expedicao;
  s.sub=sub?i+1:0;s.x=sub?0:centro(i).x+(saida?9:0);s.z=sub?0:centro(i).z;s.barco=false;s.ang=sub?PI/2:.78;
  if(retorno&&saida){s.x=retorno.x;s.z=retorno.z+1}
@@ -56,12 +60,14 @@ function maisPerto(lista,r,de=s){
 function vizinho(cond,r){
  const q=Math.ceil(r),arr=[];
  for(let x=round(s.x)-q;x<=round(s.x)+q;x++)for(let z=round(s.z)-q;z<=round(s.z)+q;z++){
-  const a=terreno(x,z);if(dist(s,a)<=r&&cond(a))arr.push(a)
+  const a=cel(x,z);if(dist(s,a)<=r&&cond(a))arr.push(a)
  }
  return maisPerto(arr,r)
 }
 function ocupado(x,z,obra=false){
  const a=cel(x,z);
+ if(a.construcao&&(['cerca','muro','vidro'].includes(a.construcao)||a.obj==='abrir'&&!a.aberta))return true;
+ if(s.dentro)return a.parede||a.camadas>1||a.obj==='estacao';
  if(a.parede||a.camadas>1||['arvore','pedra','cristal','ferro','estacao','bancada','mesa','tenda','guilda','carro','casa','abrigo','bau','farol'].includes(a.obj))return true;
  if(a.obj==='poste'&&abs(a.x-x)<.14&&abs(a.z-z)<.14)return true;
  if(!s.sub&&continental()){
@@ -84,9 +90,17 @@ function ocupado(x,z,obra=false){
 function altura(){return molhado()?(s.barco?.12:-1.09):cel(s.x,s.z).y}
 function encarar(a){s.ang=atan2(a.x-s.x,a.z-s.z)}
 function contexto(){
+ if(plano==='escavar')return {obj:'paz',nome:'Parar de cavar · J escava'};
+ if(plano&&catalogo[plano]?.bloco)return {obj:'obra',nome:'Colocar '+nomes[plano]};
  if(plano)return {obj:'obra',nome:(plano==='remover'?'':'Colocar ')+plantas[plano][0]};
+ if(livreCampo()&&!s.barco&&!molhado()){
+  const q=vizinho(a=>a.construcao&&['estacao','abrir'].includes(a.obj),2.36);
+  if(q)return q;
+  if(s.dentro)return;
+  const achado=coletaPerto();if(achado)return achado
+ }
  if(s.barco){
-  const a=vizinho(q=>!q.agua&&!ocupado(q.x,q.z),2.28);
+  const a=vizinho(q=>!q.agua&&!q.grota?.aberta&&!ocupado(q.x,q.z),2.28);
   if(a)return {obj:'descer',nome:'Desembarcar',a};
   return {obj:'nadar',nome:'Mergulhar'}
  }
@@ -107,7 +121,9 @@ function legenda(a){
 function agir(a=contexto()){
  if(!a||mov.ritual||gestos.carga||forja>0||ataque||$('painel').open)return;
  const i=localAtual(),l=a.local;
+ if(plano==='escavar'){plano='';return}
  if(plano)return colocar(naFrente());
+ if(livreCampo()&&trabalhoDeCampo(a))return;
  if(l)encarar(a);
  switch(a.obj){
   case 'coleta':{
@@ -247,20 +263,22 @@ function avancarGolpe(dt){
   if(a.item==='arco'){
    disparar(a);desgastar('arco')
   }else if(a.recurso){
+   if(sobrevivencia())contatoCampo(a);
+   else{
    const bloco=cel(a.recurso.x,a.recurso.z);
-   if(bloco===a.recurso&&dist(s,bloco)<2.65){extrair(bloco);desgastar(a.item)}
+   if(bloco===a.recurso&&dist(s,bloco)<2.65){extrair(bloco);desgastar(a.item)}}
   }else{
    let acertos=0;
-   for(const b of bichos){
+   if(!s.dentro)for(const b of bichos){
     if(b.hp<=0)continue;
     const d=dist(s,b),frente=((b.x-s.x)*sin(a.ang)+(b.z-s.z)*cos(a.ang))/max(.001,d);
     if(d<[2.87,3.48,3.08][a.tipo]&&(frente>[.12,.74,.48][a.tipo]||d<.9)){
-     const danoBase=(gasto('espada')?9:20+7*s.espada)*[1,1.18,1.84][a.tipo];
+     const danoBase=(sobrevivencia()?(a.dano??4):gasto('espada')?9:20+7*s.espada)*[1,1.18,1.84][a.tipo];
      ferir(b,round(danoBase*(1+(a.carga||0)*.92)*(a.contra?1.7:1)),a,acertos===0);
      acertos++
     }
    }
-   if(!acertos&&continental()&&!s.sub&&s.item==='espada'){
+   if(!acertos&&continental()&&!s.sub&&!s.dentro&&classe(s.item)==='espada'){
     const b=maisPerto(fauna.filter(b=>(b.x-s.x)*sin(a.ang)+(b.z-s.z)*cos(a.ang)>0),2.47);
     if(b){
      s.cacas[b.k]=s.tempo+360;fauna=fauna.filter(q=>q!==b);acertos++;
@@ -293,8 +311,9 @@ function atacar(alvo){
   if(alvoVivo)encarar(alvoVivo);
   recarga=.59;ataque={item:'arco',tipo:1,ang:s.ang,duracao:recarga,f:0,alvo:alvoVivo};return
  }
- const inim=maisPerto(bichos.filter(b=>b.hp>0),2.85);
- const a=inim?null:alvo||vizinho(q=>recursos.includes(q.obj),2.36);
+ const inim=s.dentro?null:maisPerto(bichos.filter(b=>b.hp>0),2.85);
+ const a=inim?null:alvo||(livreCampo()?alvoNatural():vizinho(q=>recursos.includes(q.obj),2.36));
+ if(sobrevivencia()&&a)return golpeCampo(a);
  if(inim||a)encarar(inim||a);
  sequencia=!a&&s.tempo-ultimoCorte<1.26?(sequencia+1)%3:0;
  ultimoCorte=a?-3:s.tempo;
@@ -302,6 +321,13 @@ function atacar(alvo){
  const contra=gestos.rebater>0&&!a;
  const dura=a?(continental()?({arvore:.49,pedra:.53,ferro:.69,cristal:.6})[a.obj]||.52:.52):contra?.37:[.5,.47,.68][tipo];
  recarga=dura;
+ if(sobrevivencia()){
+  const t=ferramentaAtual(),esp=t?.uso==='espada';
+  if(esp)sacada();
+  gestos.rebater=0;
+  recarga=dura*(t?.nivel>=4?1.1:1);
+  ataque={tipo,contra,ang:s.ang,duracao:recarga,f:0,item:t?s.item:'',mao:!t,dano:t?.dano||4,variacao:sequencia%2};return
+ }
  if(!a){sacada();gestos.rebater=0}else gestos.minerar++;
  ataque={tipo,contra,diagonal:contra||a?.obj==='arvore',variacao:gestos.minerar%2,ang:s.ang,duracao:recarga,f:0,recurso:a,item:a?a.obj==='arvore'?'machado':'picareta':'espada'}
 }
@@ -329,7 +355,7 @@ function extrair(a){
 }
 function feitico(){
  if(gestos.guarda||gestos.carga||magia>0||forja>0||s.pm<24||ataque||esquiva>0)return;
- s.pm-=24;magia=2.3;animar('espada');
+ s.pm-=24;magia=2.3;animar(sobrevivencia()?s.item:'espada');
  const tom=[0xffdb70,0x48efcf,0xb9fd69][s.hero],alvo=maisPerto(bichos.filter(b=>b.hp>0),6);
  if(alvo)encarar(alvo);
  if(s.hero===2)s.pv=min(maxPV(),s.pv+25);
@@ -437,7 +463,7 @@ function atualizar(dt){
   if(s.fome>68&&s.pv<maxPV()&&imune<=0){s.pv=min(maxPV(),s.pv+dt*.74);s.fome-=dt*.45}
   if(s.fome<=0&&s.pv>12)s.pv=max(12,s.pv-dt*.28)
  }
- locomover(dt);if($('painel').open)return;
+ locomover(dt);atualizarDescoberta();if($('painel').open)return;
  objetosSoltos(dt);
  if(s.expedicao&&cel(s.x,s.z).fluxo===1&&imune<=0&&!mov.ar)dano(5);
  if(mov.ritual){
@@ -456,7 +482,7 @@ function atualizar(dt){
    renovarRegiao();passosDaFauna(dt);
    if([10,11,22].includes(cel(s.x,s.z).bioma)&&(mov.onda||0)<s.tempo){somCurto('onda');mov.onda=s.tempo+5.2}
   }
-  vigilia(dt);
+  if(!s.dentro)vigilia(dt);
   for(const p of peixes){
    const a=(p.fase??p.id)+s.tempo*.84;p.ang=-a;
    const x=p.baseX+1.16*cos(a),z=p.baseZ+1.16*sin(a);
@@ -522,6 +548,12 @@ function deslocar(dx,dz,impulso){
  const passos=max(1,Math.ceil(hypot(dx,dz)/.115)),r=.153;
  function livre(x,z){
   if((!continental()||s.sub)&&(abs(x-2*passoIlha)>=2*passoIlha+43||abs(z)>=45)||s.barco&&!cel(x,z).agua)return false;
+  if(livreCampo()){
+   const a=cel(x,z),b=cel(s.x,s.z);
+   if(s.dentro&&(a.parede||abs(a.y-b.y)>1.08||a.teto-a.y<2.25))return false;
+   if(!s.dentro&&(a.grota?.aberta||b.grota?.aberta)&&abs(a.y-b.y)>1.08)return false;
+   if(!s.dentro&&a.grota?.aberta&&!b.grota?.aberta&&a.y<-.61)return false
+  }
   if(impulso&&(cel(x,z).agua||cel(x,z).camadas))return false;
   return !ocupado(x-r,z-r)&&!ocupado(x+r,z-r)&&!ocupado(x-r,z+r)&&!ocupado(x+r,z+r)
  }
@@ -532,6 +564,7 @@ function deslocar(dx,dz,impulso){
   else if(livre(x,s.z))s.x=x;
   else if(livre(s.x,z))s.z=z;
   else break
+  atualizarCamada()
  }
 }
 function locomover(dt){
@@ -588,6 +621,7 @@ function locomover(dt){
  mov.apoio*=Math.exp(-dt*10);
  if(!mov.ar&&!molhado()&&s.y-chao>.63){mov.ar=true;mov.pico=s.y;mov.vy=0}
  if(mov.ar){
+  if(s.dentro&&s.y+2.34>=cel(s.x,s.z).teto)mov.vy=min(mov.vy,0);
   mov.vy-=23*dt;s.y+=mov.vy*dt;mov.pico=max(mov.pico,s.y);
   if(s.y<=chao&&mov.vy<=0){
    mov.apoio=limita((mov.pico-chao)*.76,.2,1);

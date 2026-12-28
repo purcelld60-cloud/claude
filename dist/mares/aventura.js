@@ -55,7 +55,7 @@ function rastroDaMao(t){
  if(a.f>.31&&a.f<.58)brilhar(p.x,p.y,p.z,a.recurso?.42:.89,cor,.51)
 }
 function marcaDeExtracao(a,t){
- const q=a.recurso,madeira=a.item==='machado';
+ const q=a.recurso,madeira=q.obj==='arvore';
  const cor=madeira?0xffbc62:q.obj==='ferro'?0xff924b:q.obj==='cristal'?0x55ffff:0xe2ddcf;
  const h=q.y+(madeira?1.03:.64),r=madeira?.29:.49;
  const x=q.x-r*sin(a.ang),z=q.z-r*cos(a.ang);
@@ -149,7 +149,7 @@ function desenhar(t){
   luzes.push({x,y,z,cor,d:hypot(s.x-x,s.z-z)});brilhar(x,y,z,raio,cor,.63)
  }
  preencher(atores,()=>{
-  for(const l of locais){
+  if(!s.dentro)for(const l of locais){
    if(dist(s,l)>alcance)continue;
    const {x,z,tipo}=l,y=cel(x,z).y;
    if(tipo==='npc'){
@@ -181,15 +181,16 @@ function desenhar(t){
    if(tipo==='farol')luz(x,y+8,z-1,0xffdc89,5);
    if(tipo==='runa'&&s.runas[l.id]||tipo==='altar'||tipo==='cristal'&&cel(x,z).obj)luz(x,y+1,z,tipo==='altar'?ouro:0x66faff)
   }
-  for(const k in s.edicoes)if(k.startsWith(zona()+':')&&s.edicoes[k]==='tocha'){
+  if(!s.dentro)for(const k in s.edicoes)if(k.startsWith(zona()+':')&&s.edicoes[k]==='tocha'){
    const [x,z]=k.split(':')[1].split(',').map(Number);if(hypot(x-s.x,z-s.z)>alcance)continue;
    const y=cel(x,z).y+1.75;chama(x,y,z,t);luz(x,y,z,0xff9d32)
   }
-  gatoDaOficina(t);
-  if(continental()&&!s.sub)vidaSilvestre(t,luz);
-  for(const p of peixes)if(dist(s,p)<alcance&&!(s.pescados[p.id]>s.tempo))peixe3d(p.x,-.22+.16*sin(t*3+(p.fase??p.id)),p.z,p.ang,t);
+  if(!s.dentro)gatoDaOficina(t);
+  if(livreCampo())desenharCampo(t,luz);
+  if(continental()&&!s.sub&&!s.dentro)vidaSilvestre(t,luz);
+  if(!s.dentro)for(const p of peixes)if(dist(s,p)<alcance&&!(s.pescados[p.id]>s.tempo))peixe3d(p.x,-.22+.16*sin(t*3+(p.fase??p.id)),p.z,p.ang,t);
   const mira=!plano&&forja<=0&&!nado&&!ataque?.recurso&&(s.item==='arco'?(ataque?.alvo||alvoArco()):maisPerto(bichos,2.85));
-  for(const b of bichos)if(dist(s,b)<alcance){
+  if(!s.dentro)for(const b of bichos)if(dist(s,b)<alcance){
    if(b.boss)luz(b.x,2.1,b.z+.8,0xffad54,.8);
    if(b.noturno)sombraDoCacau(b,t);
    else if(!b.boss||!localAtual())besouro(b,t,b.boss?2.45:1);
@@ -218,13 +219,13 @@ function desenhar(t){
    });
    luz(p.x,p.y,p.z,0x57fff0,.7)
   }
-  for(const a of s.solo)if(a.sub===zona()&&dist(a,s)<20){
+  for(const a of s.solo)if(a.sub===zona()&&!!a.interna===!!s.dentro&&dist(a,s)<20){
    local(a.x,cel(a.x,a.z).y+.46+.09*sin(t*3),a.z,.13,t,0,()=>ferramenta(a.k,t,0,gestoArco(0)),1.07)
   }
   if(s.barco)barquinho(s.x,-.1+sin(t*3)*.05,s.z,s.ang,t);
   if(molhado())anel(s,s.barco?1.56:.78+.06*cos(t*6),0xbefbf3,-.13,t*.28,14);
   const g=gestos,of=g.oficio,etapa=of?faseForja(of.f):-1;
-  let item=ataque?ataque.item:forja>0?'martelo':golpe>0?arma:plano?({bloco:'pedra',ponte:'madeira',tocha:'tocha',agua:'agua'})[plano]||'martelo':s.item;
+  let item=ataque?ataque.item:forja>0?'martelo':golpe>0?arma:plano&&catalogo[plano]?.bloco?plano:plano&&sobrevivencia()?s.item:plano?({bloco:'pedra',ponte:'madeira',tocha:'tocha',agua:'agua'})[plano]||'martelo':s.item;
   if(item==='espada'&&!ataque&&!golpe&&!g.espada)item='';
   if(of?.metal)item=etapa<4?'tenaz':etapa<7?'martelo':etapa===7?'tenaz':etapa===8||of.k==='colete'?'':of.k;
   if(!ataque&&!of){
@@ -240,7 +241,7 @@ function desenhar(t){
   preencher(visor.heroi,()=>pessoa(s.hero,s.x,s.y+(molhado()?.064*sin(t*5):0)-g.nado*.38,s.z,g.rumo,t,passo,s.barco?0:g.vel,golpeAtual,nado&&!golpeAtual&&item!=='vara'?'':item,1,mov.acao?.tipo==='rolar'?rampa(0,1,mov.acao.t/manobras.rolar.tempo):0,protecao(),nado,ataque,g),true);
   linhaDePesca(t);rastroDaMao(t);
   if(ataque?.recurso)marcaDeExtracao(ataque,t);
-  if(continental()&&!plano&&!s.sub&&!ataque&&!of&&['machado','picareta'].includes(s.item)){
+  if(!sobrevivencia()&&continental()&&!plano&&!s.sub&&!ataque&&!of&&['machado','picareta'].includes(s.item)){
    const a=vizinho(q=>recursos.includes(q.obj),2.36);
    if(a)for(const d of [-1,1]){
     cubo(a.x+d*.48,a.y+.045,a.z,.038,.041,1,0xfee9a5,14);
@@ -255,7 +256,7 @@ function desenhar(t){
    brilhar(a.x,h+.28,a.z,1.4,c,.61)
   }
   if(s.sub&&!luzes.some(l=>l.d<3))luz(s.x,s.y+2.5,s.z,0x8db5ff,.01);
-  if(!s.sub)for(let j=0;j<30;j++){
+  if(!s.sub&&!s.dentro)for(let j=0;j<30;j++){
    const x=floor(s.x/12)*12+ruido(j,3)*30-9+cos(j+t*.61),z=floor(s.z/12)*12+ruido(j,5)*30-9+sin(j+t*.83);
    const y=(continental()?cel(x,z).y+.87:1.3)+sin(t+j)*.69;
    if(dist(s,{x,z})<10&&!cel(x,z).agua){
@@ -264,7 +265,7 @@ function desenhar(t){
    }
   }
  },true);
- ambiente(t,diaAtual,s.sub,alvoCam,luzes,horaDaCena());visor.mostrar();letras()
+ ambiente(t,diaAtual,s.sub||s.dentro,alvoCam,luzes,horaDaCena());visor.mostrar();letras()
 }
 const faiscas=()=>s.selos.filter(i=>i>0&&i<4).length;
 function objetivo(){
@@ -293,6 +294,7 @@ function objetivo(){
  return {dest,txt}
 }
 function radar(dest){
+ if(sobrevivencia())return radarCampo();
  const c=$('radar').getContext('2d');
  c.fillStyle=s.sub?'#191d30':'#217e92';c.fillRect(0,0,250,250);c.save();c.translate(125,125);c.rotate(PI/4);c.scale(7,7);c.translate(-s.x,-s.z);
  for(let x=round(s.x)-18;x<=round(s.x)+18;x++)for(let z=round(s.z)-18;z<=round(s.z)+18;z++){
@@ -356,6 +358,14 @@ function hud(){
    if(f)$('objetivo').textContent=nomes[f.k]+' · '+saldo(f);
    $('capitulo').textContent=s.expedicao?.nome||(s.sub?ilhas[localAtual()]:natureza[cel(s.x,s.z).bioma][0]);
   }
+ if(livreCampo()&&!tarefa){
+  if(s.dentro)$('capitulo').textContent=fundos[cel(s.x,s.z).tema]?.[0]||'Subsolo';
+  if(!mov.destino&&s.fixar==null){
+   if(s.dentro)$('objetivo').textContent='J · escavar a parede   M · mapa';
+   else if(!s.slots.slice(0,36).some(Boolean))$('objetivo').textContent='J · golpear árvore   E · colher';
+   else if(s.slots.some(o=>o?.k.startsWith('tronco')))$('objetivo').textContent='I · Grade 2 × 2 → Tábuas'
+  }
+ }
  $('saciedade').hidden=!continental();
  if(continental()){
   $('saciedade').value=s.fome;
@@ -384,7 +394,7 @@ function diario(){
  (s.fim?'<em>'+s.fim+'</em>':''),[['Abrir mapa',mapa],['Turma de Itabuna',turma],['Como jogar',ajuda]])
 }
 function ajuda(){
- painel('Guia da guilda','<p><strong>Andar</strong>　WASD, setas ou analógico. Segure Shift ou empurre até a borda para correr. Entre no mar para nadar. Toque no chão para caminhar.</p><p><strong>Interagir</strong>　E ou botão central. A placa junto à casa azul recebe pedidos da guilda. Use a bancada de madeira para forjar.</p><p><strong>Atacar</strong>　Segure J ou a espada para lutar, derrubar árvores, minerar ou pescar perto dos cardumes. K ativa a magia, '+nomeTecla(' ')+' rola e H come bolo.</p><p><strong>Guarda</strong>　F bloqueia. Ao aparar no instante certo, use J para contra-atacar. Segure e solte R para um ataque pesado. X saca ou guarda a espada e C examina a lâmina.</p><p><strong>Construir</strong>　B ou martelo. Aponte o herói e confirme com E ou toque num bloco próximo. B encerra. Use V com o balde na praia e de novo perto da grama.</p><p><strong>Explorar</strong>　M abre o mapa, '+nomeTecla('i')+' abre a mochila, Z muda a câmera. Use o retrato para trocar de herói. Selecione com 1–9 ou a roda. U usa o item. '+nomeTecla(' ')+' rola, '+nomeTecla('q')+' dá um impulso e '+nomeTecla('l')+' salta. Personalize as teclas na pausa.</p>',[['Voltar ao jogo',fechar]])
+ painel('Guia da guilda',(sobrevivencia()?'<p><strong>Primeiros passos</strong>　E recolhe o que estiver no chão. Segure J perto de uma árvore. Em I → Grade 2 × 2 faça tábuas, gravetos e bancada. Quatro tábuas formam uma bancada. Use U para preparar o bloco e E para colocar. Use B para desmontar ou escavar o chão. A oeste da vila há uma descida natural. Leve picareta, comida e luz.</p>':'')+'<p><strong>Andar</strong>　WASD, setas ou analógico. Segure Shift ou empurre até a borda para correr. Entre no mar para nadar. Toque no chão para caminhar.</p><p><strong>Interagir</strong>　E ou botão central. A placa junto à casa azul recebe pedidos da guilda. Use a bancada de madeira para forjar.</p><p><strong>Atacar</strong>　Segure J ou a espada para lutar, derrubar árvores, minerar ou pescar perto dos cardumes. K ativa a magia, '+nomeTecla(' ')+' rola e H come bolo.</p><p><strong>Guarda</strong>　F bloqueia. Ao aparar no instante certo, use J para contra-atacar. Segure e solte R para um ataque pesado. X saca ou guarda a espada e C examina a lâmina.</p><p><strong>Construir</strong>　B ou martelo. Aponte o herói e confirme com E ou toque num bloco próximo. B encerra. Use V com o balde na praia e de novo perto da grama.</p><p><strong>Explorar</strong>　M abre o mapa, '+nomeTecla('i')+' abre a mochila, Z muda a câmera. Use o retrato para trocar de herói. Selecione com 1–9 ou a roda. U usa o item. '+nomeTecla(' ')+' rola, '+nomeTecla('q')+' dá um impulso e '+nomeTecla('l')+' salta. Personalize as teclas na pausa.</p>',[['Voltar ao jogo',fechar]])
 }
 // A sala de ensaios usa um mundo temporário. A simulação e os desenhos
 // continuam os do jogo. Uma nova cena começa com o relógio limpo.
@@ -462,6 +472,7 @@ function soltar(){
 }
 const comandos={r:carregarGolpe,f:proteger,c:examinar,x:guardar,e:()=>agir(),k:feitico,' ':rolar,h:recuperar,m:mapa,i:mochila,b:construir,v:regar,z:aproximar,q:()=>pedir('dash'),l:()=>pedir('pular'),u:usar,escape:pausa};
 addEventListener('keydown',e=>{
+ if(e.target.tagName==='INPUT')return;
  if($('painel').open&&!e.repeat&&!captura&&((teclaReal(e)==='i'&&$('inventario'))||(e.key.toLowerCase()==='m'&&$('carta')))){fechar();return}
  if($('painel').open||e.ctrlKey||e.metaKey||e.altKey)return;
  if(/^[1-9]$/.test(e.key)){if(!e.repeat)escolher(+e.key-1);return}
@@ -511,7 +522,7 @@ tela.onpointerdown=e=>{
  ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam);
  ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),-s.y),p);
  let a=cel(p.x,p.z);
- if(continental()){
+ if(continental()&&!s.dentro){
   // A primeira superfície visível ao longo do raio tem prioridade sobre o plano dos pés.
   const v=new T.Vector3();
   for(let h=s.y+4;h>=s.y-4;h-=.06){
@@ -522,7 +533,8 @@ tela.onpointerdown=e=>{
  }
  if(plano){const frente=naFrente();return colocar(frente.camadas&&dist(a,frente)<frente.camadas*.97?frente:a)}
  if(dist(s,a)<2.36){
-  if(interacoes.includes(a.obj))return agir(a);
+  if(livreCampo()&&a.coleta&&dist(s,a)<1.7)return apanhar(a);
+  if(interacoes.includes(a.obj)||a.obj==='abrir')return agir(a);
   if(recursos.includes(a.obj))return atacar(a)
  }
  alvoToque=a
@@ -617,6 +629,7 @@ function marcador(c,x,y,t,r){
  c.fillStyle='#102237';c.font='900 17px monospace';c.textAlign='center';c.fillText(letra,0,6);c.restore()
 }
 function mapa(i=localAtual()){
+ if(sobrevivencia())return cartaCampo();
  if(continental()&&!s.sub)return atlas();
  if(!Number.isInteger(i))i=localAtual();
  const mina=!!s.sub,x0=mina?22:i*passoIlha,z0=0;
@@ -688,7 +701,7 @@ if(emEnsaio)menuEnsaios();
 function novoMundo(){
  salvar();if(erroSave)return;
  let n;do n=1+floor(Math.random()*99999998);while(localStorage.getItem(prefixo+n));
- fechar();carregar(n,3);hud()
+ fechar();carregar(n,4);hud()
 }
 function proximaVila(){return [1,2,3,4].find(i=>!s.selos.includes(i))||4}
 function direcao(p){
@@ -697,7 +710,7 @@ function direcao(p){
 function rumor(i=proximaVila()){
  const p=centro(i),d=dist(s,p);
  return d<16?'Na vila de '+ilhas[i]+', procure a passagem a leste da praça.':
- ilhas[i]+' fica a '+direcao(p)+', a uns '+round(d/10)*10+' blocos. Siga a estrada de terra que sai do Porto do Cacau. A vila fica em '+natureza[cel(p.x,p.z).bioma][0]+'.'
+ ilhas[i]+' fica a '+direcao(p)+', a uns '+round(d/10)*10+' blocos. Observe o relevo e siga a bússola. A vila fica em '+natureza[cel(p.x,p.z).bioma][0]+'.'
 }
 function atlas(amplo=false){
  const b=natureza[cel(s.x,s.z).bioma],i=proximaVila();
@@ -743,7 +756,7 @@ function escolherMundo(){
   for(const k of Object.keys(localStorage).filter(k=>k.startsWith(prefixo)&&Number.isInteger(+k.slice(prefixo.length)))){
    const n=+k.slice(prefixo.length);if(!n)continue;
    let p;try{p=JSON.parse(localStorage[k])}catch{continue}
-   if(p?.seed===n)op.push([(n===s.seed?'◆ ':'')+(p.geracao===3?'Continentes':'Clássico')+' · '+n+' · Dia '+(1+floor(p.tempo/360)),()=>{fechar();carregar(n);hud()}])
+   if(p?.seed===n)op.push([(n===s.seed?'◆ ':'')+(p.geracao===4?'Sobrevivência':p.geracao===3?'Continentes':'Clássico')+' · '+n+' · Dia '+(1+floor(p.tempo/360)),()=>{fechar();carregar(n);hud()}])
   }
  }catch{aviso('Armazenamento indisponível')}
  painel('Minhas partidas','<p>Cada mundo guarda sua mochila, construções e jornada neste navegador.</p>',[['Novo mundo aberto',novoMundo],...op,['Voltar',pausa]])

@@ -78,10 +78,11 @@ function atualizarMapaLuz(alvo){
 }
 const anguloSolar={value:0};
 const limiteVisual={value:34};
-const luzUniformes={limiteVisual,anguloSolar,instante:relogio,vento,foco,clima,atlasLuz,origemLuz};
+const aberturaSerra={value:0};
+const luzUniformes={aberturaSerra,limiteVisual,anguloSolar,instante:relogio,vento,foco,clima,atlasLuz,origemLuz};
 const luzGLSL=`
  uniform float instante,anguloSolar;
- uniform float limiteVisual;
+ uniform float aberturaSerra,limiteVisual;
  uniform vec3 foco,clima;
  uniform vec2 origemLuz;
  uniform sampler2D atlasLuz;
@@ -135,6 +136,16 @@ base.onBeforeCompile=s=>{
  if(dadosV.x==14.)totalEmissiveRadiance=diffuseColor.rgb*1.8;
  `).replace('#include <opaque_fragment>',`
  // Azul do céu na sombra e aberturas de luz em movimento.
+ // Recorte em espaço da câmera. Só a superfície estática entra no teste.
+ // O passe de sombras continua vendo a cobertura integral.
+ if(aberturaSerra>0.001 && dadosV.y>=0.){
+  vec3 delta=ponto-foco;
+  vec2 proj=delta.xz-vec2(.8)*(delta.y-1.);
+  float raio=length(proj);
+  float fade=1.-smoothstep(3.4,5.9,raio);
+  float limiar=fract(dot(floor(gl_FragCoord.xy),vec2(.75488,.56984)));
+  if(delta.y>.36 && limiar<fade*aberturaSerra) discard;
+ }
  float dia=clima.x,ouro=clima.y,caverna=clima.z;
  vec3 n=inverseTransformDirection(normal,viewMatrix);
  vec2 p=ponto.xz;
@@ -218,6 +229,7 @@ const oceano=new T.Mesh(new T.PlaneGeometry(100,100,112,112).rotateX(-PI/2),new 
   vec2 p=v.xz;
   if(length(p-foco.xz)>limiteVisual)discard;
   float prof=amostra(p).b;
+  if(prof<.001)discard;
   float a=sin(p.x*2.+t+cos(p.y*3.))+.48*sin(p.y*7.-t*2.+sin(p.x*3.3+t));
   vec2 q=vec2(p.x-p.y,p.x+p.y)*.7071;
   float b=cos(q.x*2.1+q.y*6.-t+a)+cos(q.y*13.1+t+.57*a);
@@ -253,6 +265,7 @@ function brilhar(x,y,z,r,tom,intensidade){
  const m=brilhos[usados++];m.visible=true;m.position.set(x,y,z);m.scale.setScalar(r);m.material.color.set(tom);m.material.opacity=intensidade
 }
 function ambiente(t,dia,sub,alvo,claroe,horaLocal=t/15%24){
+ aberturaSerra.value=s.dentro?min(1,aberturaSerra.value+.35):max(0,aberturaSerra.value-.32);
  const ang=(horaLocal-6)*PI/12,alturaSol=sin(ang),k=sub?0:dia;
  const poente=sub?0:max(0,1-abs(alturaSol-.14)/.56)**1.5;
  anguloSolar.value=ang;atualizarMapaLuz(alvo);

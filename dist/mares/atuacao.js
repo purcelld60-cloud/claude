@@ -11,29 +11,34 @@ function resetarGestos(){
 function gesto(tipo,duracao,alvo=null){
  gestos.acao={tipo,duracao,t:0,alvo}
 }
-function sacada(){gestos.emPunho=Infinity;empunhar('espada')}
+function sacada(){if(sobrevivencia()){if(ferramentaAtual()?.uso==='espada')gestos.emPunho=Infinity;return}gestos.emPunho=Infinity;empunhar('espada')}
 function guardar(){
+ if(sobrevivencia()&&ferramentaAtual()?.uso!=="espada")return;
  if(ataque||forja>0||molhado())return;
  if(gestos.emPunho>0)gestos.emPunho=0;else sacada()
 }
 function examinar(){
+ if(sobrevivencia()&&ferramentaAtual()?.uso!=="espada")return;
  if(ataque||forja>0||molhado())return;
  sacada();gestos.olhar=1.75;gesto('inspecao',1.75)
 }
 function proteger(){
+ if(sobrevivencia()&&ferramentaAtual()?.uso!=="espada")return;
  if(ataque||forja>0||molhado()||esquiva>0||gestos.defesa>0)return;
  sacada();gestos.defesa=1.12;gestos.guarda=1;gestos.carga=0;gestos.olhar=0
 }
 function carregarGolpe(){
+ if(sobrevivencia()&&ferramentaAtual()?.uso!=="espada")return;
  if(ataque||recarga>0||forja>0||molhado()||esquiva>0||gestos.guarda||gestos.carga)return;
  sacada();gestos.carga=.001;gestos.olhar=0
 }
 function soltarGolpe(){
+ if(sobrevivencia()&&ferramentaAtual()?.uso!=='espada'){gestos.carga=0;return}
  if(!gestos.carga)return;
  const carga=min(1,gestos.carga/.92);
  gestos.carga=0;
  if(ataque||molhado()||forja>0||esquiva>0||$('painel').open)return;
- ataque={tipo:2,item:'espada',ang:s.ang,duracao:.65+.27*carga,f:0,carga};
+ ataque={tipo:2,item:sobrevivencia()?s.item:'espada',dano:ferramentaAtual()?.dano,ang:s.ang,duracao:.65+.27*carga,f:0,carga};
  recarga=ataque.duracao;sacada()
 }
 function defender(n){
@@ -44,7 +49,7 @@ function defender(n){
  return perfeito?0:Math.ceil(n*(s.slots[38]?.k==='escudo'?.3:.55))
 }
 function ajustarContato(a,limite=1.35,dt=.02){
- if(!a||s.barco||molhado())return;
+ if(!a||s.barco||molhado()||a.obj==='veio'||a.obj==='solo')return;
  const d=dist(a,s);
  // Só encostar quando o caminho entre os pés e a bancada está livre.
  if(d>limite||limite<1.35&&d<1){
@@ -303,7 +308,7 @@ function atualizarGestos(dt,andou){
   }
  }
  if(!s.sub&&(continental()?[6,8,16].includes(cel(s.x,s.z).bioma):localAtual()===3)&&!agua&&!g.frio){salpico(s,'vapor',3,1.76);g.frio=2.3}
- if(ataque?.recurso&&ataque.f<.42)ajustarContato(ataque.recurso);
+ if(ataque?.recurso&&ataque.f<.42)ajustarContato(ataque.recurso,ataque.mao?1.02:1.35,dt);
  avancarOficio(dt);
  for(const p of g.pegadas)p.vida-=dt;
  while(g.pegadas.length&&g.pegadas[0].vida<=0)g.pegadas.shift();

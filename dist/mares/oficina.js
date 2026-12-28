@@ -85,6 +85,14 @@ const plantas={
 function construir(){
  if(plano){plano='';return aviso('Construção encerrada')}
  if(s.sub||s.barco||molhado())return aviso('Construa em terra firme');
+ if(livreCampo()){
+  const itens=[...new Set(s.slots.map(o=>o?.k).filter(k=>catalogo[k]?.bloco))];
+  const op=[['Escavar chão · J',()=>{plano='escavar';fechar()},!s.dentro],['Desmontar · E',()=>{plano='remover';fechar()}],
+   ...itens.map(k=>[nomes[k]+' × '+s.bolsa[k],()=>{planejar(k);fechar()}])];
+  if(s.dentro&&s.bolsa.tocha)op.push(['Tocha',()=>{plano='tocha';fechar()}]);
+  if(!s.dentro)for(const k of ['bloco','ponte','abrigo','tocha'])op.push([plantas[k][0]+' · '+custos(plantas[k][1]),()=>{plano=k;fechar()},tem(plantas[k][1])]);
+  return painel('Construção','<p>Vire para o alvo e confirme com E ou toque no bloco. B encerra. Com a picareta na galeria, J abre túneis.</p>',op)
+ }
  painel('Construção','<p>Vire o herói e pressione E ou toque perto dele. Verde indica espaço livre. Pressione B para sair. Empilhe até quatro blocos. Desmonte para recuperar o material.</p>',
  Object.keys(plantas).filter(k=>k!=='agua').map(k=>{
   const [nome,custo]=plantas[k];return [nome+(k==='remover'?'':'  ·  '+custos(custo)),()=>{if(k==="bloco")return revestir();plano=k;fechar()},tem(custo)]
@@ -95,6 +103,12 @@ function naFrente(){
  return cel(s.x+sin(s.ang)*d,s.z+cos(s.ang)*d)
 }
 function valido(a){
+ if(livreCampo()){
+  if(plano==='escavar')return !!soloAlvo();
+  if(plano==='remover'&&a.construcao)return dist(s,a)>.83&&dist(s,a)<2.5;
+  if(catalogo[plano]?.bloco||s.dentro&&plano==='tocha')return podeInstalar(a);
+  if(a.construcao||a.grota?.aberta||s.dentro)return false
+ }
  if(!plano||s.sub||s.barco||molhado()||dist(s,a)>.01+(plano==='abrigo'?4:2.45))return false;
  if(plano==='remover')return !!s.edicoes[idCasa(a.x,a.z)]&&a.obj!=='agua'&&a.obj!=='arvore'&&dist(s,a)>.83;
  if(plano==='bloco'&&a.obj==='bloco')return a.camadas<4&&dist(s,a)>.85;
@@ -103,11 +117,16 @@ function valido(a){
  const r=plano==='abrigo'?1:0;
  for(let x=a.x-r;x<=a.x+r;x++)for(let z=a.z-r;z<=a.z+r;z++){
   const q=cel(x,z);
-  if(q.obj||q.y!==a.y||ocupado(x,z,true))return false
+  if(q.obj||q.construcao||q.grota?.aberta||q.y!==a.y||ocupado(x,z,true))return false
  }
  return true
 }
 function colocar(a){
+ if(livreCampo()){
+  if(plano==='remover'&&a.construcao)return desmontarCampo(a);
+  if(plano==='escavar')return atacar();
+  if(catalogo[plano]?.bloco||s.dentro&&plano==='tocha')return instalar(a)
+ }
  if(!valido(a))return aviso('Procure espaço livre  ·  B para sair');
  const k=idCasa(a.x,a.z),c=plantas[plano][1];
  if(!tem(c)){plano='';return aviso('Falta material')}
@@ -124,7 +143,7 @@ function colocar(a){
   }editar(a.x,a.z,plano);s.stats.obras++;
   if(plano==='agua'){s.cheio=false;empunhar('balde');s.mudas[k]=s.tempo+35;aviso('Cacaueiro regado  ·  35 s')}
  }
- encarar(a);gesto(plano==='agua'?'regar':'obra',.65,a);impacto(a,plano==='agua'?'agua':'madeira','',.44);animar('martelo');if(plano!=='agua'&&plano!=='remover')desgastar('martelo');salvar();
+ encarar(a);gesto(plano==='agua'?'regar':'obra',.65,a);impacto(a,plano==='agua'?'agua':'madeira','',.44);animar(sobrevivencia()&&!s.slots.some(o=>o?.k==='martelo')?'':'martelo');if(plano!=='agua'&&plano!=='remover')desgastar('martelo');salvar();
  if(!tem(c)||!['bloco','tocha','ponte'].includes(plano))plano=''
 }
 function regar(){
@@ -153,7 +172,7 @@ function iniciarBolsa(){
  if(!s.slots){
   const antes=s.bolsa;
   s.solo=[];s.slots=Array(39).fill(null);
-  Object.keys(resistencia).forEach((k,i)=>s.slots[i]={k,n:1,hp:resistencia[k]});
+  ['espada','picareta','machado','arco','martelo'].forEach((k,i)=>s.slots[i]={k,n:1,hp:resistencia[k]});
   equipamento.forEach((k,i)=>s.slots[36+i]={k,n:1});
   for(const k of ['tocha','bolo','pedra','madeira','ferro','cacau','moeda','cristal','peixe'])receber(k,antes[k]||0);
   if(s.balde)receber('balde',1);
@@ -178,7 +197,7 @@ function guardarPilha(k,n){
   const cabe=min(n,limite-o.n);o.n+=cabe;n-=cabe
  }
  for(let i=0;n&&i<s.slots.length;i++)if(!vestido(i)&&!s.slots[i]){
-  const cabe=min(n,limite);s.slots[i]={k,n:cabe};n-=cabe
+  const cabe=min(n,limite);s.slots[i]={k,n:cabe,...(resistencia[k]?{hp:resistencia[k]}:{})};n-=cabe
  }
  return n
 }
@@ -192,9 +211,9 @@ function receber(k,n){
  sincronizar()
 }
 function largado(k,n,esperar){
- const a=s.solo.find(a=>a.k===k&&a.sub===zona()&&dist(s,a)<.6);
+ const a=s.solo.find(a=>a.k===k&&a.sub===zona()&&!!a.interna===!!s.dentro&&dist(s,a)<.6);
  if(a){a.n+=n;a.esperar||=esperar}
- else s.solo.push({k,n,x:s.x,z:s.z,sub:zona(),esperar})
+ else s.solo.push({interna:!!s.dentro,k,n,x:s.x,z:s.z,sub:zona(),esperar})
 }
 function consumir(k,n){
  for(let j=-1;j<s.slots.length&&n>0;j++){
@@ -220,17 +239,17 @@ function escolher(i){
  somCurto('abrir');barra()
 }
 function desgastar(k){
- const o=s.slots.find(o=>o?.k===k);if(!o?.hp)return;
+ const o=s.item===k?s.slots[s.slot]:s.slots.find(o=>o?.k===k);if(!o?.hp)return;
  if(!--o.hp)aviso(nomes[k]+' desgastado · repare na mochila')
 }
 function gasto(k){return s.slots.some(o=>o?.k===k&&o.hp===0)}
 function soltarNoChao(a,k,n){
  const ang=s.solo.length*2.4;
- s.solo.push({x:a.x+.27*sin(ang),z:a.z+.27*cos(ang),k,n,sub:zona(),coletar:s.tempo+.48})
+ s.solo.push({interna:!!s.dentro,x:a.x+.27*sin(ang),z:a.z+.27*cos(ang),k,n,sub:zona(),coletar:s.tempo+.48})
 }
 function objetosSoltos(dt){
  for(const a of s.solo){
-  if(a.sub!==zona()||a.coletar>s.tempo)continue;
+  if(a.sub!==zona()||!!a.interna!==!!s.dentro||a.coletar>s.tempo)continue;
   const d=dist(a,s);
   if(d>1.35){
    a.esperar=false;
@@ -257,6 +276,7 @@ function usar(){
  }
  if(k==='balde'||k==='agua')return regar();
  if(k==='martelo')return construir();
+ if(livreCampo()&&catalogo[k]?.bloco)return planejar(k);
  if(['madeira','pedra','tocha'].includes(k)){
   if(s.sub||molhado())return aviso('Construa em terra firme');
   plano={madeira:'ponte',pedra:'bloco',tocha:'tocha'}[k];
@@ -266,6 +286,9 @@ function usar(){
  if(k)aviso(descricao(k))
 }
 function descricao(k){
+ const def=catalogo[k];
+ if(def?.uso)return 'Nível '+def.nivel+' · '+def.hp+' usos · dano '+def.dano+' · J';
+ if(def?.bloco)return 'U prepara · E instala · B cancela';
  return ({espada:'Dano '+(gasto(k)?9:20+7*s.espada)+' · J golpe, F defesa',picareta:'Quebra pedra e minério · +'+s.picareta,
  machado:'Corta árvores · +'+s.picareta,arco:'J dispara · alcance 12 blocos',martelo:'Abre o menu de construção',
  capa:'Tecido ao vento',colete:'+'+15*s.colete+' PV · −'+3*s.colete+' de dano',escudo:'F bloqueia 70% de dano',
@@ -279,18 +302,29 @@ function iconeItem(k){
  const c=document.createElement('canvas');c.width=c.height=16;
  const p=c.getContext('2d'),cor='#'+coresItem[k].toString(16).padStart(6,'0'),luz='#fff4c8',sombra='#57343a',metal='#a3ced3';
  const r=(x,y,w,h,f=cor)=>{p.fillStyle=f;p.fillRect(x,y,w,h)};
- if(k==='chave'||k==='fragmento'||k==='runa'){
+ if(catalogo[k]?.bloco){
+  for(let x=1;x<=14;x++){
+   const d=floor(abs(7.5-x)*.5);
+   r(x,1+d,1,14-2*d);r(x,1+d,1,7-d*2,'#fff6c05e');
+   if(x>7)r(x,8-d,1,7,'#0a152845');
+   if(catalogo[k].t===6)for(let j=1;j<4;j++)r(x,7-d+2*j,1,1,'#26151c66')
+  }
+  if(k==='fornalha'){r(3,8,5,4,'#27273d');r(4,10,3,1,'#ff833b')}
+  if(k==='bancada'||k==='bauCampo'){r(4,6,2,6,sombra);r(9,7,2,3,luz)}
+ }else if(k==='graveto'||k==='galho'||k==='osso'){
+  for(let j=2;j<14;j++){r(j,14-j,2,2);r(j,14-j,1,1,'#fff6bf77')}
+ }else if(k==='chave'||k==='fragmento'||k==='runa'){
   r(4,1,8,8);r(6,3,4,4,sombra);r(7,9,2,6);r(9,12,3,2);r(4,1,6,1,luz)
  }else if(k==='cabo'||k==='fibra'||k==='erva'){
   for(let j=1;j<13;j++)r(j,14-j,2,k==='cabo'?3:4);
   if(k!=='cabo'){r(4,5,3,6);r(8,7,6,3)}
  }else if(resistencia[k]&&k!=='arco'){
   for(let i=1;i<12;i++){
-   r(i,13-i,3,3,sombra);r(i,13-i,2,2,k==='espada'&&i>4?cor:'#e89948')
+   r(i,13-i,3,3,sombra);r(i,13-i,2,2,classe(k)==='espada'&&i>4?cor:'#e89948')
   }
-  if(k==='espada'){
+  if(classe(k)==='espada'){
    for(let i=0;i<7;i++){r(2+i,7+i,2,2,'#f6b431');r(7+i,7-i,2,1,luz)}
-  }else if(k==='picareta'){
+  }else if(classe(k)==='picareta'){
    for(let i=0;i<8;i++)r(6+i,1+i,2,3);
    r(4,1,4,2);r(13,8,2,4)
   }else{r(6,2,7,6);r(9,5,6,4);r(7,2,6,1,luz);if(k==='machado')r(10,7,5,3,luz)}
@@ -468,6 +502,12 @@ const formulas=[
  return {k,posto,itens,custo,n,livre,id}
 });
 function conheco(f){
+ if(f.campo){
+  if(!sobrevivencia())return false;
+  const especie=Object.keys(f.custo).find(k=>/^(tronco|tabua)/.test(k));
+  return !especie||!!s.bolsa[especie]||!!s.livros[especie]
+ }
+ if(sobrevivencia()&&[0,14].includes(f.id))return false;
  return !['elixir','runa','chave','bolo'].includes(f.k)||s.livros?.[f.k]||
   f.k==='elixir'&&s.bolsa.erva||f.k==='runa'&&s.bolsa.eter||f.k==='bolo'&&s.feito[1]
 }
@@ -480,24 +520,24 @@ function conferirGrade(g,tam,posto){
  if(!usados.length)return;
  const x=min(...g.map((v,i)=>v?i%tam:tam)),y=floor(g.findIndex(Boolean)/tam);
  return formulas.find(f=>{
-  if(f.posto!==posto||f.itens.flat().filter(Boolean).length!==usados.length)return false;
+  if((f.campo&&!sobrevivencia()||sobrevivencia()&&[0,14].includes(f.id))||f.posto!==posto||f.itens.flat().filter(Boolean).length!==usados.length)return false;
   if(f.livre)return f.itens.flat().filter(Boolean).sort().join()===usados.slice().sort().join();
-  return f.itens.every((l,j)=>l.every((k,i)=>!k||x+i<tam&&g[(j+y)*tam+i+x]===k))
+  return f.itens.every((l,j)=>l.every((k,i)=>!k||x+i<tam&&(g[(j+y)*tam+i+x]===k||sobrevivencia()&&k==='madeira'&&g[(j+y)*tam+i+x]?.startsWith('tabua'))))
  })
 }
-function produzir(f,a,mult){
- if(!f||f.posto!==(a?.local?.id||0)||a&&dist(a,s)>2.45||!disponivel(f)||forja>0||!Number.isInteger(mult)||mult<1||mult>64)return false;
- const c={};for(const k in f.custo)c[k]=f.custo[k]*mult;
+function produzir(f,a,mult,grade){
+ if(!f||f.campo&&!sobrevivencia()||f.posto!==(a?.local?.id||0)||a&&dist(a,s)>2.45||!disponivel(f)||forja>0||!Number.isInteger(mult)||mult<1||mult>64)return false;
+ const c=custoReal(f,mult,grade);
  const simples=['bolsao','runa','balde','espada','colete','picareta'].includes(f.k);
  if(!tem(c)||simples&&mult!==1)return false;
  ganha(c,-1);s.livros[f.k]=true;if(s.fixar===f.id)s.fixar=null;
  if(simples){
   s[f.k]=(s[f.k]||0)+1;
-  if(f.k==='balde')receber('balde',1);
+  if(f.k==='balde'||sobrevivencia()&&['espada','colete','picareta'].includes(f.k)&&!s.slots.some(o=>o?.k===f.k))receber(f.k,1);
   if(f.k==='bolsao')s.slots.push(...Array(9).fill(null))
  }else receber(f.k,f.n*mult);
  if(a){
-  const anim=f.posto===2&&simples?f.k:[3,6].includes(f.posto)?'bolo':f.posto===5||f.k==='tocha'?'tocha':'balde';
+  const anim=f.posto===2&&catalogo[f.k]?.uso?(classe(f.k)==='espada'?'espada':'picareta'):f.posto===2&&simples?f.k:[3,6].includes(f.posto)?'bolo':f.posto===5||f.k==='tocha'?'tocha':'balde';
   trabalhar(a,anim);gestos.oficio.produto=f.k;gestos.oficio.posto=f.posto
  }else gesto('receber',.48);
  somCurto('encaixe');fechar();hud();return true
@@ -521,19 +561,21 @@ function atelier(a=null,inicial=null){
   grade.fill('');f.itens.forEach((l,j)=>l.forEach((k,i)=>grade[j*tam+i]=k));mostrar()
  }
  function mostrar(){
-  const f=conferirGrade(grade,tam,posto),ok=f&&disponivel(f)&&tem(f.custo);
+  const f=conferirGrade(grade,tam,posto),ok=f&&disponivel(f)&&tem(custoReal(f,1,grade));
   const lista=formulas.filter(v=>v.posto===posto&&conheco(v)&&v.itens.length<=tam&&v.itens[0].length<=tam);
-  const total=ok&&rotulo[f.k]?min(64,...Object.entries(f.custo).map(([k,n])=>floor(s.bolsa[k]/n))):1;
+  if(sobrevivencia())lista.sort((a,b)=>Number(tem(custoReal(b)))-Number(tem(custoReal(a))));
+  let total=1;
+  if(ok&&rotulo[f.k])while(total<64&&tem(custoReal(f,total+1,grade)))total++;
   r.innerHTML='<div class="montagem"><div class="grade" style="--lado:'+tam+'">'+grade.map((k,i)=>'<button class="casa" data-pos="'+i+'">'+mini(k)+'</button>').join('')+
    '</div><strong>➜</strong><button class="casa produto" id="resultado" '+(ok?'':'disabled')+'>'+mini(f?.k,f?.n)+'</button>'+
    '<button id="giro"><canvas width="220" height="250" id="modelo"></canvas></button></div>'+
-   '<div class="resumo">'+(f?nomes[f.k]+' · '+(disponivel(f)?saldo(f):'Melhoria completa'):material?nomes[material]+' · toque na grade':'Escolha um material ou uma receita. Toque na peça para retirá-la.')+'</div>'+
+   '<div class="resumo">'+(f?nomes[f.k]+' · '+(disponivel(f)?saldo(f):'Melhoria completa'):material?nomes[material]+' · toque na grade':sobrevivencia()?'Tábuas de qualquer árvore valem como madeira.':'Escolha um material ou uma receita. Toque na peça para retirá-la.')+'</div>'+
    '<div class="opcoes"><button id="fazer" '+(ok?'':'disabled')+'>Fabricar</button>'+(total>1?'<button id="lote">× '+total+'</button>':'')+
    '<button id="limpar">Limpar</button><button id="livro">Receitas</button></div>'+
-   '<div class="receitas">'+lista.map(v=>'<button data-formula="'+v.id+'">'+nomes[v.k]+'</button>').join('')+'</div>'+deposito();
+   '<div class="receitas">'+lista.map(v=>'<button class="'+(sobrevivencia()&&tem(custoReal(v))?'pronta':'')+'" data-formula="'+v.id+'">'+nomes[v.k]+(sobrevivencia()&&tem(custoReal(v))?' ✓':'')+'</button>').join('')+'</div>'+deposito();
   $('livro').onclick=()=>livro(a);
   $('limpar').onclick=()=>{material='';grade.fill('');mostrar()};
-  const confirmar=n=>{if(!feita&&r.isConnected&&ok)feita=produzir(f,a,n)};
+  const confirmar=n=>{if(!feita&&r.isConnected&&ok)feita=produzir(f,a,n,grade)};
   $('resultado').onclick=$('fazer').onclick=()=>confirmar(1);
   if($('lote'))$('lote').onclick=()=>confirmar(total);
   for(const el of r.querySelectorAll('[data-formula]'))el.onclick=()=>aplicar(formulas[el.dataset.formula]);
@@ -554,8 +596,28 @@ function atelier(a=null,inicial=null){
  }
  if(inicial)aplicar(inicial);else mostrar()
 }
+function estoque(k){
+ return k==='madeira'&&sobrevivencia()?s.bolsa.madeira+matas.reduce((n,_,i)=>n+s.bolsa['tabua'+i],0):s.bolsa[k]
+}
+function custoReal(f,mult=1,grade=null){
+ // Na montagem manual, respeite a espécie escolhida. Só o preenchimento
+ // automático substitui a madeira genérica pelo estoque disponível.
+ if(grade&&sobrevivencia()&&f.custo.madeira&&grade.some(k=>k.startsWith('tabua'))){
+  const usado={};
+  for(const k of grade)if(k)usado[k]=(usado[k]||0)+mult;
+  return usado
+ }
+ const c={};for(const k in f.custo)c[k]=f.custo[k]*mult;
+ if(sobrevivencia()&&c.madeira>s.bolsa.madeira){
+  for(let i=0;i<matas.length&&c.madeira>s.bolsa.madeira;i++){
+   const k='tabua'+i,q=min(s.bolsa[k],c.madeira-s.bolsa.madeira);
+   if(q){c[k]=q;c.madeira-=q}
+  }
+ }
+ return c
+}
 function saldo(f){
- return Object.entries(f.custo).map(([k,n])=>nomes[k]+' '+(s.bolsa[k]||0)+'/'+n).join(' · ')
+ return Object.entries(f.custo).map(([k,n])=>nomes[k]+' '+(estoque(k)||0)+'/'+n).join(' · ')
 }
 function livro(a=null){
  const op=[];
@@ -590,9 +652,14 @@ function alimentar(k){
  consumir(k,1);s.fome=min(100,s.fome+nutricao[k]);s.pv=min(maxPV(),s.pv+(k==='bolo'?60:round(nutricao[k]*.32)));
  gesto(k==='leite'?'beber':'comer',.92);somCurto('gole');aviso(nomes[k]+' · saciedade '+round(s.fome)+'%');salvar()
 }
-function forno(a,material='cobre'){
- const k=chave(a.x,a.z),f=s.fornos[k],saida={cobre:'lingote',carne:'assado',peixe:'assado'};
- if(f)material=f.material;
+function forno(a,material='cobre',comb='madeira'){
+ const k=idPosto(a),f=s.fornos[k],saida={cobre:'lingote',carne:'assado',peixe:'assado'};
+ if(sobrevivencia())Object.assign(saida,{ferroBruto:'ferro',madeira:'carvao',areia:'vidro',argila:'barro',...Object.fromEntries(matas.map((_,i)=>['tronco'+i,'carvao']))});
+ if(f){material=f.material;comb=f.comb||'madeira'}
+ const carga=comb==='carvao'?6:3;
+ const gastoForno=q=>{
+  const custo={[material]:q};custo[comb]=(custo[comb]||0)+Math.ceil(q/carga);return custo
+ };
  const n=f?.n||1,resta=f?max(0,f.fim-s.tempo):0;
  const fileira=(m,q)=>'<div><div class="casa">'+mini(m,q)+'</div>'+nomes[m]+'</div>';
  const op=f?[[resta?'Continuar explorando':'Recolher',()=>{
@@ -601,19 +668,20 @@ function forno(a,material='cobre'){
  }]]:[];
  if(!f){
   const iniciar=q=>{
-   if(s.fornos[k]||!tem({[material]:q,madeira:Math.ceil(q/3)}))return;
-   ganha({[material]:q,madeira:Math.ceil(q/3)},-1);
-   s.fornos[k]={material,n:q,fim:s.tempo+4*q};gesto('receber',.65,a);somCurto('brasa');fechar()
+   if(s.fornos[k]||!tem(gastoForno(q))||!$('painel').open)return;
+   ganha(gastoForno(q),-1);
+   s.fornos[k]={material,comb,n:q,fim:s.tempo+4*q};gesto('receber',.65,a);somCurto('brasa');fechar()
   };
-  const qtd=min(12,s.bolsa[material],s.bolsa.madeira*3);
-  op.push(['Acender · 1 madeira',()=>iniciar(1),qtd>0]);
-  if(qtd>1)op.push(['Processar '+qtd+' · '+Math.ceil(qtd/3)+' madeiras',()=>iniciar(qtd)]);
-  for(const m in saida)if(m!==material)op.push([nomes[m]+' · '+s.bolsa[m],()=>forno(a,m)])
+  let qtd=12;while(qtd&&!tem(gastoForno(qtd)))qtd--;
+  op.push(['Acender · 1 '+nomes[comb],()=>iniciar(1),qtd>0]);
+  if(qtd>1)op.push(['Processar '+qtd+' · '+Math.ceil(qtd/carga)+' '+nomes[comb],()=>iniciar(qtd)]);
+  if(sobrevivencia())op.push(['Combustível · '+(comb==='madeira'?'usar carvão':'usar madeira'),()=>forno(a,material,comb==='madeira'?'carvao':'madeira')]);
+  for(const m in saida)if(m!==material&&(!m.startsWith('tronco')||s.bolsa[m]))op.push([nomes[m]+' · '+s.bolsa[m],()=>forno(a,m,comb)])
  }
- painel('Fornalha','<div class="fundir">'+fileira(material,f?n:s.bolsa[material])+' + '+fileira('madeira',f?Math.ceil(n/3):s.bolsa.madeira)+' ➜ '+fileira(saida[material],n)+'</div><progress max="1" value="'+(f?1-resta/(4*n):0)+'"></progress><p>'+(f?resta?'Em brasa · faltam '+Math.ceil(resta)+' s de jogo. Feche para continuar.':'Pronto para recolher.':'Uma madeira processa até três unidades. O fogo continua enquanto você explora.')+'</p>',op)
+ painel('Fornalha','<div class="fundir">'+fileira(material,f?n:s.bolsa[material])+' + '+fileira(comb,f?Math.ceil(n/carga):s.bolsa[comb])+' ➜ '+fileira(saida[material],n)+'</div><progress max="1" value="'+(f?1-resta/(4*n):0)+'"></progress><p>'+(f?resta?'Em brasa · faltam '+Math.ceil(resta)+' s de jogo. Feche para continuar.':'Pronto para recolher.':'Um combustível processa até '+carga+' unidades. O fogo continua enquanto você explora.')+'</p>',op)
 }
 function cofre(a){
- const k=chave(a.x,a.z),itens=s.baus[k]??=Array(27).fill(null);
+ const k=idPosto(a),itens=s.baus[k]??=Array(27).fill(null);
  gestos.tampa={k,ate:s.tempo+.58};gesto('bau',.77,a);somCurto('madeira');
  painel('Baú da vila','<section id="armazem"></section>');
  function listar(){

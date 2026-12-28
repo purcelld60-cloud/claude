@@ -139,9 +139,10 @@ function terreno(x,z){
   if(mudanca==='ponte'){a.y=.11;a.agua=false}
  }
  if(a.obj==='bloco'){a.camadas=s.pilhas[idCasa(x,z)]||1;a.y+=.72*a.camadas}
+ if(livreCampo())campoLocal(a);
  cache.set(k,a);return a
 }
-const cel=(x,z)=>terreno(round(x),round(z));
+const cel=(x,z)=>s.dentro?camada(x,z):terreno(round(x),round(z));
 function editar(x,z,tipo){
  revisaoTerreno++;
  s.edicoes[idCasa(x,z)]=tipo;cache.delete(chave(x,z));
@@ -350,7 +351,15 @@ function desenharCelula(a){
   }
   return
  }
- const baseY=y-(a.camadas||0)*.72;
+ const baseY=a.piso??(y-(a.camadas||0)*.72);
+ if(a.grota?.aberta){
+  b(x,y-.46,z,1,.92,1,0x857b73,4);
+  for(const [u,v] of viz4){
+   const q=terreno(x+u,z+v),h=q.y-y;
+   if(h>.72&&!q.grota)b(q.x,y+h/2-.11,q.z,1,h,1,0x766770,11)
+  }
+  return
+ }
  b(x,baseY-.12,z,1.001,.24,1.001,variacao,tipo==='piso'?15:tipo==='grama'?1:3);
  if(!s.sub){
   b(x,baseY*.5-.66,z,1,baseY+.86,1,i===2?0x943e36:0x98573b,2);
@@ -360,6 +369,8 @@ function desenharCelula(a){
   b(x,y,z,1,.055,1,[0,0xff7631,0x299eae,0x5d58ab][a.fluxo],14);
   if(n<.35)b(x,y+.05,z,.51,.07,.12,0xffeeaa,14)
  }
+ if(a.construcao)return mostrarObra(a);
+ if(a.coleta)local(x,baseY+.122,z,1.38,n*PI,.1,()=>ferramenta(a.coleta,0,0),.93);
  if(obj==='ponte')b(x,y-.07,z,1,.21,1,0xc98046,6);
  if(obj==='bloco')for(let k=0;k<a.camadas;k++){
   const p=acabamentos[s.cores[idCasa(x,z)]?.[a.camadas-1-k]]||acabamentos[0];
@@ -383,7 +394,7 @@ function vizinhanca(raio){
 }
 
 // Gerador continental v3. As consultas dependem de coordenadas globais, nunca da ordem dos chunks.
-const continental=()=>s?.geracao===3;
+const continental=()=>s?.geracao>=3;
 const natureza=[
  // nome, cobertura do solo, família da copa, densidade, perigo, recurso local
  ['Planícies',0x96bf58,0,.035,1,'fibra'],['Bosque de carvalhos',0x6aa64e,0,.22,2,'resina'],
@@ -490,10 +501,11 @@ function abrirContinentes(){
   [[4,-2],[6,-2],[-7,-1],[-7,2],[3,5],[5,5],[-3,5],[-5,5],[2,1]].forEach(([u,v],j)=>por(u,v,'estacao',postos[j+1],j+1));
   por(11,0,i===4?'farol':'arco',i===4?'Entrar no farol':i?'Arco de '+ilhas[i]:'Mina do Porto');
   if(!i){por(3,2,'npc','Lucas Sapo',4);por(-4,3,'carro','Carro a gás')}
-  por(0,3,'braseiro','Descansar na fogueira');por(6,1,'placa','Marco das estradas');
+  por(0,3,'braseiro','Descansar na fogueira');por(6,1,'placa',sobrevivencia()?'Carta da vila':'Marco das estradas');
   for(const [u,v] of [[-2,-3],[2,4],[9,-2],[9,2],[-9,1]])por(u,v,'poste','Lampião');
   const m={x:x+floor(ruido(i,52,s.seed)*17)-8,z:z+(ruido(i,62,s.seed)<.5?-17:17)};
   estrutura(m.x,m.z,'memoria',memoria[i],i);
+  if(sobrevivencia())continue;
   fazerEstrada(c,m,i);
   if(i)fazerEstrada(centro(0),c,i)
  }

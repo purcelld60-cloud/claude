@@ -21,7 +21,7 @@ function conversa(n){
     painel(n.nome, '<p>“'+texto+'”</p><em>'+Object.entries(itens).map(([k,v])=>'+'+v+' '+k).join(' · ')+'</em>',[['Até já!',fechar]]);
   };
   if(!feito){
-    if(j===0)op.push(['Vou buscar as faíscas',()=>concluir(continental()?'Procura Jorge. '+rumor():'Leva o tanque reserva. Meu carro está na frente da oficina. Siga o caminho para sudeste até a praia e use o veleiro. Procura Jorge na segunda ilha!',{bolo:2,madeira:10})]);
+    if(j===0)op.push(['Vou buscar as faíscas',()=>concluir(continental()?'Procura Jorge. '+rumor():'Leva o tanque reserva. Meu carro está na frente da oficina. Siga o caminho para sudeste até a praia e use o veleiro. Procura Jorge na segunda ilha!',sobrevivencia()?{}:{bolo:2,madeira:10})]);
     if(j===1)op.push(['Entregar 3 cacaus • '+b.cacau+'/3',()=>{b.cacau-=3;concluir('O segredo é assar com um tiquinho de gás. Agora tu pode fazer bolo na mochila!',{bolo:5,moeda:12})},b.cacau>=3]);
     if(j===2)op.push(['Aprender o toque secreto',()=>concluir('Topete, topete... BISCOITO! Vai testar o Fred lá na Caldeira. E cuidado com os desenhos do Marcos!',{cristal:2})]);
     if(j===3){
@@ -38,7 +38,7 @@ function conversa(n){
   if(s.fim&&feito)fala=['Agora o carro pega de primeira. De segunda a sexta!','Vai um pedaço de bolo?','Juro pelo trio, essa festa vai entrar pra história!','BISCOITO! Viu como eu sei?','Mandei o Reeis voltar antes do jantar.','O farol acendeu até lá em Itabuna.'][j];
   if(j===1||j===0)op.push(['Abrir mochila',()=>mochila()]);
   if(continental()){
-    fala=fala.replace('pras ilhas a leste','pelas estradas do interior').replace('uma ilha','uma vila').replace('As ilhas do meio','As vilas dos guardiões');
+    fala=fala.replace('pras ilhas a leste','pelo interior').replace('uma ilha','uma vila').replace('As ilhas do meio','As vilas dos guardiões');
     op.push(['Pedir uma pista',()=>painel(n.nome,'<p>'+rumor()+'</p>',[['Ver mapa',mapa]])])
   }
   op.push(['Até já!',fechar]);
