@@ -444,6 +444,120 @@ const {chromium}=require('playwright');
   pausa();escolherMundo();check($('folha').textContent.includes('Clássico')&&$('folha').textContent.includes('Continentes'),'lista de mundos');fechar();
   return ['litoral, gruta, picareta, leite, alimento e forno',tipos.size]
  }));
+ // Percurso de sobrevivência, sem injetar ferramentas ou materiais no inventário.
+ console.log(await run(()=>{
+  const biomas=new Set(),inicio=performance.now();
+  for(let seed=30660;seed<30668;seed++){
+   carregar(seed);const c=centro(0);
+   check(s.geracao===4&&!s.item&&!s.slots.slice(0,36).some(Boolean)&&s.slots.filter(Boolean).length===1&&s.slots[37].k==='capa','capa e mãos livres');
+   check(!estradas.size&&!conhecido('superfície',c.x+10,c.z),'mundo sem estradas globais nem antecipação');
+   const antes=JSON.stringify(s.nevoa);vizinhanca(12);
+   check(JSON.stringify(s.nevoa)===antes,'gerar não revela');
+   for(let j=0;j<=32;j++){
+    const x=c.x-9-j,g=terreno(x,c.z+round(sin(PI*j/32)*3*sin(.34*j))).grota;
+    check(g,'galeria '+seed+' '+j);biomas.add(g.tema)
+   }
+   levar(c.x-8,c.z);avanca(.1);tecla.w=tecla.a=true;avanca(2.1);soltar();avanca(.3);
+   check(s.dentro&&s.y< -2&&!s.sub&&mov.sala.length,'descer andando '+seed);
+   const pos=chave(s.x,s.z);
+   check(conhecido('subsolo',round(s.x),round(s.z))&&!conhecido('subsolo',c.x-29,c.z),'subsolo oculto');
+   salvar();carregar(seed);
+   check(s.dentro&&chave(s.x,s.z)===pos&&andarMapa()==='subsolo','reabrir dentro da galeria');
+   tecla.s=tecla.d=true;avanca(2.18);soltar();avanca(.27);
+   check(!s.dentro&&andarMapa()==='superfície'&&s.y>.1,'voltar pela mesma boca '+seed)
+  }
+  return ['oito sementes • ida e volta • temas subterrâneos',biomas.size,round(performance.now()-inicio)+' ms']
+ }));
+ console.log(await run(()=>{
+  carregar(20668);
+  const c=centro(0),ir=(x,z)=>{levar(c.x+x,c.z+z);avanca(.1)},bater=t=>{tecla.j=true;avanca(t);soltar();avanca(1.2)};
+  const criar=(k,a=null,mult=1)=>{
+   atelier(a);const alvo=formulas.find(f=>f.k===k&&conheco(f)&&f.posto===0&&tem(custoReal(f)));
+   check(alvo,'insumos '+k);
+   document.querySelector('[data-formula="'+alvo.id+'"]').click();
+   const b=$(mult===1?'fazer':'lote');check(b&&!b.disabled,'grade '+k);b.click();b.click();
+   check(!$('painel').open,'produzir '+k);avanca(max(.6,forja+.25))
+  };
+  ir(-4,1);agir();check(s.bolsa.graveto===1,'graveto');
+  ir(-4,1);agir({obj:'apanhar',a:cel(c.x-4,c.z+1)});check(s.bolsa.graveto===1,'sem graveto duplo');
+  const arv=cel(c.x-5,c.z+1),m=especie(arv);
+  atacar(arv);const lado=ataque.variacao;avanca(.6);
+  check(arv.hp===6,'primeiro soco');
+  atacar(arv);check(ataque.mao&&ataque.variacao!==lado,'alternar punhos');avanca(.61);
+  bater(2.86);check(s.bolsa['tronco'+m]===3,'troncos físicos');
+  criar('tabua'+m,null,3);check(s.bolsa['tabua'+m]===12,'tábuas');
+  criar('bancada');criar('graveto');check(estoque('madeira')===6&&s.bolsa.graveto===5,'reserva e consumo');
+  ir(0,0);empunhar('bancada');usar();check(!valido(cel(s.x,s.z)),'fora do próprio corpo');
+  s.ang=PI/2;agir();const mesa=cel(c.x+1,c.z);
+  check(mesa.construcao==='bancada'&&!s.bolsa.bancada&&contexto().local.id===0,'mesa física');
+  criar('picareta1',mesa);criar('machado1',mesa);
+  check(!estoque('madeira')&&s.slots.some(o=>o?.k==='picareta1'&&o.hp===36),'equipamento');
+  ir(0,5);empunhar('machado1');bater(1.49);
+  check(!cel(c.x,c.z+6).obj&&s.slots[s.slot].hp===33,'machado em três golpes');
+  criar('tabua'+especie(cel(c.x,c.z+6)),null,3);criar('graveto');
+  ir(4,2);const rocha=cel(c.x+4,c.z+3);atacar(rocha);check(!ataque&&!rocha.hp,'machado não extrai pedra');avanca(.4);
+  empunhar('picareta1');bater(1.6);check(s.bolsa.pedra>=2,'pedra com picareta');
+  ir(5,2);bater(1.6);ir(0,0);criar('picareta2',mesa);empunhar('picareta2');
+  check(ferramentaAtual().nivel===2,'progressão');
+  plano='abrigo';s.ang=0;
+  ir(0,-1);check(!valido(cel(s.x,s.z)),'proteger jogador');
+  plano='';ir(0,0);mapa();$('apelido').value='Minha oficina';$('marcar').click();fechar();
+  plano='remover';colocar(mesa);plano='';avanca(1);check(s.bolsa.bancada===1,'retirar mesa');
+  empunhar('bancada');usar();s.ang=PI/2;agir();
+  const marca=JSON.stringify(s.nevoa);salvar();carregar(20668);
+  check(marca===JSON.stringify(s.nevoa)&&s.pinos[0].nome==='Minha oficina'&&cel(c.x+1,c.z).construcao==='bancada','persistir base, mapa e construção');
+  const escavar=(j,v,dx,dz,mineral)=>{
+   empunhar('picareta2');s.dentro=true;ir(-9-j,v);s.ang=atan2(dx,dz);const q=faceGaleria();
+   check(q?.material===mineral,'veio '+JSON.stringify([mineral,j,v,q]));
+   const conteudo=s.bolsa[mineral],superficie=terreno(q.x,q.z).y;
+   deslocar(dx,dz,false);check(ocupado(q.x,q.z),'colisão antes de abrir');
+   s.ang=atan2(dx,dz);atacar();avanca(.61);atacar();avanca(1.35);
+   check(!ocupado(q.x,q.z)&&s.bolsa[mineral]===conteudo+1&&terreno(q.x,q.z).y===superficie,'túnel e teto '+mineral+" em "+q.id);
+   salvar();carregar(20668);check(!ocupado(q.x,q.z),'persistir túnel')
+  };
+  escavar(7,3,0,1,'cobre');escavar(8,-1,0,-1,'pedra');escavar(8,4,0,1,'pedra');
+  escavar(12,0,0,1,'pedra');escavar(9,2,-1,0,'pedra');escavar(16,1,-1,0,'pedra');
+  escavar(12,-4,1,0,'pedra');escavar(12,-4,0,-1,'pedra');
+  s.dentro=false;ir(0,0);criar('fornalha',cel(c.x+1,c.z));criar('madeira',null,2);
+  empunhar('fornalha');usar();s.ang=0;agir();
+  let a=cel(c.x,c.z+1);check(a.construcao==='fornalha','instalar forno');
+  forno(a);document.querySelector(".destaque").click();avanca(1);salvar();carregar(20668);
+  a=cel(c.x,c.z+1);check(s.fornos[idPosto(a)].fim>s.tempo,'forno salvo');
+  avanca(3.2);forno(a);document.querySelector(".destaque").click();check(s.bolsa.lingote===1&&!s.bolsa.cobre,'lingote');
+  forno(a,'madeira');document.querySelector(".destaque").click();avanca(4.1);forno(a);document.querySelector(".destaque").click();check(s.bolsa.carvao===1,'carvão vegetal');
+  criar('tocha');check(s.bolsa.tocha===4,'tochas');
+  return 'sobrevivência sem kit • coleta • socos • tábuas • bancada • machado • pedra • picaretas • marca'
+ }));
+ // Ensaio isolado com material preparado para construção e seleção manual.
+ console.log(await run(()=>{
+  carregar(670021);const c=centro(0),ms=performance.now();
+  const err=[];
+  for(const f of formulas.filter(f=>f.campo)){
+   const g=Array(9).fill('');
+   f.itens.forEach((l,j)=>l.forEach((k,i)=>g[3*j+i]=k));
+   if(conferirGrade(g,3,f.posto)!==f)err.push(f.k);
+   for(const k of Object.keys(f.custo))check(nomes[k]&&coresItem[k],k);
+   iconeItem(f.k)
+  }
+  check(!err.length,'receitas conflitantes '+err);
+  ganha({madeira:20,pedra:8,tabua0:4,tabua1:4,tocha:3});const ir=(x,z)=>{levar(c.x+x,c.z+z);avanca(.09)};
+  ir(0,0);atelier();let t=s.slots.findIndex(o=>o?.k==='tabua1');
+  document.querySelector('#artesao [data-casa="'+t+'"]').click();
+  document.querySelectorAll('[data-pos]').forEach((_,i)=>document.querySelector('[data-pos="'+i+'"]').click());
+  $('fazer').click();check(s.bolsa.bancada===1&&s.bolsa.madeira===20&&s.bolsa.tabua0===4&&!s.bolsa.tabua1,'tábuas escolhidas');
+  ir(0,0);plano='abrigo';
+  let a=vizinho(q=>valido(q),3.99);
+  check(!!a,'local para abrigo');colocar(a);
+  check(cel(a.x,a.z).obj==='abrigo','abrigo');
+  ir(-4,4);plano='escavar';s.ang=PI/2;let alvo=soloAlvo();check(!!alvo,'chão livre');
+  tecla.j=true;avanca(1.72);soltar();avanca(1.1);plano='';
+  check(s.bolsa[alvo.material]===1,'escavação de terra '+alvo.material);
+  const salva=JSON.stringify(s.nevoa);
+  for(let i=0;i<100;i++){levar(i*58,-i*74);renovarRegiao();vizinhanca(12)}
+  check(JSON.stringify(s.nevoa)===salva,'carga de setores não revela');
+  ir(0,0);vizinhanca(12);check(cel(a.x,a.z).obj==='abrigo'&&cel(alvo.x,alvo.z).y===alvo.y-.5,'persistência dos setores');
+  return ['receitas e ícones',formulas.filter(f=>f.campo).length,'abrigo, escavação e 100 deslocamentos',setores.size,cache.size,round(performance.now()-ms)]
+ }));
  // Compare todo o armazenamento, inclusive a semente ativa, após os dez ensaios.
  await run(()=>salvar());
  const armazenamento=()=>run(()=>JSON.stringify(Object.entries(localStorage).sort()));
