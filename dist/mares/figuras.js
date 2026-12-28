@@ -2,17 +2,41 @@
 const ouro=0xffbb49,couro=0x6e3529,ferro=0x40556b,aco=0xb4d7dd,escuro=0x251c29,brasa=0xff4c27;
 const herois=['Da Roça','Menezes','Nikolas Batata'];
 const tintas=[0xbf2f2a,0x168576,0x583fa4,0x337b94,0x6a9e32,0x2e80b3,0xcc4936,0x9a417c,0x5045a3,0xde5619,0x497096,0x2c506b];
-function ferramenta(tipo,t,acao){
+// Eixos da mão de apoio. O desenho e a simulação partilham a pose no instante da soltura.
+const giroArqueiro=.86,apoioArco=[.30,.225,.672],puxadaMax=.584,comprimentoSeta=.94;
+function gestoArco(f){
+ const erguer=rampa(0,.26,f)-rampa(.61,1,f);
+ const puxar=rampa(.17,.41,f)-rampa(.48,.54,f);
+ const soltar=rampa(.48,.54,f)-rampa(.54,.73,f);
+ const vibrar=f>.48?.046*sin((f-.48)*85)*Math.exp(-17*(f-.48)):0;
+ const corda=.208+puxar*(puxadaMax-.208)+vibrar;
+ return {erguer,puxar,soltar,corda,f}
+}
+function flecha(){
+ // A origem está na ponta. As penas e a haste continuam visíveis em voo.
+ cubo(0,0,-.50,.043,.043,.84,0xe1ac5a,5);
+ cubo(0,0,-.054,.078,.078,.155,0x83ffec,14,0,0,.785);
+ for(const d of [-1,1]){
+  cubo(.048*d,0,-.108,.044,.055,.126,aco,9,0,-.51*d);
+  cubo(0,.043*d,-.857,.038,.066,.155,0xff5448,8,.25*d)
+ }
+}
+function ferramenta(tipo,t,acao,pose){
  if(typeof registrarPonta==='function')registrarPonta(tipo,t);
  const b=cubo;
  if(tipo==='arco'){
+  const {puxar,corda,f}=pose;
+  b(0,0,0,.097,.32,.099,couro,5);
   for(const d of [-1,1]){
-   b(0,.29*d,0,.074,.65,.095,couro,5,-.3*d);
-   b(0,.68*d,-.21,.067,.32,.084,ouro,9,-.91*d);
-   const solta=ataque?.item==='arco'?sin(PI*min(1,ataque.f/.48)):0;
-   b(0,.398*d,-.336-solta*.14,.02,.815,.022,0xffedbd,8,.34*d*solta)
+   const junta=.51-.04*puxar,h=.74-.067*puxar,z=-.205-.08*puxar;
+   const haste=(a,u,v,w,l,tom,m)=>b(0,d*(a+v)/2,(u+w)/2,l,hypot(v-a,w-u)+.017,l,tom,m,d*atan2(w-u,v-a));
+   haste(.145,0,junta,-.06,.079,0x9f582a,5);
+   haste(junta,-.06,h,z,.072,ouro,9);
+   haste(h,z,.084*d,-corda,.018,0xffefcb,8);
+   b(0,d*.146,0,.105,.062,.11,ouro,9);
+   b(0,h*d,z,.088,.084,.085,0x53e6e3,14)
   }
-  b(0,0,.07,.035,.035,.94,aco,9);b(0,0,.55,.09,.09,.14,ouro)
+  if(f>0&&f<.48)local(0,.084,comprimentoSeta-corda,0,0,0,flecha,rampa(.02,.17,f))
  }else if(['moeda','ferro','cacau','peixe','garrafa','escudo','colete','capa'].includes(tipo)){
   b(0,.12,.09,.31,.28,.18,coresItem[tipo],9);
   if(tipo==='garrafa')b(0,.32,.09,.15,.15,.14,aco,9)
@@ -98,6 +122,28 @@ function bracoComAlvo(destino,corpo,pele,level,lado=-1){
   cubo(0,d,0,.239,.195,.242,pele)
  });
  return {mao,peca}
+}
+// A mão esquerda sustenta o arco e a outra puxa a corda até o rosto.
+// O cotovelo recua depois da soltura enquanto a mão da frente absorve a vibração.
+function maosArco(m,corpo,pele,level,t,bal,dash,salto,troca){
+ const {erguer,soltar,corda,f}=m;
+ const frente=entre([.49,-.255+.07*bal+.13*salto,.31-.38*dash-.09*troca],apoioArco,erguer);
+ frente[2]-=.059*soltar;
+ const ang=giroArqueiro*erguer,alcance=f>.48?puxadaMax:corda;
+ const ombro=[-.418,.276,0],puxada=[frente[0]-alcance*sin(ang),frente[1]+.084,frente[2]-alcance*cos(ang)];
+ // Aproximar a empunhadura do peito até as duas mãos alcançarem.
+ // Depois de soltar, o cotovelo termina o gesto sem seguir o retorno da corda.
+ const segue=rampa(0,.17,f)-rampa(.48,.57,f);
+ const excesso=max(0,distancia(ombro,puxada)-.70)*segue;
+ if(excesso){
+  const ajuste=esticar(puxada,ombro,excesso);
+  for(let i=0;i<3;i++){frente[i]+=ajuste[i]-puxada[i];puxada[i]=ajuste[i]}
+ }
+ const {mao}=bracoComAlvo(frente,corpo,pele,level,1);
+ const repouso=[-.47-.12*soltar,-.32+.57*erguer+.04*bal,.14-.22*dash+.21*erguer-.34*soltar];
+ bracoComAlvo(entre(repouso,puxada,segue),corpo,pele,level);
+ const descanso=1-rampa(0,.17,f)+rampa(.65,1,f);
+ local(...mao,-.35*descanso,ang,.49*descanso,()=>ferramenta('arco',t,0,m))
 }
 // Pivôs no espaço do tórax. O cabo começa na palma mesmo durante o recuo.
 function maosBancada(o,corpo,pele,level){
@@ -211,8 +257,10 @@ function pessoa(id,x,y,z,rumo,t,passo=0,vel=0,golpe=0,item='',tam=1,rolar=0,leve
  const f=ataque?.f||0,tipo=ataque?.tipo;
  const curva=(a,b)=>{const p=limita((f-a)/(b-a),0,1);return p*p*(3-2*p)};
  const empunhar=ataque?.carga||0;
- const prepara=carga+empunhar*(1-curva(0,.32))+curva(0,.31)-curva(.31,.5);
- const estende=curva(.31,.48)-curva(.58,1);
+ const tiro=item==='arco'?gestoArco(ataque?.item==='arco'?f:0):null;
+ const miraArco=tiro?.erguer||0;
+ const prepara=tiro?tiro.puxar:carga+empunhar*(1-curva(0,.32))+curva(0,.31)-curva(.31,.5);
+ const estende=tiro?0:curva(.31,.48)-curva(.58,1);
  const recuo=curva(.48,.53)-curva(.53,.69);
  const lateral=tipo===0||madeira;
  const diagonal=ataque?.diagonal?1:0,variar=ataque?.variacao?1:-1;
@@ -221,12 +269,12 @@ function pessoa(id,x,y,z,rumo,t,passo=0,vel=0,golpe=0,item='',tam=1,rolar=0,leve
  const espirro=rampa(.36,.5,sopro)-rampa(.54,1,sopro);
  const sono=acao?.tipo==='sono'?arco:0;
  const peso=ataque?.recurso?.obj==='ferro'||ataque?.carga?1.24:1;
- const torcer=tarefa?tarefa.giro*.166*tarefa.apoio:lateral?prepara*(.95+variar*.12)-estende*.78:tipo===1?prepara*.56-estende*.38:prepara*variar*.13;
- const inclinar=(tipo===2&&!madeira||carga?-.31*prepara+.55*estende:estende*.25-prepara*.11)-recuo*.16*peso+trabalho-dor*.31+espirro*.59-inspirar*.27+sono*.36;
+ const torcer=tiro?-giroArqueiro*miraArco:tarefa?tarefa.giro*.166*tarefa.apoio:lateral?prepara*(.95+variar*.12)-estende*.78:tipo===1?prepara*.56-estende*.38:prepara*variar*.13;
+ const inclinar=tiro?-.075*tiro.soltar:(tipo===2&&!madeira||carga?-.31*prepara+.55*estende:estende*.25-prepara*.11)-recuo*.16*peso+trabalho-dor*.31+espirro*.59-inspirar*.27+sono*.36;
  const avancar=estende*(tipo===1?.4:.16)-dor*.11;
  const encolher=rampa(0,.22,rolar)*(1-rampa(.73,1,rolar));
  const dash=g?.impulso||0,salto=g?.ar||0,pouso=g?.apoio||0,banco=g?.curva||0;
- const firmeza=max(guarda,carga,estende);
+ const firmeza=max(guarda,carga,estende,.8*miraArco);
  const marcha=ritmo*(1-.68*firmeza)*(1-encolher)*(1-salto)*(1-dash);
  const altura=mix(1.205,quadril,marcha)-estende*.115-guarda*.085-.132*carga-.072*espirro-.235*pouso-.105*dash;
  const transferir=sin(passo+.47*corrida)*marcha*(1-agua);
@@ -250,8 +298,8 @@ function pessoa(id,x,y,z,rumo,t,passo=0,vel=0,golpe=0,item='',tam=1,rolar=0,leve
     })
    })
   }
-  local(.052*transferir,-.022+resp,0,(tronco+golpe*.25+inclinar+guarda*.09+inspecao*.1)*(1-agua),
-   -golpe*.25+torcer-.145*bal+virar*.25,-.26*banco-transferir*.065-prepara*.07-virar*.16-dor*.19,()=>{
+  local(.052*transferir*(1-miraArco),-.022+resp,0,(tronco*(1-miraArco)+golpe*.25+inclinar+guarda*.09+inspecao*.1)*(1-agua),
+   -golpe*.25+torcer+(-.145*bal+virar*.25)*(1-miraArco),(-.26*banco-transferir*.065-prepara*.07-virar*.16-dor*.19)*(1-miraArco),()=>{
    if((id<3||id>7)&&(!g||s.slots?.[37])){
     function pano(j){
      const ondula=.74*sin(t*4.6-.65*j)+.36*vel*sin(passo*2-.72*j);
@@ -282,8 +330,9 @@ function pessoa(id,x,y,z,rumo,t,passo=0,vel=0,golpe=0,item='',tam=1,rolar=0,leve
    }
    b(0,-.231,0,.589,.123,.445,couro,5);b(0,-.23,.242,.152,.112,.035,ouro,9);b(.229,-.222,.215,.17,.19,.13,0xaa6231,8);
    b(0,.227,0,.63,.126,.452,corpo,8);b(0,.207,.252,.125,.125,.062,ouro,9,0,0,.785);
-   for(const d of [-1,1]){
-    const mao=d===-1,segura=mao&&item;
+   if(tiro&&!rolar)maosArco(tiro,corpo,pele,level,t,bal,dash,salto,sin(PI*(g?.troca||0)/.18));
+   else for(const d of [-1,1]){
+    const mao=d===-1,segura=mao&&item&&!tiro;
     if(tarefa){
      if(mao)maosBancada(of,corpo,pele,level);
      continue
@@ -310,10 +359,9 @@ function pessoa(id,x,y,z,rumo,t,passo=0,vel=0,golpe=0,item='',tam=1,rolar=0,leve
     const soltar=segura?rampa(.51,1,sacar)*(1-max(guarda,carga)):1;
     const nadar=-1.14+d*sin(t*6)*1.78;
     const balanco=mix(mix(livre,segurar-.16,duas),nadar,agua);
-    const arcoTenso=item==='arco'?(ataque?.item==='arco'?1:.25):0;
     const guardaAlta=!mao&&g&&s.slots[38]?.k==='escudo'?guarda:0;
     const relaxar=mix(segurar,balanco,soltar)+.49*sin(PI*(g?.troca||0)/.18)*(mao?1:0);
-    const braco=mix(mix(relaxar-.73*guardaAlta,-1.31+.28*d,arcoTenso)*(1-dash)+dash*(.55-.48*d)+salto*.57*d,-.96,encolher);
+    const braco=mix((relaxar-.73*guardaAlta)*(1-dash)+dash*(.55-.48*d)+salto*.57*d,-.96,encolher);
     const cotovelo=-.36-inspecao*.53-alimenta*1.45-guarda*.49+estende*.31;
     const flexionar=.09+.81*corrida+.29*max(0,bal*d)+.76*espirro+.28*inspirar+.42*duas+.39*guarda;
     const dobra=mix(mix(cotovelo,-flexionar,soltar),-1.41,encolher);
@@ -354,7 +402,7 @@ function pessoa(id,x,y,z,rumo,t,passo=0,vel=0,golpe=0,item='',tam=1,rolar=0,leve
    const abertura=(1-fecharOlhos)*(1-.26*esforco-.15*cansaco);
    local(0,.701,.022,-.082+sin(t*2.4)*.025-inclinar*.51-agua*(.27+.73*vel)+inspecao*.32+dor*.18
     -.7*tronco*(1-agua)-.23*beber-.076*provar+.19*abrir+.35*espirro-.16*inspirar+.42*encolher,
-    bal*.086-torcer*.73+.19*curioso*espiar(relance-.18)+virar*.47,-.11*inspecao+.052*transferir+.09*virar,()=>{
+    bal*.086-torcer*(tiro?.97:.73)+.19*curioso*espiar(relance-.18)+virar*.47,-.11*inspecao+.052*transferir+.09*virar,()=>{
     b(0,0,0,.67,.65,.626,pele);
     b(0,.083,-.186,.714,.58,.37,cabelo,5);
     b(0,.249,0,.73,.238,.7,cabelo,5);
@@ -363,9 +411,10 @@ function pessoa(id,x,y,z,rumo,t,passo=0,vel=0,golpe=0,item='',tam=1,rolar=0,leve
      const sobrancelha=.096+dor*.067-.025*esforco+.037*inspirar+.026*max(0,d*olhar)+alegria*.022;
      b(.136*d,sobrancelha,.324,.159,.046,.049,cabelo,0,0,0,d*(.1+.42*esforco-.46*dor-.24*alegria));
      const pupila=.141*d+.024*olhar;
-     b(.146*d,-.007,.32,.132,.016+.114*abertura,.047,0xfff2d5);
-     b(pupila,-.008,.351,.079,.024+.109*abertura,.02,0x2d1921);
-     if(abertura>.21)b(pupila-.014*d,-.008+.037*abertura,.366,.03,.039*abertura,.014,0xfffbdb);
+     const mirar=abertura*(1-(d===1?.87:.14)*miraArco);
+     b(.146*d,-.007,.32,.132,.016+.114*mirar,.047,0xfff2d5);
+     b(pupila,-.008,.351,.079,.024+.109*mirar,.02,0x2d1921);
+     if(mirar>.21)b(pupila-.014*d,-.008+.037*mirar,.366,.03,.039*abertura,.014,0xfffbdb);
      if(rat){b(.34*d,.28,0,.31,.349,.15,0x89859a);b(.34*d,.28,.083,.207,.233,.04,0xff958f)}
      if(id===7)b(.338*d,-.185,-.1,.13,.58,.32,cabelo,5);
      if(id===0||pai)b(.107*d,-.161,.338,.194,.067,.087,cabelo,0,0,0,-d*.13)

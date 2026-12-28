@@ -297,14 +297,58 @@ const {chromium}=require('playwright');
  await page.locator('#painel').getByRole('button',{name:/^Dash/}).tap();await page.keyboard.press('y');
  await page.locator('.fechar').tap();await page.keyboard.press('y');
  await run(()=>check(mov.acao?.tipo==='dash','atalho personalizado'));
- // Compare todo o armazenamento, inclusive a semente ativa, após os nove ensaios.
+ console.log(await run(()=>{
+  carregar(2066);levar(14,0);escolher(3);
+  // Medir os contatos no espaço do mundo, depois das rotações do tórax e da mão.
+  const original=bracoComAlvo,desenho=ferramenta,apoios=[];
+  let amostras=0,erro=0;
+  try{
+   bracoComAlvo=(...args)=>{
+    const braco=original(...args);
+    apoios.push(new T.Vector3(...braco.mao).applyMatrix4(matriz));
+    return braco
+   };
+   ferramenta=(k,t,a,m)=>{
+    if(k==='arco'){
+     const p=new T.Vector3().applyMatrix4(matriz),n=new T.Vector3(0,.084,-m.corda).applyMatrix4(matriz);
+     check(apoios.length===2,'dois apoios');
+     erro=max(erro,p.distanceTo(apoios[0]));
+     if(m.f>=.17&&m.f<=.48)erro=max(erro,n.distanceTo(apoios[1]));
+     amostras++
+    }
+    desenho(k,t,a,m)
+   };
+   for(let id=0;id<3;id++)for(let d=0;d<8;d++)for(let j=0;j<=60;j++){
+    apoios.length=0;
+    const f=j/60,ang=d*PI/4,a={tipo:1,item:'arco',f,ang};
+    preencher(visor.heroi,()=>pessoa(id,14,s.y,0,ang,305+f*.59,5*f,.4,0,'arco',1,0,0,false,a,gestos),true);
+    check(visor.heroi.instanceMatrix.array.subarray(0,visor.heroi.count*16).every(Number.isFinite),'matrizes da mira')
+   }
+   check(amostras===1464&&erro<.001,'contato arco '+erro)
+  }finally{bracoComAlvo=original;ferramenta=desenho}
+  // A ação desistida não toca a corda de soltura nem consome durabilidade.
+  s.tempo=305;gestos.proxima=320;inimigo(20,0,1,false);
+  const alvo=bichos[0],audio=somCurto,sons=[];
+  try{
+   somCurto=k=>{sons.push(k);audio(k)};
+   atacar();avanca(.125);rolar();avanca(.6);
+   check(alvo.hp===40&&!mov.tiros.length&&s.slots[3].hp===80&&!sons.includes('corda'),'interrupção do arco');
+   levar(14,0);editar(15,0,'arvore');s.ang=PI/2;
+   check(!alvoArco(),'alvo atrás do tronco');
+   atacar();avanca(.325);
+   check(alvo.hp===40&&!mov.tiros.length&&s.slots[3].hp===79&&sons.includes('madeira'),'flecha contra árvore');
+   check(sons.indexOf('tensao')>=0&&sons.indexOf('corda')>sons.indexOf('tensao')&&sons.filter(k=>k==='corda').length===1,'som de soltura')
+  }finally{somCurto=audio}
+  return ['arco em oito direções',amostras,'erro máximo em blocos',erro,'interrupção e tronco']
+ }));
+ // Compare todo o armazenamento, inclusive a semente ativa, após os dez ensaios.
  await run(()=>salvar());
  const armazenamento=()=>run(()=>JSON.stringify(Object.entries(localStorage).sort()));
  const original=await armazenamento();
  if(process.argv[2])await page.route('**/offline/?ensaio=1',r=>r.fulfill({path:process.argv[2],contentType:'text/html'}));
  await page.goto(page.url()+'?ensaio=1');
  if(!await run(()=>emEnsaio&&$('painel').open))throw Error('Sala de ensaios');
- for(let i=0;i<9;i++)await page.evaluate(([i,intervalo])=>{
+ for(let i=0;i<10;i++)await page.evaluate(([i,intervalo])=>{
   iniciarEnsaio(i);
   const movimentos=new Set(),ataques=new Set(),etapasVistas=new Set(),oficios=new Set();
   for(let k=0;k<(i===7?510:360);k++){
@@ -312,19 +356,20 @@ const {chromium}=require('playwright');
    if(ataque)ataques.add(ataque);
    if(gestos.oficio){etapasVistas.add(faseForja(gestos.oficio.f));oficios.add(gestos.oficio.k)}
    if(mov.acao)movimentos.add(mov.acao.tipo);if(mov.ar)movimentos.add('salto');
-   if(k%intervalo===0||i===8&&k<150&&k%6===0)desenhar(s.tempo)
+   if(k%intervalo===0||i===8&&k<150&&k%6===0||i===9&&k<110&&k%4===0)desenhar(s.tempo)
   }
   salvar();hud();
   const ok=[s.seed===1978&&!s.sub,s.x>21&&s.x<22,etapasVistas.size===10&&!gestos.oficio,
    ataques.size===3,ataques.size===3&&s.bolsa.ferro===2,bichos.some(b=>b.noturno)&&s.pv<maxPV(),
    horaDaCena()>21&&horaDaCena()<22&&hora()<12&&clima.value.x===0&&sol.castShadow,
    [...oficios].join()==='tocha,balde,bolo'&&!gestos.oficio,
-   movimentos.size===3&&ataques.size===1&&!mov.ar&&!mov.acao];
+   movimentos.size===3&&ataques.size===1&&!mov.ar&&!mov.acao,
+   ataques.size===2&&s.stats.vitorias===1&&!mov.tiros.length&&s.slots[3].hp===78];
   if(render.getContext().getError()!==0)throw Error('Erro WebGL no ensaio '+i);
   if(!ok[i])throw Error('Ensaio '+i);
  },[i,process.env.AMOSTRA_RAPIDA?60:5]);
  if(await armazenamento()!==original)throw Error('Um ensaio alterou a partida');
- console.log('Nove ensaios sem gravar');
+ console.log('Dez ensaios sem gravar');
  if(erros.length)throw Error(erros.join(' '));
  console.log('Jornada 3D aprovada');
  }finally{await b.close()}

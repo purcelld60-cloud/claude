@@ -221,16 +221,7 @@ function objetosSoltos(dt){
   if(antes!==a.n){somCurto('abrir');sincronizar();aviso('+'+(antes-a.n)+' '+nomes[a.k])}
  }
  if(s.solo.length)s.solo=s.solo.filter(a=>a.n>0);
- for(const p of mov.tiros){
-  p.t-=dt;
-  for(let j=0;j<5&&p.t>0;j++){
-   p.x+=dt*3.6*sin(p.ang);p.z+=dt*3.6*cos(p.ang);
-   if(ocupado(p.x,p.z)){p.t=0;break}
-   const b=maisPerto(bichos.filter(b=>b.hp>0),.82,p);
-   if(b){p.t=0;ferir(b,gasto('arco')?8:26)}
-  }
- }
- if(mov.tiros.length)mov.tiros=mov.tiros.filter(p=>p.t>0)
+ if(mov.tiros.length)mov.tiros=mov.tiros.filter(p=>avancarFlecha(p,18*dt))
 }
 
 function usar(){

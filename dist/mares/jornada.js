@@ -165,16 +165,59 @@ function ferir(a,n,golpeAtual=null,primeiro=true){
  painel(chefes[i],'<p>“'+(duelo[i]?.[4]||'O besouro abandona o veio de cobre.')+'”</p><em>'+(i>0&&i<4?'Faíscas  ·  '+faiscas()+'/3':'Guardião vencido')+'  ·  2 cristais e 3 bolos</em>',i===4?escolhas():[['Voltar à superfície',()=>viajar(i,false,true)],['Explorar a mina',fechar]])
 }
 function animar(item){arma=item;golpe=.33;recarga=.36}
+// Não gastar a mira automática com uma criatura atrás de um tronco ou da parede.
+function alvoArco(){
+ return maisPerto(bichos.filter(b=>{
+  if(b.hp<=0||dist(s,b)>10)return false;
+  const n=Math.ceil(dist(s,b)*5);
+  for(let i=1;i<n;i++)if(ocupado(mix(s.x,b.x,i/n),mix(s.z,b.z,i/n)))return false;
+  return true
+ }),10)
+}
+function disparar(a){
+ const c=cos(giroArqueiro),d=sin(giroArqueiro),[x,y,z]=apoioArco;
+ const lateral=x*c-z*d,avanco=x*d+z*c+comprimentoSeta-puxadaMax;
+ const alvo=a.alvo,alcance=alvo?max(1,dist(s,alvo)):12;
+ const alturaAlvo=alvo?cel(alvo.x,alvo.z).y+(alvo.boss?1.46:alvo.noturno?1.04:.71):s.y+1.22;
+ const inicio=s.y+1.205-.022+y+.084,ang=a.ang;
+ // O arco libera a flecha na altura da mão. Testar também o espaço até a ponta,
+ // inclusive quando o personagem está colado à parede.
+ const p={x:s.x,z:s.z,y:inicio,ang,alcance,inicio,alturaAlvo,passou:0,dano:gasto('arco')?8:26};
+ somCurto('corda');
+ if(avancarFlecha(p,avanco,lateral)){
+  p.ang=ang-atan2(lateral,max(.8,alcance-avanco));
+  mov.tiros.push(p)
+ }
+}
+function avancarFlecha(p,passada,lado=0){
+ const n=Math.ceil(hypot(passada,lado)/.092);
+ const dx=(passada*sin(p.ang)+lado*cos(p.ang))/n,dz=(passada*cos(p.ang)-lado*sin(p.ang))/n;
+ for(let j=0;j<n;j++){
+  p.x+=dx;p.z+=dz;p.passou+=passada/n;
+  const f=limita((p.passou-1)/max(1,p.alcance-1),0,1);
+  p.y=mix(p.inicio,p.alturaAlvo,f)+.14*sin(f*PI);
+  const a=cel(p.x,p.z);
+  if(ocupado(p.x,p.z)||a.y>p.y){
+   const tipo=a.obj==='arvore'||a.obj==='abrigo'?'madeira':'pedra';
+   somCurto(tipo);salpico({...p,baseForja:p.y},tipo,5,0);return false
+  }
+  for(const b of bichos)if(b.hp>0&&dist(p,b)<(b.boss?1.04:.62)){
+   ferir(b,p.dano);return false
+  }
+  if(p.passou>=12)return false
+ }
+ return true
+}
 // Um ataque é resolvido só ao cruzar o instante de contato, mesmo com quadros lentos.
 function avancarGolpe(dt){
  if(!ataque)return;
  const a=ataque;
  a.f+=dt/a.duracao;
- if(!a.voou&&a.f>=.31&&!a.recurso){a.voou=true;somCurto('vento')}
+ if(!a.voou&&a.f>=(a.item==='arco'?.16:.31)&&!a.recurso){a.voou=true;somCurto(a.item==='arco'?'tensao':'vento')}
  if(!a.aplicado&&a.f>=.48){
   a.aplicado=true;
   if(a.item==='arco'){
-   mov.tiros.push({x:s.x,z:s.z,y:s.y+1.25,ang:a.ang,t:.68});desgastar('arco')
+   disparar(a);desgastar('arco')
   }else if(a.recurso){
    const bloco=cel(a.recurso.x,a.recurso.z);
    if(bloco===a.recurso&&dist(s,bloco)<2.65){extrair(bloco);desgastar(a.item)}
@@ -207,9 +250,9 @@ function atacar(alvo){
   return
  }
  if(!alvo&&s.item==='arco'&&!gestos.rebater){
-  const alvoVivo=maisPerto(bichos.filter(b=>b.hp>0),10);
+  const alvoVivo=alvoArco();
   if(alvoVivo)encarar(alvoVivo);
-  recarga=.59;ataque={item:'arco',tipo:1,ang:s.ang,duracao:recarga,f:0};return
+  recarga=.59;ataque={item:'arco',tipo:1,ang:s.ang,duracao:recarga,f:0,alvo:alvoVivo};return
  }
  const inim=maisPerto(bichos.filter(b=>b.hp>0),2.85);
  const a=inim?null:alvo||vizinho(q=>recursos.includes(q.obj),2.36);

@@ -3,7 +3,7 @@ const atores=iniciarLote(6500),alvoCam=new T.Vector3(),vetorTela=new T.Vector3()
 let alcance=15;
 function dimensionar(){
  const proporcao=innerWidth/innerHeight;
- const h=emEnsaio&&cenaAtiva===8&&zoom?max(2.95,3.7/proporcao):emEnsaio&&cenaAtiva===7&&zoom?max(2.2,2.06/proporcao):max(8.25,7.5/proporcao)*(zoom?.64:1),w=h*proporcao;
+ const h=emEnsaio&&cenaAtiva===9&&zoom?max(3.7,5.4/proporcao):emEnsaio&&cenaAtiva===8&&zoom?max(2.95,3.7/proporcao):emEnsaio&&cenaAtiva===7&&zoom?max(2.2,2.06/proporcao):max(8.25,7.5/proporcao)*(zoom?.64:1),w=h*proporcao;
  alcance=Math.ceil((w+h*1.58)*.71+3.4);
  Object.assign(cam,{left:-w,right:w,top:h,bottom:-h});cam.updateProjectionMatrix();
  render.setPixelRatio(min(1.5,devicePixelRatio,1600/max(innerWidth,innerHeight)));render.setSize(innerWidth,innerHeight)
@@ -137,6 +137,7 @@ function desenhar(t){
  const luzes=[],diaAtual=limita(.24+.97*sin((horaDaCena()-6)*PI/12),0,1),nado=molhado()&&!s.barco;
  const detalhe=emEnsaio&&cenaAtiva===7&&zoom;
  alvoCam.set(s.x,s.y,s.z);
+ if(emEnsaio&&cenaAtiva===9&&zoom)alvoCam.x+=2.4;
  if(detalhe)alvoCam.add(vetorTela.set(.47,.59,-.32));
  cam.position.copy(alvoCam).add(vetorTela.set(20,detalhe?18:25.6,20));
  cam.lookAt(alvoCam.x,alvoCam.y+.6,alvoCam.z);
@@ -172,7 +173,7 @@ function desenhar(t){
   }
   gatoDaOficina(t);
   for(const p of peixes)if(dist(s,p)<alcance&&!(s.pescados[p.id]>s.tempo))peixe3d(p.x,-.22+.16*sin(t*3+p.id),p.z,p.ang,t);
-  const mira=!plano&&forja<=0&&!nado&&!ataque?.recurso&&maisPerto(bichos,2.85);
+  const mira=!plano&&forja<=0&&!nado&&!ataque?.recurso&&(s.item==='arco'?(ataque?.alvo||alvoArco()):maisPerto(bichos,2.85));
   for(const b of bichos)if(dist(s,b)<alcance){
    if(b.boss)luz(b.x,2.1,b.z+.8,0xffad54,.8);
    if(b.noturno)sombraDoCacau(b,t);
@@ -195,7 +196,13 @@ function desenhar(t){
     cubo(p.x+d*.47*cos(p.ang),p.y+d*.22,p.z-d*.47*sin(p.ang),.022,.14*p.t,8*p.t,0x99fff9,14,0,p.ang)
    }
   }
-  for(const p of mov.tiros)cubo(p.x,p.y,p.z,.048,.048,.91,0xffde86,14,0,p.ang);
+  for(const p of mov.tiros){
+   local(p.x,p.y,p.z,0,p.ang,0,()=>{
+    flecha();
+    for(let i=0;i<4;i++)cubo(0,0,-1.04-i*.186,.032-i*.007,.032-i*.007,.136,0x7ffff5,14)
+   });
+   luz(p.x,p.y,p.z,0x57fff0,.7)
+  }
   for(const a of s.solo)if(a.sub===s.sub&&dist(a,s)<20){
    cubo(a.x,cel(a.x,a.z).y+.48+.09*sin(t*3),a.z,.36,.36,.36,coresItem[a.k],9,.24,t)
   }
@@ -309,7 +316,7 @@ function hud(){
   $('objetivo').textContent=tarefa.metal?etapas[faseForja(tarefa.f)]:receita.passos[tarefa.f<.15?0:tarefa.f<.76?1:2]
  }else{
   $('capitulo').textContent=emEnsaio?'Ensaio  ·  '+(cenaAtiva+1)+'/'+cenasDeEnsaio.length:s.sub?ilhas[localAtual()]:s.fim?'Maré de Cacau':s.feito[0]?'Faíscas  '+faiscas()+'/3':'A maré de cacau';
-  $('objetivo').textContent=gestos.rebater?'Contra-ataque  ·  J':emEnsaio?cenaAtiva===6?'Luz e marés  ·  24 h em 16 s':'Pausa para escolher outra cena':mov.destino?(mov.destino.nome||'Marca')+' · '+Math.ceil(dist(s,mov.destino))+' blocos':txt;
+  $('objetivo').textContent=gestos.rebater?'Contra-ataque  ·  J':emEnsaio?cenaAtiva===9?'Arco na vigília  ·  J':cenaAtiva===6?'Luz e marés  ·  24 h em 16 s':'Pausa para escolher outra cena':mov.destino?(mov.destino.nome||'Marca')+' · '+Math.ceil(dist(s,mov.destino))+' blocos':txt;
  }
  const a=proximo=tarefa?null:contexto();$('acao').hidden=!a;
  if(a)$('acao').innerHTML='<span class="e">E　</span>'+legenda(a);
@@ -338,7 +345,7 @@ function ajuda(){
 }
 // A sala de ensaios usa um mundo temporário. A simulação e os desenhos
 // continuam os do jogo. Uma nova cena começa com o relógio limpo.
-const cenasDeEnsaio=['Praça e controles','Corrida pela trilha','Forja da espada','Combate na mina','Extração de ferro','Vigília noturna','Luz e marés  ·  24 h em 16 s','Serrote, balde e moqueca','Passos, capa e impulso'];
+const cenasDeEnsaio=['Praça e controles','Corrida pela trilha','Forja da espada','Combate na mina','Extração de ferro','Vigília noturna','Luz e marés  ·  24 h em 16 s','Serrote, balde e moqueca','Passos, capa e impulso','Arco na vigília'];
 let cenaAtiva=-1,relogioEnsaio=0,marcasEnsaio=[];
 function menuEnsaios(){
  painel('Sala de ensaios','<p>Escolha uma cena. A pausa abre esta lista de novo. Estes ensaios não alteram a sua partida.</p>',
@@ -346,7 +353,7 @@ function menuEnsaios(){
    ['Voltar à partida',()=>{const url=new URL(location.href);url.searchParams.delete('ensaio');location.replace(url.href)}]])
 }
 function iniciarEnsaio(i){
- fechar();carregar(1978);cenaAtiva=i;relogioEnsaio=0;marcasEnsaio=[];
+ fechar();carregar(i===9?2066:1978);cenaAtiva=i;relogioEnsaio=0;marcasEnsaio=[];
  passo=sequencia=0;zoom=i!==0&&i!==6;dimensionar();
  if(i===3||i===4){viajar(0,true);bichos=[]}
  if(i===1){
@@ -370,6 +377,12 @@ function iniciarEnsaio(i){
   const fazer=k=>{if(!gestos.oficio&&dist(s,bancada)<1.46&&!ataque)trabalhar(bancada,k)};
   fazer('tocha');
   marcasEnsaio=[[3.45,()=>fazer('balde')],[6.45,()=>fazer('bolo')]]
+ }else if(i===9){
+  s.tempo=305;s.x=14;s.ang=PI/2;escolher(3);
+  editar(13,1,'tocha');editar(18,-1,'tocha');
+  inimigo(20,0,1,false);bichos[0].noturno=true;
+  gestos.proxima=s.tempo+12;
+  marcasEnsaio=[[.4,()=>atacar()],[1.34,()=>atacar()]]
  }else if(i===8){
   // Clareira de ensaio, sem tocar nas edições do mundo salvo.
   for(let x=12;x<=30;x++)for(let z=1;z<=7;z++)if(cel(x,z).obj==='arvore')editar(x,z,'');
@@ -382,7 +395,7 @@ function iniciarEnsaio(i){
   inimigo(16,4.1,1,false);bichos[0].noturno=true
  }
  gestos.rumo=s.ang;s.y=altura();antes=performance.now();
- if(i!==7)aviso(cenasDeEnsaio[i],'area')
+ if(i===9)aviso('','area');else if(i!==7)aviso(cenasDeEnsaio[i],'area')
 }
 function passoEnsaio(dt){
  relogioEnsaio+=dt;

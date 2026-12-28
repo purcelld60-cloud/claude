@@ -1,6 +1,6 @@
 # Maré de Cacau · Sala de ensaios
 
-Na versão de testes, abra **Pausa → Sala de ensaios** e escolha uma das nove cenas. Use **Pausa** para repetir, trocar de cena ou voltar à partida. A sala abre a semente 1978 em memória. Você pode assumir os controles depois da demonstração. O que fizer ali é temporário.
+Na versão de testes, abra **Pausa → Sala de ensaios** e escolha uma das dez cenas. Use **Pausa** para repetir, trocar de cena ou voltar à partida. Os nove primeiros ensaios usam a semente 1978 e o décimo usa 2066. Cada demonstração roda em memória. Você pode assumir os controles depois da demonstração. O que fizer ali é temporário.
 
 As prévias de 1 a 6 usam as funções de desenho, os modelos e os tempos de animação do jogo. Para inspecionar a silhueta e o contato, aproximei a câmera e renderizei os cubos por software. A luz e as texturas são simplificadas. Os GIFs não incluem som, interface, sombras do WebGL ou pós-processamento.
 
@@ -83,6 +83,16 @@ Em Pausa → Sala de ensaios, escolha **Passos, capa e impulso**. Da Roça sai d
 Na partida, escolha **I**. Toque na pedra, selecione Dividir e toque num espaço vazio. Arraste de volta para juntar. Use o botão sob o modelo para girar o herói. Retire a capa, confira as costas, equipe de novo e feche. **U** usa o item. No celular, toque outra vez no espaço ativo. Ao soltar uma pilha, afaste-se e volte para recolhê-la. Ferramentas essenciais ficam com a turma, mesmo desgastadas. Repare com uma pedra. Abra Pausa → Teclas e atalhos para redefinir rolo, dash, salto e mochila.
 
 Em **M**, amplie uma das ilhas na faixa inferior e marque uma mina ou lagoa. A direção do mapa é norte para cima. O radar acompanha os eixos da câmera. Role a carta para gerar um mundo novo ou voltar a um anterior. Os mundos antigos preservam a geografia de origem. A versão de teste guarda tudo neste navegador.
+
+## 10 · Arco na vigília
+
+Abra **Pausa → Sala de ensaios → Arco na vigília**. Às 20h20, no caminho leste do Porto do Cacau, Da Roça mira uma Sombra do Cacau entre duas tochas. A câmera da demonstração enquadra os dois. Use a lupa para comparar com a visão usual. A clareira vem da semente 2066 e as árvores permanecem intactas.
+
+A mão de apoio ergue o arco. O herói gira o tronco, fecha um olho e puxa a corda. Depois de soltar, o cotovelo recua e a corda vibra brevemente. A flecha ilumina a superfície até o impacto. O segundo disparo termina o encontro. Aperte Pausa e escolha a cena outra vez para repetir.
+
+Na partida, selecione o arco na barra (posição inicial 4), afaste-se da praça à noite e use J ou o botão de ataque. Teste com o alvo atrás de uma árvore. O marcador automático ignora a criatura encoberta e o tronco detém um disparo manual. Role logo no início da preparação para cancelar sem desgaste.
+
+**Medição do contato.** O teste amostra 61 poses por herói em oito orientações. As distâncias usam as matrizes do desenho após a rotação do tronco. O apoio é medido durante todo o ciclo, e a mão de tração é comparada com a corda entre o encaixe e a soltura. O teste também verifica interrupção, som, colisão com um tronco, durabilidade e vitória com dois disparos. A câmera do ensaio não modifica a câmera normal.
 
 ## Registro de teste · Passos e trilhas
 
