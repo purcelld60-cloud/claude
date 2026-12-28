@@ -55,7 +55,7 @@ function ajustarContato(a,limite=1.35,dt=.02){
  if(d>limite||limite<1.35&&d<1){
   const passo=limita(d-limite,-3.25*dt,3.25*dt);
   const x=s.x+sin(s.ang)*passo,z=s.z+cos(s.ang)*passo;
-  if(!ocupado(x,z)&&!cel(x,z).agua&&abs(cel(x,z).y-s.y)<.59){s.x=x;s.z=z}
+  if((!serrano()||passagem(x,z))&&!ocupado(x,z)&&!cel(x,z).agua&&abs(cel(x,z).y-s.y)<.59){s.x=x;s.z=z}
  }
 }
 const etapas=['Alimentar a fornalha','Aquecer','Pegar com a tenaz','Apoiar na bigorna','Empunhar o martelo',

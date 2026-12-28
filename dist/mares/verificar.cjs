@@ -448,7 +448,7 @@ const {chromium}=require('playwright');
  console.log(await run(()=>{
   const biomas=new Set(),inicio=performance.now();
   for(let seed=30660;seed<30668;seed++){
-   carregar(seed);const c=centro(0);
+   carregar(seed,4);const c=centro(0);
    check(s.geracao===4&&!s.item&&!s.slots.slice(0,36).some(Boolean)&&s.slots.filter(Boolean).length===1&&s.slots[37].k==='capa','capa e mãos livres');
    check(!estradas.size&&!conhecido('superfície',c.x+10,c.z),'mundo sem estradas globais nem antecipação');
    const antes=JSON.stringify(s.nevoa);vizinhanca(12);
@@ -469,7 +469,7 @@ const {chromium}=require('playwright');
   return ['oito sementes • ida e volta • temas subterrâneos',biomas.size,round(performance.now()-inicio)+' ms']
  }));
  console.log(await run(()=>{
-  carregar(20668);
+  carregar(20668,4);
   const c=centro(0),ir=(x,z)=>{levar(c.x+x,c.z+z);avanca(.1)},bater=t=>{tecla.j=true;avanca(t);soltar();avanca(1.2)};
   const criar=(k,a=null,mult=1)=>{
    atelier(a);const alvo=formulas.find(f=>f.k===k&&conheco(f)&&f.posto===0&&tem(custoReal(f)));
@@ -530,7 +530,7 @@ const {chromium}=require('playwright');
  }));
  // Ensaio isolado com material preparado para construção e seleção manual.
  console.log(await run(()=>{
-  carregar(670021);const c=centro(0),ms=performance.now();
+  carregar(670021,4);const c=centro(0),ms=performance.now();
   const err=[];
   for(const f of formulas.filter(f=>f.campo)){
    const g=Array(9).fill('');

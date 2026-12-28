@@ -360,15 +360,16 @@ function desenharCelula(a){
   }
   return
  }
- b(x,baseY-.12,z,1.001,.24,1.001,variacao,tipo==='piso'?15:tipo==='grama'?1:3);
+ b(x,baseY-.12,z,1.001,.24,1.001,variacao,tipo==='piso'?15:serrano()&&a.bioma===7?4:tipo==='grama'?1:3);
  if(!s.sub){
   b(x,baseY*.5-.66,z,1,baseY+.86,1,i===2?0x943e36:0x98573b,2);
-  if(baseY>.82)b(x,(baseY-1.84)/2,z,1.004,baseY+.58,1.004,encostas[i],4)
+  if(baseY>.82)b(x,(baseY-1.84)/2,z,1.004,baseY+.58,1.004,serrano()&&baseY>6?(baseY>19?0x788096:0x857878):encostas[i],4)
  }
  if(a.fluxo&&!obj){
   b(x,y,z,1,.055,1,[0,0xff7631,0x299eae,0x5d58ab][a.fluxo],14);
   if(n<.35)b(x,y+.05,z,.51,.07,.12,0xffeeaa,14)
  }
+ if(a.riacho&&!a.construcao)quedaDagua(a);
  if(a.construcao)return mostrarObra(a);
  if(a.coleta)local(x,baseY+.122,z,1.38,n*PI,.1,()=>ferramenta(a.coleta,0,0),.93);
  if(obj==='ponte')b(x,y-.07,z,1,.21,1,0xc98046,6);
@@ -446,7 +447,9 @@ function geografia(x,z){
  else if(mata>.58)b=1;
  const relevo=.43*floor(1+max(0,costa)*4+pico*15+n(18,13)*1.2+n(9,14)*.53);
  const y=b===11?-.47-1.7*rampa(0,.13,-costa):b===22?-.49-.46*rampa(.019,0,rio):b===10?.08+.43*floor(n(8,15)*2.3)*rampa(.01,.055,costa):b===5||b===17?.24:relevo*rampa(0,.09,costa)*mix(.35,1,rampa(.02,.084,rio)+0);
- return {b,y,calor,umidade,erosao,terra,mata}
+ const geo={b,y,calor,umidade,erosao,terra,mata};
+ if(serrano())cordilheira(geo,x,z,rio,costa);
+ return geo
 }
 function distribuirVilas(){
  const ponto=(i,j)=>ruido(i,j,s.seed+8729);
@@ -541,6 +544,7 @@ function continente(a){
   if(g.b===11||g.b===22||g.b===10)g.b=0;
   g.y=perto?p.y:praca||marco?.43:max(.22,min(2.58,g.y))
  }
+ if(serrano()&&g.riacho&&!aberto)a.riacho=true;
  const b=g.b,perfil=natureza[b],n=j=>ruido(x,z,s.seed+j*401);
  a.bioma=b;a.y=b===11?g.y:max(.08,g.y);a.agua=b===11||b===22;a.familia=perfil[2];
  a.tipo=a.agua?'agua':praca&&(abs(v)<=1||abs(u)<=1)||estrada?'trilha':[4,10].includes(b)?'areia':'grama';
@@ -553,6 +557,7 @@ function continente(a){
   const tronco=n(2);
   let arv=tronco<perfil[3];
   for(let i=-1;arv&&i<=1;i++)for(let j=-1;j<=1;j++)if(ruido(x+i,z+j,s.seed+802)<tronco)arv=false;
+  if(a.riacho)return;
   if(arv)a.obj='arvore';
   else if(n(6)<([7,15,16,19].includes(b)?.16:.025)){
    a.obj=b===16||b===13?'cristal':n(12)<.23?'ferro':'pedra';a.veio=perfil[5]

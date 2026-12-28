@@ -1,6 +1,6 @@
 'use strict';
 // Mundo 4. Dados e receitas próprios. Os mundos já salvos continuam no gerador anterior.
-const sobrevivencia=()=>s?.geracao===4,livreCampo=()=>sobrevivencia()&&!s.sub;
+const sobrevivencia=()=>s?.geracao>=4,livreCampo=()=>sobrevivencia()&&!s.sub;
 const catalogo=Object.create(null);
 function registrar(k,nome,cor,op={}){
  catalogo[k]={nome,cor,...op};nomes[k]=nome;coresItem[k]=cor;

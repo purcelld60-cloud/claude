@@ -226,6 +226,7 @@ function desenhar(t){
   if(molhado())anel(s,s.barco?1.56:.78+.06*cos(t*6),0xbefbf3,-.13,t*.28,14);
   const g=gestos,of=g.oficio,etapa=of?faseForja(of.f):-1;
   let item=ataque?ataque.item:forja>0?'martelo':golpe>0?arma:plano&&catalogo[plano]?.bloco?plano:plano&&sobrevivencia()?s.item:plano?({bloco:'pedra',ponte:'madeira',tocha:'tocha',agua:'agua'})[plano]||'martelo':s.item;
+  if(mov.borda)item='';
   if(item==='espada'&&!ataque&&!golpe&&!g.espada)item='';
   if(of?.metal)item=etapa<4?'tenaz':etapa<7?'martelo':etapa===7?'tenaz':etapa===8||of.k==='colete'?'':of.k;
   if(!ataque&&!of){
@@ -499,7 +500,7 @@ const icones={
  magia:'M12 1L15 9L22 12L15 15L12 23L9 15L2 12L9 9ZM19 2V6M17 4H21',
  golpe:'M7 14L17 3L22 2L21 7L10 17ZM4 12L12 20M8 16L3 21M2 20L4 22'
 };
-for(const [id,k,n] of [['mapa','m'],['bolsa','i'],['lupa','z'],['pausa','escape'],['bolo','h','Comer bolo'],['obra','b','Construir'],['balde','v','Usar balde'],['guarda','f','Bloquear'],['forte','r','Carregar golpe'],['rolar',' ','Rolar'],['dash','q','Dash'],['pular','l','Saltar'],['magia','k','Magia'],['golpe','j','Atacar ou coletar']]){
+for(const [id,k,n] of [['mapa','m'],['bolsa','i'],['lupa','z'],['pausa','escape'],['bolo','h','Comer bolo'],['obra','b','Construir'],['balde','v','Usar balde'],['guarda','f','Bloquear'],['forte','r','Carregar golpe'],['rolar',' ','Rolar'],['dash','q','Dash'],['pular','l','Saltar ou escalar'],['magia','k','Magia'],['golpe','j','Atacar ou coletar']]){
  const a=$(id)||document.createElement('button');
  if(n){a.id=id;a.title=n;$(['rolar','magia','golpe','dash','pular'].includes(id)?'luta':'atalhos').append(a)}
  a.setAttribute('aria-label',a.title);
@@ -701,7 +702,7 @@ if(emEnsaio)menuEnsaios();
 function novoMundo(){
  salvar();if(erroSave)return;
  let n;do n=1+floor(Math.random()*99999998);while(localStorage.getItem(prefixo+n));
- fechar();carregar(n,4);hud()
+ fechar();carregar(n,5);hud()
 }
 function proximaVila(){return [1,2,3,4].find(i=>!s.selos.includes(i))||4}
 function direcao(p){
@@ -756,7 +757,7 @@ function escolherMundo(){
   for(const k of Object.keys(localStorage).filter(k=>k.startsWith(prefixo)&&Number.isInteger(+k.slice(prefixo.length)))){
    const n=+k.slice(prefixo.length);if(!n)continue;
    let p;try{p=JSON.parse(localStorage[k])}catch{continue}
-   if(p?.seed===n)op.push([(n===s.seed?'◆ ':'')+(p.geracao===4?'Sobrevivência':p.geracao===3?'Continentes':'Clássico')+' · '+n+' · Dia '+(1+floor(p.tempo/360)),()=>{fechar();carregar(n);hud()}])
+   if(p?.seed===n)op.push([(n===s.seed?'◆ ':'')+(p.geracao===5?'Cordilheiras':p.geracao===4?'Sobrevivência':p.geracao===3?'Continentes':'Clássico')+' · '+n+' · Dia '+(1+floor(p.tempo/360)),()=>{fechar();carregar(n);hud()}])
   }
  }catch{aviso('Armazenamento indisponível')}
  painel('Minhas partidas','<p>Cada mundo guarda sua mochila, construções e jornada neste navegador.</p>',[['Novo mundo aberto',novoMundo],...op,['Voltar',pausa]])

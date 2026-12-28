@@ -17,7 +17,7 @@ function salvar(){
  try{localStorage.setItem(prefixo+s.seed,JSON.stringify(s));localStorage.setItem(prefixo+'ativo',s.seed)}
  catch{if(!erroSave)aviso('Não foi possível salvar neste navegador');erroSave=true}
 }
-function carregar(seed,versao=emEnsaio?2:4){
+function carregar(seed,versao=emEnsaio?2:5){
  let dados;
  if(!emEnsaio)try{
   seed=seed||Number(localStorage.getItem(prefixo+'ativo'))||1+floor(Math.random()*99999998);
@@ -67,8 +67,8 @@ function vizinho(cond,r){
 function ocupado(x,z,obra=false){
  const a=cel(x,z);
  if(a.construcao&&(['cerca','muro','vidro'].includes(a.construcao)||a.obj==='abrir'&&!a.aberta))return true;
- if(s.dentro)return a.parede||a.camadas>1||a.obj==='estacao';
- if(a.parede||a.camadas>1||['arvore','pedra','cristal','ferro','estacao','bancada','mesa','tenda','guilda','carro','casa','abrigo','bau','farol'].includes(a.obj))return true;
+ if(s.dentro)return a.parede||a.camadas>1&&(!serrano()||obra)||a.obj==='estacao';
+ if(a.parede||a.camadas>1&&(!serrano()||obra)||['arvore','pedra','cristal','ferro','estacao','bancada','mesa','tenda','guilda','carro','casa','abrigo','bau','farol'].includes(a.obj))return true;
  if(a.obj==='poste'&&abs(a.x-x)<.14&&abs(a.z-z)<.14)return true;
  if(!s.sub&&continental()){
   const i=regiaoDe(x,z),c=centro(i),u=x-c.x,v=z-c.z;
@@ -119,7 +119,7 @@ function legenda(a){
  return a.nome||a.local?.nome||({mesa:'Bancada',abrigo:'Descansar no chalé'})[a.obj]
 }
 function agir(a=contexto()){
- if(!a||mov.ritual||gestos.carga||forja>0||ataque||$('painel').open)return;
+ if(!a||mov.borda||mov.ritual||gestos.carga||forja>0||ataque||$('painel').open)return;
  const i=localAtual(),l=a.local;
  if(plano==='escavar'){plano='';return}
  if(plano)return colocar(naFrente());
@@ -295,7 +295,7 @@ function avancarGolpe(dt){
  if(a.f>=1)ataque=null
 }
 function atacar(alvo){
- if(forja>0||esquiva>0||gestos.carga||ataque||recarga>0)return;
+ if(mov.borda||forja>0||esquiva>0||gestos.carga||ataque||recarga>0)return;
  if(gestos.guarda&&!gestos.rebater)return;
  gestos.olhar=0;gestos.guarda=0;
  if(molhado()){
@@ -521,7 +521,7 @@ function intencao(){
 function pedir(tipo,guardar=true,ang=intencao().ang){
  if(forja>0||$('painel').open)return;
  const adiar=()=>{if(guardar)mov.fila={tipo,ang,ate:s.tempo+.18}};
- if(mov.acao)return adiar();
+ if(mov.acao||mov.borda)return adiar();
  if(tipo==='golpe'){
   if(ataque||recarga>0)return adiar();
   mov.fila=null;atacar();return
@@ -529,7 +529,12 @@ function pedir(tipo,guardar=true,ang=intencao().ang){
  if(molhado())return;
  if(mov.ar||mov[tipo]>0)return adiar();
  if(tipo==='pular'){
-  mov.ar=true;mov.vy=6.95;mov.pico=s.y;mov.fila=null;
+  if(serrano()&&!s.sub){
+   if(ataque&&ataque.f<.6)return adiar();
+   if(tentarBorda(ang))return;
+   mov.base=altura()
+  }
+  mov.ar=true;mov.vy=serrano()?7.14:6.95;mov.pico=s.y;mov.fila=null;
   salpico(s,'poeira',3,.06);somCurto('vento');return
  }
  // Pode desistir na preparação ou após o contato. Nunca repetir o dano.
@@ -550,6 +555,7 @@ function deslocar(dx,dz,impulso){
   if((!continental()||s.sub)&&(abs(x-2*passoIlha)>=2*passoIlha+43||abs(z)>=45)||s.barco&&!cel(x,z).agua)return false;
   if(livreCampo()){
    const a=cel(x,z),b=cel(s.x,s.z);
+   if(serrano()&&!passagem(x,z))return false;
    if(s.dentro&&(a.parede||abs(a.y-b.y)>1.08||a.teto-a.y<2.25))return false;
    if(!s.dentro&&(a.grota?.aberta||b.grota?.aberta)&&abs(a.y-b.y)>1.08)return false;
    if(!s.dentro&&a.grota?.aberta&&!b.grota?.aberta&&a.y<-.61)return false
@@ -574,6 +580,8 @@ function locomover(dt){
   const f=mov.fila;
   if(s.tempo>f.ate)mov.fila=null;else pedir(f.tipo,false,f.ang)
  }
+ if(mov.borda)return trepar(dt);
+ gestos.frustrado=max(0,(gestos.frustrado||0)-dt);
  if(joy.x||joy.y||tecla.w||tecla.a||tecla.s||tecla.d||tecla.arrowup||tecla.arrowleft||tecla.arrowright||tecla.arrowdown)alvoToque=null;
  if(alvoToque&&dist(s,alvoToque)<(alvoToque.obj?1.91:.29)){
   const a=alvoToque;alvoToque=null;
@@ -619,10 +627,19 @@ function locomover(dt){
  vel=a?ritmo:limita(andar/(base*dt||1),0,1);
  mov.declive=mix(mov.declive,limita(mudanca*5,-1,1),1-Math.exp(-dt*18));
  mov.apoio*=Math.exp(-dt*10);
- if(!mov.ar&&!molhado()&&s.y-chao>.63){mov.ar=true;mov.pico=s.y;mov.vy=0}
+ if(!mov.ar&&!molhado()&&s.y-chao>(serrano()?degrauLivre:.63)){mov.base=s.y;mov.ar=true;mov.pico=s.y;mov.vy=0}
  if(mov.ar){
   if(s.dentro&&s.y+2.34>=cel(s.x,s.z).teto)mov.vy=min(mov.vy,0);
-  mov.vy-=23*dt;s.y+=mov.vy*dt;mov.pico=max(mov.pico,s.y);
+  if(serrano()){
+   s.y+=mov.vy*dt-11.5*dt*dt;mov.vy-=23*dt;
+   if(s.dentro){
+    for(const [dx,dz] of apoios){
+     const teto=cel(s.x+dx,s.z+dz).teto;
+     if(teto<s.y+estatura){s.y=teto-estatura;mov.vy=min(mov.vy,0)}
+    }
+   }
+  }else{mov.vy-=23*dt;s.y+=mov.vy*dt}
+  mov.pico=max(mov.pico,s.y);
   if(s.y<=chao&&mov.vy<=0){
    mov.apoio=limita((mov.pico-chao)*.76,.2,1);
    mov.ar=false;s.y=chao;mov.vy=0;
@@ -639,7 +656,7 @@ function locomover(dt){
 }
 function moverCapa(dt){
  const g=gestos,rol=mov.acao?.tipo==='rolar',onda=sin(s.tempo*2.6+s.x*.22+s.z*.14);
- const empurrao=.29+g.vel*.65+g.acel*.26+g.impulso*.89-g.apoio*.27+
+ const empurrao=.64*sin(PI*(g.trepa||0))+.29+g.vel*.65+g.acel*.26+g.impulso*.89-g.apoio*.27+
   g.ar*(.55-.063*mov.vy)+(ataque?.24*sin(PI*ataque.f):0);
  const alvo=rol?.44:limita(empurrao,.16,1.58);
  for(let i=0;i<g.capa.length;i++){

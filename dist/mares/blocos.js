@@ -72,7 +72,7 @@ function atualizarMapaLuz(alvo){
   amostras[i]=limita(round(a.y*32+48),0,255);
   amostras[i+1]=!o?0:o==='arvore'||o==='casa'||o==='carro'||o==='abrigo'?255:o==='poste'?80:152;
   amostras[i+2]=a.agua?a.bioma==null?a.y>-.6?127:255:limita(round(-a.y*246),126,255):0;
-  amostras[i+3]=255
+  amostras[i+3]=limita(round(a.y*3),0,255)
  }
  relevoLuz.needsUpdate=true
 }
@@ -159,7 +159,7 @@ base.onBeforeCompile=s=>{
  if(dadosV.y>=0. && dadosV.x!=14.){
   // Escurecer contatos de chão sem escurecer paredes e copas inteiras.
   vec3 a=amostra(p);
-  float h=(a.r*255.-48.)/32.;
+  float h=a.r>.998?texture2D(atlasLuz,(p-origemLuz+.5)/96.).a*85.:(a.r*255.-48.)/32.;
   float pe=1.-smoothstep(.04,.77,abs(ponto.y-h));
   float oclusao=a.g*.52*pe+.63*smoothstep(.006,.27,h-ponto.y)*topo;
   vec2 passo=(p-foco.xz)*vec2(1.,1.15);
@@ -278,8 +278,8 @@ function ambiente(t,dia,sub,alvo,claroe,horaLocal=t/15%24){
  ceu.groundColor.set(sub?0x846fba:0x805dad).lerp(cor.set(0xffbd93),k);
  sol.color.set(0x77acff).lerp(cor.set(0xffe6aa),k).lerp(cor.set(0xff923e),poente);
  const x=round(alvo.x),z=round(alvo.z);
- sol.position.set(x+(sub?-8:18*cos(ang)-7),sub?21:9+14*k,z+(sub?7:8-12*poente));
- sol.target.position.set(x,0,z);
+ sol.position.set(x+(sub?-8:18*cos(ang)-7),sub?21:9+14*k+(serrano()?alvo.y:0),z+(sub?7:8-12*poente));
+ sol.target.position.set(x,serrano()&&!sub?alvo.y:0,z);
  cena.fog.color.set(sub?0x1b2941:0x233862).lerp(cor.set(0xb0dad2),k).lerp(cor.set(0xffad6e),poente);
  cena.fog.near=(sub?35:40)+sin(t*.4)*1.3;cena.fog.far=sub?56:66;
  claroe.sort((a,b)=>a.d-b.d);
