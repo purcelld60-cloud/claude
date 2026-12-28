@@ -240,6 +240,13 @@ function desenhar(t){
   preencher(visor.heroi,()=>pessoa(s.hero,s.x,s.y+(molhado()?.064*sin(t*5):0)-g.nado*.38,s.z,g.rumo,t,passo,s.barco?0:g.vel,golpeAtual,nado&&!golpeAtual&&item!=='vara'?'':item,1,mov.acao?.tipo==='rolar'?rampa(0,1,mov.acao.t/manobras.rolar.tempo):0,protecao(),nado,ataque,g),true);
   linhaDePesca(t);rastroDaMao(t);
   if(ataque?.recurso)marcaDeExtracao(ataque,t);
+  if(continental()&&!plano&&!s.sub&&!ataque&&!of&&['machado','picareta'].includes(s.item)){
+   const a=vizinho(q=>recursos.includes(q.obj),2.36);
+   if(a)for(const d of [-1,1]){
+    cubo(a.x+d*.48,a.y+.045,a.z,.038,.041,1,0xfee9a5,14);
+    cubo(a.x,a.y+.045,a.z+d*.48,1,.041,.038,0xfee9a5,14)
+   }
+  }
   if(plano){
    const a=naFrente(),c=valido(a)?0x4dffbd:0xff4330,r=plano==='abrigo'?1.5:.5,h=a.agua?0:a.y+.08;
    for(const d of [-1,1]){
@@ -250,7 +257,7 @@ function desenhar(t){
   if(s.sub&&!luzes.some(l=>l.d<3))luz(s.x,s.y+2.5,s.z,0x8db5ff,.01);
   if(!s.sub)for(let j=0;j<30;j++){
    const x=floor(s.x/12)*12+ruido(j,3)*30-9+cos(j+t*.61),z=floor(s.z/12)*12+ruido(j,5)*30-9+sin(j+t*.83);
-   const y=1.3+sin(t+j)*.69;
+   const y=(continental()?cel(x,z).y+.87:1.3)+sin(t+j)*.69;
    if(dist(s,{x,z})<10&&!cel(x,z).agua){
     cubo(x,y,z,.052,.055,.08,0xffe774,14,t,j);
     if(diaAtual<.42)brilhar(x,y,z,.7,0xffcc43,.52)
@@ -328,7 +335,7 @@ function hud(){
  if(mov.destino&&dist(s,mov.destino)<1.9){mov.destino=null;aviso('Você chegou ao destino')}
  radar(mov.destino||dest);
  $('nome').textContent=herois[s.hero];$('nivel').textContent=['Palha','Ferro','Aço','Cristal','Maré'][min(protecao(),4)];$('vida').style.width=100*s.pv/maxPV()+'%';
- $('pv').textContent=s.pv+' / '+maxPV();$('mana').style.width=s.pm+'%';
+ $('pv').textContent=Math.ceil(s.pv)+' / '+maxPV();$('mana').style.width=s.pm+'%';
  const horaLocal=horaDaCena();
  $('hora').textContent=(horaLocal<6||horaLocal>18?'☾  ':'☀  ')+[floor(horaLocal),floor(horaLocal*60)%60].map(v=>String(v).padStart(2,'0')).join(':');
  const tarefa=gestos.oficio;
@@ -337,7 +344,9 @@ function hud(){
   const receita=receitasAnimadas[tarefa.k];
   $('missao').style.setProperty('--andamento',(100*tarefa.f)+'%');
   $('capitulo').textContent=tarefa.produto?nomes[tarefa.produto]:tarefa.metal?'Forja':receita.nome;
-  $('objetivo').textContent=tarefa.metal?etapas[faseForja(tarefa.f)]:receita.passos[tarefa.f<.15?0:tarefa.f<.76?1:2]
+  const passos=tarefa.produto&&tarefa.produto!==tarefa.k?
+    ({3:['Medir ervas','Misturar a infusão','Envasar'],5:['Alinhar madeira','Serrar cabos','Separar cabos'],6:['Aquecer panela','Temperar','Servir'],7:['Esticar fibras','Fechar costura','Ajustar alças'],8:['Juntar fragmentos','Cravar cobre','Examinar chave']})[tarefa.posto]||['Apoiar peças','Ajustar encaixe','Examinar']:receita?.passos;
+  $('objetivo').textContent=tarefa.metal?etapas[faseForja(tarefa.f)]:passos[tarefa.f<.15?0:tarefa.f<.76?1:2]
  }else{
   $('capitulo').textContent=emEnsaio?'Ensaio  ·  '+(cenaAtiva+1)+'/'+cenasDeEnsaio.length:s.sub?ilhas[localAtual()]:s.fim?'Maré de Cacau':s.feito[0]?'Faíscas  '+faiscas()+'/3':'A maré de cacau';
   $('objetivo').textContent=gestos.rebater?'Contra-ataque  ·  J':emEnsaio?cenaAtiva===9?'Arco na vigília  ·  J':cenaAtiva===6?'Luz e marés  ·  24 h em 16 s':'Pausa para escolher outra cena':mov.destino?(mov.destino.nome||'Marca')+' · '+Math.ceil(dist(s,mov.destino))+' blocos':txt;
@@ -348,11 +357,14 @@ function hud(){
    $('capitulo').textContent=s.expedicao?.nome||(s.sub?ilhas[localAtual()]:natureza[cel(s.x,s.z).bioma][0]);
   }
  $('saciedade').hidden=!continental();
- if(continental())$('saciedade').value=s.fome;
+ if(continental()){
+  $('saciedade').value=s.fome;
+  $('saciedade').title='Saciedade · '+round(s.fome)+'%';
+ }
  const a=proximo=tarefa?null:contexto();$('acao').hidden=!a;
  if(a)$('acao').innerHTML='<span class="e">E　</span>'+legenda(a);
  $('chefe').hidden=!chefao;document.body.classList.toggle('duelo',!!chefao);
- if(chefao){$('chefe').firstChild.textContent=chefes[localAtual()]+(innerWidth<541?'  ·  Você '+s.pv+' PV':'');$('chefe').querySelector('span span').style.width=100*chefao.hp/chefao.max+'%'}
+ if(chefao){$('chefe').firstChild.textContent=chefes[localAtual()]+(innerWidth<541?'  ·  Você '+Math.ceil(s.pv)+' PV':'');$('chefe').querySelector('span span').style.width=100*chefao.hp/chefao.max+'%'}
  $('magia').disabled=magia>0||s.pm<24;for(const k of ['rolar','dash']){
   $(k).disabled=mov[k]>.18||molhado();$(k).style.setProperty('--carga',100*mov[k]/manobras[k].espera+'%')
  }
@@ -436,7 +448,7 @@ function pausa(){
  if(emEnsaio)return menuEnsaios();
  salvar();
  painel('Maré de Cacau','<em>Itabuna  ·  Mundo '+s.seed+'</em><p>'+(erroSave?'Armazenamento indisponível neste navegador.':'O progresso fica neste navegador. Cada semente tem seu próprio salvamento. Digite o número de um mundo anterior para voltar.')+'</p><input id="semente" type="number" aria-label="Semente do mundo" min="1" max="99999999" value="'+s.seed+'">',
- [['Continuar',fechar],['Novo mundo aberto · manter este salvo',novoMundo],['Alcance · '+(s.distancia||34)+' blocos',()=>{s.distancia=({34:18,18:24,24:34})[s.distancia||34];dimensionar();pausa()}],['Teclas e atalhos',preferencias],['Como jogar',ajuda],['Sala de ensaios',()=>{
+ [['Continuar',fechar],['Novo mundo aberto · manter este salvo',novoMundo],['Minhas partidas',escolherMundo],['Alcance · '+(s.distancia||34)+' blocos',()=>{s.distancia=({34:18,18:24,24:34})[s.distancia||34];dimensionar();pausa()}],['Teclas e atalhos',preferencias],['Como jogar',ajuda],['Sala de ensaios',()=>{
   if(erroSave)return aviso('Salve a partida antes de sair');
   const url=new URL(location.href);url.searchParams.set('ensaio','1');location.assign(url.href)
  }],[s.mudo?'Ativar efeitos sonoros':'Silenciar efeitos',()=>{s.mudo=!s.mudo;salvar();pausa()}],['Sortear semente',()=>{$('semente').value=1+floor(Math.random()*99999998)}],['Abrir mundo da semente',()=>{
@@ -498,7 +510,16 @@ tela.onpointerdown=e=>{
  const ray=new T.Raycaster(),p=new T.Vector3();
  ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam);
  ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),-s.y),p);
- const a=cel(p.x,p.z);
+ let a=cel(p.x,p.z);
+ if(continental()){
+  // A primeira superfície visível ao longo do raio tem prioridade sobre o plano dos pés.
+  const v=new T.Vector3();
+  for(let h=s.y+4;h>=s.y-4;h-=.06){
+   ray.ray.at((h-ray.ray.origin.y)/ray.ray.direction.y,v);
+   const q=cel(v.x,v.z);
+   if(h<=(q.agua?0:q.y)+.02){a=q;break}
+  }
+ }
  if(plano){const frente=naFrente();return colocar(frente.camadas&&dist(a,frente)<frente.camadas*.97?frente:a)}
  if(dist(s,a)<2.36){
   if(interacoes.includes(a.obj))return agir(a);
@@ -682,6 +703,7 @@ function atlas(amplo=false){
  const b=natureza[cel(s.x,s.z).bioma],i=proximaVila();
  const op=[[amplo?'Ver arredores':'Ver região',()=>atlas(!amplo)],[s.guia?'Desligar guia':'Ativar guia da missão',()=>{s.guia=!s.guia;mov.destino=null;fechar()}]];
  for(const j of s.portos)op.push(['Voltar a '+ilhas[j],()=>viajar(j)]);
+ op.unshift(['Procurar praia',()=>orientar(10)],['Procurar gruta',()=>orientar(-1)]);
  op.push(['Mundos e sementes',pausa]);
  painel(b[0]+' · '+chave(s.x,s.z),'<section id="carta"><div><canvas id="ilha" width="584" height="584"></canvas></div><div class="legenda"><strong>SEMENTE '+s.seed+' · PERIGO '+b[4]+'/5</strong><p>'+rumor(i)+'</p><p>Norte acima · Toque no mapa para marcar.</p><div id="lugares"></div></div></section>',op);
  const el=$('ilha'),c=el.getContext('2d'),esc=amplo?4:1,px=4/esc,x=round(s.x),z=round(s.z);
@@ -703,7 +725,7 @@ function atlas(amplo=false){
  for(const p of visitasAtivas)if(dist(p,s)<32||s.descobertas[p.k])destinos.push({...p,tipo:'recanto'});
  const marcar=p=>{mov.destino=p;fechar()};
  for(const p of destinos.sort((a,b)=>dist(s,a)-dist(s,b))){
-  if(!amplo||dist(s,p)>26)marcador(c,X(p),Z(p),p.tipo==='npc'?'marca':p.tipo,9);
+  if((amplo&&dist(s,p)>26)||(!amplo&&p.tipo!=='estacao'&&p.tipo!=='npc'))marcador(c,X(p),Z(p),p.tipo==='npc'?'marca':p.tipo,9);
   const el=document.createElement('button');el.textContent=p.nome+' · '+round(dist(s,p))+' '+direcao(p);
   el.onclick=()=>marcar(p);$('lugares').append(el)
  }
@@ -713,4 +735,32 @@ function atlas(amplo=false){
   const p={x:x+round(((e.clientX-r.left)/r.width-.5)*584/px),z:z+round(((e.clientY-r.top)/r.height-.5)*584/px)};
   marcar(maisPerto(destinos,10/px,p)||p)
  }
+}
+
+function escolherMundo(){
+ const op=[];
+ try{
+  for(const k of Object.keys(localStorage).filter(k=>k.startsWith(prefixo)&&Number.isInteger(+k.slice(prefixo.length)))){
+   const n=+k.slice(prefixo.length);if(!n)continue;
+   let p;try{p=JSON.parse(localStorage[k])}catch{continue}
+   if(p?.seed===n)op.push([(n===s.seed?'◆ ':'')+(p.geracao===3?'Continentes':'Clássico')+' · '+n+' · Dia '+(1+floor(p.tempo/360)),()=>{fechar();carregar(n);hud()}])
+  }
+ }catch{aviso('Armazenamento indisponível')}
+ painel('Minhas partidas','<p>Cada mundo guarda sua mochila, construções e jornada neste navegador.</p>',[['Novo mundo aberto',novoMundo],...op,['Voltar',pausa]])
+}
+function orientar(tipo){
+ const gruta=tipo===-1,alvos=[],x=round(s.x),z=round(s.z);
+ if(gruta){
+  for(let u=-5;u<=5;u++)for(let v=-5;v<=5;v++){
+   const p=distrito(floor(x/48)+u,floor(z/48)+v);
+   if(p&&p.tipo===4)alvos.push(p)
+  }
+ }else for(let r=3;r<=360&&!alvos.length;r+=3)for(let i=0;i<96;i++){
+  const a=i*PI/48,u=x+round(r*sin(a)),v=z+round(r*cos(a));
+  if(geografia(u,v).b!==tipo)continue;
+  const q=terreno(u,v);if(!q.obj&&q.bioma===tipo&&!q.agua)alvos.push({x:u,z:v,nome:natureza[tipo][0]})
+ }
+ const p=maisPerto(alvos,510);
+ if(!p)return painel('Cartografia','<p>Sem registros nesta região. Tente em outra vila.</p>',[['Voltar',mapa]]);
+ mov.destino=p;fechar();aviso(p.nome+' · '+direcao(p)+' · '+round(dist(p,s))+' blocos')
 }

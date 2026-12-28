@@ -290,7 +290,7 @@ dialog:has(#artesao,#armazem){width:610px}
 .montagem,.fundir,.receitas{display:flex;align-items:center;justify-content:center;gap:12px}
 .montagem{background:#102130;padding:10px;border:2px solid #597889}
 .grade{display:grid;grid-template-columns:repeat(var(--lado),min(11vw,48px));gap:3px}
-#artesao .producto,.montagem .produto,.fundir>div{width:min(15vw,68px);text-align:center}
+.montagem .produto,.fundir>div{width:min(15vw,68px);text-align:center}
 .fundir .casa{margin-bottom:8px}
 .fundir{font-size:12px;margin:16px 0}
 #folha progress{width:100%;accent-color:#ffaa3f}
@@ -301,7 +301,7 @@ dialog:has(#artesao,#armazem){width:610px}
 #saciedade{grid-column:1/-1;accent-color:#ffa04c;width:100%;height:7px;display:block}
 #saciedade[hidden]{display:none}
 #saciedade::-webkit-meter-optimum-value{background:#ffad41}
-@media(max-height:530px){
+@media(max-height:610px) and (min-width:540px){
  .montagem{float:left;flex-direction:column;width:32%;margin:0 14px 5px 0;gap:6px}
  .montagem strong{display:none}.grade{grid-template-columns:repeat(var(--lado),35px)}
  #giro{width:77px}.montagem .produto{width:41px}

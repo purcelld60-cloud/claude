@@ -300,7 +300,7 @@ const {chromium}=require('playwright');
  await page.locator('.fechar').tap();await page.keyboard.press('y');
  await run(()=>check(mov.acao?.tipo==='dash','atalho personalizado'));
  console.log(await run(()=>{
-  carregar(2066,2);levar(14,0);escolher(3);
+  carregar(20661,2);levar(14,0);escolher(3);
   // Medir os contatos no espaço do mundo, depois das rotações do tórax e da mão.
   const original=bracoComAlvo,desenho=ferramenta,apoios=[];
   let amostras=0,erro=0;
@@ -418,6 +418,31 @@ const {chromium}=require('playwright');
    check(setores.size<=16&&cache.size<28000,'limite de chunks')
   }
   return ['bancada, baú, costura, reserva, fornalha, alimento, 100 deslocamentos',setores.size,cache.size]
+ }));
+ console.log(await run(()=>{
+  carregar(2066,3);mapa();orientar(10);
+  check(mov.destino&&cel(mov.destino.x,mov.destino.z).bioma===10,'buscar praia');
+  mapa();orientar(-1);check(mov.destino.tipo===4,'buscar gruta');
+  const c=centro(0);levar(c.x+4,c.z+2);
+  const a=cel(c.x+4,c.z+3);escolher(1);atacar(a);avanca(.68);atacar(a);avanca(.34);
+  check(s.solo.some(p=>p.k==='cobre')&&!s.bolsa.cobre,'queda do cobre');
+  avanca(.81);check(s.bolsa.cobre===1&&s.bolsa.pedra===5,'coleta');
+  const tipos=new Set();
+  for(let j=0;j<170;j++){
+   levar(c.x+j*31,c.z-j*17);renovarRegiao();
+   for(const a of fauna)tipos.add(a.tipo)
+  }
+  check(tipos.size===15,'espécies '+[...tipos]);
+  levar(c.x,c.z);renovarRegiao();
+  const vaca={tipo:'vaca',origem:{x:c.x,z:c.z+1},k:'teste',x:c.x,z:c.z+1,fuga:0,fase:0,ang:0,passo:0};
+  fauna=[vaca];const coleta=contexto();agir(coleta);agir(coleta);check(s.bolsa.leite===1,'ordenha única');
+  escolher(0);s.ang=0;atacar();avanca(.29);check(s.solo.some(a=>a.k==='carne'),'queda de alimento');avanca(1);
+  check(s.bolsa.carne===2,'coleta de alimento');
+  const p=cel(c.x+4,c.z-2);levar(p.x,p.z+1);forno(p,'carne');clicar(0);avanca(4.2);forno(p);clicar(0);
+  check(s.bolsa.assado===1&&s.bolsa.carne===1,'cozimento');
+  salvar();carregar(2066);check(s.bolsa.assado===1&&!cel(c.x+4,c.z+3).obj,'reabrir');
+  pausa();escolherMundo();check($('folha').textContent.includes('Clássico')&&$('folha').textContent.includes('Continentes'),'lista de mundos');fechar();
+  return ['litoral, gruta, picareta, leite, alimento e forno',tipos.size]
  }));
  // Compare todo o armazenamento, inclusive a semente ativa, após os dez ensaios.
  await run(()=>salvar());

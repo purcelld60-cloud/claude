@@ -91,6 +91,10 @@ function contexto(){
   return {obj:'nadar',nome:'Mergulhar'}
  }
  if(molhado())return {obj:'veleiro',nome:'Abrir veleiro',a:s};
+ if(continental()&&!s.sub){
+  const b=maisPerto(fauna.filter(q=>bestiario[q.tipo][3]&&!(s.coletas[q.k]>s.tempo)),2.1);
+  if(b)return {obj:'coleta',nome:'Coletar '+nomes[bestiario[b.tipo][3]].toLowerCase(),b}
+ }
  const a=vizinho(q=>interacoes.includes(q.obj),2.36);
  if(a&&!(a.obj==='altar'&&chefao))return a;
  if(!s.sub){
@@ -106,6 +110,11 @@ function agir(a=contexto()){
  if(plano)return colocar(naFrente());
  if(l)encarar(a);
  switch(a.obj){
+  case 'coleta':{
+   const b=a.b,k=bestiario[b.tipo][3];
+   if(!k||s.coletas[b.k]>s.tempo||dist(b,s)>2.21)return;
+   encarar(b);s.coletas[b.k]=s.tempo+96;receber(k,1);gesto('receber',.73,b);somCurto('encaixe');aviso('+1 '+nomes[k]);salvar();return
+  }
   case 'estacao':return atelier(a);
   case 'recanto':return investigar(a);
   case 'npc':return conversa(l);
@@ -251,6 +260,17 @@ function avancarGolpe(dt){
      acertos++
     }
    }
+   if(!acertos&&continental()&&!s.sub&&s.item==='espada'){
+    const b=maisPerto(fauna.filter(b=>(b.x-s.x)*sin(a.ang)+(b.z-s.z)*cos(a.ang)>0),2.47);
+    if(b){
+     s.cacas[b.k]=s.tempo+360;fauna=fauna.filter(q=>q!==b);acertos++;
+     for(const [k,[n,chance]] of Object.entries(bestiario[b.tipo][4])){
+      if(k==='la'&&s.coletas[b.k]>s.tempo||ruido(floor(s.tempo),k.length,s.seed)>chance)continue;
+      soltarNoChao(b,k,n)
+     }
+     impacto({...b,y:cel(b.x,b.z).y},'golpe','POF!',.48);salvar()
+    }
+   }
    if(acertos)desgastar(a.item);else balao(s,'SWOOSH!','#d1f6ff',2.28)
   }
  }
@@ -280,7 +300,7 @@ function atacar(alvo){
  ultimoCorte=a?-3:s.tempo;
  const tipo=a?2:sequencia;
  const contra=gestos.rebater>0&&!a;
- const dura=a?.52:contra?.37:[.5,.47,.68][tipo];
+ const dura=a?(continental()?({arvore:.49,pedra:.53,ferro:.69,cristal:.6})[a.obj]||.52:.52):contra?.37:[.5,.47,.68][tipo];
  recarga=dura;
  if(!a){sacada();gestos.rebater=0}else gestos.minerar++;
  ataque={tipo,contra,diagonal:contra||a?.obj==='arvore',variacao:gestos.minerar%2,ang:s.ang,duracao:recarga,f:0,recurso:a,item:a?a.obj==='arvore'?'machado':'picareta':'espada'}
@@ -302,7 +322,10 @@ function extrair(a){
   if(a.obj==='pedra')itens.cobre=1;
   if(a.veio)itens[a.veio]=(itens[a.veio]||0)+1
  }
- ganha(itens);editar(a.x,a.z,'');aviso('+ '+custos(itens));salvar()
+ if(continental()){
+  for(const k in itens)soltarNoChao(a,k,itens[k])
+ }else{ganha(itens);aviso('+ '+custos(itens))}
+ editar(a.x,a.z,'');salvar()
 }
 function feitico(){
  if(gestos.guarda||gestos.carga||magia>0||forja>0||s.pm<24||ataque||esquiva>0)return;
@@ -429,7 +452,10 @@ function atualizar(dt){
  moverGato(dt);
  if(s.sub)combater(dt);
  else{
-  if(continental())renovarRegiao();
+  if(continental()){
+   renovarRegiao();passosDaFauna(dt);
+   if([10,11,22].includes(cel(s.x,s.z).bioma)&&(mov.onda||0)<s.tempo){somCurto('onda');mov.onda=s.tempo+5.2}
+  }
   vigilia(dt);
   for(const p of peixes){
    const a=(p.fase??p.id)+s.tempo*.84;p.ang=-a;

@@ -71,7 +71,7 @@ function atualizarMapaLuz(alvo){
   const a=terreno(x+k,z+j),o=a.obj;
   amostras[i]=limita(round(a.y*32+48),0,255);
   amostras[i+1]=!o?0:o==='arvore'||o==='casa'||o==='carro'||o==='abrigo'?255:o==='poste'?80:152;
-  amostras[i+2]=a.agua?limita(round(-a.y*176),90,255):0;
+  amostras[i+2]=a.agua?a.bioma==null?a.y>-.6?127:255:limita(round(-a.y*246),126,255):0;
   amostras[i+3]=255
  }
  relevoLuz.needsUpdate=true

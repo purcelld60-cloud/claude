@@ -6,6 +6,7 @@ function ganha(o,f=1){for(const k in o)s.bolsa[k]+=o[k]*f}
 function painel(titulo,texto,op=[]){
  soltar();ataque=null;
  const p=$('folha'),d=$('painel');
+ p.onpointerdown=e=>{if(e.target.closest('button:not(:disabled)'))somCurto('abrir')};
  p.innerHTML='<button aria-label="Fechar" class="fechar">×</button><h2>'+titulo+'</h2>'+texto;
  p.firstChild.onclick=fechar;
  op.forEach(([label,acao,ok=true],i)=>{
@@ -37,9 +38,13 @@ function oficina(a){
  },tem(custo)]))
 }
 function feira(){
+ const i=continental()?proximaVila():0;
+ const carta=continental()&&!s.cartas[i]?[['Carta de '+ilhas[i]+' · 5 moedas',()=>{
+  if(!s.cartas[i]&&s.bolsa.moeda>=5){s.bolsa.moeda-=5;s.cartas[i]=true;salvar();mapa()}
+ },s.bolsa.moeda>=5]]:[];
  painel('Feira de Itabuna','<em>'+s.bolsa.moeda+' moedas</em>',[
   [{peixe:1},{moeda:9}],[{cacau:2},{moeda:6}],[{moeda:5},{bolo:1}],[{moeda:4},{madeira:3}],[{moeda:10},{ferro:1}]
- ].map(([a,b])=>[custos(a)+'   →   '+custos(b),()=>{ganha(a,-1);ganha(b);feira()},tem(a)]))
+ ].map(([a,b])=>[custos(a)+'   →   '+custos(b),()=>{ganha(a,-1);ganha(b);feira()},tem(a)]).concat(carta))
 }
 const pedidos=[
  ['Mutirão do cais',{madeira:6},{moeda:12,ferro:2},'Jorge','madeira'],
@@ -178,6 +183,10 @@ function guardarPilha(k,n){
  return n
 }
 function receber(k,n){
+ if(continental()&&s.livros&&n>0){
+  if(k==='erva')s.livros.elixir=true;
+  if(k==='eter')s.livros.runa=true
+ }
  const resto=guardarPilha(k,n);
  if(resto){largado(k,resto,false);aviso('Mochila cheia · sobrou material no chão')}
  sincronizar()
@@ -215,13 +224,22 @@ function desgastar(k){
  if(!--o.hp)aviso(nomes[k]+' desgastado · repare na mochila')
 }
 function gasto(k){return s.slots.some(o=>o?.k===k&&o.hp===0)}
+function soltarNoChao(a,k,n){
+ const ang=s.solo.length*2.4;
+ s.solo.push({x:a.x+.27*sin(ang),z:a.z+.27*cos(ang),k,n,sub:zona(),coletar:s.tempo+.48})
+}
 function objetosSoltos(dt){
  for(const a of s.solo){
-  if(a.sub!==zona())continue;
-  if(dist(a,s)>1.35){a.esperar=false;continue}
+  if(a.sub!==zona()||a.coletar>s.tempo)continue;
+  const d=dist(a,s);
+  if(d>1.35){
+   a.esperar=false;
+   if(continental()&&d<2.84&&a.coletar){a.x=mix(a.x,s.x,min(1,dt*6));a.z=mix(a.z,s.z,min(1,dt*6))}
+   continue
+  }
   if(a.esperar)continue;
   const antes=a.n;a.n=guardarPilha(a.k,a.n);
-  if(antes!==a.n){somCurto('abrir');sincronizar();aviso('+'+(antes-a.n)+' '+nomes[a.k])}
+  if(antes!==a.n){if(continental()&&!ataque&&!gestos.acao&&!mov.acao)gesto('receber',.34,a);somCurto('abrir');sincronizar();aviso('+'+(antes-a.n)+' '+nomes[a.k])}
  }
  if(s.solo.length)s.solo=s.solo.filter(a=>a.n>0);
  if(mov.tiros.length)mov.tiros=mov.tiros.filter(p=>avancarFlecha(p,18*dt))
@@ -468,11 +486,11 @@ function conferirGrade(g,tam,posto){
  })
 }
 function produzir(f,a,mult){
- if(!f||!disponivel(f)||forja>0||!Number.isInteger(mult)||mult<1||mult>64)return false;
+ if(!f||f.posto!==(a?.local?.id||0)||a&&dist(a,s)>2.45||!disponivel(f)||forja>0||!Number.isInteger(mult)||mult<1||mult>64)return false;
  const c={};for(const k in f.custo)c[k]=f.custo[k]*mult;
  const simples=['bolsao','runa','balde','espada','colete','picareta'].includes(f.k);
  if(!tem(c)||simples&&mult!==1)return false;
- ganha(c,-1);s.livros[f.k]=true;
+ ganha(c,-1);s.livros[f.k]=true;if(s.fixar===f.id)s.fixar=null;
  if(simples){
   s[f.k]=(s[f.k]||0)+1;
   if(f.k==='balde')receber('balde',1);
@@ -569,7 +587,7 @@ const nutricao={bolo:42,carne:9,assado:51,cacau:7,leite:22,ovo:13,peixe:12};
 function alimentar(k){
  if(s.fome>=100&&s.pv>=maxPV())return aviso('Você está satisfeito');
  if(!s.bolsa[k])return;
- consumir(k,1);s.fome=min(100,s.fome+nutricao[k]);s.pv=min(maxPV(),s.pv+(k==='bolo'?60:nutricao[k]*.32));
+ consumir(k,1);s.fome=min(100,s.fome+nutricao[k]);s.pv=min(maxPV(),s.pv+(k==='bolo'?60:round(nutricao[k]*.32)));
  gesto(k==='leite'?'beber':'comer',.92);somCurto('gole');aviso(nomes[k]+' · saciedade '+round(s.fome)+'%');salvar()
 }
 function forno(a,material='cobre'){

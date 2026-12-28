@@ -127,7 +127,7 @@ function desenharBancada(o,t,luz){
      b(0,0,.4,.22-.13*abrir,.21-.13*abrir,.018,0xffd997,13);
      if(abrir>.1)b(0,0,.26,.163,.17,.16,ferro,9)
     });
-    if(f>.88)chama(xx,.756,zz+.11,t+j)
+    if(f>.88&&o.produto!=='cabo')chama(xx,.756,zz+.11,t+j)
    }
    if(m.u>0&&m.u<1)b(-.125,.23,.01,.02+.032*m.u,.013,.63,escuro);
   }else if(m.panela){
@@ -138,11 +138,18 @@ function desenharBancada(o,t,luz){
    }
    b(0,.248,0,.62,.219,.62,0x70374a,9);
    b(0,.36,0,.66,.063,.66,0xe09857,9);
-   b(0,.396,0,.565,.017,.565,0xff7628,3);
+   b(0,.396,0,.565,.017,.565,o.posto===3?0x8c47d5:0xff7628,3);
    for(let i=0;i<9;i++){
     const ang=i*2.4+f*11,r=.12+.086*(i%2);
     b(r*sin(ang),.414+.018*sin(t*15+i),r*cos(ang),.071,.045,.088,[0x98e859,0xffefbc,0xf44b26][i%3],8,0,ang)
    }
+  }else if(o.produto&&o.produto!=='balde'){
+   const tom=coresItem[o.produto];
+   for(let i=0;i<4;i++){
+    const q=rampa(.07*i,.32+.07*i,f),d=i%2?1:-1;
+    if(f<.75)b(d*(.43-.36*q),.093,i<2?.19:-.19,.19,.14,.27,i%2?tom:ouro,9,0,.47*(1-q))
+   }
+   if(f>.64)local(0,.18+.16*rampa(.75,.95,f),0,.4,f*3,0,()=>pecaDeBolsa(o.produto),max(.001,rampa(.64,.77,f)))
   }else{
    b(0,.05,0,.48,.09,.48,couro,6);
    for(let j=0;j<8;j++){
@@ -160,7 +167,7 @@ function desenharBancada(o,t,luz){
    })
   }
  });
- if(m.panela||m.corte&&f>.88)luz(m.x,m.y+(m.panela?.17:.8),m.z,0xff872d,m.panela?.78:1.25)
+ if(m.panela||m.corte&&o.produto!=='cabo'&&f>.88)luz(m.x,m.y+(m.panela?.17:.8),m.z,o.posto===3?0xb458ff:0xff872d,m.panela?.78:1.25)
 }
 function trabalhar(a,k){
  const metal=['espada','colete','picareta'].includes(k),primeira=!s.oficios[k];
@@ -295,7 +302,7 @@ function atualizarGestos(dt,andou){
    }
   }
  }
- if(!s.sub&&localAtual()===3&&!agua&&!g.frio){salpico(s,'vapor',3,1.76);g.frio=2.3}
+ if(!s.sub&&(continental()?[6,8,16].includes(cel(s.x,s.z).bioma):localAtual()===3)&&!agua&&!g.frio){salpico(s,'vapor',3,1.76);g.frio=2.3}
  if(ataque?.recurso&&ataque.f<.42)ajustarContato(ataque.recurso);
  avancarOficio(dt);
  for(const p of g.pegadas)p.vida-=dt;
@@ -332,7 +339,7 @@ addEventListener('pointerdown',iniciarSom);addEventListener('keydown',iniciarSom
 function somCurto(tipo){
  const ctx=audioEfeito;
  if(!ctx||ctx.state!=='running'||s.mudo)return;
- const [freq,dur,ruido,misto]=({serra:[710,.19,.93,1.48],caldo:[233,.18,.32,1.75],encaixe:[833,.18,.1,2.04],abrir:[1710,.165,.79,2.1],gole:[347,.25,.11,1.33],lima:[1320,.126,.83,1.61],metal:[1100,.26,.09,2.64],pedra:[192,.12,.6,1.7],cristal:[1660,.28,.04,1.49],madeira:[117,.14,.26,2.2],
+ const [freq,dur,ruido,misto]=({onda:[90,2.4,1,1],serra:[710,.19,.93,1.48],caldo:[233,.18,.32,1.75],encaixe:[833,.18,.1,2.04],abrir:[1710,.165,.79,2.1],gole:[347,.25,.11,1.33],lima:[1320,.126,.83,1.61],metal:[1100,.26,.09,2.64],pedra:[192,.12,.6,1.7],cristal:[1660,.28,.04,1.49],madeira:[117,.14,.26,2.2],
   tensao:[132,.18,.68,1.48],corda:[384,.23,.22,2.67],agua:[530,.26,.83,1.3],vapor:[2800,.39,1,1],vento:[210,.16,.96,1],brasa:[133,.19,.67,2],golpe:[91,.17,.41,1.4]})[tipo]||[110,.14,.5,2];
  const n=floor(ctx.sampleRate*dur),buffer=ctx.createBuffer(1,n,ctx.sampleRate),canal=buffer.getChannelData(0);
  let som=0;
@@ -353,10 +360,12 @@ function vigilia(dt){
  if(hora()>=6&&hora()<19){bichos=[];riscos=[];return}
  if(perto||molhado()){riscos=[];bichos=bichos.filter(b=>dist(b,s)>6);return}
  if(!bichos.length&&(gestos.proxima??0)<s.tempo){
-  gestos.proxima=s.tempo+14;
-  for(let j=0;j<18&&bichos.length<2;j++){
+  const perigo=continental()?natureza[cel(s.x,s.z).bioma][4]:2;
+  gestos.proxima=s.tempo+18-perigo*2;
+  for(let j=0;j<18&&bichos.length<min(3,perigo);j++){
    const a=j*2.4+s.seed,local=cel(s.x+6.4*sin(a),s.z+6.4*cos(a));
    if(local.agua||local.obj||ocupado(local.x,local.z)||dist(local,centro(local.i))<11)continue;
+   if(continental()&&vizinhoEmLuz(local))continue;
    inimigo(local.x,local.z,j,false);bichos[bichos.length-1].noturno=true;
    if(bichos.length===1)balao(local,'GRRR…','#acffbc',2.4)
   }
@@ -499,4 +508,10 @@ function letras(){
   Object.assign(e.style,{color:a.cor,left:(p.x+1)*50+'%',top:(1-p.y)*50+'%',opacity:1-rampa(.48,.82,a.t),
    transform:'translate(-50%,-50%) rotate(-9deg) scale('+(.7+.31*rampa(0,.11,a.t)+.19*sin(a.t*23)*max(0,1-a.t*3))+')'})
  })
+}
+function vizinhoEmLuz(p){
+ for(let x=p.x-4;x<=p.x+4;x++)for(let z=p.z-4;z<=p.z+4;z++){
+  if(['poste','tocha','braseiro'].includes(terreno(x,z).obj))return true
+ }
+ return false
 }
