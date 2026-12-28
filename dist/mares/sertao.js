@@ -23,9 +23,12 @@ for(const [k,n,c] of [
  ['osso','Osso',0xf6e3b3],['galho','Galho seco',0x826046],['lasca','Lasca de cristal',0x69efff],
  ['carvao','Carvão',0x46424c],['estanho','Estanho',0x99bdcb],['prata','Prata',0xe0eff5],
  ['ouroBruto','Ouro de aluvião',0xffba35],['gema','Gema do farol',0xbf7bff],['ferroBruto','Minério de ferro',0xbd8570],
+ ['diamante','Diamante',0x62effc],['liga','Liga de alvorada',0xffffd0],['reliquia','Aço do guardião',0xda91ff],
+ ['bovina','Carne bovina',0xb84137],['suina','Carne suína',0xff8f86],['cordeiro','Cordeiro',0xe85256],['frango','Frango',0xffaf83],
+ ['flecha','Flecha de osso',0xefdfb8],
  ['bronze','Bronze',0xdd9d55],['barro','Argila queimada',0xbe6041]
 ])registrar(k,n,c);
-Object.assign(nutricao,{fruta:15,fungo:6});
+Object.assign(nutricao,{fruta:15,fungo:6,bovina:9,suina:8,cordeiro:10,frango:7});
 for(const [k,n,c,t,forma] of [
  ['terra','Terra',0x986043,2],['grama','Grama',0x82bd51,1],['areia','Areia',0xeac480,3],
  ['argila','Argila',0xab9094,4],['cascalho','Cascalho',0x929293,4],['folha','Folhas',0x79bc49,7],
@@ -58,7 +61,9 @@ const patamares=[
  ['madeira','madeira',0xdb9951,36,1,9],['pedra','pedra',0x9098ac,80,1.42,14],
  ['lingote','cobre',0xfe8d4a,102,1.75,16],['ferro','ferro',0xe2eeff,155,2,20],
  ['bronze','bronze',0xe49746,190,2.25,22],['aco','aço',0x90bbe4,256,2.6,25],
- ['cristal','cristal',0x57efdf,310,3.25,30],['gema','gema do farol',0xce84ff,430,3.6,36]
+ ['cristal','cristal',0x57efdf,310,3.25,30],['gema','gema do farol',0xce84ff,430,3.6,36],
+ ['ouroBruto','ouro',0xffcc49,72,3.8,16],['diamante','diamante',0x57eafc,476,4.3,34],
+ ['liga','liga de alvorada',0xffe692,540,3.92,40],['reliquia','aço do guardião',0xd697ff,612,4.6,43]
 ];
 for(const [i,[m,n,c,hp,velocidade,dano]] of patamares.entries()){
  for(const [uso,[nome,...molde]] of Object.entries({
@@ -66,10 +71,19 @@ for(const [i,[m,n,c,hp,velocidade,dano]] of patamares.entries()){
   pa:['Pá','@','graveto','graveto'],espada:['Espada','@','@','graveto'],enxada:['Enxada','@ @','. graveto','. graveto']
  })){
   const k=uso+(i+1);
-  registrar(k,nome+' de '+n,c,{uso,nivel:i+1,hp,velocidade,dano:uso==='espada'?dano:round(dano*.6)});
+  const nivel=[1,2,3,4,5,6,7,8,3,9,9,10][i];
+  const [potencia,ritmo,ataque]=({picareta:[1,1,.52],machado:[1.1,1.18,.9],pa:[.9,.91,.42],espada:[.7,.79,1],enxada:[.82,.92,.38]})[uso];
+  registrar(k,nome+' de '+n,c,{uso,nivel,hp,velocidade,forca:2.6*potencia,
+   intervalo:ritmo*[1,1.05,.93,1.08,1.04,1.15,.87,.84,.76,.96,1.13,.92][i],
+   dano:round(dano*ataque)});
   receitaCampo(k,1,molde.map(l=>l.replaceAll('@',m)),i<2?0:2)
  }
 }
+registrar('tesoura','Tesoura de tosquia',0xd6eaf7,{uso:'tesoura',nivel:1,hp:124,forca:3,velocidade:2,dano:3,intervalo:.73});
+receitaCampo('tesoura',1,['. ferro','ferro .']);
+receitaCampo('pedra',1,['rocha']);
+receitaCampo('liga',2,['aco prata','bronze gema'],2);
+receitaCampo('reliquia',2,['liga fragmento','fragmento diamante'],2);
 const classe=k=>catalogo[k]?.uso||k;
 function ferramentaAtual(){
  const o=s.slots[s.slot];
@@ -79,6 +93,19 @@ function ferramentaAtual(){
 function miniaturaCampo(k){
  const {uso,cor:c,t,nivel:i,bloco}=catalogo[k],b=cubo;
  if(bloco)return local(0,-.14,.09,0,.28,0,()=>pecaCampo(k),.42);
+ if(['bovina','suina','cordeiro','frango'].includes(k))return pecaDeBolsa(k);
+ if(k==='tesoura'){
+  for(const d of [-1,1]){
+   b(0,.05,d*.094,.09,.16,.14,0xbf542e,9);
+   b(0,.26,-d*.054,.05,.32,.063,c,9,-d*.54)
+  }
+  return
+ }
+ if(k==='flecha'){b(0,0,0,.06,.61,.06,couro,5);b(0,.33,0,.12,.17,.12,c,9,0,0,.4);b(0,-.25,0,.13,.15,.04,c);return}
+ if(k==='diamante'){
+  for(const j of [-1,0,1])b(0,.07+j*.117,0,.35-.14*abs(j),.12,.35-.14*abs(j),j>0?0xdfffff:c,12,0,.78);
+  return
+ }
  if(uso){
   registrarPonta(uso,s.tempo);
   b(0,.12,0,.087,.67,.084,couro,5);
@@ -189,12 +216,12 @@ function instalar(a){
  encarar(a);gesto('obra',.5,a);impacto(a,catalogo[k]?.t===6?'madeira':'pedra','',.36);
  invalidar(a);salvar()
 }
-function desmontarCampo(a){
+function desmontarCampo(a,colher=true){
  const id=chaveObra(a),lista=s.obras[id],k=lista?.at(-1);
  if(!k||dist(s,a)<.83||dist(s,a)>2.5)return;
  if(s.fornos[idPosto(a)]||s.baus[idPosto(a)]?.some(Boolean))return aviso('Esvazie a estação antes de remover');
  lista.pop();if(!lista.length)delete s.obras[id];
- soltarNoChao(a,k,1);gesto('obra',.48,a);somCurto('madeira');invalidar(a);salvar()
+ if(colher)soltarNoChao(a,k,1);gesto('obra',.48,a);somCurto('madeira');invalidar(a);salvar()
 }
 function obraFisica(a,d=false){
  const lista=s.obras[chaveObra(a,d)];if(!lista)return;
@@ -233,6 +260,10 @@ function soloAlvo(){
  return {...a,obj:'solo',material:k,id}
 }
 function alvoNatural(){
+ if(serrano()&&!plano){
+  const a=naFrente();
+  if(a.construcao&&dist(a,s)>=.83)return a
+ }
  if(s.dentro)return faceGaleria();
  if(plano==='escavar')return soloAlvo();
  return vizinho(q=>recursos.includes(q.obj),ferramentaAtual()?2.32:1.76)
@@ -242,6 +273,7 @@ function exigir(a){
  return ({ferro:2,cobre:2,ferroBruto:2,estanho:2,prata:3,ouroBruto:3,cristal:4,gema:6})[a.material||a.obj]||1
 }
 function golpeCampo(a){
+ if(serrano())return prepararExtracao(a);
  const t=ferramentaAtual(),nivel=exigir(a),uso=nivel?'picareta':a.obj==='solo'?'pa':'machado';
  if(nivel&&(!t||t.uso!==uso||t.nivel<nivel)){
   recarga=.35;aviso(nomes[a.material||a.obj]+' · use '+nomes['picareta'+nivel]+' ou melhor');return
@@ -254,17 +286,19 @@ function golpeCampo(a){
   duracao,f:0,recurso:a,variacao:gestos.minerar%2,diagonal:a.obj==='arvore'}
 }
 function contatoCampo(g){
+ if(g.rural)return cultivar(g);
  const a=g.recurso,id=idCasa(a.x,a.z)+':'+a.obj,arv=a.obj==='arvore',solo=a.obj==='solo',parede=a.obj==='veio';
  if(dist(a,s)>(g.mao?1.8:2.55)||!g.mao&&(s.slots[s.slot]!==g.slot||!g.slot.hp))return;
- if(!solo&&!parede&&a!==cel(a.x,a.z))return;
+ if(!solo&&!parede&&a!==cel(a.x,a.z)||g.regra&&abs(a.y-s.y)>2.32)return;
  if(!g.mao)desgastar(g.item);
- a.abalado=s.tempo;a.total=arv?7:solo?3:5+exigir(a);
+ a.abalado=s.tempo;a.total=g.regra?.resistencia??(arv?7:solo?3:5+exigir(a));
  a.hp=s.fraturas[id]=(s.fraturas[id]??a.total)-g.forca;
- const tipo=arv?'madeira':solo?'pedra':exigir(a)>1?'metal':'pedra';
+ const tipo=g.regra?.som||(arv?'madeira':solo?'pedra':exigir(a)>1?'metal':'pedra');
  impacto(a,tipo,a.hp<=0?'CRACK!':g.mao&&gestos.minerar%4===0?'TUM!':'',arv?1:.47);
  if(arv&&g.mao&&gestos.minerar%5===0){gestos.ferido=.14;balao(s,'Ai!','#ffdf8c',2.5)}
  if(a.hp>0)return;
  delete s.fraturas[id];
+ if(g.regra)return quebrarRecurso(a,g);
  if(solo||parede)return cavar(a);
  if(arv){
   soltarNoChao(a,'tronco'+especie(a),3);soltarNoChao(a,'fibra',2);soltarNoChao(a,'cacau',1)
@@ -331,6 +365,8 @@ function atualizarCamada(){
 function paredeMineral(x,z,y,tema){
  // Várias faces vizinhas amostram o mesmo depósito, com deslocamento por estrato.
  const h=floor(-y),v=campo(x+h*.57,z-h*.31,3,926+tema);
+ if(serrano()&&h>=5&&v>.89)return 'diamante';
+ if(serrano()&&tema===3&&v<.07)return 'basalto';
  if(v<.22)return 'carvao';
  if(v<.34)return h>4?'ferroBruto':'cobre';
  if(h>=5&&v>.82)return h>=8?'gema':tema===1?'cristal':'ouroBruto';
@@ -344,11 +380,11 @@ function faceGaleria(){
  if(a.grota||a.local||a.agua||a.y-p.y<2.64)return;
  return {x,z,y:p.y,obj:'veio',material:paredeMineral(x,z,p.y,p.tema),tema:p.tema,id:chave(x,z)}
 }
-function cavar(a){
+function cavar(a,drop=a.material){
  const parede=a.obj==='veio',y=parede?a.y:a.y-.5;
  if(!parede&&s.pocos[a.id]?.nivel>=6)return aviso('Escave de lado com uma picareta');
  s.pocos[a.id]={y,tema:a.tema??0,aberta:!parede,nivel:(s.pocos[a.id]?.nivel||0)+1};
- soltarNoChao(a,a.material,1);invalidar(a);salvar()
+ if(drop)soltarNoChao(a,drop,1);invalidar(a);salvar()
 }
 function viziveis(){
  if(!s.dentro)return [];
@@ -530,7 +566,7 @@ function desenharCampo(t,luz){
  local(a.x,h,a.z,0,ang,0,()=>{
   if(!ataque)for(const d of [-1,1])cubo(d*.26,0,-r,.043,.46,.044,0xffeba6,14);
   if(frac>0){
-   const n=round(8*(1-frac/(arv?7:5+exigir(a))));
+   const n=round(8*(1-frac/(serrano()?regraBloco(a).resistencia:arv?7:5+exigir(a))));
    for(let j=0;j<=n;j++)cubo(.044*(j%2),.23-.09*j,-r-.032,.038,.16,.04,0x25151e,0,0,0,j%2?.76:-.76)
   }
  })

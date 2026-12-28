@@ -203,9 +203,11 @@ function ferir(a,n,golpeAtual=null,primeiro=true){
   riscos=riscos.filter(r=>r.origem!==a||r.t<=0)
  }
  if(a.hp>0)return;
- s.stats.vitorias++;ganha({moeda:a.boss?40:3});
+ s.stats.vitorias++;
+ if(serrano())espalhar(a,a.boss?{moeda:[40,1],fragmento:[1,1]}:a.noturno?{osso:[1,1],flecha:[2,.47],moeda:[3,1]}:{moeda:[3,1]});
+ else ganha({moeda:a.boss?40:3});
  if(!a.boss)return;
- const i=localAtual();chefao=null;riscos=[];s.selos.push(i);ganha({cristal:2,bolo:3});salvar();
+ const i=localAtual();chefao=null;riscos=[];s.selos.push(i);if(serrano())espalhar(a,{cristal:[2,1],bolo:[3,1]});else ganha({cristal:2,bolo:3});salvar();
  painel(chefes[i],'<p>“'+(duelo[i]?.[4]||'O besouro abandona o veio de cobre.')+'”</p><em>'+(i>0&&i<4?'Faíscas  ·  '+faiscas()+'/3':'Guardião vencido')+'  ·  2 cristais e 3 bolos</em>',i===4?escolhas():[['Voltar à superfície',()=>viajar(i,false,true)],['Explorar a mina',fechar]])
 }
 function animar(item){arma=item;golpe=.33;recarga=.36}
@@ -278,7 +280,10 @@ function avancarGolpe(dt){
      acertos++
     }
    }
-   if(!acertos&&continental()&&!s.sub&&!s.dentro&&classe(s.item)==='espada'){
+   if(!acertos&&serrano()&&!s.sub&&!s.dentro){
+    const b=animalNaMira(a.ang);
+    if(b&&atingirAnimal(b,a))acertos++
+   }else if(!acertos&&continental()&&!s.sub&&!s.dentro&&classe(s.item)==='espada'){
     const b=maisPerto(fauna.filter(b=>(b.x-s.x)*sin(a.ang)+(b.z-s.z)*cos(a.ang)>0),2.47);
     if(b){
      s.cacas[b.k]=s.tempo+360;fauna=fauna.filter(q=>q!==b);acertos++;
@@ -312,7 +317,8 @@ function atacar(alvo){
   recarga=.59;ataque={item:'arco',tipo:1,ang:s.ang,duracao:recarga,f:0,alvo:alvoVivo};return
  }
  const inim=s.dentro?null:maisPerto(bichos.filter(b=>b.hp>0),2.85);
- const a=inim?null:alvo||(livreCampo()?alvoNatural():vizinho(q=>recursos.includes(q.obj),2.36));
+ if(!alvo&&!inim&&serrano()&&livreCampo()&&!plano&&trabalhoRural())return;
+ const a=inim||!alvo&&serrano()&&!s.sub&&!s.dentro&&!plano&&animalNaMira(s.ang)?null:alvo||(livreCampo()?alvoNatural():vizinho(q=>recursos.includes(q.obj),2.36));
  if(sobrevivencia()&&a)return golpeCampo(a);
  if(inim||a)encarar(inim||a);
  sequencia=!a&&s.tempo-ultimoCorte<1.26?(sequencia+1)%3:0;
@@ -325,7 +331,7 @@ function atacar(alvo){
   const t=ferramentaAtual(),esp=t?.uso==='espada';
   if(esp)sacada();
   gestos.rebater=0;
-  recarga=dura*(t?.nivel>=4?1.1:1);
+  recarga=dura*(serrano()?t?.intervalo||1:t?.nivel>=4?1.1:1);
   ataque={tipo,contra,ang:s.ang,duracao:recarga,f:0,item:t?s.item:'',mao:!t,dano:t?.dano||4,variacao:sequencia%2};return
  }
  if(!a){sacada();gestos.rebater=0}else gestos.minerar++;

@@ -123,7 +123,7 @@ function valido(a){
 }
 function colocar(a){
  if(livreCampo()){
-  if(plano==='remover'&&a.construcao)return desmontarCampo(a);
+  if(plano==='remover'&&a.construcao)return serrano()?atacar(a):desmontarCampo(a);
   if(plano==='escavar')return atacar();
   if(catalogo[plano]?.bloco||s.dentro&&plano==='tocha')return instalar(a)
  }
@@ -211,6 +211,7 @@ function receber(k,n){
  sincronizar()
 }
 function largado(k,n,esperar){
+ if(serrano())return novoDrop(s,k,n,esperar);
  const a=s.solo.find(a=>a.k===k&&a.sub===zona()&&!!a.interna===!!s.dentro&&dist(s,a)<.6);
  if(a){a.n+=n;a.esperar||=esperar}
  else s.solo.push({interna:!!s.dentro,k,n,x:s.x,z:s.z,sub:zona(),esperar})
@@ -244,10 +245,16 @@ function desgastar(k){
 }
 function gasto(k){return s.slots.some(o=>o?.k===k&&o.hp===0)}
 function soltarNoChao(a,k,n){
+ if(serrano())return novoDrop(a,k,n);
  const ang=s.solo.length*2.4;
  s.solo.push({interna:!!s.dentro,x:a.x+.27*sin(ang),z:a.z+.27*cos(ang),k,n,sub:zona(),coletar:s.tempo+.48})
 }
 function objetosSoltos(dt){
+ if(serrano()){
+  recolherCampo(dt);
+  if(mov.tiros.length)mov.tiros=mov.tiros.filter(p=>avancarFlecha(p,18*dt));
+  return
+ }
  for(const a of s.solo){
   if(a.sub!==zona()||!!a.interna!==!!s.dentro||a.coletar>s.tempo)continue;
   const d=dist(a,s);
@@ -265,7 +272,7 @@ function objetosSoltos(dt){
 }
 
 function usar(){
- if(forja>0||mov.acao)return;
+ if(forja>0||mov.acao||mov.borda)return;
  const k=s.item;
  if(k==='bolo')return recuperar();
  if(continental()&&nutricao[k])return alimentar(k);
@@ -287,7 +294,7 @@ function usar(){
 }
 function descricao(k){
  const def=catalogo[k];
- if(def?.uso)return 'Nível '+def.nivel+' · '+def.hp+' usos · dano '+def.dano+' · J';
+ if(def?.uso)return 'Eficiência ×'+def.velocidade+' · nível '+def.nivel+' · '+def.hp+' usos · dano '+def.dano+' · J';
  if(def?.bloco)return 'U prepara · E instala · B cancela';
  return ({espada:'Dano '+(gasto(k)?9:20+7*s.espada)+' · J golpe, F defesa',picareta:'Quebra pedra e minério · +'+s.picareta,
  machado:'Corta árvores · +'+s.picareta,arco:'J dispara · alcance 12 blocos',martelo:'Abre o menu de construção',
@@ -654,7 +661,7 @@ function alimentar(k){
 }
 function forno(a,material='cobre',comb='madeira'){
  const k=idPosto(a),f=s.fornos[k],saida={cobre:'lingote',carne:'assado',peixe:'assado'};
- if(sobrevivencia())Object.assign(saida,{ferroBruto:'ferro',madeira:'carvao',areia:'vidro',argila:'barro',...Object.fromEntries(matas.map((_,i)=>['tronco'+i,'carvao']))});
+ if(sobrevivencia())Object.assign(saida,{bovina:'assado',suina:'assado',frango:'assado',cordeiro:'assado',ferroBruto:'ferro',madeira:'carvao',areia:'vidro',argila:'barro',...Object.fromEntries(matas.map((_,i)=>['tronco'+i,'carvao']))});
  if(f){material=f.material;comb=f.comb||'madeira'}
  const carga=comb==='carvao'?6:3;
  const gastoForno=q=>{

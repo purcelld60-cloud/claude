@@ -219,7 +219,8 @@ function desenhar(t){
    });
    luz(p.x,p.y,p.z,0x57fff0,.7)
   }
-  for(const a of s.solo)if(a.sub===zona()&&!!a.interna===!!s.dentro&&dist(a,s)<20){
+  for(const a of serrano()?proximosDoSolo():s.solo)if(a.sub===zona()&&!!a.interna===!!s.dentro&&dist(a,s)<min(20,alcance)){
+   if(serrano()){desenharDrop(a,t,luz);continue}
    local(a.x,cel(a.x,a.z).y+.46+.09*sin(t*3),a.z,.13,t,0,()=>ferramenta(a.k,t,0,gestoArco(0)),1.07)
   }
   if(s.barco)barquinho(s.x,-.1+sin(t*3)*.05,s.z,s.ang,t);

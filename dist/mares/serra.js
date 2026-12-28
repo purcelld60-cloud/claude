@@ -580,7 +580,8 @@ function renovarRegiao(){
   if(!a.agua&&n<(a.bioma===10?.94:.50)&&!a.obj&&dist(a,centro(a.i))>9){
    const k=chave(x,z),lista=habitats[a.bioma]||['coelho','galinha','porco'];
    const tipo=lista[floor(ruido(i,j,s.seed+117)*lista.length)];
-   if(!(s.cacas[k]>s.tempo))fauna.push(anteriores.get(k)||{x,z,k,tipo,origem:{x,z},ang:n*6,fase:17*n,passo:0,fuga:0})
+   if(serrano())rebanho(x,z,k,tipo,n,anteriores);
+   else if(!(s.cacas[k]>s.tempo))fauna.push(anteriores.get(k)||{x,z,k,tipo,origem:{x,z},ang:n*6,fase:17*n,passo:0,fuga:0})
   }
   if(a.agua&&n<.84)animais.push({x,z,baseX:x,baseZ:z,id:chave(x,z),fase:17*n,ang:0})
  }
@@ -747,34 +748,54 @@ const bestiario={
 };
 const habitats={0:['vaca','ovelha','galinha','cavalo'],1:['veado','raposa','porco'],2:['javali','veado'],3:['burro','cavalo'],4:['burro','coelho'],5:['pato','porco'],6:['raposa','lobo'],7:['cabra'],8:['cabra','lobo'],9:['javali','galinha'],10:['caranguejo','tartaruga'],12:['coelho','ovelha'],16:['cabra'],17:['pato'],18:['veado','javali']};
 function passosDaFauna(dt){
+ if(serrano()&&s.dentro)return;
+ const lideres=new Map();
  for(const a of fauna){
   const d=dist(s,a);if(d>22)continue;
   const t=s.tempo+a.fase,tipo=a.tipo,calmo=tipo==='tartaruga',isca=s.item===bestiario[tipo][2]&&d<6;
-  if(d<3.5&&(ataque||mov.acao||vel>.89)&&a.fuga<=0){a.fuga=1.34;if(d<2.3)balao({...a,y:cel(a.x,a.z).y},'!', '#ffec85',1.55)}
+  const grupo=serrano()&&a.grupo,guia=grupo&&lideres.get(grupo);
+  if(grupo&&!guia)lideres.set(grupo,a);
+  const seguir=guia&&dist(a,guia)>3.25,alarme=grupo&&!isca&&d<(tipo==='coelho'?3.1:1.1);
+  a.susto=max(0,(a.susto||0)-dt);
+  if(grupo&&d<5&&(mov.vozAnimal||0)<s.tempo&&(a.fuga>0||sin(t*1.31)>.88)){
+   somCurto(tipo);mov.vozAnimal=s.tempo+3.4
+  }
+  if(d<3.5&&(alarme||ataque&&(!grupo||ataque.f>.47)||mov.acao||vel>.89)&&a.fuga<=0){a.fuga=1.34;if(d<2.3)balao({...a,y:cel(a.x,a.z).y},'!', '#ffec85',1.55)}
   a.fuga-=dt;
   const fugiu=a.fuga>0,casa=dist(a,a.origem)>5;
-  const rumo=fugiu?atan2(a.x-s.x,a.z-s.z):isca?atan2(s.x-a.x,s.z-a.z):casa?atan2(a.origem.x-a.x,a.origem.z-a.z):t*.47;
+  const rumo=seguir&&!fugiu&&!isca&&!casa?atan2(guia.x-a.x,guia.z-a.z):fugiu?atan2(a.x-s.x,a.z-s.z):isca?atan2(s.x-a.x,s.z-a.z):casa?atan2(a.origem.x-a.x,a.origem.z-a.z):t*.47;
   a.ang+=atan2(sin(rumo-a.ang),cos(rumo-a.ang))*min(1,dt*(fugiu?11:4));
-  const v=(fugiu?2.87:isca?d<1.36?0:1.37:casa?.87:sin(t*.88)<-.24?0:.58)*(calmo?.39:tipo==='coelho'?1.41:1);
+  const v=(a.susto>.1?0:fugiu?2.87:seguir&&!isca&&!casa?1.2:isca?d<1.36?0:1.37:casa?.87:sin(t*.88)<-.24?0:.58)*(calmo?.39:tipo==='coelho'?1.41:1);
   const x=a.x+sin(a.ang)*dt*v,z=a.z+cos(a.ang)*dt*v;
-  a.andando=v>0&&!ocupado(x,z)&&!cel(x,z).agua;
+  a.andando=v>0&&!ocupado(x,z)&&!cel(x,z).agua&&(!grupo||abs(cel(x,z).y-cel(a.x,a.z).y)<.64);
+  if(grupo){
+   a.repouso=mix(a.repouso||0,!a.andando&&!fugiu&&d>3&&cos(t*.46)>.24?1:0,min(1,dt*5));
+   if(!a.andando&&v>0)a.ang+=dt*3
+  }
   if(a.andando){a.passo+=dt*(v*4+3);a.x=x;a.z=z}
  }
 }
 function desenharAnimal(a,t){
- const k=a.tipo,[cor,tam]=bestiario[k],b=cubo,d=dist(s,a),longe=d>14;
+ const k=a.tipo,[base,tam]=bestiario[k],cor=a.tinta||base,b=cubo,d=dist(s,a),longe=d>14;
  const casco=k==='tartaruga',siri=k==='caranguejo',ave=k==='pato'||k==='galinha',poney=k==='cavalo'||k==='burro',cao=k==='lobo'||k==='raposa',chifre=k==='cabra'||k==='veado';
  const baixo=casco||siri,andar=a.andando?sin(a.passo):0,pulo=k==='coelho'?.33*max(0,andar):.043*abs(andar);
  const h=baixo?.22:ave?.48:poney?.8:.58,larg=ave?.5:siri?.85:.62,compr=ave?.62:siri?.52:.94;
  const tom=k==='ovelha'&&s.coletas[a.k]>s.tempo?0x927367:cor;
- const comer=!a.andando&&d>2?.5+.5*sin(t*3+a.fase):0;
- local(a.x,cel(a.x,a.z).y+(h+pulo)*tam,a.z,.05*andar,a.ang+(siri?PI/2:0),.044*andar,()=>{
+ const sono=a.repouso||0,susto=sin(PI*(a.susto||0)/.25);
+ const comer=!a.andando&&d>2?(1-sono)*(.5+.5*sin(t*3+a.fase)):0;
+ const fechar=sono>.64||susto>.6||(t+a.fase)%3.66<.119;
+ local(a.x,cel(a.x,a.z).y+(h+pulo+.23*susto-.12*sono)*tam,a.z,.05*andar-.27*susto,a.ang+(siri?PI/2:0),.044*andar,()=>{
   b(0,0,0,larg,baixo?.27:.49,compr,tom,8);
   if(!baixo)b(0,-.18,.018,larg+.01,.11,compr*.81,ave?0xffedc0:0xffd3a3,8);
   if(casco)b(0,.155,0,.56,.16,.77,0x395e35,7);
   if(k==='ovelha'&&cor===tom)b(0,.07,0,.69,.46,1.02,tom,8);
   if(k==='vaca')for(const u of [-1,1])b(.31*u,.05,.13*u,.02,.31,.34,0xfff4db,8);
   if(poney){b(0,.28,.36,.32,.63,.36,cor,8,-.36);b(0,.35,.16,.12,.52,.19,escuro,8,-.44)}
+  if(!longe&&a.grupo){
+   if(k==='porco'||k==='ovelha'||k==='coelho')b(0,.037,-.505,.14,.157,.14,cor,8,0,0,sin(t*6)*.34);
+   if(poney||k==='vaca'||k==='porco')for(const d of [-1,1])b(.313*d,.1,-.18,.03,.15,.21,poney?0x734331:0xffdbbb,8);
+   if(a.variante===2)b(.034,.246,-.15,.27,.04,.33,0xffeccf,8)
+  }
   if(cao||poney||k==='vaca')b(0,cao?.17:-.16,-.55,cao?.19:.087,.56,.16,cao?cor:escuro,8,cao?-1.12:.39,0,.34*sin(t*6));
   for(const u of [-1,1]){
    for(const v of ave?[1]:[-1,1]){
@@ -785,14 +806,14 @@ function desenharAnimal(a,t){
    if(siri)b(.46*u,.07,.29,.26,.2,.27,cor,8,0,u*.41,u*andar*.6)
   }
   if(longe&&siri)return;
-  local(0,siri?.09:casco?0:poney?.59:.29-comer*.31,siri?.18:poney?.56:.425,comer*.94-.27*max(0,a.fuga),.19*sin(t*2+a.fase),0,()=>{
+  local(0,siri?.09:casco?0:poney?.59:.29-comer*.31,siri?.18:poney?.56:.425,comer*.94+.39*sono-.27*max(0,a.fuga),.19*sin(t*2+a.fase),0,()=>{
    const rosto=baixo?.28:.44;
    if(!siri)b(0,0,0,rosto,rosto,rosto,cor,8);
    if(!baixo)b(0,-.06,.25,ave?.32:.27,ave?.087:.17,poney||cao?.34:.2,ave?ouro:k==='porco'?0xdd7773:0x996b50,8);
    if(k==='galinha')b(0,.24,0,.1,.17,.24,0xc73731);
    for(const u of [-1,1]){
-    b(u*rosto*.31,siri?.146:.047,rosto*.508,.063,.078,.03,escuro);
-    if(!ave&&!baixo)b(.16*u,.25,0,.103,k==='coelho'||k==='burro'?.45:.161,.104,cor,8,-.26,0,-u*.22);
+    b(u*rosto*.31,siri?.146:.047,rosto*.508,.063,fechar?.018:a.fuga>0?.11:.078,.03,escuro);
+    if(!ave&&!baixo)b(.16*u,.25,0,.103,k==='coelho'||k==='burro'?.45:.161,.104,cor,8,-.26-.39*susto+.13*sin(t*5+a.fase),0,-u*(.22+.46*sono));
     if(chifre||k==='vaca')b(.21*u,.33,-.08,.08,chifre?.41:.21,.09,0xefd2a5,0,-.51,0,-u*.53);
     if(k==='javali')b(.135*u,-.047,.31,.05,.165,.07,0xffecbc)
    }

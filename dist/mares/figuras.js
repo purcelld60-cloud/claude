@@ -381,7 +381,7 @@ function pessoa(id,x,y,z,rumo,t,passo=0,vel=0,golpe=0,item='',tam=1,rolar=0,leve
    const pisca=(t*pressa+.29*id)%(3.67+.074*id);
    const provar=tarefa?.panela?rampa(.86,.91,of.f)-rampa(.94,1,of.f):0;
    const fecharOlhos=max(provar,rampa(.86,.99,beber),rampa(0,.052,pisca)-rampa(.067,.159,pisca),rampa(.26,.56,dor),rampa(.1,.32,sono),espirro);
-   const esforco=limita((tarefa?.apoio||0)*.48+prepara*.6+guarda*.66+corrida*.46+golpe*.38,0,1);
+   const esforco=limita(.93*agarra+.7*erro+(tarefa?.apoio||0)*.48+prepara*.6+guarda*.66+corrida*.46+golpe*.38,0,1);
    const alegria=rampa(0,.65,g?.humor||0);
    const abertura=(1-fecharOlhos)*(1-.26*esforco-.15*cansaco);
    local(0,.701,.022,-.082+sin(t*2.4)*.025-inclinar*.51-agua*(.27+.73*vel)+inspecao*.32+dor*.18
@@ -524,7 +524,7 @@ function pecaDeBolsa(k){
  }else if(k==='peixe'){
   b(0,.09,0,.49,.21,.172,c,12);b(-.27,.09,0,.12,.27,.1,0x79e2ed,12);
   b(.16,.13,.09,.052,.052,.027,escuro);b(0,.21,0,.14,.09,.086,0xf49c59)
- }else if(k==='carne'||k==='assado'){
+ }else if(['carne','assado','bovina','suina','cordeiro','frango'].includes(k)){
   b(0,.14,0,.36,.26,.24,c,8);b(0,.27,0,.19,.082,.17,c,8);
   b(-.09,-.04,0,.083,.19,.093,claro,0,0,0,-.58);b(-.143,-.119,0,.15,.075,.107,claro)
  }else if(['escudo','colete','capa','bolsao'].includes(k)){
