@@ -8,7 +8,7 @@ let arma='',passo=0,vel=0,alvoToque=null,partes=[],riscos=[],proximo,ultimaGrava
 let tecla={},joy={x:0,y:0},pressionado=false,zoom=false,cronometros={},erroSave=false;
 const molhado=()=>!s.sub&&cel(s.x,s.z).agua;
 const recursos=['arvore','pedra','ferro','cristal'];
-const interacoes=['memoria','bancada','mesa','npc','guilda','arco','farol','tenda','bau','saida','runa','altar','carro','braseiro','abrigo','placa'];
+const interacoes=['estacao','recanto','memoria','bancada','mesa','npc','guilda','arco','farol','tenda','bau','saida','runa','altar','carro','braseiro','abrigo','placa'];
 function aviso(texto,id='aviso',ms=2250){
  clearTimeout(cronometros[id]);$(id).textContent=texto;cronometros[id]=setTimeout(()=>$(id).textContent='',ms)
 }
@@ -17,16 +17,17 @@ function salvar(){
  try{localStorage.setItem(prefixo+s.seed,JSON.stringify(s));localStorage.setItem(prefixo+'ativo',s.seed)}
  catch{if(!erroSave)aviso('Não foi possível salvar neste navegador');erroSave=true}
 }
-function carregar(seed){
+function carregar(seed,versao=emEnsaio?2:3){
  let dados;
  if(!emEnsaio)try{
-  seed=seed||Number(localStorage.getItem(prefixo+'ativo'))||1978;
+  seed=seed||Number(localStorage.getItem(prefixo+'ativo'))||1+floor(Math.random()*99999998);
   dados=JSON.parse(localStorage.getItem(prefixo+seed))
  }catch{}
- s=dados||{geracao:2,seed:seed||1978,x:0,z:0,ang:.78,sub:0,barco:false,tempo:152,pv:120,pm:100,hero:0,
+ s=dados||{geracao:versao,seed:seed||1+floor(Math.random()*99999998),x:0,z:0,ang:.78,sub:0,barco:false,tempo:152,pv:120,pm:100,hero:0,
   bolsa:{madeira:3,ferro:0,pedra:3,cristal:0,bolo:2,moeda:0,tocha:3,peixe:0,cacau:0},
   item:'espada',espada:0,picareta:0,colete:0,balde:0,cheio:false,edicoes:{},feito:{},stats:{vitorias:0,obras:0},
   achados:{},runas:{},selos:[],portos:[0],tarefas:{},mudas:{},pescados:{},fim:''};
+ if(continental()&&!s.cidades){s.cidades=distribuirVilas();Object.assign(s,centro(0))}
  s.pilhas??={};s.oficios??={};s.cores??={};
  // O XP antigo permanece como histórico. Somente o equipamento altera vida e dano.
  s.pv=min(s.pv,maxPV());carregarCena();salvar()
@@ -38,8 +39,11 @@ function carregarCena(){
  dimensionar();retrato()
 }
 function viajar(i,sub=false,saida=false){
- s.sub=sub?i+1:0;s.x=sub?0:i*passoIlha+(saida?9:0);s.z=0;s.barco=false;s.ang=sub?PI/2:.78;
- fechar();carregarCena()
+ const retorno=s.expedicao;
+ if(retorno&&!sub)delete s.expedicao;
+ s.sub=sub?i+1:0;s.x=sub?0:centro(i).x+(saida?9:0);s.z=sub?0:centro(i).z;s.barco=false;s.ang=sub?PI/2:.78;
+ if(retorno&&saida){s.x=retorno.x;s.z=retorno.z+1}
+ fechar();carregarCena();salvar()
 }
 function maisPerto(lista,r,de=s){
  let melhor;
@@ -55,8 +59,16 @@ function vizinho(cond,r){
 }
 function ocupado(x,z,obra=false){
  const a=cel(x,z);
- if(a.parede||a.camadas>1||['arvore','pedra','cristal','ferro','bancada','mesa','tenda','guilda','carro','casa','abrigo','bau','farol'].includes(a.obj))return true;
+ if(a.parede||a.camadas>1||['arvore','pedra','cristal','ferro','estacao','bancada','mesa','tenda','guilda','carro','casa','abrigo','bau','farol'].includes(a.obj))return true;
  if(a.obj==='poste'&&abs(a.x-x)<.14&&abs(a.z-z)<.14)return true;
+ if(!s.sub&&continental()){
+  const i=regiaoDe(x,z),c=centro(i),u=x-c.x,v=z-c.z;
+  if(abs(u-11)<.4&&abs(abs(v)-1.4)<.43||abs(u+5)<1.7&&abs(v+3)<1.31||abs(u-3)<1.42&&abs(v+5)<.85||!i&&abs(u+4)<.96&&abs(v-3)<1.4||i===4&&abs(u-11)<1.8&&abs(v+1)<1.57)return true;
+  for(let j=round(x)-1;j<=round(x)+1;j++)for(let k=round(z)-1;k<=round(z)+1;k++){
+   if(s.edicoes[idCasa(j,k)]==='abrigo'&&(obra||abs(j-x)<1.28&&abs(k-z)<1.06))return true
+  }
+  return false
+ }
  if(abs(x-(s.sub?-1:passoIlha*regioes(x)+11))<.4&&abs(abs(z)-1.4)<.43)return true;
  if(s.sub)return false;
  const u=x-passoIlha*regioes(x);
@@ -91,6 +103,8 @@ function agir(a=contexto()){
  if(plano)return colocar(naFrente());
  if(l)encarar(a);
  switch(a.obj){
+  case 'estacao':return atelier(a);
+  case 'recanto':return investigar(a);
   case 'npc':return conversa(l);
   case 'memoria':{
    const texto=['Uma correia de motor cheira a cacau. O farol ainda pisca no ritmo do carro.','No verso de uma folha, o desenho de três amigos de mãos dadas.','Alguém queimou uma fornada inteira de biscoitos ensaiando o toque do trio.','Uma chinela flutua na fonte. A fumaça desenha o rosto de Reeis.','Os dois ponteiros pararam no último minuto da festa.'][i];
@@ -110,16 +124,18 @@ function agir(a=contexto()){
    s.barco=a.obj==='veleiro';s.x=a.a.x;s.z=a.a.z;s.y=altura();alvoToque=null;
    aviso(s.barco?'Navegue com WASD  ·  J pesca perto dos peixes':ilhas[localAtual()]);break;
   case 'arco':case 'farol':
-   if(i===4&&faiscas()<3)return painel('Faltam faíscas','<p>Vença Marcos, o Gigante e Dedé para abrir a porta do farol.</p>',[['Ver ilhas',mapa]]);
+   if(i===4&&faiscas()<3)return painel('Faltam faíscas','<p>Vença Marcos, o Gigante e Dedé para abrir a porta do farol.</p>',[['Ver mapa',mapa]]);
    return painel(legenda(a),i===4?'<p>As três faíscas se encaixam no motor. Acenda as runas de Da Roça, Menezes e Nikolas nas galerias. Troque de herói pelo retrato.</p>':'<p>O caminho central leva ao guardião. Galerias laterais escondem minério, cristais e baús.</p>',[['Entrar',()=>viajar(i,true)],['Preparar a turma',turma]]);
   case 'saida':return viajar(i,false,true);
   case 'bau':
    if(cel(a.x,a.z).obj!=='bau')return;
    gesto('bau',1.24,a);gestos.bau={x:a.x,z:a.z,y:a.y,t:0};somCurto('madeira');ganha({bolo:2,moeda:10,ferro:1});editar(a.x,a.z,'');aviso('Baú  ·  2 bolos, 10 moedas e ferro');break;
   case 'runa':
+   if(s.expedicao){s.expedicao.acesa=true;particulas(a,0x53ece2);somCurto('cristal');salvar();return aviso('Selo aberto · procure o altar')}
    if(l.id!==s.hero)return painel(l.nome,'<p>Esta runa responde a '+herois[l.id]+'.</p>',[['Trocar de herói',turma]]);
    s.runas[l.id]=true;particulas(a,0x4beedd);aviso('Runa acesa  ·  '+Object.keys(s.runas).length+'/3');break;
   case 'altar':
+   if(s.expedicao)return tesouroGruta();
    if(chefao)return;
    if(i===4&&Object.keys(s.runas).length<3)return aviso('Acenda as três runas do farol');
    if(s.selos.includes(i)){
@@ -278,6 +294,11 @@ function extrair(a){
  }
  if(a.hp>0)return;
  const itens=arv?{madeira:3,cacau:1}:{[a.obj]:a.obj==='cristal'?1:2};
+ if(continental()){
+  if(arv)itens.fibra=2;
+  if(a.obj==='pedra')itens.cobre=1;
+  if(a.veio)itens[a.veio]=(itens[a.veio]||0)+1
+ }
  ganha(itens);editar(a.x,a.z,'');aviso('+ '+custos(itens));salvar()
 }
 function feitico(){
@@ -387,7 +408,12 @@ function atualizar(dt){
  s.pm=min(100,s.pm+dt*5);
  locomover(dt);if($('painel').open)return;
  objetosSoltos(dt);
- if(molhado()){plano=''}else if(!s.sub&&!s.portos.includes(localAtual())){
+ if(s.expedicao&&cel(s.x,s.z).fluxo===1&&imune<=0&&!mov.ar)dano(5);
+ if(mov.ritual){
+  const p=mov.ritual;
+  if((p.resta-=dt)<=0){mov.ritual=null;return entrarGruta(p)}
+ }
+ if(molhado()){plano=''}else if(!s.sub&&(!continental()||dist(s,centro(localAtual()))<10)&&!s.portos.includes(localAtual())){
   s.portos.push(localAtual());aviso(ilhas[localAtual()],'area');salvar()
  }
 
@@ -395,9 +421,10 @@ function atualizar(dt){
  moverGato(dt);
  if(s.sub)combater(dt);
  else{
+  if(continental())renovarRegiao();
   vigilia(dt);
   for(const p of peixes){
-   const a=p.id+s.tempo*.84;p.ang=-a;
+   const a=(p.fase??p.id)+s.tempo*.84;p.ang=-a;
    const x=p.baseX+1.16*cos(a),z=p.baseZ+1.16*sin(a);
    if(cel(x,z).agua){p.x=x;p.z=z}
   }
@@ -460,7 +487,7 @@ function deslocar(dx,dz,impulso){
  if(!dx&&!dz)return;
  const passos=max(1,Math.ceil(hypot(dx,dz)/.115)),r=.153;
  function livre(x,z){
-  if(abs(x-2*passoIlha)>=2*passoIlha+43||abs(z)>=45||s.barco&&!cel(x,z).agua)return false;
+  if((!continental()||s.sub)&&(abs(x-2*passoIlha)>=2*passoIlha+43||abs(z)>=45)||s.barco&&!cel(x,z).agua)return false;
   if(impulso&&(cel(x,z).agua||cel(x,z).camadas))return false;
   return !ocupado(x-r,z-r)&&!ocupado(x+r,z-r)&&!ocupado(x-r,z+r)&&!ocupado(x+r,z+r)
  }

@@ -21,7 +21,7 @@ function conversa(n){
     painel(n.nome, '<p>“'+texto+'”</p><em>'+Object.entries(itens).map(([k,v])=>'+'+v+' '+k).join(' · ')+'</em>',[['Até já!',fechar]]);
   };
   if(!feito){
-    if(j===0)op.push(['Vou buscar as faíscas',()=>concluir('Leva o tanque reserva. Meu carro está na frente da oficina. Siga o caminho para sudeste até a praia e use o veleiro. Procura Jorge na segunda ilha!',{bolo:2,madeira:10})]);
+    if(j===0)op.push(['Vou buscar as faíscas',()=>concluir(continental()?'Procura Jorge. '+rumor():'Leva o tanque reserva. Meu carro está na frente da oficina. Siga o caminho para sudeste até a praia e use o veleiro. Procura Jorge na segunda ilha!',{bolo:2,madeira:10})]);
     if(j===1)op.push(['Entregar 3 cacaus • '+b.cacau+'/3',()=>{b.cacau-=3;concluir('O segredo é assar com um tiquinho de gás. Agora tu pode fazer bolo na mochila!',{bolo:5,moeda:12})},b.cacau>=3]);
     if(j===2)op.push(['Aprender o toque secreto',()=>concluir('Topete, topete... BISCOITO! Vai testar o Fred lá na Caldeira. E cuidado com os desenhos do Marcos!',{cristal:2})]);
     if(j===3){
@@ -37,6 +37,10 @@ function conversa(n){
   }
   if(s.fim&&feito)fala=['Agora o carro pega de primeira. De segunda a sexta!','Vai um pedaço de bolo?','Juro pelo trio, essa festa vai entrar pra história!','BISCOITO! Viu como eu sei?','Mandei o Reeis voltar antes do jantar.','O farol acendeu até lá em Itabuna.'][j];
   if(j===1||j===0)op.push(['Abrir mochila',()=>mochila()]);
+  if(continental()){
+    fala=fala.replace('pras ilhas a leste','pelas estradas do interior').replace('uma ilha','uma vila').replace('As ilhas do meio','As vilas dos guardiões');
+    op.push(['Pedir uma pista',()=>painel(n.nome,'<p>'+rumor()+'</p>',[['Ver mapa',mapa]])])
+  }
   op.push(['Até já!',fechar]);
   painel(n.nome,'<small>'+ilhas[n.i]+'</small><p>“'+fala+'”</p>',op);
 }
@@ -50,4 +54,41 @@ function escolhas(){
       '</p><p>“Topete, topete...” Fred respira fundo. “BISCOITO!” Da Roça dá um peidão que apaga as velas da festa inteira. Pela primeira vez, ninguém pede pausa.</p><em>'+s.stats.vitorias+' vitórias · '+s.stats.obras+' construções · Dia '+dia()+'</em>',
       [['Continuar explorando',fechar],['Ver turma',()=>turma()]]);
   }]);
+}
+
+const tonsGruta=[0x643749,0x316574,0x474478];
+function investigar(a){
+ const p=a.local,j=p.indice,novo=!s.descobertas[p.k],op=[];
+ const notas=['O tropeiro estende uma carta salpicada de cacau.','No último degrau, uma pegada de cinza aponta para a serra.','Há frutos maduros. Alguém riscou uma receita no cesto.','O diário descreve uma chave de cobre capaz de acordar as pedras.','O chão vibra. Há trilhos debaixo das raízes.','A inscrição pede uma chave solar ou três cristais de maré.','A água reflete uma galeria iluminada.','Pendurado na paliçada, um bilhete de Jorge.'];
+ let texto=notas[j];
+ if(novo){
+  const itens=[{erva:2},{fragmento:1},{cacau:4,erva:3},{fragmento:2},{cobre:3},{fragmento:1},{cristal:1},{resina:2,moeda:8}][j];
+  s.descobertas[p.k]=p.nome;ganha(itens);s.livros[j===2?'bolo':j===3?'chave':'cabo']=true;
+  texto+=' <em>+'+custos(itens)+'</em>';salvar()
+ }
+ if([4,5,6].includes(j)){
+  const custo=j!==5||s.portais[p.k]?{}:s.bolsa.chave?{chave:1}:{cristal:3};
+  op.push([Object.keys(custo).length?'Ativar · '+custos(custo):'Descer',()=>{
+   if(!tem(custo)||mov.ritual)return;
+   ganha(custo,-1);s.portais[p.k]=true;fechar();gesto('receber',1.2,a);somCurto('cristal');
+   particulas(a,0x67ffe1);mov.ritual={...p,resta:1.2};imune=1.6
+  },tem(custo)])
+ }
+ if(j===0||j===2)op.push(['Negociar',feira]);
+ op.push(['Abrir o mapa',mapa]);
+ painel(p.nome,'<p>'+texto+'</p><p>'+rumor()+'</p>',op)
+}
+function entrarGruta(p){
+ const tema=(p.variante+p.indice)%3;
+ s.expedicao={x:p.x,z:p.z,k:p.k,sal:floor(99999*ruido(p.x,p.z,s.seed)),tema,nome:['Fendas de brasa','Jardim submerso','Gruta prismática'][tema]};
+ viajar(0,true)
+}
+function tesouroGruta(){
+ const e=s.expedicao,k='altar'+e.k;
+ if(!e.acesa)return aviso('Procure o selo na passagem lateral');
+ if(!s.descobertas[k]){
+  s.descobertas[k]=true;s.livros.chave=true;ganha({fragmento:2,eter:1,cristal:2});salvar();
+  return painel(e.nome,'<p>Um molde de chave solar repousa entre os cristais. Receita aprendida. Você recolheu dois fragmentos, éter e dois cristais.</p>',[['Voltar à entrada',()=>viajar(0,false,true)]])
+ }
+ viajar(0,false,true)
 }

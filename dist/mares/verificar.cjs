@@ -16,6 +16,8 @@ const {chromium}=require('playwright');
  await page.goto((process.env.ORIGEM||'http://127.0.0.1:8080/')+(process.argv[2]?'offline':'mares')+'/');
  if(erros.length)throw Error(erros);
  const run=(fn)=>page.evaluate(fn);
+ // As regressões de partidas anteriores rodam com o gerador original.
+ await run(()=>{localStorage.removeItem(prefixo+1978);carregar(1978,2);hud()});
  await page.keyboard.press('e');
  console.log(await run(()=>[$('painel').open,$('folha').innerText.slice(0,120)]));
  await page.locator('.destaque').tap();await page.locator('.fechar').tap();
@@ -96,7 +98,7 @@ const {chromium}=require('playwright');
  console.log(await run(()=>{
  const assegurar=(a,n)=>{if(!a)throw Error(n)};
  const avancar=(n)=>{for(let j=0;j<Math.round(n*100);j++)atualizar(.01)};
- carregar(923481);
+ carregar(923481,2);
  const ret=[];
  s.x=2;s.z=-1;
  s.bolsa.ferro=6;s.bolsa.madeira=8;oficina(cel(2,-2));
@@ -154,7 +156,7 @@ const {chromium}=require('playwright');
   return 'garrafa • baú • pesca'
  }));
  console.log(await run(()=>{
-  carregar(923482);levar(2,-1);
+  carregar(923482,2);levar(2,-1);
   Object.assign(s.bolsa,{madeira:7,ferro:1,peixe:1,cacau:1});
   const fabricar=(i,k)=>{
    oficina(cel(2,-2));clicar(i);
@@ -170,14 +172,14 @@ const {chromium}=require('playwright');
    return duracao
   };
   const tempo=fabricar(4,'tocha');
-  salvar();carregar(923482);
+  salvar();carregar(923482,2);
   check(fabricar(4,'tocha')<tempo&&s.bolsa.tocha===9&&s.bolsa.madeira===3,'repetição da receita salva');
   fabricar(5,'bolo');fabricar(3,'balde');
   check(s.bolsa.bolo===4&&s.balde===1&&['madeira','ferro','peixe','cacau'].every(k=>s.bolsa[k]===0),'ingredientes da bancada');
   return 'serrote • repetição após recarregar • moqueca • balde'
  }));
  // Entradas físicas, por toque e por script usam o mesmo relógio da partida.
- await run(()=>{carregar(729003);levar(12,0);hud()});
+ await run(()=>{carregar(729003,2);levar(12,0);hud()});
  await page.keyboard.down('Shift');await page.keyboard.down('d');await page.keyboard.down('s');
  await run(()=>avanca(.2));await page.keyboard.press('Space');
  console.log(await run(()=>{
@@ -270,25 +272,25 @@ const {chromium}=require('playwright');
   avanca(.9);s.bolsa.ferro=133;check(s.slots.filter(a=>a?.k==='ferro').length===3,'limite 64');
   check(transferir(37,26)&&!s.slots[37]&&!transferir(6,37),'equipamento');
   desgastar('picareta');salvar();const gravado=JSON.stringify(s.slots);
-  carregar(729003);check(JSON.stringify(s.slots)===gravado&&s.slot===6&&s.bolsa.ferro===133,'persistência');
+  carregar(729003,2);check(JSON.stringify(s.slots)===gravado&&s.slot===6&&s.bolsa.ferro===133,'persistência');
   const antigo=JSON.parse(JSON.stringify(s));delete antigo.slots;antigo.bolsa={...s.bolsa};antigo.seed=49911;delete antigo.geracao;
   localStorage.setItem(prefixo+49911,JSON.stringify(antigo));carregar(49911);
   check(s.bolsa.ferro===133&&s.bolsa.bolo===1&&!lagoas.length,'migração');
-  const assinatura=n=>{carregar(n);return JSON.stringify(lagoas)};
+  const assinatura=n=>{carregar(n,2);return JSON.stringify(lagoas)};
   const a=assinatura(74451),b=assinatura(74452);check(a!==b&&a===assinatura(74451),'semente');
   mapa();$('lugares').firstChild.click();check(mov.destino.tipo==='guilda'&&!$('painel').open,'rota');
   const t=performance.now();for(let i=0;i<240;i++)atualizar(1/120);
   return ['bolsa • toque • arrasto • uso • coleta • persistência • migração • sementes • rota','240 passos de simulação sem render (ms)',performance.now()-t]
  }));
  console.log(await run(()=>{
-  carregar(449014);s.tempo=305;levar(13,0);s.ang=PI/2;escolher(3);
+  carregar(449014,2);s.tempo=305;levar(13,0);s.ang=PI/2;escolher(3);
   inimigo(18,0,1,false);const b=bichos[0],vida=b.hp;
   atacar();avanca(.35);check(mov.tiros.length===1,'disparo');
   avanca(.4);check(b.hp<vida&&s.slots[3].hp===79,'flecha e desgaste');
   s.bolsa.madeira=4000;
   const resto=()=>s.solo.filter(o=>o.k==='madeira').reduce((n,o)=>n+o.n,0);
   check(resto()>0&&s.bolsa.madeira+resto()===4000,'excedente');
-  salvar();carregar(449014);s.bolsa.madeira-=9;avanca(.05);
+  salvar();carregar(449014,2);s.bolsa.madeira-=9;avanca(.05);
   check(s.bolsa.madeira+resto()===3991,'excedente após recarga');
   return 'arco • limite • coleta do excedente'
  }));
@@ -298,7 +300,7 @@ const {chromium}=require('playwright');
  await page.locator('.fechar').tap();await page.keyboard.press('y');
  await run(()=>check(mov.acao?.tipo==='dash','atalho personalizado'));
  console.log(await run(()=>{
-  carregar(2066);levar(14,0);escolher(3);
+  carregar(2066,2);levar(14,0);escolher(3);
   // Medir os contatos no espaço do mundo, depois das rotações do tórax e da mão.
   const original=bracoComAlvo,desenho=ferramenta,apoios=[];
   let amostras=0,erro=0;
@@ -340,6 +342,51 @@ const {chromium}=require('playwright');
    check(sons.indexOf('tensao')>=0&&sons.indexOf('corda')>sons.indexOf('tensao')&&sons.filter(k=>k==='corda').length===1,'som de soltura')
   }finally{somCurto=audio}
   return ['arco em oito direções',amostras,'erro máximo em blocos',erro,'interrupção e tronco']
+ }));
+ console.log(await run(()=>{
+  const biomas=new Set(),vilas=new Set(),tipos=new Set();
+  let portal,chegou=0;
+  function alcanceLivre(inicio,alvos,area){
+   const fila=[inicio],vistos=new Set([chave(inicio.x,inicio.z)]);
+   for(let i=0;i<fila.length;i++){
+    const a=fila[i];
+    for(const [dx,dz] of [[1,0],[0,1],[-1,0],[0,-1]]){
+     const x=a.x+dx,z=a.z+dz,k=chave(x,z);
+     if(vistos.has(k)||!area(x,z)||ocupado(x,z)||cel(x,z).agua)continue;
+     vistos.add(k);fila.push({x,z})
+    }
+   }
+   for(const p of alvos)check(fila.some(q=>dist(q,p)<1.9),'sem acesso '+s.seed+' '+p.nome);
+   chegou+=alvos.length
+  }
+  for(let j=0;j<8;j++){
+   const n=80131+j;
+   carregar(n,3);
+   check(s.geracao===3&&JSON.stringify(distribuirVilas())===JSON.stringify(s.cidades),'geração');
+   vilas.add(chave(s.x,s.z));
+   const rotas=locais.filter(p=>['npc','arco','farol','memoria'].includes(p.tipo));
+   alcanceLivre(centro(0),rotas,(x,z)=>estradas.has(chave(x,z))||s.cidades.some(c=>abs(c.x-x)<14&&abs(c.z-z)<8));
+   for(let x=-27;x<=27;x++)for(let z=-27;z<=27;z++)biomas.add(geografia(x*21,z*23).b);
+   const k=()=>JSON.stringify([terreno(-9,15),terreno(-8,15),terreno(8,0)]);
+   const antes=k();cache.clear();terreno(8,0);check(k()===antes,'ordem dos chunks');
+   portal=null;
+   for(let x=-8;x<=8;x++)for(let z=-8;z<=8;z++){
+    const p=distrito(x,z);if(!p)continue;
+    tipos.add(p.tipo);if(p.tipo===5)portal=p
+   }
+   check(portal,'portal');levar(portal.x,portal.z+1);ganha({cristal:3});agir();clicar(0);avanca(1.4);
+   check(s.sub&&s.expedicao&&s.bolsa.cristal===0,'entrada');
+   alcanceLivre({x:0,z:0},locais.filter(p=>['runa','altar'].includes(p.tipo)),(x,z)=>pisoMina.has(chave(x,z)));
+   const selo=locais.find(p=>p.tipo==='runa');
+   levar(selo.x,selo.z);agir();salvar();carregar(n);
+   check(s.expedicao.acesa,'guardar selo');levar(44,0);agir();clicar(0);
+   check(!s.sub&&dist(s,portal)<2&&s.bolsa.fragmento===3,'retorno');
+   editar(s.x,s.z+2,'tocha');salvar();carregar(n);
+   check(cel(s.x,s.z+2).obj==='tocha'&&s.portais[portal.k],'persistência');
+   mapa();fechar()
+  }
+  check(vilas.size===8&&biomas.size===natureza.length&&tipos.size===recantos.length,'cobertura '+biomas.size);
+  return {vilas:vilas.size,biomas:biomas.size,recantos:tipos.size,objetivos:chegou}
  }));
  // Compare todo o armazenamento, inclusive a semente ativa, após os dez ensaios.
  await run(()=>salvar());

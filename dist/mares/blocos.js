@@ -49,6 +49,9 @@ function texturas(){
    ret(x,y+3,9,6,169);ret(x+2,y,7,6,221);ret(x+2,y,4,3,255)
   }
   if(![0,1,3,14].includes(j)){ret(0,61,64,3,192);ret(0,0,64,2,255);ret(0,0,2,64,228);ret(62,0,2,64,203)}
+  if(j===7)for(let x=0;x<16;x++)for(let y=0;y<16;y++){
+   if(ruido(x,y,922)<.235)a.clearRect(x*4,y*4,4,4)
+  }
   a.restore()
  }
  const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.magFilter=T.NearestFilter;tex.minFilter=T.LinearMipmapLinearFilter;tex.generateMipmaps=true;return tex
@@ -68,7 +71,7 @@ function atualizarMapaLuz(alvo){
   const a=terreno(x+k,z+j),o=a.obj;
   amostras[i]=limita(round(a.y*32+48),0,255);
   amostras[i+1]=!o?0:o==='arvore'||o==='casa'||o==='carro'||o==='abrigo'?255:o==='poste'?80:152;
-  amostras[i+2]=a.agua?a.y>-.6?127:255:0;
+  amostras[i+2]=a.agua?limita(round(-a.y*176),90,255):0;
   amostras[i+3]=255
  }
  relevoLuz.needsUpdate=true
@@ -104,19 +107,24 @@ function moverFolhas(shader,visivel){
  }
  ponto=(instanceMatrix*vec4(transformed,1.)).xyz;
  `);
- if(visivel)shader.vertexShader=shader.vertexShader.replace('#include <uv_vertex>',`
+ shader.vertexShader=shader.vertexShader.replace('#include <uv_vertex>',`
  #include <uv_vertex>
  vMapUv=(vec2(mod(dados.x,4.),3.-floor(dados.x/4.))+uv*.984+.008)/4.;
  `)
 }
-const profundidade=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking});
+const atlasVoxel=texturas();
+const profundidade=new T.MeshDepthMaterial({map:atlasVoxel,alphaTest:.48,depthPacking:T.RGBADepthPacking});
 profundidade.onBeforeCompile=shader=>moverFolhas(shader,false);
-const base=new T.MeshLambertMaterial({map:texturas()});
+const base=new T.MeshLambertMaterial({map:atlasVoxel,alphaTest:.48});
 base.onBeforeCompile=s=>{
  moverFolhas(s,true);
  s.fragmentShader=luzGLSL+'varying vec3 ponto;varying vec2 dadosV;\n'+s.fragmentShader;
  s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`
  #include <color_fragment>
+ if(dadosV.x==5.&&abs(inverseTransformDirection(normalize(vNormal),viewMatrix).y)>.95){
+  vec2 anel=floor(fract(vMapUv*4.)*16.)-7.5;
+  diffuseColor.rgb*=mod(max(abs(anel.x),abs(anel.y)),3.)<1.?1.45:.91;
+ }
  if(dadosV.x==1.){
   vec2 g=floor(ponto.xz*6.)/6.;
   float mancha=sin(g.x*1.4+sin(g.y*1.7))*.5+cos(g.y*1.3+g.x*.6)*.5;

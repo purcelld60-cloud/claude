@@ -470,15 +470,15 @@ let gato=null;
 function moverGato(dt){
  if(s.sub)return;
  const i=localAtual(),c=centro(i);
- if(!gato||gato.i!==i)gato={x:c.x-.2,z:2.12,ang:1.9,i,t:-1,passo:0,corre:0};
+ if(!gato||gato.i!==i)gato={x:c.x-.2,z:c.z+2.12,ang:1.9,i,t:-1,passo:0,corre:0};
  const g=gato,d=dist(g,s);
  if(g.t<0&&d<2.85&&(esquiva>0||vel>.9)){
   g.t=0;balao(g,'!','#ffeb83',1.68);g.ang=atan2(g.x-s.x,g.z-s.z)
  }
  if(g.t>=0)g.t+=dt;
  const volta=g.t>3;
- if(volta)g.ang=atan2(c.x-.2-g.x,2.12-g.z);
- if(volta&&hypot(g.x-c.x+.2,g.z-2.12)<.2)g.t=-1;
+ if(volta)g.ang=atan2(c.x-.2-g.x,c.z+2.12-g.z);
+ if(volta&&hypot(g.x-c.x+.2,g.z-c.z-2.12)<.2)g.t=-1;
  g.corre=g.t>.38&&g.t<1.29?1:g.t>3?.38:0;
  if(!g.corre&&d<3&&g.t<0)g.ang=atan2(s.x-g.x,s.z-g.z);
  if(g.corre){

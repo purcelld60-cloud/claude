@@ -6,18 +6,19 @@ const copas=[[0x12644a,0x229751,0x78c631,0xb6e642],[0x135751,0x167669,0x32b06e,0
 const passoIlha=76;
 const memoria=['Engenho de Edilson','Tinteiro de Jorge','Fornalha de Fred','Fonte de Paulinha','Relógio de Reeis'];
 const regioes=x=>limita(round(x/passoIlha),0,4),dist=(a,b)=>hypot(a.x-b.x,a.z-b.z);
-const chave=(x,z)=>round(x)+','+round(z),idCasa=(x,z)=>s.sub+':'+chave(x,z);
+const chave=(x,z)=>round(x)+','+round(z),zona=()=>s.expedicao?'gruta'+s.expedicao.k:s.sub,idCasa=(x,z)=>zona()+':'+chave(x,z);
 let revisaoTerreno=0;
 let s,cache=new Map(),setores=new Map(),salas=[],pisoMina=new Set(),locais=[],bichos=[],peixes=[],fogos=[],chefao=null;
-const localAtual=()=>s.sub?s.sub-1:regioes(s.x);
-const centro=i=>({x:i*passoIlha,z:0});
+const localAtual=()=>s.sub?s.sub-1:continental()?regiaoDe(s.x,s.z):regioes(s.x);
+const centro=i=>continental()?s.cidades[i]:{x:i*passoIlha,z:0};
 function estrutura(x,z,tipo,nome,i=0,id=0){locais.push({x,z,tipo,nome,i,id})}
 let lagoas=[];
 function gerar(){
  revisaoTerreno++;
  for(const m of setores.values())limpar(m);
  lagoas=[];setores.clear();cache.clear();locais=[];bichos=[];peixes=[];pisoMina.clear();salas=[];chefao=null;
- const alea=(i,j)=>ruido(i,j,s.seed+s.sub*111);
+ if(!s.sub&&continental()){abrirContinentes();renovarRegiao();return}
+ const alea=(i,j)=>ruido(i,j,s.seed+s.sub*111+(s.expedicao?.sal||0));
  if(!s.sub){
   for(let i=0;i<5;i++){
    const x=i*passoIlha;
@@ -71,7 +72,16 @@ function gerar(){
    }
   }
   estrutura(-1,0,'saida','Voltar à superfície',i);
-  if(i===4)for(let j=0;j<3;j++)estrutura(salas[j+1].x,salas[j+1].z,'runa','Runa de '+herois[j],i,j);
+  if(s.expedicao){
+   const e=s.expedicao;
+   for(let j=1;j<=3;j++){
+    const a=salas[j],b=salas[j+1],d=(j%2?1:-1)*(e.tema%2?1:-1);
+    const q={x:a.x+6,z:d*(14+floor(alea(j,307)*9))};
+    ligar(a,q);ligar(q,b);abrir(q.x,q.z,3+j%2,4);
+    estrutura(q.x,q.z,j===2?'runa':'bau',j===2?'Girar o selo':'Arca dos tropeiros',i);
+    inimigo(q.x-1,q.z+2,60+j,false)
+   }
+  }else if(i===4)for(let j=0;j<3;j++)estrutura(salas[j+1].x,salas[j+1].z,'runa','Runa de '+herois[j],i,j);
   estrutura(44,0,'altar',i===4?'Alavanca da maré':'Coração do arco',i);
  }
  cache.clear()
@@ -79,15 +89,17 @@ function gerar(){
 function terreno(x,z){
  const k=chave(x,z);
  if(cache.has(k))return cache.get(k);
- const a={x,z,i:s.sub?s.sub-1:regioes(x),y:0,tipo:'grama',obj:'',agua:false};
+ const a={x,z,i:s.sub?s.sub-1:continental()?regiaoDe(x,z):regioes(x),y:0,tipo:'grama',obj:'',agua:false};
  const n=(m=0)=>ruido(x,z,s.seed+m*401+s.sub);
  if(s.sub){
-  a.parede=!pisoMina.has(k);a.tipo='piso';a.y=a.parede?2+n()*.64:0;
+  a.parede=!pisoMina.has(k);
+  if(!a.parede&&s.expedicao&&abs(z)>6&&x%11!==0&&abs(x%11-6)>1&&campo(x,z,6,303+s.expedicao.sal)>.59)a.fluxo=s.expedicao.tema%3+1;a.tipo='piso';a.y=a.parede?2+n()*.64:0;
   if(a.parede){
    a.borda=false;
    for(let u=-2;u<=2;u++)for(let v=-2;v<=2;v++)if(pisoMina.has(chave(x+u,z+v)))a.borda=true
   }
- }else{
+ }else if(continental())continente(a);
+ else{
   const i=a.i,u=x-i*passoIlha,f=s.seed%113;
   const lago=lagoas[i];
   const margem=lago?hypot(x-lago.x,(z-lago.z)*1.18)+.56*sin(x*.81+z*.46+lago.fase)-lago.raio:Infinity;
@@ -118,7 +130,7 @@ function terreno(x,z){
    if((u===4||u===5)&&z===3)a.obj='pedra'
   }
  }
- const l=locais.find(b=>b.x===x&&b.z===z);
+ const l=continental()&&!s.sub?indiceLocal.get(k):locais.find(b=>b.x===x&&b.z===z);
  if(l){a.obj=l.tipo;a.local=l}
  const mudanca=s.edicoes[idCasa(x,z)];
  if(mudanca!==undefined){
@@ -144,12 +156,15 @@ const portes=[
  {altura:4.4,raio:1.4,largura:1.48,espessura:.72,ponta:.57}
 ];
 function arvore(a){
- const {x,z,i}=a,n=ruido(x,z,s.seed),p=portes[i],folha=copas[i],b=cubo;
+ const {x,z}=a,i=a.familia??a.i,n=ruido(x,z,s.seed),p=portes[i],folha=copas[i],b=cubo;
  // Cacaueiros jovens na frente da praça, inclusive os de (0,9) e (9,6).
  // Mantêm tronco, frutos, colisão e ponto de contato do machado.
- const u=x-i*passoIlha,jovem=z>=3&&z<=12&&u>=-1&&u<=13&&abs(u-z)<=9;
- const h=jovem?2.15+n*.16-min(.51,max(0,a.y-.85)*.48):p.altura+n*1.97;
- b(0,h*.5,0,.438,h,.445,0x79422a,5);
+ const u=x-i*passoIlha,jovem=!continental()&&z>=3&&z<=12&&u>=-1&&u<=13&&abs(u-z)<=9;
+ const h=a.bioma===18?8+2*n:jovem?2.15+n*.16-min(.51,max(0,a.y-.85)*.48):p.altura+n*1.97;
+ if(a.bioma!=null&&arvoreEspecial(a,n,h))return;
+ b(0,h*.5,0,.438,h,.445,a.bioma===21?0xfff3df:0x79422a,5);
+ if(a.bioma===21)for(let q=0;q<7;q++)b(0,.35+q*h/7,0,.448,.086,.452,0x433c43,5);
+ if([5,17].includes(a.bioma))for(let q=0;q<5;q++)local(0,0,0,0,q*1.257,0,()=>b(.55,.47,0,.2,1.61,.22,0x513937,5,0,0,.76));
  b(0,.37,0,.59,.93,.59,0x814632,5);
  for(let j=0;j<4;j++){
   const r=ruido(x,z,s.seed+143+j);
@@ -302,6 +317,7 @@ function relva(a,n){
 }
 function caminho(a,n){
  const {x,y,z,i}=a,u=x-i*passoIlha;
+ if(continental()){if(n<.32)cubo(x+.25*cos(n*71),y+.01,z+.26*sin(n*97),.23,.025,.12,0xc09058,3,0,n*8);return}
  // Filetes de areia e pedrinhas seguindo as margens da encruzilhada.
  const lateral=abs(z)>1,beira=lateral?u:z;
  if(beira&&n<.52){
@@ -318,10 +334,11 @@ function desenharCelula(a){
  const n=ruido(x,z,s.seed),b=cubo;
  if(a.agua){
   b(x,y-.15,z,1.001,.3,1.001,y>-.6?0xb9c994:0x157986,3);
-  if(n<.14)b(x,y+.08,z,.24,.29,.23,0xe58060,7)
+  if(n<.14)b(x,y+.08,z,.24,.29,.23,0xe58060,7);
+  if(a.bioma!=null&&n>.87)for(let j=-1;j<=1;j++)b(x+j*.14,y+.19,z,.085,.48+n*j*.13,.08,j?0x288464:0x76ba54,7,0,0,-j*.27,.073)
   return
  }
- const tom=tipo==='piso'?0x524a66:tipo==='areia'?0xffdc9e:tipo==='trilha'?0xd7a566:paleta[i];
+ const tom=tipo==='piso'?s.expedicao?tonsGruta[s.expedicao.tema]:0x524a66:tipo==='trilha'?0xd7a566:a.bioma!=null?natureza[a.bioma][1]:tipo==='areia'?0xffdc9e:paleta[i];
  const variacao=cor.set(tom).multiplyScalar(.91+n*.15).getHex();
  if(a.parede){
   b(x,y*.5-.18,z,1,y+.36,1,n<.5?0x514764:0x403957,11);
@@ -333,12 +350,18 @@ function desenharCelula(a){
   b(x,baseY*.5-.66,z,1,baseY+.86,1,i===2?0x943e36:0x98573b,2);
   if(baseY>.82)b(x,(baseY-1.84)/2,z,1.004,baseY+.58,1.004,encostas[i],4)
  }
+ if(a.fluxo&&!obj){
+  b(x,y,z,1,.055,1,[0,0xff7631,0x299eae,0x5d58ab][a.fluxo],14);
+  if(n<.35)b(x,y+.05,z,.51,.07,.12,0xffeeaa,14)
+ }
  if(obj==='ponte')b(x,y-.07,z,1,.21,1,0xc98046,6);
  if(obj==='bloco')for(let k=0;k<a.camadas;k++){
   const p=acabamentos[s.cores[idCasa(x,z)]?.[a.camadas-1-k]]||acabamentos[0];
   b(x,y-.36-k*.72,z,1,.72,1,p[1],p[2])
  }
- if(obj)local(x,y,z,0,0,0,()=>marco(a));
+ if(obj==='recanto')local(x,y,z,0,0,0,()=>desenharRecanto(a.local));
+ else if(obj)local(x,y,z,0,0,0,()=>marco(a));
+ else if(a.bioma!=null&&vegetacao(a,n))return;
  else if(tipo==='grama'&&n<.24+.17*sin(x*.69+z*.52))relva(a,n);
  else if(tipo==='trilha')caminho(a,n);
  else if(n<.19)b(x+.23,y+.018,z,.19,.057,.14,0xbd9263,4)
@@ -351,4 +374,326 @@ function vizinhanca(raio){
   const m=iniciarLote(4608);m.u=u;m.v=v;m.frustumCulled=true;setores.set(k,m);
   preencher(m,()=>{for(let x=u*8;x<u*8+8;x++)for(let z=v*8;z<v*8+8;z++)desenharCelula(terreno(x,z))})
  }
+}
+
+// Gerador continental v3. As consultas dependem de coordenadas globais, nunca da ordem dos chunks.
+const continental=()=>s?.geracao===3;
+const natureza=[
+ // nome, cobertura do solo, família da copa, densidade, perigo, recurso local
+ ['Planícies',0x96bf58,0,.035,1,'fibra'],['Bosque de carvalhos',0x6aa64e,0,.22,2,'resina'],
+ ['Mata fechada',0x468753,1,.51,3,'resina'],['Savana',0xcfb351,2,.056,2,'fibra'],
+ ['Deserto',0xeab567,2,0,3,'cobre'],['Brejo',0x598652,1,.11,2,'erva'],
+ ['Taiga',0x61978c,3,.29,3,'resina'],['Montanhas',0x93918b,3,.028,3,'ferro'],
+ ['Neve',0xd6ebf2,3,.07,4,'cristal'],['Mata tropical',0x63aa45,1,.36,3,'cacau'],
+ ['Praia',0xffda8e,0,.039,1,'fibra'],['Oceano',0x28758b,3,0,1,'peixe'],
+ ['Campo de flores',0xa6c858,4,.035,1,'erva'],['Bosque encantado',0x63c9a7,4,.25,3,'eter'],
+ ['Mata corrompida',0x765787,4,.21,5,'eter'],['Terras vulcânicas',0x85483d,2,.01,5,'basalto'],
+ ['Picos de cristal',0x86b6d5,3,.014,4,'cristal'],['Charco maldito',0x61774f,4,.095,4,'erva'],
+ ['Gigantes da mata',0x3c8859,1,.24,4,'resina'],['Terras devastadas',0xa58668,2,.012,4,'cobre'],
+ ['Vale da neblina',0x72a890,1,.095,2,'erva'],
+ ['Bosque de bétulas',0x91bd58,0,.19,2,'resina'],['Rio',0x3db6bf,3,0,1,'peixe']
+];
+let estradas=new Map(),indiceLocal=new Map(),distritos=new Map(),ultimoSetor='',visitasAtivas=[],fauna=[];
+function campo(x,z,escala,sal){
+ x/=escala;z/=escala;
+ const i=floor(x),j=floor(z),u=rampa(0,1,x-i),v=rampa(0,1,z-j),k=s.seed+sal*947;
+ return mix(mix(ruido(i,j,k),ruido(i+1,j,k),u),mix(ruido(i,j+1,k),ruido(i+1,j+1,k),u),v)
+}
+function geografia(x,z){
+ const n=(e,k)=>campo(x,z,e,k);
+ const terra=.64*n(173,1)+.26*n(61,2)+.10*n(19,3);
+ const erosao=n(41,4),serra=1-abs(n(68,5)*2-1);
+ const calor=.69*n(109,6)+.31*n(37,7),umidade=.75*n(77,8)+.25*n(21,9);
+ const magia=n(53,10),mata=n(17,11),rio=abs(n(65,12)-.5);
+ const costa=terra-.346;
+ const vale=rio<.019&&erosao>.43&&terra<.63;
+ const pico=serra**3*(1-erosao)*rampa(.02,.2,costa);
+ let b=0;
+ const largura=.018+.04*n(18,21);
+ if(costa<0)b=11;
+ else if(vale)b=22;
+ else if(costa<largura||rio<.035&&erosao>.43&&terra<.63)b=10;
+ else if(magia>.81)b=calor>.56?15:umidade>.55?13:16;
+ else if(magia<.16)b=umidade>.58?17:calor>.48?19:14;
+ else if(calor<.254||pico>.52&&calor<.47)b=8;
+ else if(pico>.37)b=7;
+ else if(calor<.35)b=6;
+ else if(calor<.46&&umidade>.5)b=21;
+ else if(calor>.64&&umidade<.395)b=4;
+ else if(umidade>.73&&erosao>.52)b=5;
+ else if(calor>.62)b=umidade<.5?3:9;
+ else if(umidade>.66&&mata>.62)b=18;
+ else if(umidade>.57)b=mata>.55?2:1;
+ else if(erosao>.75)b=20;
+ else if(umidade>.45&&mata>.57)b=12;
+ else if(mata>.58)b=1;
+ const relevo=.43*floor(1+max(0,costa)*4+pico*15+n(18,13)*1.2+n(9,14)*.53);
+ const y=b===11?-.47-1.7*rampa(0,.13,-costa):b===22?-.49-.46*rampa(.019,0,rio):b===10?.08+.43*floor(n(8,15)*2.3)*rampa(.01,.055,costa):b===5||b===17?.24:relevo*rampa(0,.09,costa)*mix(.35,1,rampa(.02,.084,rio)+0);
+ return {b,y,calor,umidade,erosao,terra,mata}
+}
+function distribuirVilas(){
+ const ponto=(i,j)=>ruido(i,j,s.seed+8729);
+ const origem={x:round(ponto(0,3)*220-110),z:round(ponto(0,4)*220-110)};
+ // A vila inicial precisa de um interior seco, inclusive em sementes oceânicas.
+ for(let j=0;j<100;j++){
+  const x=origem.x+round(sin(j*2.4)*j*4),z=origem.z+round(cos(j*2.4)*j*4);
+  if(geografia(x,z).terra>.44&&[[0,0],[10,0],[-10,0],[0,10],[0,-10]].every(([u,v])=>![11,22].includes(geografia(x+u,z+v).b))){Object.assign(origem,{x,z});break}
+ }
+ const cidades=[origem],giro=ponto(2,3)*2*PI;
+ for(let i=1;i<5;i++){
+  let melhor,nota=-Infinity;
+  for(let j=0;j<32;j++){
+   const a=giro+(i-1)*PI/2+(ponto(i,20+j)-.5)*.98,r=82+i*19+ponto(i,62+j)*48;
+   const x=origem.x+round(r*sin(a)),z=origem.z+round(r*cos(a)),g=geografia(x,z);
+   const afinidade=[[0],[1,2,9,13,18],[3,4,15,19],[6,7,8,16,20],[10,12,0]][i].includes(g.b);
+   const v=([11,22].includes(g.b)?-10:afinidade?2:0)+ponto(i,j+120);
+   if(v>nota){nota=v;melhor={x,z}}
+  }
+  cidades.push(melhor)
+ }
+ return cidades
+}
+function regiaoDe(x,z){
+ let perto=Infinity,j=0;
+ for(let i=0;i<5;i++){
+  const p=s.cidades[i],d=(x-p.x)**2+(z-p.z)**2;
+  if(d<perto){perto=d;j=i}
+ }
+ return j
+}
+function fazerEstrada(a,b,i){
+ const n=Math.ceil(dist(a,b)*1.8),ang=atan2(b.x-a.x,b.z-a.z);
+ for(let j=0;j<=n;j++){
+  const t=j/n,l=sin(t*PI)*(sin(t*10+s.seed+i)*6+sin(t*21)*1.9);
+  const x=round(mix(a.x,b.x,t)+cos(ang)*l),z=round(mix(a.z,b.z,t)-sin(ang)*l);
+  for(let u=-2;u<=2;u++)for(let v=-2;v<=2;v++){
+   const k=chave(x+u,z+v),d=u*u+v*v;
+   if(d<=5&&(!estradas.has(k)||estradas.get(k).d>d))estradas.set(k,{i,d})
+  }
+ }
+}
+function abrirContinentes(){
+ s.portais??={};s.descobertas??={};s.cartas??={};s.livros??={};
+ estradas.clear();indiceLocal.clear();distritos.clear();ultimoSetor='';visitasAtivas=[];
+ for(let i=0;i<5;i++){
+  const c=centro(i),{x,z}=c;
+  const por=(u,v,t,n,id=0)=>estrutura(x+u,z+v,t,n,i,id);
+  por(-2,0,'npc',['Seu Edilson','Jorge','Fred','Tia Paulinha','Seu Edilson'][i],[3,5,6,7,3][i]);
+  por(-5,-3,'casa','Casa da guilda');por(-3,-2,'guilda','Guilda dos Cacaueiros');
+  por(2,-2,'bancada','Bancada');por(3,-5,'tenda','Feira');
+  por(11,0,i===4?'farol':'arco',i===4?'Entrar no farol':i?'Arco de '+ilhas[i]:'Mina do Porto');
+  if(!i){por(3,2,'npc','Lucas Sapo',4);por(-4,3,'carro','Carro a gás')}
+  por(0,3,'braseiro','Descansar na fogueira');por(6,1,'placa','Marco das estradas');
+  for(const [u,v] of [[-2,-3],[2,4],[9,-2],[9,2],[-9,1]])por(u,v,'poste','Lampião');
+  const m={x:x+floor(ruido(i,52,s.seed)*17)-8,z:z+(ruido(i,62,s.seed)<.5?-17:17)};
+  estrutura(m.x,m.z,'memoria',memoria[i],i);
+  fazerEstrada(c,m,i);
+  if(i)fazerEstrada(centro(0),c,i)
+ }
+ for(const l of locais)indiceLocal.set(chave(l.x,l.z),l)
+}
+const recantos=['Pouso dos tropeiros','Torre partida','Pomar esquecido','Arquivo soterrado','Gruta de cobre','Portal de âmbar','Santuário de chuva','Vigia do brejo'];
+function distrito(u,v){
+ const k=chave(u,v);
+ if(distritos.has(k))return distritos.get(k);
+ const n=j=>ruido(u,v,s.seed+6200+j);
+ let p=null;
+ for(let j=0;j<5&&!p;j++){
+  const x=u*48+8+floor(n(2*j)*32),z=v*48+8+floor(n(2*j+1)*32);
+  const g=geografia(x,z);
+  if(g.b===11||g.b===22||s.cidades.some(c=>dist(c,{x,z})<27))continue;
+  let perto=false;
+  for(let a=-5;a<=5&&!perto;a++)for(let b=-5;b<=5;b++)if(estradas.has(chave(x+a,z+b))){perto=true;break}
+  if(perto)continue;
+  const tipo=g.b===7||g.b===16?4:g.b===13||g.b===14?5:g.b===5||g.b===17?7:floor(n(20)*recantos.length);
+  p={x,z,k,tipo,nome:recantos[tipo],b:g.b,y:max(.43,g.y),variante:floor(n(26)*3)}
+ }
+ distritos.set(k,p);return p
+}
+function continente(a){
+ const {x,z}=a,c=centro(a.i),u=x-c.x,v=z-c.z,r=hypot(u,v),g=geografia(x,z);
+ const trilha=estradas.get(chave(x,z)),p=distrito(floor(x/48),floor(z/48));
+ const praca=abs(u)<=8&&abs(v)<=7||abs(u-10)<=4&&abs(v)<=3;
+ const marco=r<24&&locais.some(l=>l.tipo==='memoria'&&abs(l.x-x)<4&&abs(l.z-z)<4);
+ const perto=p&&max(abs(x-p.x),abs(z-p.z))<=4;
+ const estrada=trilha&&trilha.d<=2;
+ const aberto=praca||marco||trilha||perto;
+ if(praca||marco||perto||trilha){
+  if(g.b===11||g.b===22||g.b===10)g.b=0;
+  g.y=perto?p.y:praca||marco?.43:max(.22,min(2.58,g.y))
+ }
+ const b=g.b,perfil=natureza[b],n=j=>ruido(x,z,s.seed+j*401);
+ a.bioma=b;a.y=b===11?g.y:max(.08,g.y);a.agua=b===11||b===22;a.familia=perfil[2];
+ a.tipo=a.agua?'agua':praca&&(abs(v)<=1||abs(u)<=1)||estrada?'trilha':[4,10].includes(b)?'areia':'grama';
+ if(perto){
+  const dx=x-p.x,dz=z-p.z;
+  if(!dx&&!dz){
+   a.obj='recanto';a.local={...p,indice:p.tipo,tipo:'recanto'}
+  }else if(p.tipo===2&&abs(dx)===3&&abs(dz)===2)a.obj='arvore'
+ }else if(!aberto&&!a.agua){
+  const tronco=n(2);
+  let arv=tronco<perfil[3];
+  for(let i=-1;arv&&i<=1;i++)for(let j=-1;j<=1;j++)if(ruido(x+i,z+j,s.seed+802)<tronco)arv=false;
+  if(arv)a.obj='arvore';
+  else if(n(6)<([7,15,16,19].includes(b)?.16:.025)){
+   a.obj=b===16||b===13?'cristal':n(12)<.23?'ferro':'pedra';a.veio=perfil[5]
+  }
+ }
+ if(praca&&[[-5,1],[5,-3],[-1,-6],[-6,4],[0,6],[7,-4]].some(([i,j])=>i===u&&j===v))a.obj='arvore';
+ if(praca&&(u===4||u===5)&&v===3)a.obj='pedra';
+
+}
+function renovarRegiao(){
+ const u=floor(s.x/8),v=floor(s.z/8),k=chave(u,v);
+ if(k===ultimoSetor)return;
+ ultimoSetor=k;
+ if(cache.size>24000)for(const [id,a] of cache)if(abs(a.x-s.x)>66||abs(a.z-s.z)>66)cache.delete(id);
+ if(distritos.size>64)distritos.clear();
+ const animais=[];fauna=[];
+ for(let i=u-3;i<=u+3;i++)for(let j=v-3;j<=v+3;j++){
+  const n=ruido(i,j,s.seed+521),x=i*8+floor(ruido(i,j,s.seed+67)*8),z=j*8+floor(ruido(i,j,s.seed+78)*8);
+  const a=terreno(x,z);
+  if(!a.agua&&n<.27&&!a.obj&&dist(a,centro(a.i))>9)fauna.push({x,z,ave:[1,2,5,9,13,18].includes(a.bioma),frio:[6,8,16].includes(a.bioma),fase:17*n});
+  if(a.agua&&n<.84)animais.push({x,z,baseX:x,baseZ:z,id:chave(x,z),fase:17*n,ang:0})
+ }
+ peixes=animais;visitasAtivas=[];
+ for(let i=floor(s.x/48)-1;i<=floor(s.x/48)+1;i++)for(let j=floor(s.z/48)-1;j<=floor(s.z/48)+1;j++){
+  const p=distrito(i,j);if(p)visitasAtivas.push(p)
+ }
+}
+
+function vegetacao(a,n){
+ const {bioma:b,x,y,z}=a;
+ if(b===10){
+  if(n<.043){
+   cubo(x,y+.047,z,.25,.084,.19,0xfba58b,13,0,n*143);
+   cubo(x,y+.097,z,.135,.038,.126,0xfff1d0,9)
+  }else if(n>.94)cubo(x,y+.08,z,.47,.24,.41,0x8e8374,4,0,n*11);
+  else if(n>.89)for(const d of [-1,1])cubo(x+d*.085,y+.17,z,.09,.45,.098,0x879b46,7,0,0,-d*.45,.06);
+  return true
+ }
+ if([7,8,16,19].includes(b)){
+  if(n<.14)cubo(x,y+.07,z,.43,.17,.26,b===8?0xf9ffff:0x697381,4,0,n*10);
+  return true
+ }
+ if(b===4&&n<.052){
+  cubo(x,y+.52,z,.28,1.1,.28,0x389157,7);
+  cubo(x+.2,y+.45,z,.56,.15,.18,0x3f9956,7);
+  cubo(x+.39,y+.6,z,.15,.4,.16,0x529d4a,7);
+  cubo(x,y+1.11,z,.19,.14,.17,0xff6b50,7);return true
+ }
+ if(b===15){
+  if(n<.29)cubo(x,y+.015,z,.96,.04,.078,0xff5523,14,0,n*11);
+  return true
+ }
+ if(b===12&&n<.68){relva(a,n*.1);return true}
+ if([5,17].includes(b)&&n<.4){
+  for(let j=0;j<3;j++)cubo(x+j*.1,y+.28,z,.06,.6+j*.08,.075,0x94b353,7,0,0,.18*j,.095);
+  return true
+ }
+ if((b===13||b===14)&&n<.17){
+  cubo(x,y+.16,z,.066,.32,.07,0x4d6040,7);cubo(x,y+.34,z,.31,.13,.31,b===13?0x56fff4:0xfd52cb,14);return true
+ }
+ return false
+}
+function desenharRecanto(p){
+ const b=cubo,cor=[0xdc6339,0x437188,0x679740][p.variante],pedra=0x626782;
+ const t=p.indice;
+ if(t===0||t===2){
+  for(const d of [-1,1]){
+   b(1.48*d,1,-.8,.19,2,.2,couro,5);
+   b(.83*d,2.32,-.8,2,.2,2.46,cor,8,0,0,-d*.34);
+   b(1.5*d,.41,-1,.68,.82,.73,0xb36c38,6)
+  }
+  b(0,.64,0,1.8,.15,.67,0xd48a4b,6);
+  for(let j=-1;j<=1;j++)b(j*.37,.84,0,.26,.3,.27,j?ouro:0xff5842,13);
+  return
+ }
+ for(const d of [-1,1]){
+  const h=t===1||t===7?5+p.variante:t===4?3:2+p.variante;
+  const dx=d*(t===4?1.17:1.7);
+  for(let j=0;j<h+(d>0?1:0);j++){
+   b(dx,.36+j*.69,-.85,.77,.69,.76,j%2?pedra:0x807c84,11);
+   if(t===1||t===7)b(dx,.36+j*.69,-1.6,.76,.69,.75,0x867163,11)
+  }
+  b(dx,.32,-.85,1.16,.67,1.16,0x574e65,4);
+  if(t===4||t===5)b(d*.83,2.1,-.79,1.45,.47,.8,pedra,11,0,0,-.26*d);
+  if(t===3)for(let j=0;j<5;j++)b(d*1.1,.16+j*.23,-.22,.64,.19,.45,j%2?0x567f68:cor,8)
+ }
+ if(t===4)b(0,.9,-1.14,2.26,1.93,.25,0x201831,4);
+ if(t===1||t===7)b(0,1,-1.62,3.4,2,.82,0x75695b,11);
+ b(0,.32,0,1.15,.64,.79,pedra,11);b(0,.68,0,1.32,.12,.91,ouro,9);
+ if(t===3){b(0,.81,0,.73,.09,.54,0xb33e26,8);b(0,.88,0,.68,.065,.5,0xffdf98,13)}
+ else b(0,1.04,0,.43,.43,.43,t===5?0x84fff9:0xffc45a,14,.72,0,.78)
+}
+function vidaSilvestre(t,luz){
+ for(const p of visitasAtivas){
+  if(dist(p,s)>alcance)continue;
+  if(mov.ritual?.k===p.k)anel(p,1.18*mov.ritual.resta,0x61fff3,p.y+2.1-1.58*mov.ritual.resta,t*3);
+  if(p.tipo===5||p.tipo===6)luz(p.x,p.y+1.2,p.z,p.tipo===5?0x5affe0:0xffaf5e);
+  if(p.tipo===0||p.tipo===2){
+   const u=p.x+1.04+.38*sin(t*.86);
+   pessoa(11,u,p.y,p.z+.65,dist(s,p)<4?atan2(s.x-u,s.z-p.z-.65):.64,t,t*2,.13)
+  }
+ }
+ const g=cel(s.x,s.z),b=g.bioma;
+ if(b===8||b===20||b===13||b===15){
+  const neve=b===8,cinza=b===15;
+  for(let j=0;j<36;j++){
+   const x=floor(s.x/8)*8+ruido(j,2,s.seed)*24-8+sin(t*.44+j),z=floor(s.z/8)*8+ruido(j,4,s.seed)*24-8;
+   const h=(t*(cinza?.8:1.1)+j*2.13)%5;
+   cubo(x,cel(x,z).y+(cinza?h:5-h),z,.052,.046,.056,neve?0xe8faff:cinza?0xff8239:0xb9fff7,14)
+  }
+ }
+ for(const a of fauna){
+  if(dist(a,s)>alcance)continue;
+  const assusta=dist(s,a)<3&&(vel>.66||ataque||mov.acao);
+  const tempo=t+a.fase,ang=assusta?atan2(a.x-s.x,a.z-s.z):tempo*.48;
+  const asa=sin(tempo*14),ave=a.ave;
+  const x=a.x+.61*sin(tempo*.48),z=a.z+.61*cos(tempo*.48);
+  if(ocupado(x,z)||cel(x,z).agua)continue;
+  const h=ave?(assusta?1.6:.92)+.11*asa:.21+.15*max(0,sin(tempo*5));
+  local(x,cel(x,z).y+h,z,0,ang,0,()=>{
+   const cor=ave?0x1a8992:a.frio?0xe7fafa:0xb87348;
+   cubo(0,0,0,.29,.26,.48,cor,8);cubo(0,.16,.25,.24,.24,.24,cor,8);
+   for(const d of [-1,1]){
+    cubo(d*.091,.19,.375,.055,.065,.032,escuro);
+    if(ave)cubo(.25*d,.08,.01,.38,.064,.23,ouro,7,0,0,asa*d);
+    else{
+     cubo(.072*d,.37,.24,.072,.24,.084,cor,8,assusta?-.84:-.18);
+     cubo(.13*d,-.092,.06,.11,.12,.3,cor,8,asa*.25)
+    }
+   }
+   if(ave)cubo(0,.106,.409,.12,.084,.16,ouro)
+  })
+ }
+}
+
+function arvoreEspecial(a,n,h){
+ const b=cubo,t=a.bioma;
+ if(![3,6,8,10,19].includes(t))return false;
+ const praia=t===10,cone=t===6||t===8;
+ if(cone)h+=1.6;
+ if(praia)h+=.65;
+ b(0,h/2,0,.37,h,.37,cone?0x673b32:0x95623d,5);
+ if(cone){
+  for(let j=0;j<5;j++){
+   const r=(3.27+n*.55)*(1-j*.19),y=h-3.25+j*.91;
+   b(0,y,0,r,1.1,r,j%2?0x206052:0x2a7656,7,0,0,0,.065);
+   if(t===8)b(0,y+.55,0,r+.035,.18,r+.04,0xe4faff,1)
+  }
+ }else for(let j=0;j<(praia?7:4);j++){
+  local(0,h,0,0,n*4+j*(praia?.898:1.571),0,()=>{
+   if(praia){
+    b(.63,.19,0,1.54,.23,.63,j%2?0x52a83a:0x77bc3a,7,0,0,.18,.14);
+    b(1.73,.04,0,1.14,.18,.47,0x3c9947,7,0,0,-.51,.21);
+    if(j%2)b(.26,-.32,0,.25,.36,.29,0xb86525,13)
+   }else{
+    b(.59,-.62,0,.24,1.87,.23,0x704331,5,0,0,-.8);
+    if(t===3)b(1.11,j*.14,0,2.27,.67,2.04,j%2?0x748736:0xacc43d,7,0,0,0,.115);
+    else b(1.18,.32,0,.17,.73,.16,0x533934,5)
+   }
+  })
+ }
+ return true
 }

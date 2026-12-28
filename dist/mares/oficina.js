@@ -1,5 +1,5 @@
 'use strict';
-const rotulo={madeira:'Madeira',pedra:'Pedra',ferro:'Ferro',cacau:'Cacau',cristal:'Cristal',bolo:'Bolo',peixe:'Peixe',tocha:'Tocha',moeda:'Moeda'};
+const rotulo={fibra:'Fibra',resina:'Resina',erva:'Erva',cobre:'Cobre',eter:'Éter',basalto:'Basalto',lingote:'Lingote',aco:'Aço',fragmento:'Fragmento',chave:'Chave solar',elixir:'Elixir',cabo:'Cabo',madeira:'Madeira',pedra:'Pedra',ferro:'Ferro',cacau:'Cacau',cristal:'Cristal',bolo:'Bolo',peixe:'Peixe',tocha:'Tocha',moeda:'Moeda'};
 const custos=o=>Object.entries(o).map(([k,v])=>v+' '+rotulo[k]).join(' · ');
 const tem=o=>Object.keys(o).every(k=>s.bolsa[k]>=o[k]);
 function ganha(o,f=1){for(const k in o)s.bolsa[k]+=o[k]*f}
@@ -136,7 +136,7 @@ function regar(){
 const equipamento=['colete','capa','escudo'],resistencia={espada:160,picareta:112,machado:96,arco:80,martelo:96};
 const nomes={...rotulo,espada:'Espada',picareta:'Picareta',machado:'Machado',arco:'Arco',martelo:'Martelo',
  garrafa:'Água com gás',balde:'Balde',escudo:'Escudo',colete:'Colete',capa:'Capa'};
-const coresItem={espada:0x8ce7ff,picareta:0xbde5ed,machado:0xb5c7df,arco:0xebac50,martelo:0x86adbe,
+const coresItem={fibra:0xefd888,resina:0xf59526,erva:0x74d654,cobre:0xd87349,eter:0xef80fc,basalto:0x655272,lingote:0xff9a52,aco:0xbaceff,fragmento:0xffce63,chave:0xfdae1b,elixir:0xbf64ff,cabo:0xb17a42,espada:0x8ce7ff,picareta:0xbde5ed,machado:0xb5c7df,arco:0xebac50,martelo:0x86adbe,
  madeira:0xca7f37,pedra:0x9eafbb,ferro:0xcceaff,cacau:0xd87737,cristal:0x43f9cf,bolo:0xffc38e,peixe:0x36ccd9,
  tocha:0xffb334,moeda:0xffcd38,escudo:0x53bed4,colete:0x8dbfe8,capa:0xe8584d,garrafa:0x54defd,balde:0x87a2ad};
 const limitePilha=k=>rotulo[k]?64:k==='garrafa'?16:1;
@@ -180,9 +180,9 @@ function receber(k,n){
  sincronizar()
 }
 function largado(k,n,esperar){
- const a=s.solo.find(a=>a.k===k&&a.sub===s.sub&&dist(s,a)<.6);
+ const a=s.solo.find(a=>a.k===k&&a.sub===zona()&&dist(s,a)<.6);
  if(a){a.n+=n;a.esperar||=esperar}
- else s.solo.push({k,n,x:s.x,z:s.z,sub:s.sub,esperar})
+ else s.solo.push({k,n,x:s.x,z:s.z,sub:zona(),esperar})
 }
 function consumir(k,n){
  for(let j=-1;j<36&&n>0;j++){
@@ -214,7 +214,7 @@ function desgastar(k){
 function gasto(k){return s.slots.some(o=>o?.k===k&&o.hp===0)}
 function objetosSoltos(dt){
  for(const a of s.solo){
-  if(a.sub!==s.sub)continue;
+  if(a.sub!==zona())continue;
   if(dist(a,s)>1.35){a.esperar=false;continue}
   if(a.esperar)continue;
   const antes=a.n;a.n=guardarPilha(a.k,a.n);
