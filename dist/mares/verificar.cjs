@@ -176,32 +176,155 @@ const {chromium}=require('playwright');
   check(s.bolsa.bolo===4&&s.balde===1&&['madeira','ferro','peixe','cacau'].every(k=>s.bolsa[k]===0),'ingredientes da bancada');
   return 'serrote • repetição após recarregar • moqueca • balde'
  }));
- // Compare todo o armazenamento, inclusive a semente ativa, após os oito ensaios.
+ // Entradas físicas, por toque e por script usam o mesmo relógio da partida.
+ await run(()=>{carregar(729003);levar(12,0);hud()});
+ await page.keyboard.down('Shift');await page.keyboard.down('d');await page.keyboard.down('s');
+ await run(()=>avanca(.2));await page.keyboard.press('Space');
+ console.log(await run(()=>{
+  const passoFixo=n=>{for(let i=0;i<n;i++)atualizar(.005)};
+  const x=s.x;passoFixo(30);
+  check(mov.acao?.tipo==='rolar'&&s.x>x+1&&gestos.capa.length===7,'rolo em corrida');desenhar(s.tempo);
+  passoFixo(42);const alcance=s.x-x;
+  check(abs(alcance-2.62)<.002&&!mov.acao,'distância do rolo '+alcance);
+  const a=s.x;passoFixo(10);check(s.x>a+.27,'retomada sem pausa');
+  return ['rolamento',alcance,'retomada',(s.x-a)/.05]
+ }));
+ await page.keyboard.press('q');
+ console.log(await run(()=>{
+  const x=s.x;avanca(.1);desenhar(s.tempo);
+  check(mov.acao?.tipo==='dash'&&gestos.impulso>.75&&mov.rastro.length,'dash correndo');
+  for(let j=0;j<21;j++)atualizar(.005);
+  const d=s.x-x;check(abs(d-3.85)<.002,'distância dash '+d);
+  avanca(.1);check(s.x>x+d+.5,'retoma corrida após dash');return ['dash',d]
+ }));
+ for(const k of ['Shift','d','s'])await page.keyboard.up(k);
+ await run(()=>{levar(11,0);avanca(1.4)});
+ await page.keyboard.down('s');await page.keyboard.down('d');
+ await run(()=>avanca(.15));await page.locator('#dash').tap();
+ await run(()=>{check(mov.acao?.tipo==='dash','dash a pé com toque');avanca(.125)});
+ await page.keyboard.press('j');
+ await run(()=>{
+  check(mov.fila?.tipo==='golpe','fila de ataque');avanca(.15);check(ataque,'dash → golpe');
+  avanca(.15);rolar();check(mov.fila?.tipo==='rolar','janela de contato');
+  avanca(.125);check(mov.acao?.tipo==='rolar'&&!ataque,'cancelamento após contato');
+  avanca(.22);pedir('golpe');avanca(.175);check(ataque,'rolo → golpe');avanca(.8)
+ });
+ await page.keyboard.up('d');await page.keyboard.up('s');
+ console.log(await run(()=>{
+  levar(12,0);tecla.shift=true;tecla.d=tecla.s=true;pedir('pular');avanca(.275);
+  check(mov.ar&&s.y>altura()+.7,'salto');desenhar(s.tempo);
+  avanca(.35);check(!mov.ar&&gestos.apoio>.21&&vel>.9,'aterrissagem');
+  let curva=0;for(let j=0;j<8;j++){
+   const q=j%2;tecla.a=q;tecla.d=!q;avanca(.075);curva=max(curva,abs(gestos.curva))
+  }
+  check(curva>.05,'inclinação');
+  const antes=gestos.capa[6].a;soltar();avanca(1.5);
+  check(antes>gestos.capa[6].a+.18&&gestos.capa.every(p=>isFinite(p.a)&&p.a<.85),'inércia da capa');
+  for(const k of ['dash','rolar']){
+   levar(2,0);s.ang=PI;pedir(k);avanca(.45);
+   check(s.z>=-1.36&&s.z<-.93,'colisão bancada '+k+' '+s.z);
+   avanca(1.5)
+  }
+  for(const tipo of ['rolar','dash']){
+   levar(9.5,1.4);s.ang=PI/2;pedir(tipo);avanca(.5);
+   check(s.x<10.6&&s.x>10,'coluna '+tipo);
+   viajar(0,true);levar(44,6);s.ang=0;pedir(tipo);avanca(.5);
+   check(s.z<7.5&&s.z>7,'parede da mina '+tipo);viajar(0)
+  }
+  levar(12,0);tecla.d=tecla.s=true;avanca(.12);rolar();avanca(.4);
+  check(!mov.acao&&vel>.65&&vel<.72,'andar → rolar → andar');soltar();avanca(.5);
+  return 'salto • direção • capa • obstáculos • combos'
+ }));
+ for(let i=0;i<9;i++){
+  await page.keyboard.press(String(i+1));
+  await page.evaluate(i=>{
+   avanca(.25);
+   check(s.slot===i&&s.item===s.slots[i].k,'seleção '+i);
+   const orig=ferramenta;let naMao='';
+   try{
+    ferramenta=(tipo,...args)=>{if(lote===visor.heroi)naMao=tipo;orig(tipo,...args)};
+    desenhar(s.tempo);
+    check(naMao===s.item,'mão '+i+' '+naMao)
+   }finally{ferramenta=orig}
+  },i)
+ }
+ await page.mouse.move(400,180);await page.mouse.wheel(0,120);
+ await page.waitForTimeout(100);
+ await run(()=>check(s.slot===0,'roda'));
+ await page.locator('#barra [data-casa="7"]').tap();
+ await page.keyboard.press('i');
+ const slot=i=>page.locator('#inventario [data-casa="'+i+'"]');
+ await slot(7).tap();await page.getByRole('button',{name:'Dividir'}).tap();await slot(11).tap();
+ await run(()=>check(s.slots[11]?.n===1&&s.slots[7].n===2,'dividir com toque'));
+ await slot(11).dragTo(slot(7));
+ await run(()=>check(!s.slots[11]&&s.slots[7].n===3,'arrastar e juntar'));
+ await slot(2).tap();await slot(13).tap();
+ await run(()=>check(!s.slots[2]&&s.slots[13]?.k==='machado','reorganizar'));
+ await slot(7).tap();await page.getByRole('button',{name:'Soltar',exact:true}).tap();
+ await page.keyboard.press('i');
+ console.log(await run(()=>{
+  avanca(.1);check(!s.bolsa.pedra&&s.solo.length===1,'largar');
+  const x=s.x;levar(x+2,0);avanca(.1);levar(x,0);avanca(.1);
+  check(s.bolsa.pedra===3&&!s.solo.length,'coleta');
+  s.pv=55;escolher(6);usar();check(s.pv===115&&s.bolsa.bolo===1,'usar bolo');
+  avanca(.9);s.bolsa.ferro=133;check(s.slots.filter(a=>a?.k==='ferro').length===3,'limite 64');
+  check(transferir(37,26)&&!s.slots[37]&&!transferir(6,37),'equipamento');
+  desgastar('picareta');salvar();const gravado=JSON.stringify(s.slots);
+  carregar(729003);check(JSON.stringify(s.slots)===gravado&&s.slot===6&&s.bolsa.ferro===133,'persistência');
+  const antigo=JSON.parse(JSON.stringify(s));delete antigo.slots;antigo.bolsa={...s.bolsa};antigo.seed=49911;delete antigo.geracao;
+  localStorage.setItem(prefixo+49911,JSON.stringify(antigo));carregar(49911);
+  check(s.bolsa.ferro===133&&s.bolsa.bolo===1&&!lagoas.length,'migração');
+  const assinatura=n=>{carregar(n);return JSON.stringify(lagoas)};
+  const a=assinatura(74451),b=assinatura(74452);check(a!==b&&a===assinatura(74451),'semente');
+  mapa();$('lugares').firstChild.click();check(mov.destino.tipo==='guilda'&&!$('painel').open,'rota');
+  const t=performance.now();for(let i=0;i<240;i++)atualizar(1/120);
+  return ['bolsa • toque • arrasto • uso • coleta • persistência • migração • sementes • rota','240 passos de simulação sem render (ms)',performance.now()-t]
+ }));
+ console.log(await run(()=>{
+  carregar(449014);s.tempo=305;levar(13,0);s.ang=PI/2;escolher(3);
+  inimigo(18,0,1,false);const b=bichos[0],vida=b.hp;
+  atacar();avanca(.35);check(mov.tiros.length===1,'disparo');
+  avanca(.4);check(b.hp<vida&&s.slots[3].hp===79,'flecha e desgaste');
+  s.bolsa.madeira=4000;
+  const resto=()=>s.solo.filter(o=>o.k==='madeira').reduce((n,o)=>n+o.n,0);
+  check(resto()>0&&s.bolsa.madeira+resto()===4000,'excedente');
+  salvar();carregar(449014);s.bolsa.madeira-=9;avanca(.05);
+  check(s.bolsa.madeira+resto()===3991,'excedente após recarga');
+  return 'arco • limite • coleta do excedente'
+ }));
+ await page.keyboard.press('Escape');
+ await page.getByRole('button',{name:'Teclas e atalhos'}).tap();
+ await page.locator('#painel').getByRole('button',{name:/^Dash/}).tap();await page.keyboard.press('y');
+ await page.locator('.fechar').tap();await page.keyboard.press('y');
+ await run(()=>check(mov.acao?.tipo==='dash','atalho personalizado'));
+ // Compare todo o armazenamento, inclusive a semente ativa, após os nove ensaios.
  await run(()=>salvar());
  const armazenamento=()=>run(()=>JSON.stringify(Object.entries(localStorage).sort()));
  const original=await armazenamento();
  if(process.argv[2])await page.route('**/offline/?ensaio=1',r=>r.fulfill({path:process.argv[2],contentType:'text/html'}));
  await page.goto(page.url()+'?ensaio=1');
  if(!await run(()=>emEnsaio&&$('painel').open))throw Error('Sala de ensaios');
- for(let i=0;i<8;i++)await page.evaluate(i=>{
+ for(let i=0;i<9;i++)await page.evaluate(([i,intervalo])=>{
   iniciarEnsaio(i);
-  const ataques=new Set(),etapasVistas=new Set(),oficios=new Set();
+  const movimentos=new Set(),ataques=new Set(),etapasVistas=new Set(),oficios=new Set();
   for(let k=0;k<(i===7?510:360);k++){
    passoEnsaio(.02);atualizar(.02);
    if(ataque)ataques.add(ataque);
    if(gestos.oficio){etapasVistas.add(faseForja(gestos.oficio.f));oficios.add(gestos.oficio.k)}
-   if(k%5===0)desenhar(s.tempo)
+   if(mov.acao)movimentos.add(mov.acao.tipo);if(mov.ar)movimentos.add('salto');
+   if(k%intervalo===0||i===8&&k<150&&k%6===0)desenhar(s.tempo)
   }
   salvar();hud();
   const ok=[s.seed===1978&&!s.sub,s.x>21&&s.x<22,etapasVistas.size===10&&!gestos.oficio,
    ataques.size===3,ataques.size===3&&s.bolsa.ferro===2,bichos.some(b=>b.noturno)&&s.pv<maxPV(),
    horaDaCena()>21&&horaDaCena()<22&&hora()<12&&clima.value.x===0&&sol.castShadow,
-   [...oficios].join()==='tocha,balde,bolo'&&!gestos.oficio];
+   [...oficios].join()==='tocha,balde,bolo'&&!gestos.oficio,
+   movimentos.size===3&&ataques.size===1&&!mov.ar&&!mov.acao];
   if(render.getContext().getError()!==0)throw Error('Erro WebGL no ensaio '+i);
   if(!ok[i])throw Error('Ensaio '+i);
- },i);
+ },[i,process.env.AMOSTRA_RAPIDA?60:5]);
  if(await armazenamento()!==original)throw Error('Um ensaio alterou a partida');
- console.log('Oito ensaios sem gravar');
+ console.log('Nove ensaios sem gravar');
  if(erros.length)throw Error(erros.join(' '));
  console.log('Jornada 3D aprovada');
  }finally{await b.close()}

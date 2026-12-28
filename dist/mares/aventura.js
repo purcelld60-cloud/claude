@@ -3,7 +3,7 @@ const atores=iniciarLote(6500),alvoCam=new T.Vector3(),vetorTela=new T.Vector3()
 let alcance=15;
 function dimensionar(){
  const proporcao=innerWidth/innerHeight;
- const h=emEnsaio&&cenaAtiva===7&&zoom?max(2.2,2.06/proporcao):max(8.25,7.5/proporcao)*(zoom?.64:1),w=h*proporcao;
+ const h=emEnsaio&&cenaAtiva===8&&zoom?max(2.95,3.7/proporcao):emEnsaio&&cenaAtiva===7&&zoom?max(2.2,2.06/proporcao):max(8.25,7.5/proporcao)*(zoom?.64:1),w=h*proporcao;
  alcance=Math.ceil((w+h*1.58)*.71+3.4);
  Object.assign(cam,{left:-w,right:w,top:h,bottom:-h});cam.updateProjectionMatrix();
  render.setPixelRatio(min(1.5,devicePixelRatio,1600/max(innerWidth,innerHeight)));render.setSize(innerWidth,innerHeight)
@@ -140,6 +140,7 @@ function desenhar(t){
  if(detalhe)alvoCam.add(vetorTela.set(.47,.59,-.32));
  cam.position.copy(alvoCam).add(vetorTela.set(20,detalhe?18:25.6,20));
  cam.lookAt(alvoCam.x,alvoCam.y+.6,alvoCam.z);
+ if(gestos.impulso)cam.translateY(.064*gestos.impulso);
  if(gestos.abalo)cam.translateX(.56*sin(138*t)*gestos.abalo);
  cam.updateMatrixWorld();
  vizinhanca(alcance);
@@ -189,6 +190,15 @@ function desenhar(t){
    const d=p.tipo==='serragem'?.044:p.tipo==='vapor'?.082+(1-p.t)*.136:p.tipo==='poeira'?.067:.093;
    cubo(p.x,p.y,p.z,d,p.tipo==='metal'?.193:p.tipo==='serragem'?.113:d,d*.72,p.tom,['vapor','poeira','folha','madeira','serragem'].includes(p.tipo)?8:14,t*5,t*3)
   }
+  for(const p of mov.rastro){
+   for(const d of [-1,1]){
+    cubo(p.x+d*.47*cos(p.ang),p.y+d*.22,p.z-d*.47*sin(p.ang),.022,.14*p.t,8*p.t,0x99fff9,14,0,p.ang)
+   }
+  }
+  for(const p of mov.tiros)cubo(p.x,p.y,p.z,.048,.048,.91,0xffde86,14,0,p.ang);
+  for(const a of s.solo)if(a.sub===s.sub&&dist(a,s)<20){
+   cubo(a.x,cel(a.x,a.z).y+.48+.09*sin(t*3),a.z,.36,.36,.36,coresItem[a.k],9,.24,t)
+  }
   if(s.barco)barquinho(s.x,-.1+sin(t*3)*.05,s.z,s.ang,t);
   if(molhado())anel(s,s.barco?1.56:.78+.06*cos(t*6),0xbefbf3,-.13,t*.28,14);
   const g=gestos,of=g.oficio,etapa=of?faseForja(of.f):-1;
@@ -205,7 +215,7 @@ function desenhar(t){
   if(item==='tocha')luz(s.x,s.y+1.62,s.z,0xff9729);
   if(imune>.01&&s.pv<maxPV())brilhar(s.x,s.y+1,s.z,2,0xff8561,.41);
   pontaAtual=null;gestos.pontaVara=null;
-  preencher(visor.heroi,()=>pessoa(s.hero,s.x,s.y+(molhado()?.064*sin(t*5):0)-g.nado*.38,s.z,g.rumo,t,passo,s.barco?0:g.vel,golpeAtual,nado&&!golpeAtual&&item!=='vara'?'':item,1,max(0,esquiva/.39),s.colete,nado,ataque,g),true);
+  preencher(visor.heroi,()=>pessoa(s.hero,s.x,s.y+(molhado()?.064*sin(t*5):0)-g.nado*.38,s.z,g.rumo,t,passo,s.barco?0:g.vel,golpeAtual,nado&&!golpeAtual&&item!=='vara'?'':item,1,mov.acao?.tipo==='rolar'?rampa(0,1,mov.acao.t/manobras.rolar.tempo):0,protecao(),nado,ataque,g),true);
   linhaDePesca(t);rastroDaMao(t);
   if(ataque?.recurso)marcaDeExtracao(ataque,t);
   if(plano){
@@ -249,9 +259,12 @@ function radar(dest){
  c.fillStyle=s.sub?'#191d30':'#217e92';c.fillRect(0,0,250,250);c.save();c.translate(125,125);c.rotate(PI/4);c.scale(7,7);c.translate(-s.x,-s.z);
  for(let x=round(s.x)-18;x<=round(s.x)+18;x++)for(let z=round(s.z)-18;z<=round(s.z)+18;z++){
   const a=terreno(x,z);if(a.agua||a.parede)continue;
-  c.fillStyle=a.obj==='arvore'?'#32735a':a.tipo==='trilha'?'#ffda89':a.tipo==='areia'?'#f2c988':s.sub?'#777090':'#84b570';
+  c.fillStyle=corCarta(a);
   c.fillRect(x-.5,z-.5,1.12,1.12);
   if(interacoes.includes(a.obj)){c.fillStyle='#17283e';c.fillRect(x-.8,z-.8,1.6,1.6);c.fillStyle=a.obj==='npc'?'#fff3cb':'#66ece5';c.fillRect(x-.5,z-.5,1,1)}
+ }
+ for(const l of locais)if(dist(l,s)<18&&sinais[l.tipo]&&cel(l.x,l.z).obj===l.tipo){
+  c.save();c.translate(l.x,l.z);c.rotate(-PI/4);marcador(c,0,0,l.tipo,1.84);c.restore()
  }
  for(const b of bichos){c.fillStyle='#ff6351';c.fillRect(b.x-.7,b.z-.7,1.4,1.4)}
  c.translate(s.x,s.z);
@@ -280,8 +293,10 @@ function retrato(){
  }else{b(22,36,100,16,camisa);b(35,16,74,22,camisa);b(50,4,44,16,camisa);b(23,42,98,6,'#ffba47');b(62,79,37,12,pele)}
 }
 function hud(){
- const {dest,txt}=objetivo();radar(dest);
- $('nome').textContent=herois[s.hero];$('nivel').textContent=['Palha','Ferro','Aço','Cristal','Maré'][min(s.colete,4)];$('vida').style.width=100*s.pv/maxPV()+'%';
+ const {dest,txt}=objetivo();
+ if(mov.destino&&dist(s,mov.destino)<1.9){mov.destino=null;aviso('Você chegou ao destino')}
+ radar(mov.destino||dest);
+ $('nome').textContent=herois[s.hero];$('nivel').textContent=['Palha','Ferro','Aço','Cristal','Maré'][min(protecao(),4)];$('vida').style.width=100*s.pv/maxPV()+'%';
  $('pv').textContent=s.pv+' / '+maxPV();$('mana').style.width=s.pm+'%';
  const horaLocal=horaDaCena();
  $('hora').textContent=(horaLocal<6||horaLocal>18?'☾  ':'☀  ')+[floor(horaLocal),floor(horaLocal*60)%60].map(v=>String(v).padStart(2,'0')).join(':');
@@ -294,13 +309,16 @@ function hud(){
   $('objetivo').textContent=tarefa.metal?etapas[faseForja(tarefa.f)]:receita.passos[tarefa.f<.15?0:tarefa.f<.76?1:2]
  }else{
   $('capitulo').textContent=emEnsaio?'Ensaio  ·  '+(cenaAtiva+1)+'/'+cenasDeEnsaio.length:s.sub?ilhas[localAtual()]:s.fim?'Maré de Cacau':s.feito[0]?'Faíscas  '+faiscas()+'/3':'A maré de cacau';
-  $('objetivo').textContent=gestos.rebater?'Contra-ataque  ·  J':emEnsaio?cenaAtiva===6?'Luz e marés  ·  24 h em 16 s':'Pausa para escolher outra cena':txt;
+  $('objetivo').textContent=gestos.rebater?'Contra-ataque  ·  J':emEnsaio?cenaAtiva===6?'Luz e marés  ·  24 h em 16 s':'Pausa para escolher outra cena':mov.destino?(mov.destino.nome||'Marca')+' · '+Math.ceil(dist(s,mov.destino))+' blocos':txt;
  }
  const a=proximo=tarefa?null:contexto();$('acao').hidden=!a;
  if(a)$('acao').innerHTML='<span class="e">E　</span>'+legenda(a);
  $('chefe').hidden=!chefao;document.body.classList.toggle('duelo',!!chefao);
  if(chefao){$('chefe').firstChild.textContent=chefes[localAtual()]+(innerWidth<541?'  ·  Você '+s.pv+' PV':'');$('chefe').querySelector('span span').style.width=100*chefao.hp/chefao.max+'%'}
- $('magia').disabled=magia>0||s.pm<24;$('rolar').disabled=folego>0||molhado();$('obra').classList.toggle('ativo',!!plano);
+ $('magia').disabled=magia>0||s.pm<24;for(const k of ['rolar','dash']){
+  $(k).disabled=mov[k]>.18||molhado();$(k).style.setProperty('--carga',100*mov[k]/manobras[k].espera+'%')
+ }
+ $('pular').disabled=molhado();barra();$('obra').classList.toggle('ativo',!!plano);
  $('balde').hidden=!s.balde;
  $('etiqueta').style.display='none'
 }
@@ -310,22 +328,17 @@ function turma(){
  painel('Turma de Itabuna','<p>Melhore a espada, o colete e as ferramentas na forja. O equipamento acompanha a turma. Use K para a magia.</p>',
  herois.map((n,i)=>[n+'  ·  '+['Peidão sísmico','Drible de esgoto e imunidade','Pão podre e cura'][i],()=>trocar(i)]))
 }
-function mapa(){
- const op=ilhas.map((n,i)=>[(s.selos.includes(i)?'✓  ':'')+n+'  ·  '+(!s.portos.includes(i)?'Viaje pelo mar':'Voltar à vila'),()=>viajar(i),s.portos.includes(i)&&!chefao]);
- if(s.sub)op.unshift(['Sair da mina',()=>viajar(localAtual(),false,true),!chefao]);
- painel('Carta das ilhas','<em>'+ilhas[localAtual()]+'  ·  Dia '+dia()+'  ·  Mundo '+s.seed+'</em><p>O leste fica abaixo e à direita na tela. Siga a estrada de areia até a praia. Use E para navegar e E perto de outra margem para descer. O losango amarelo mostra o objetivo.</p><p>Depois do desembarque, a guilda libera a viagem rápida. Cada ilha esconde um monumento em uma clareira ao norte ou ao sul. Descobertas  ·  '+ilhas.filter((_,i)=>s.achados['ilha'+i]).length+'/5.</p>',op)
-}
 function diario(){
  painel('Maré de Cacau','<p>Na festa de Itabuna, Seu Edilson ligou o carro ao farol. Reeis puxou a alavanca de pausa e o mar virou cacau.</p><em>'+objetivo().txt+'</em><p>Recupere as três faíscas em qualquer ordem. Entre nos arcos de pedra a leste das vilas e encontre os guardiões.</p>'+
  [1,2,3,4].map(i=>'<p class="cartao">'+(s.selos.includes(i)?'✓ ':'◇ ')+chefes[i]+' · '+ilhas[i]+'</p>').join('')+
  (s.fim?'<em>'+s.fim+'</em>':''),[['Ver carta das ilhas',mapa],['Turma de Itabuna',turma],['Como jogar',ajuda]])
 }
 function ajuda(){
- painel('Guia da guilda','<p><strong>Andar</strong>　WASD, setas ou analógico. Segure Shift ou empurre até a borda para correr. Entre no mar para nadar. Toque no chão para caminhar.</p><p><strong>Interagir</strong>　E ou botão central. A placa junto à casa azul recebe pedidos da guilda. Use a bancada de madeira para forjar.</p><p><strong>Atacar</strong>　Segure J ou a espada para lutar, derrubar árvores, minerar ou pescar perto dos cardumes. K ativa a magia, espaço esquiva e H come bolo.</p><p><strong>Guarda</strong>　F bloqueia. Ao aparar no instante certo, use J para contra-atacar. Segure e solte R para um ataque pesado. X saca ou guarda a espada e C examina a lâmina.</p><p><strong>Construir</strong>　B ou martelo. Aponte o herói e confirme com E ou toque num bloco próximo. B encerra. Use V com o balde na praia e de novo perto da grama.</p><p><strong>Explorar</strong>　M abre o mapa, I abre a mochila, Z muda a câmera. Use o retrato ou 1, 2 e 3 para trocar de herói.</p>',[['Voltar ao jogo',fechar]])
+ painel('Guia da guilda','<p><strong>Andar</strong>　WASD, setas ou analógico. Segure Shift ou empurre até a borda para correr. Entre no mar para nadar. Toque no chão para caminhar.</p><p><strong>Interagir</strong>　E ou botão central. A placa junto à casa azul recebe pedidos da guilda. Use a bancada de madeira para forjar.</p><p><strong>Atacar</strong>　Segure J ou a espada para lutar, derrubar árvores, minerar ou pescar perto dos cardumes. K ativa a magia, '+nomeTecla(' ')+' rola e H come bolo.</p><p><strong>Guarda</strong>　F bloqueia. Ao aparar no instante certo, use J para contra-atacar. Segure e solte R para um ataque pesado. X saca ou guarda a espada e C examina a lâmina.</p><p><strong>Construir</strong>　B ou martelo. Aponte o herói e confirme com E ou toque num bloco próximo. B encerra. Use V com o balde na praia e de novo perto da grama.</p><p><strong>Explorar</strong>　M abre o mapa, '+nomeTecla('i')+' abre a mochila, Z muda a câmera. Use o retrato para trocar de herói. Selecione com 1–9 ou a roda. U usa o item. '+nomeTecla(' ')+' rola, '+nomeTecla('q')+' dá um impulso e '+nomeTecla('l')+' salta. Personalize as teclas na pausa.</p>',[['Voltar ao jogo',fechar]])
 }
 // A sala de ensaios usa um mundo temporário. A simulação e os desenhos
 // continuam os do jogo. Uma nova cena começa com o relógio limpo.
-const cenasDeEnsaio=['Praça e controles','Corrida pela trilha','Forja da espada','Combate na mina','Extração de ferro','Vigília noturna','Luz e marés  ·  24 h em 16 s','Serrote, balde e moqueca'];
+const cenasDeEnsaio=['Praça e controles','Corrida pela trilha','Forja da espada','Combate na mina','Extração de ferro','Vigília noturna','Luz e marés  ·  24 h em 16 s','Serrote, balde e moqueca','Passos, capa e impulso'];
 let cenaAtiva=-1,relogioEnsaio=0,marcasEnsaio=[];
 function menuEnsaios(){
  painel('Sala de ensaios','<p>Escolha uma cena. A pausa abre esta lista de novo. Estes ensaios não alteram a sua partida.</p>',
@@ -357,6 +370,13 @@ function iniciarEnsaio(i){
   const fazer=k=>{if(!gestos.oficio&&dist(s,bancada)<1.46&&!ataque)trabalhar(bancada,k)};
   fazer('tocha');
   marcasEnsaio=[[3.45,()=>fazer('balde')],[6.45,()=>fazer('bolo')]]
+ }else if(i===8){
+  // Clareira de ensaio, sem tocar nas edições do mundo salvo.
+  for(let x=12;x<=30;x++)for(let z=1;z<=7;z++)if(cel(x,z).obj==='arvore')editar(x,z,'');
+  s.x=12;s.ang=PI/2;tecla.shift=tecla.s=tecla.d=true;
+  marcasEnsaio=[[.4,rolar],[.96,()=>pedir('dash')],[1.33,()=>pedir('pular')],
+   [1.98,()=>{tecla.d=tecla.s=false;tecla.a=tecla.w=true}],
+   [2.42,()=>pedir('golpe')],[2.82,soltar]]
  }else if(i===5){
   s.tempo=303;s.x=16;s.z=0;s.ang=0;
   inimigo(16,4.1,1,false);bichos[0].noturno=true
@@ -372,25 +392,27 @@ function pausa(){
  if(emEnsaio)return menuEnsaios();
  salvar();
  painel('Maré de Cacau','<em>Itabuna  ·  Mundo '+s.seed+'</em><p>'+(erroSave?'Armazenamento indisponível neste navegador.':'O progresso fica neste navegador. Cada semente tem seu próprio salvamento. Digite o número de um mundo anterior para voltar.')+'</p><input id="semente" type="number" aria-label="Semente do mundo" min="1" max="99999999" value="'+s.seed+'">',
- [['Continuar',fechar],['Como jogar',ajuda],['Sala de ensaios',()=>{
+ [['Continuar',fechar],['Teclas e atalhos',preferencias],['Como jogar',ajuda],['Sala de ensaios',()=>{
   if(erroSave)return aviso('Salve a partida antes de sair');
   const url=new URL(location.href);url.searchParams.set('ensaio','1');location.assign(url.href)
  }],[s.mudo?'Ativar efeitos sonoros':'Silenciar efeitos',()=>{s.mudo=!s.mudo;salvar();pausa()}],['Sortear semente',()=>{$('semente').value=1+floor(Math.random()*99999998)}],['Abrir mundo da semente',()=>{
   const n=Number($('semente').value);if(n>0&&n<1e8&&Number.isInteger(n)){fechar();carregar(n)}else $('semente').reportValidity()
  }]])
 }
-function rolar(){if(folego<=0&&!molhado()&&forja<=0){ataque=null;gestos.carga=gestos.guarda=0;esquiva=.39;folego=1.08}}
 function aproximar(){zoom=!zoom;dimensionar()}
 function soltar(){
+ if(mov){mov.fila=null;mov.vx=mov.vz=0}
  gestos.carga=gestos.guarda=0;tecla={};joy={x:0,y:0};pressionado=false;alvoToque=null;$('direcional').firstChild.style.transform=''
 }
-const comandos={r:carregarGolpe,f:proteger,c:examinar,x:guardar,e:()=>agir(),k:feitico,' ':rolar,h:recuperar,m:mapa,i:mochila,b:construir,v:regar,z:aproximar,1:()=>trocar(0),2:()=>trocar(1),3:()=>trocar(2),escape:pausa};
+const comandos={r:carregarGolpe,f:proteger,c:examinar,x:guardar,e:()=>agir(),k:feitico,' ':rolar,h:recuperar,m:mapa,i:mochila,b:construir,v:regar,z:aproximar,q:()=>pedir('dash'),l:()=>pedir('pular'),u:usar,escape:pausa};
 addEventListener('keydown',e=>{
+ if($('painel').open&&!e.repeat&&!captura&&((teclaReal(e)==='i'&&$('inventario'))||(e.key.toLowerCase()==='m'&&$('carta')))){fechar();return}
  if($('painel').open||e.ctrlKey||e.metaKey||e.altKey)return;
- const k=e.key.toLowerCase();if(k===' '||k.startsWith('arrow'))e.preventDefault();
- tecla[k]=true;if(!e.repeat){if(k==='j')atacar();else comandos[k]?.()}
+ if(/^[1-9]$/.test(e.key)){if(!e.repeat)escolher(+e.key-1);return}
+ const k=teclaReal(e);if(k===' '||k==='escape'||k.startsWith('arrow'))e.preventDefault();
+ tecla[k]=true;if(!e.repeat){if(k==='j')pedir('golpe');else comandos[k]?.()}
 });
-addEventListener('keyup',e=>{const k=e.key.toLowerCase();delete tecla[k];if(k==='r')soltarGolpe()});
+addEventListener('keyup',e=>{const k=teclaReal(e);delete tecla[k];if(k==='r')soltarGolpe()});
 addEventListener('resize',dimensionar);addEventListener('pagehide',salvar);addEventListener('blur',soltar);
 $('painel').oncancel=salvar;
 $('acao').onclick=()=>agir();$('missao').onclick=diario;$('bussola').onclick=mapa;$('perfil').onclick=turma;
@@ -404,18 +426,20 @@ const icones={
  obra:'M3 20L12 10L15 13L6 22ZM7 5Q13 0 19 7L17 9L21 12L18 15L11 8L7 9Z',
  balde:'M4 9H20L18 21H6ZM6 9V7A6 6 0 1 1 18 7V9M5 15H19',
  bolo:'M4 10L11 5L21 10V20H4ZM4 10H21M4 15H21M12 5V2',
+ dash:'M2 6H11M2 12H8M2 18H11M10 9L14 12L10 15M14 4L22 12L14 20',
+ pular:'M4 12L12 4L20 12M12 4V18M5 21H19',
  rolar:'M19 6A9 9 0 1 0 20 16M20 2V8H14M16 12L10 8V16Z',
  magia:'M12 1L15 9L22 12L15 15L12 23L9 15L2 12L9 9ZM19 2V6M17 4H21',
  golpe:'M7 14L17 3L22 2L21 7L10 17ZM4 12L12 20M8 16L3 21M2 20L4 22'
 };
-for(const [id,k,n] of [['mapa','m'],['bolsa','i'],['lupa','z'],['pausa','escape'],['bolo','h','Comer bolo'],['obra','b','Construir'],['balde','v','Usar balde'],['guarda','f','Bloquear'],['forte','r','Carregar golpe'],['rolar',' ','Esquivar'],['magia','k','Magia'],['golpe','j','Atacar ou coletar']]){
+for(const [id,k,n] of [['mapa','m'],['bolsa','i'],['lupa','z'],['pausa','escape'],['bolo','h','Comer bolo'],['obra','b','Construir'],['balde','v','Usar balde'],['guarda','f','Bloquear'],['forte','r','Carregar golpe'],['rolar',' ','Rolar'],['dash','q','Dash'],['pular','l','Saltar'],['magia','k','Magia'],['golpe','j','Atacar ou coletar']]){
  const a=$(id)||document.createElement('button');
- if(n){a.id=id;a.title=n;$(['rolar','magia','golpe'].includes(id)?'luta':'atalhos').append(a)}
+ if(n){a.id=id;a.title=n;$(['rolar','magia','golpe','dash','pular'].includes(id)?'luta':'atalhos').append(a)}
  a.setAttribute('aria-label',a.title);
  a.innerHTML='<svg viewBox="0 0 24 24" stroke="'+(id==='magia'?'#72f5ff':'#ffde99')+'" stroke-width="1.7" fill="#ffdc981c" stroke-linecap="round" stroke-linejoin="round"><path d="'+icones[id]+'"/></svg>'+(n?'<kbd>'+(k===' '?'Espaço':k.toUpperCase())+'</kbd>':'');
  if(k==='j'){
-  a.onpointerdown=e=>{a.setPointerCapture(e.pointerId);pressionado=true;atacar()};
-  a.onlostpointercapture=()=>pressionado=false;a.onclick=e=>{if(!e.detail)atacar()}
+  a.onpointerdown=e=>{a.setPointerCapture(e.pointerId);pressionado=true;pedir('golpe')};
+  a.onlostpointercapture=()=>pressionado=false;a.onclick=e=>{if(!e.detail)pedir('golpe')}
  }else if(k==='r'){a.onpointerdown=e=>{a.setPointerCapture(e.pointerId);carregarGolpe()};a.onpointerup=soltarGolpe;a.onpointercancel=()=>gestos.carga=0}else a.onclick=comandos[k]
 }
 const pad=$('direcional');
@@ -442,6 +466,7 @@ let antes=performance.now();
 function frame(agora){
  const dt=min(.15,max(0,(agora-antes)*.001));antes=agora;
  if(!$('painel').open&&!document.hidden){
+  controlePad();
   for(let resto=dt;resto>0;resto-=.03){
    const passoTempo=min(.03,resto);
    if(emEnsaio)passoEnsaio(passoTempo);
@@ -452,5 +477,142 @@ function frame(agora){
  }
  requestAnimationFrame(frame)
 }
-carregar();frame(performance.now());
+
+
+const padrao={' ':' ',q:'q',l:'l',i:'i'};
+let atalhos={...padrao},botoesPad=[],captura=null;
+function teclaReal(e){
+ const k=e.key.toLowerCase();
+ return Object.keys(atalhos).find(t=>atalhos[t]===k)??(k in padrao?'':k)
+}
+function nomeTecla(k){return atalhos[k]===' '?'Espaço':atalhos[k].toUpperCase()}
+function rotular(){
+ for(const [id,k] of [['rolar',' '],['dash','q'],['pular','l']])$(id).querySelector('kbd').textContent=nomeTecla(k);
+ $('bolsa').title='Mochila ('+nomeTecla('i')+')'
+}
+function preferencias(){
+ const op=Object.entries({' ':'Rolar',q:'Dash',l:'Saltar',i:'Mochila'}).map(([k,nome])=>[nome+'   ·   '+nomeTecla(k),()=>{
+  captura=k;$('instrucao').textContent='Pressione uma tecla livre para '+nome.toLowerCase()
+ }]);
+ painel('Teclas e atalhos','<p id="instrucao">Escolha uma ação e pressione a nova tecla. 1–9 selecionam, U usa e o retrato troca de herói.</p>',[...op,['Restaurar padrão',()=>{atalhos={...padrao};memorizarTeclas()}],['Voltar',pausa]])
+}
+function memorizarTeclas(){
+ captura=null;rotular();preferencias();
+ if(!emEnsaio)try{localStorage.setItem(prefixo+'teclas',JSON.stringify(atalhos))}catch{}
+}
+function configurarEntradas(){
+ try{Object.assign(atalhos,JSON.parse(localStorage.getItem(prefixo+'teclas')))}catch{}
+ rotular();addEventListener('keydown',e=>{
+  if(!$('painel').open)return;
+  const k=e.key.toLowerCase();
+  if(!captura||!$('instrucao')){
+
+   return
+  }
+  if(k==='escape'){captura=null;return}
+  e.preventDefault();
+  if(!/^[a-z ]$/.test(k)||/[wasdj]/.test(k)||k in comandos&&!(k in padrao)||Object.values(atalhos).includes(k)){
+   $('instrucao').textContent='Tecla reservada. Escolha outra letra.';return
+  }
+  atalhos[captura]=k;memorizarTeclas()
+ });
+ $('painel').addEventListener('close',()=>captura=null);
+ tela.addEventListener('wheel',e=>{
+  if(!$('painel').open&&e.deltaY){e.preventDefault();escolher((s.slot+9+Math.sign(e.deltaY))%9)}
+ },{passive:false})
+}
+function controlePad(){
+ let pad;try{pad=navigator.getGamepads?.()[0]}catch{return}
+ if(!pad)return;
+ const b=pad.buttons.map(o=>o.pressed);
+ for(const i of [4,5])if(b[i]&&!botoesPad[i])escolher((s.slot+(i===4?8:1))%9);
+ botoesPad=b
+}
+
+
+const sinais={guilda:['G','#ffd078'],bancada:['B','#ffa568'],tenda:['F','#ffb2b6'],arco:['M','#d8bbff'],
+ memoria:['✦','#ffe670'],farol:['★','#fff3b8'],bau:['▣','#fdc073'],saida:['↑','#9dfcef'],runa:['◆','#db9cff'],
+ altar:['★','#ff986a'],abrigo:['⌂','#9dfcef'],mesa:['B','#ffa568'],lagoa:['≈','#75e8ff'],marca:['+','#ffd859']};
+function corCarta(a){
+ if(a.agua)return a.y>-.7?'#419ba4':'#20677b';
+ if(a.parede)return '#1e2a3f';
+ if(s.sub)return a.obj==='ferro'?'#d58d69':a.obj==='cristal'?'#72fffa':'#786d82';
+ if(a.obj==='arvore')return ['#347452','#19634d','#ad502f','#22525b','#90416b'][a.i];
+ if(a.obj==='pedra'||a.obj==='ferro')return '#899b89';
+ if(a.obj==='ponte'||a.tipo==='trilha')return '#ffdc98';
+ if(a.tipo==='areia')return '#e5b877';
+ if(a.y>1.2)return ['#a6c571','#7bbf87','#ebb458','#8dbfb2','#cbc371'][a.i];
+ return ['#80ae69','#59996b','#d18747','#589496','#b69c65'][a.i]
+}
+function marcador(c,x,y,t,r){
+ const [letra,tom]=sinais[t];c.save();c.translate(x,y);c.scale(r/12,r/12);
+ c.fillStyle='#172638';c.fillRect(-12,-12,24,24);
+ c.fillStyle=tom;c.fillRect(-10,-10,20,20);
+ c.fillStyle='#102237';c.font='900 17px monospace';c.textAlign='center';c.fillText(letra,0,6);c.restore()
+}
+function mapa(i=localAtual()){
+ if(!Number.isInteger(i))i=localAtual();
+ const mina=!!s.sub,x0=mina?22:i*passoIlha,z0=0;
+ const pontos=locais.filter(l=>l.i===i&&sinais[l.tipo]&&cel(l.x,l.z).obj===l.tipo);
+ if(!mina&&lagoas[i])pontos.push({...lagoas[i],tipo:'lagoa',nome:'Lagoa de pesca'});
+ const op=ilhas.map((n,i)=>[(s.selos.includes(i)?'✓  ':'')+n+'  ·  '+(!s.portos.includes(i)?'Viaje pelo mar':'Voltar à vila'),()=>viajar(i),s.portos.includes(i)&&!chefao]);
+ if(mina)op.unshift(['Sair da mina',()=>viajar(localAtual(),false,true),!chefao]);
+ op.push(['Escolher semente ou voltar a outro mundo',pausa]);
+ painel(mina?'Galerias de '+ilhas[i]:ilhas[i],'<section id="carta"><div><canvas id="ilha" width="584" height="584"></canvas></div>'+
+  '<div class="legenda"><strong>SEMENTE '+s.seed+'　·　DIA '+dia()+'</strong><p>Marque um ponto no mapa ou escolha um lugar. O losango no radar guia você até lá.</p><div id="lugares"></div></div></section>'+
+  (mina?'':'<canvas id="arquipelago" width="1140" height="222" aria-label="Escolha uma ilha"></canvas><p>Toque numa ilha acima para ampliar. Siga a estrada para leste e use E na água para navegar. Desembarque com E perto da praia.</p>')+
+  '<div id="mundos"></div>',op);
+ function pintar(el,u,raio,tam){
+  const c=el.getContext('2d');c.imageSmoothingEnabled=false;
+  const x=v=>el.width/2+(v-u)*tam,y=v=>el.height/2+v*tam;
+  const h=floor(el.height/2/tam);
+  for(let z=-h;z<=h;z++)for(let a=u-raio;a<=u+raio;a++){
+   const q=terreno(a,z);c.fillStyle=corCarta(q);c.fillRect(x(a)-tam/2,y(z)-tam/2,tam+.5,tam+.5)
+  }
+  if(el.id==='ilha'){
+   for(const l of pontos)marcador(c,x(l.x),y(l.z),l.tipo,14);
+   if(mov.destino)marcador(c,x(mov.destino.x),y(mov.destino.z),'marca',16);
+   c.fillStyle='#112e48';c.fillRect(12,12,37,47);c.fillStyle='#ffe0a1';c.font='bold 24px monospace';c.fillText('N',23,49);c.fillText('↑',23,30)
+  }else{
+   for(let j=0;j<5;j++){
+    const px=x(j*passoIlha);
+    c.fillStyle=j===i?'#ffda81':'#102e43';c.fillRect(px-94,175,188,35);
+    c.fillStyle=j===i?'#172637':'#fff4cf';c.font='bold 17px sans-serif';c.textAlign='center';c.fillText(ilhas[j],px,199,182)
+   }
+  }
+  c.save();c.translate(x(s.x),y(s.z));c.rotate(-s.ang);
+  c.fillStyle='#fff';c.lineWidth=4;c.strokeStyle='#0e2033';c.beginPath();c.moveTo(0,14);c.lineTo(10,-10);c.lineTo(0,-6);c.lineTo(-10,-10);c.closePath();c.stroke();c.fill();c.restore()
+ }
+ function apontar(p){
+  mov.destino=p;fechar();aviso(p?'Destino · '+(p.nome||chave(p.x,p.z)):'Rota da missão')
+ }
+ pintar($('ilha'),x0,37,8);
+ $('ilha').onclick=e=>{
+  const r=e.target.getBoundingClientRect();
+  const p={x:round((e.clientX-r.left)/r.width*73-36.5+x0),z:round((e.clientY-r.top)/r.height*73-36.5+z0)};
+  apontar(maisPerto(pontos,1.88,p)||p)
+ };
+ function botao(id,n,fn){
+  const b=document.createElement('button');b.textContent=n;b.onclick=fn;$(id).append(b);return b
+ }
+ for(const p of pontos){
+  const b=botao('lugares',sinais[p.tipo][0]+'　'+p.nome,()=>apontar(p));b.style.color=sinais[p.tipo][1]
+ }
+ botao('lugares','◆　Seguir missão',()=>apontar(null));
+ if(mina)return;
+ pintar($('arquipelago'),152,191,3);
+ $('arquipelago').onclick=e=>{const r=e.target.getBoundingClientRect();mapa(min(4,floor(5*(e.clientX-r.left)/r.width)))};
+ if(!emEnsaio&&!chefao&&!erroSave){
+  const abrir=n=>{salvar();if(erroSave)return;fechar();carregar(n);mapa()};
+  botao('mundos','Gerar novo mundo · manter o atual salvo',()=>{
+   let n;do n=1+floor(Math.random()*99999998);while(localStorage.getItem(prefixo+n));abrir(n)
+  });
+  try{
+   for(const k of Object.keys(localStorage).filter(k=>k.startsWith(prefixo)&&Number.isInteger(+k.slice(prefixo.length)))){
+    const n=+k.slice(prefixo.length);if(n&&n!==s.seed)botao('mundos','Retomar '+n,()=>abrir(n))
+   }
+  }catch{}
+ }
+}
+configurarEntradas();carregar();frame(performance.now());
 if(emEnsaio)menuEnsaios();

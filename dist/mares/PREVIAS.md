@@ -1,6 +1,6 @@
 # Maré de Cacau · Sala de ensaios
 
-Na versão de testes, abra **Pausa → Sala de ensaios** e escolha uma das oito cenas. Use **Pausa** para repetir, trocar de cena ou voltar à partida. A sala abre a semente 1978 em memória. Você pode assumir os controles depois da demonstração. O que fizer ali é temporário.
+Na versão de testes, abra **Pausa → Sala de ensaios** e escolha uma das nove cenas. Use **Pausa** para repetir, trocar de cena ou voltar à partida. A sala abre a semente 1978 em memória. Você pode assumir os controles depois da demonstração. O que fizer ali é temporário.
 
 As prévias de 1 a 6 usam as funções de desenho, os modelos e os tempos de animação do jogo. Para inspecionar a silhueta e o contato, aproximei a câmera e renderizei os cubos por software. A luz e as texturas são simplificadas. Os GIFs não incluem som, interface, sombras do WebGL ou pós-processamento.
 
@@ -14,7 +14,7 @@ Os cacaueiros jovens em primeiro plano têm copa mais compacta. Os galhos acompa
 
 ![Da Roça corre pela trilha com apoio alternado dos pés e movimento da capa](previas/corrida.gif)
 
-Observe a flexão do joelho de apoio, o instante com os dois pés no ar e o atraso da capa. Use **Shift** e as teclas de direção ou empurre o analógico até a borda. Troque de herói com **1**, **2** ou **3**.
+Observe a flexão do joelho de apoio, o instante com os dois pés no ar e o atraso da capa. Use **Shift** e as teclas de direção ou empurre o analógico até a borda. Troque de herói pelo retrato. As teclas de 1 a 9 selecionam a barra rápida.
 
 ## 3 · Forja da espada
 
@@ -62,7 +62,7 @@ Na partida, aproxime-se da bancada de madeira na praça e use **E** ou o botão 
 
 ![Menezes e Nikolas Batata em horários diferentes na mesma bancada](previas/turma-bancada.jpg)
 
-Para comparar a luz, use o retrato ou as teclas **2** e **3** na partida. As capturas acima usam horários fixados durante a verificação no Chromium. Na cena 8, a demonstração começa de manhã com Da Roça.
+Para comparar a luz, troque de herói pelo retrato na partida. As capturas acima usam horários fixados durante a verificação no Chromium. Na cena 8, a demonstração começa de manhã com Da Roça.
 
 ## Gestos na partida
 
@@ -75,3 +75,31 @@ Para comparar a luz, use o retrato ou as teclas **2** e **3** na partida. As cap
 ---
 
 Para testar em uma cópia da branch `chatgpt/rpg-mares`, rode `python3 -m http.server 8080 --directory dist` na raiz do projeto. Abra `http://localhost:8080/mares/?ensaio=1`. Com Playwright e Chromium disponíveis, execute `node dist/mares/verificar.cjs` em outro terminal.
+
+## 9 · Passos, capa e impulso
+
+Em Pausa → Sala de ensaios, escolha **Passos, capa e impulso**. Da Roça sai do arco do Porto na manhã do primeiro dia, na semente 1978. O ensaio abre a vista da trilha removendo árvores em primeiro plano só na memória da demonstração. Observe o tronco virar antes da ponta da capa. A sequência automática inclui corrida, rolamento, dash, salto, retorno e ataque. Use a lupa para comparar a câmera próxima com a normal. Depois, tente a mesma sequência segurando Shift e D + S. Use Espaço, Q, L e J. Na tela de toque, mantenha o analógico na borda enquanto pressiona o outro botão.
+
+Na partida, escolha **I**. Toque na pedra, selecione Dividir e toque num espaço vazio. Arraste de volta para juntar. Use o botão sob o modelo para girar o herói. Retire a capa, confira as costas, equipe de novo e feche. **U** usa o item. No celular, toque outra vez no espaço ativo. Ao soltar uma pilha, afaste-se e volte para recolhê-la. Ferramentas essenciais ficam com a turma, mesmo desgastadas. Repare com uma pedra. Abra Pausa → Teclas e atalhos para redefinir rolo, dash, salto e mochila.
+
+Em **M**, amplie uma das ilhas na faixa inferior e marque uma mina ou lagoa. A direção do mapa é norte para cima. O radar acompanha os eixos da câmera. Role a carta para gerar um mundo novo ou voltar a um anterior. Os mundos antigos preservam a geografia de origem. A versão de teste guarda tudo neste navegador.
+
+## Registro de teste · Passos e trilhas
+
+Ambiente isolado em Chromium, com WebGL por software, HTML empacotado e eventos reais do Playwright. A simulação avança em passos controlados. Para repetir os testes com amostragem visual reduzida, defina AMOSTRA_RAPIDA=1 e CHROMIUM com o caminho do executável ao rodar verificar.cjs. Sem a variável de amostragem, o roteiro desenha mais quadros.
+
+| Verificação | Resultado observado |
+|---|---|
+| 1 e 2 · correr, rolar e continuar | Na estrada a leste, semente 729003, Shift + D + S e Espaço. Deslocamento de 2,62 blocos em 0,36 s. Os primeiros 50 ms após o rolo mantiveram 5,8 blocos/s. |
+| 3 e 4 · dash andando e correndo | Acionamento por toque na caminhada e Q na corrida. Em pista livre, 3,85 blocos em 0,205 s. Recarga independente de 1,32 s, contra 0,72 s para rolar. |
+| 5 · mudanças de direção | Oito inversões, teste de inclinação, salto com corrida mantida e aterrissagem. |
+| 6 · combinar | Dash, J antecipado, rolo durante a janela de contato e novo J. A fila de 180 ms entregou os golpes após as esquivas. Conferida também a tecla Y no lugar de Q. |
+| 7 · colisões | Ambas as manobras pararam diante da bancada do Porto, da coluna do arco e da parede sul da sala final. |
+| 8 · capa | Conferidos os sete segmentos e o repouso depois da corrida. Inspeção de quadros aproximados da corrida, rolamento, dash, salto, curva, ataque e parada. O ensaio 9 deixa livre o primeiro plano para facilitar a leitura. |
+| 9 e 10 · trocar e empunhar | Teclas 1–9, roda, toque e botões superiores simulados. Nos nove espaços iniciais, conferido o item enviado ao desenho da mão do jogador. Arco disparado às 20h20 contra uma criatura noturna com perda de uma unidade de durabilidade. |
+| 11 e 12 · mochila | Abrir com I, mover machado, dividir três pedras por toque, juntar por arrasto, remover capa e recusar alimento no lugar da capa. |
+| 13 · coletar, usar, descartar | Soltar pedras, sair do raio e voltar. Consumo de bolo com recuperação de 60 PV. Excedente de 4.000 madeiras permaneceu no chão e reentrou nos espaços livres depois da recarga. |
+| 14 · persistência | Conferidas as pilhas, desgaste, equipamento, seleção e migração da bolsa antiga. Outra semente pôde ser gerada, ampliada e abandonada para retornar à 1978. |
+| 15 · desempenho e regressões | Uma medição local de 240 passos a 1/120 s sem desenho levou 9,6 ms. Não equivale a FPS. Conferidos os dois finais, dez etapas da forja, receitas, nado, barco, pesca e rotas de 300 minas. |
+
+**Orientação e tela.** Em 100 sementes de 1030 a 1129, houve 100 conjuntos distintos de lagoas. Os centros das 500 lagoas tinham água, as estradas centrais até 20 blocos de cada lado ficaram secas e os 1.000 marcos e entradas conferidos estavam em terra. Em 568×320, 320×568, 390×844, 760×416 e 1280×740 não houve sobreposição entre os retângulos de barra, analógico, ação, atalhos e combate na praça inicial. Conferência visual adicional da mochila, radar e carta em retrato e paisagem. Testar em telefone e controle físicos, inclusive toque simultâneo e taxa de quadros com muitos inimigos.

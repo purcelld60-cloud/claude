@@ -1,7 +1,7 @@
 'use strict';
 const emEnsaio=typeof location!=='undefined'&&new URLSearchParams(location.search).get('ensaio')==='1';
 const prefixo='mare-blocos-v1-',hora=()=>s.tempo/15%24,dia=()=>1+floor(s.tempo/360);
-const maxPV=()=>120+15*s.colete;
+const maxPV=()=>120+15*protecao();
 let plano='',forja=0,mesa=null,recarga=0,golpe=0,imune=0,esquiva=0,folego=0,magia=0;
 let sequencia=0,ataque=null,ultimoCorte=-3;
 let arma='',passo=0,vel=0,alvoToque=null,partes=[],riscos=[],proximo,ultimaGravacao=0,tempoHUD=0;
@@ -23,7 +23,7 @@ function carregar(seed){
   seed=seed||Number(localStorage.getItem(prefixo+'ativo'))||1978;
   dados=JSON.parse(localStorage.getItem(prefixo+seed))
  }catch{}
- s=dados||{seed:seed||1978,x:0,z:0,ang:.78,sub:0,barco:false,tempo:152,pv:120,pm:100,hero:0,
+ s=dados||{geracao:2,seed:seed||1978,x:0,z:0,ang:.78,sub:0,barco:false,tempo:152,pv:120,pm:100,hero:0,
   bolsa:{madeira:3,ferro:0,pedra:3,cristal:0,bolo:2,moeda:0,tocha:3,peixe:0,cacau:0},
   item:'espada',espada:0,picareta:0,colete:0,balde:0,cheio:false,edicoes:{},feito:{},stats:{vitorias:0,obras:0},
   achados:{},runas:{},selos:[],portos:[0],tarefas:{},mudas:{},pescados:{},fim:''};
@@ -34,7 +34,7 @@ function carregar(seed){
 function carregarCena(){
  soltar();ataque=null;ultimoCorte=-3;plano='';alvoToque=null;proximo=null;partes=[];riscos=[];
  recarga=golpe=magia=forja=esquiva=folego=vel=0;imune=.85;ultimaGravacao=tempoHUD=0;
- resetarGestos();gato=null;gerar();gestos.proxima=0;gestos.submerso=molhado();moverGato(0);s.y=altura();aviso(s.sub?'Galerias  •  '+ilhas[localAtual()]:ilhas[localAtual()],'area');
+ resetarGestos();iniciarMovimento();iniciarBolsa();gato=null;gerar();gestos.proxima=0;gestos.submerso=molhado();moverGato(0);s.y=altura();aviso(s.sub?'Galerias  •  '+ilhas[localAtual()]:ilhas[localAtual()],'area');
  dimensionar();retrato()
 }
 function viajar(i,sub=false,saida=false){
@@ -56,6 +56,8 @@ function vizinho(cond,r){
 function ocupado(x,z,obra=false){
  const a=cel(x,z);
  if(a.parede||a.camadas>1||['arvore','pedra','cristal','ferro','bancada','mesa','tenda','guilda','carro','casa','abrigo','bau','farol'].includes(a.obj))return true;
+ if(a.obj==='poste'&&abs(a.x-x)<.14&&abs(a.z-z)<.14)return true;
+ if(abs(x-(s.sub?-1:passoIlha*regioes(x)+11))<.4&&abs(abs(z)-1.4)<.43)return true;
  if(s.sub)return false;
  const u=x-passoIlha*regioes(x);
  if(abs(u+5)<1.7&&abs(z+3)<1.31||abs(u-3)<1.42&&abs(z+5)<.85||abs(x+4)<.96&&abs(z-3)<1.4||x>4*passoIlha+9.2&&x<4*passoIlha+12.8&&abs(z+1)<1.57)return true;
@@ -171,21 +173,23 @@ function avancarGolpe(dt){
  if(!a.voou&&a.f>=.31&&!a.recurso){a.voou=true;somCurto('vento')}
  if(!a.aplicado&&a.f>=.48){
   a.aplicado=true;
-  if(a.recurso){
+  if(a.item==='arco'){
+   mov.tiros.push({x:s.x,z:s.z,y:s.y+1.25,ang:a.ang,t:.68});desgastar('arco')
+  }else if(a.recurso){
    const bloco=cel(a.recurso.x,a.recurso.z);
-   if(bloco===a.recurso&&dist(s,bloco)<2.65)extrair(bloco);
+   if(bloco===a.recurso&&dist(s,bloco)<2.65){extrair(bloco);desgastar(a.item)}
   }else{
    let acertos=0;
    for(const b of bichos){
     if(b.hp<=0)continue;
     const d=dist(s,b),frente=((b.x-s.x)*sin(a.ang)+(b.z-s.z)*cos(a.ang))/max(.001,d);
     if(d<[2.87,3.48,3.08][a.tipo]&&(frente>[.12,.74,.48][a.tipo]||d<.9)){
-     const danoBase=(20+7*s.espada)*[1,1.18,1.84][a.tipo];
+     const danoBase=(gasto('espada')?9:20+7*s.espada)*[1,1.18,1.84][a.tipo];
      ferir(b,round(danoBase*(1+(a.carga||0)*.92)*(a.contra?1.7:1)),a,acertos===0);
      acertos++
     }
    }
-   if(!acertos)balao(s,'SWOOSH!','#d1f6ff',2.28)
+   if(acertos)desgastar(a.item);else balao(s,'SWOOSH!','#d1f6ff',2.28)
   }
  }
  if(a.f>=1)ataque=null
@@ -201,6 +205,11 @@ function atacar(alvo){
   if(peixe){encarar(peixe);s.pescados[peixe.id]=s.tempo+55;s.bolsa.peixe++;aviso('Pescou!  ·  '+s.bolsa.peixe+' na mochila')}
   else aviso('Aproxime-se de um peixe');
   return
+ }
+ if(!alvo&&s.item==='arco'&&!gestos.rebater){
+  const alvoVivo=maisPerto(bichos.filter(b=>b.hp>0),10);
+  if(alvoVivo)encarar(alvoVivo);
+  recarga=.59;ataque={item:'arco',tipo:1,ang:s.ang,duracao:recarga,f:0};return
  }
  const inim=maisPerto(bichos.filter(b=>b.hp>0),2.85);
  const a=inim?null:alvo||vizinho(q=>recursos.includes(q.obj),2.36);
@@ -218,7 +227,7 @@ function extrair(a){
  const arv=a.obj==='arvore',tipo=arv?'madeira':a.obj==='ferro'?'metal':a.obj;
  a.abalado=s.tempo;
  a.total=arv||a.obj==='ferro'?3:2;
- a.hp=(a.hp??a.total)-1-s.picareta;
+ a.hp=(a.hp??a.total)-(gasto(arv?'machado':'picareta')?.5:1+s.picareta);
  impacto(a,tipo,a.hp<=0?'CRACK!':tipo==='metal'?'CLANG!':'',arv?1.07:.58);
  if(!arv){
   salpico(a,'poeira',6,.61);
@@ -258,7 +267,7 @@ function dano(n,origem=null){
  }
  gestos.ferido=n>=17?.6:.28;gestos.carga=0;
  if(!gestos.guarda){gestos.abalo=n>=17?.145:.07;somCurto('golpe')}
- imune=.9;s.pv-=max(2,n-3*s.colete);
+ imune=.9;s.pv-=max(2,n-3*protecao());
  if(!gestos.guarda)salpico(s,'brasa',10,.86);
  if(s.pv<=0){s.pv=maxPV();s.pm=100;viajar(localAtual());aviso('Resgatado pela guilda  ·  Mochila intacta')}
 }
@@ -331,35 +340,14 @@ function combater(dt){
 
 function atualizar(dt){
  const partida={x:s.x,z:s.z};
- s.tempo+=dt;recarga-=dt;magia-=dt;imune-=dt;golpe-=dt;esquiva-=dt;folego-=dt;forja-=dt;
+ s.tempo+=dt;recarga-=dt;magia-=dt;imune-=dt;golpe-=dt;forja-=dt;
  s.pm=min(100,s.pm+dt*5);
- const dir=(a,b)=>tecla[a]||tecla[b]?1:0;
- let x=joy.x+dir('d','arrowright')-dir('a','arrowleft'),z=joy.y+dir('s','arrowdown')-dir('w','arrowup');
- const correndo=tecla.shift||hypot(joy.x,joy.y)>.87;
- if(x||z)alvoToque=null;
- if(alvoToque){
-  const a=alvoToque;
-  if(dist(s,a)<(a.obj?1.91:.3)){
-   alvoToque=null;
-   if(interacoes.includes(a.obj))agir(a);
-   else if(recursos.includes(a.obj))atacar(a)
-  }else{x=a.x-s.x;z=a.z-s.z}
- }else [x,z]=[(x+z)*.7071,(z-x)*.7071];
- if($('painel').open)return;
- vel=0;
- if((x||z||esquiva>0)&&forja<=0){
-  if(esquiva<=0)s.ang=atan2(x,z);
-  vel=correndo?1:.67;
-  const v=(esquiva>0?9:s.barco?9:molhado()?3:s.hero===1?6.8:5.8)*vel*dt*(ataque?.36:gestos.guarda||gestos.carga?.41:1);
-  function livre(x,z){return abs(x-2*passoIlha)<2*passoIlha+43&&abs(z)<45&&!ocupado(x,z)&&(!s.barco||cel(x,z).agua)}
-  const u=s.x+sin(s.ang)*v,w=s.z+cos(s.ang)*v;
-  if(livre(u,s.z))s.x=u;if(livre(s.x,w))s.z=w;
-
- }
+ locomover(dt);if($('painel').open)return;
+ objetosSoltos(dt);
  if(molhado()){plano=''}else if(!s.sub&&!s.portos.includes(localAtual())){
   s.portos.push(localAtual());aviso(ilhas[localAtual()],'area');salvar()
  }
- s.y=mix(s.y,altura(),min(1,dt*13));
+
  atualizarGestos(dt,dist(s,partida));avancarGolpe(dt);if(pressionado||tecla.j)atacar();
  moverGato(dt);
  if(s.sub)combater(dt);
@@ -382,4 +370,148 @@ function atualizar(dt){
 }
 function particulas(a,tom){
  for(let j=0;j<13;j++)partes.push({x:a.x,y:cel(a.x,a.z).y+.7,z:a.z,vx:2*sin(j*5),vy:1+j%3,vz:2*cos(j*5),tom,t:.49})
+}
+
+// O relógio do deslocamento é separado do relógio do golpe. Distâncias em blocos.
+const manobras={rolar:{tempo:.36,alcance:2.62,espera:.72},dash:{tempo:.205,alcance:3.85,espera:1.32}};
+let mov;
+function iniciarMovimento(){
+ mov={vx:0,vz:0,acao:null,dash:0,rolar:0,fila:null,ar:false,vy:0,pico:0,
+  apoio:0,declive:0,freio:0,curva:0,pressao:0,rastro:[],poeira:0,voando:0,tiros:[]};
+ Object.assign(gestos,{capa:Array.from({length:7},(_,i)=>({a:.29+i*.035,v:0,l:0,w:0})),
+  curva:0,apoio:0,ar:0,subida:0,impulso:0,acel:0,troca:0})
+}
+function intencao(){
+ const dir=(a,b)=>tecla[a]||tecla[b]?1:0;
+ const x=joy.x+dir('d','arrowright')-dir('a','arrowleft'),z=joy.y+dir('s','arrowdown')-dir('w','arrowup');
+ if(x||z)return {ang:atan2(x+z,z-x),ritmo:tecla.shift||hypot(joy.x,joy.y)>.87?1:.67};
+ if(alvoToque&&dist(s,alvoToque)>.15)return {ang:atan2(alvoToque.x-s.x,alvoToque.z-s.z),ritmo:.67};
+ return {ang:s.ang,ritmo:0}
+}
+function pedir(tipo,guardar=true,ang=intencao().ang){
+ if(forja>0||$('painel').open)return;
+ const adiar=()=>{if(guardar)mov.fila={tipo,ang,ate:s.tempo+.18}};
+ if(mov.acao)return adiar();
+ if(tipo==='golpe'){
+  if(ataque||recarga>0)return adiar();
+  mov.fila=null;atacar();return
+ }
+ if(molhado())return;
+ if(mov.ar||mov[tipo]>0)return adiar();
+ if(tipo==='pular'){
+  mov.ar=true;mov.vy=6.95;mov.pico=s.y;mov.fila=null;
+  salpico(s,'poeira',3,.06);somCurto('vento');return
+ }
+ // Pode desistir na preparação ou após o contato. Nunca repetir o dano.
+ if(ataque&&ataque.f>.32&&ataque.f<.55)return adiar();
+ const cfg=manobras[tipo],dash=tipo==='dash';
+ mov.fila=null;ataque=null;golpe=recarga=0;
+ gestos.guarda=gestos.carga=gestos.olhar=0;gestos.acao=null;
+ mov.acao={tipo,ang,t:0};mov[tipo]=cfg.espera;esquiva=cfg.tempo;
+ s.ang=ang;alvoToque=null;
+ somCurto('vento');salpico(s,'poeira',dash?7:4,.07);
+ if(dash&&s.tempo-mov.voando>6){balao(s,'VUSH!','#93f6ff',1.98);mov.voando=s.tempo}
+}
+function rolar(){pedir('rolar')}
+function deslocar(dx,dz,impulso){
+ if(!dx&&!dz)return;
+ const passos=max(1,Math.ceil(hypot(dx,dz)/.115)),r=.153;
+ function livre(x,z){
+  if(abs(x-2*passoIlha)>=2*passoIlha+43||abs(z)>=45||s.barco&&!cel(x,z).agua)return false;
+  if(impulso&&(cel(x,z).agua||cel(x,z).camadas))return false;
+  return !ocupado(x-r,z-r)&&!ocupado(x+r,z-r)&&!ocupado(x-r,z+r)&&!ocupado(x+r,z+r)
+ }
+ for(let i=0;i<passos;i++){
+  const x=s.x+dx/passos,z=s.z+dz/passos;
+  if(livre(x,z)){s.x=x;s.z=z}
+  else if(impulso)break;
+  else if(livre(x,s.z))s.x=x;
+  else if(livre(s.x,z))s.z=z;
+  else break
+ }
+}
+function locomover(dt){
+ for(const k of ['dash','rolar'])mov[k]=max(0,mov[k]-dt);
+ folego=mov.rolar;
+ if(mov.fila){
+  const f=mov.fila;
+  if(s.tempo>f.ate)mov.fila=null;else pedir(f.tipo,false,f.ang)
+ }
+ if(joy.x||joy.y||tecla.w||tecla.a||tecla.s||tecla.d||tecla.arrowup||tecla.arrowleft||tecla.arrowright||tecla.arrowdown)alvoToque=null;
+ if(alvoToque&&dist(s,alvoToque)<(alvoToque.obj?1.91:.29)){
+  const a=alvoToque;alvoToque=null;
+  if(interacoes.includes(a.obj))agir(a);else if(recursos.includes(a.obj))atacar(a)
+ }
+ if($('painel').open)return;
+ const {ang,ritmo}=intencao(),a=mov.acao,base=s.barco?9:molhado()?3:s.hero===1?6.8:5.8;
+ const v=base*ritmo*(ataque?.49:gestos.guarda||gestos.carga?.41:1);
+ const antes=hypot(mov.vx,mov.vz),k=1-Math.exp(-dt*(v?42:26));
+ mov.vx=mix(mov.vx,sin(ang)*v,k);mov.vz=mix(mov.vz,cos(ang)*v,k);
+ if(forja>0||hypot(mov.vx,mov.vz)<.038)mov.vx=mov.vz=0;
+ const solo=altura(),inicio={x:s.x,z:s.z};
+ let pulso=0;
+ if(a){
+  const cfg=manobras[a.tipo],dash=a.tipo==='dash',tempo=min(dt,cfg.tempo-a.t);
+  const curva=u=>u+(dash?.79:.62)*sin(u*PI)/PI;
+  const ant=curva(a.t/cfg.tempo);a.t+=tempo;
+  const f=a.t/cfg.tempo,avanco=cfg.alcance*(curva(f)-ant);
+  s.ang=a.ang;
+  if(!a.bloqueada){
+   deslocar(sin(a.ang)*avanco,cos(a.ang)*avanco,true);
+   a.bloqueada=dist(s,inicio)+.0001<avanco
+  }
+  esquiva=max(0,cfg.tempo-a.t);
+  if(dash){
+   pulso=rampa(0,.19,f)*(1-rampa(.65,1,f));
+   if(!a.bloqueada)mov.rastro.push({x:s.x,z:s.z,y:altura()+.8,ang:a.ang,t:.19});
+  }
+  if(esquiva<.00001){
+   mov.acao=null;esquiva=0;mov.apoio=dash?.12:.42;
+   salpico(s,'poeira',dash?4:8,.09);if(!dash)somCurto('madeira');
+   deslocar(mov.vx*(dt-tempo),mov.vz*(dt-tempo),false)
+  }
+ }else{
+  if(ritmo)s.ang=ang;
+  deslocar(mov.vx*dt,mov.vz*dt,false);
+  esquiva=0
+ }
+ for(const p of mov.rastro)p.t-=dt;
+ mov.rastro=mov.rastro.filter(p=>p.t>0).slice(-9);
+ const chao=altura(),mudanca=chao-solo;
+ const andar=dist(inicio,s);
+ vel=a?ritmo:limita(andar/(base*dt||1),0,1);
+ mov.declive=mix(mov.declive,limita(mudanca*5,-1,1),1-Math.exp(-dt*18));
+ mov.apoio*=Math.exp(-dt*10);
+ if(!mov.ar&&!molhado()&&s.y-chao>.63){mov.ar=true;mov.pico=s.y;mov.vy=0}
+ if(mov.ar){
+  mov.vy-=23*dt;s.y+=mov.vy*dt;mov.pico=max(mov.pico,s.y);
+  if(s.y<=chao&&mov.vy<=0){
+   mov.apoio=limita((mov.pico-chao)*.76,.2,1);
+   mov.ar=false;s.y=chao;mov.vy=0;
+   if(!molhado()){salpico(s,'poeira',round(mov.apoio*12),.06);somCurto('madeira');gestos.abalo=.041*mov.apoio}
+  }
+ }else s.y=mix(s.y,chao,1-Math.exp(-dt*18));
+ const g=gestos;
+ g.troca=max(0,g.troca-dt);g.ar=mix(g.ar,mov.ar?1:0,1-Math.exp(-dt*21));
+ g.apoio=mov.apoio;g.subida=mov.declive;g.impulso=pulso;
+ g.acel=mix(g.acel,limita((hypot(mov.vx,mov.vz)-antes)/max(dt, .003)/72,-1,1),1-Math.exp(-dt*16));
+ const virar=atan2(sin(s.ang-g.rumo),cos(s.ang-g.rumo));
+ g.curva=mix(g.curva,limita(virar,-1,1)*vel,1-Math.exp(-dt*13));
+ moverCapa(dt);
+}
+function moverCapa(dt){
+ const g=gestos,rol=mov.acao?.tipo==='rolar',onda=sin(s.tempo*2.6+s.x*.22+s.z*.14);
+ const empurrao=.29+g.vel*.65+g.acel*.26+g.impulso*.89-g.apoio*.27+
+  g.ar*(.55-.063*mov.vy)+(ataque?.24*sin(PI*ataque.f):0);
+ const alvo=rol?.44:limita(empurrao,.16,1.58);
+ for(let i=0;i<g.capa.length;i++){
+  const p=g.capa[i],prev=g.capa[i-1],u=i/6;
+  const a=alvo+(prev?(prev.a-alvo)*.65:0)+(.022+.041*u)*onda+
+   (.038+.082*g.vel)*sin(s.tempo*(3.6+3*g.vel)-u*4)+u*.025;
+  const l=-g.curva*.43+u*.06*onda+(ataque?.115*sin(PI*2*ataque.f):0);
+  const rigidez=rol?580:385-164*u;
+  p.v+=((a-p.a)*rigidez-1.61*sqrt(rigidez)*p.v)*dt;
+  p.w+=((l-p.l)*184-21*p.w)*dt;
+  p.a=limita(p.a+p.v*dt,.11,1.64);p.l=limita(p.l+p.w*dt,-.53,.53)
+ }
 }

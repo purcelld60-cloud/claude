@@ -11,14 +11,14 @@ function resetarGestos(){
 function gesto(tipo,duracao,alvo=null){
  gestos.acao={tipo,duracao,t:0,alvo}
 }
-function sacada(seg=2.6){gestos.emPunho=seg;s.item='espada'}
+function sacada(){gestos.emPunho=Infinity;empunhar('espada')}
 function guardar(){
  if(ataque||forja>0||molhado())return;
- if(gestos.emPunho>0)gestos.emPunho=0;else sacada(12)
+ if(gestos.emPunho>0)gestos.emPunho=0;else sacada()
 }
 function examinar(){
  if(ataque||forja>0||molhado())return;
- sacada(3);gestos.olhar=1.75;gesto('inspecao',1.75)
+ sacada();gestos.olhar=1.75;gesto('inspecao',1.75)
 }
 function proteger(){
  if(ataque||forja>0||molhado()||esquiva>0||gestos.defesa>0)return;
@@ -41,7 +41,7 @@ function defender(n){
  const perfeito=gestos.defesa>.83;
  if(perfeito)gestos.rebater=.94;
  impacto(s,'metal',perfeito?'CLANG!':'',1.38);
- return perfeito?0:Math.ceil(n*.3)
+ return perfeito?0:Math.ceil(n*(s.slots[38]?.k==='escudo'?.3:.55))
 }
 function ajustarContato(a,limite=1.35,dt=.02){
  if(!a||s.barco||molhado())return;
@@ -265,13 +265,13 @@ function atualizarGestos(dt,andou){
  }
  if(g.guarda&&g.defesa<.4)g.guarda=0;
  if(g.carga){g.carga+=dt;if(g.carga>=1.48)soltarGolpe()}
- if(g.guarda||g.carga||ataque?.item==='espada')g.emPunho=2.6;
+ if(g.guarda||g.carga||ataque?.item==='espada')g.emPunho=Infinity;
  g.espada=limita(g.espada+(g.emPunho>0?5:-3)*dt,0,1);
  const v=andou>.0001&&!s.barco?vel:0;
  g.vel=mix(g.vel,v,1-Math.exp(-dt*13));
  const direcao=ataque?.ang??s.ang;
  g.virar=limita(atan2(sin(direcao-g.rumo),cos(direcao-g.rumo)),-.68,.68);
- g.rumo=curvaAng(g.rumo,direcao,1-Math.exp(-dt*(ataque?36:17)));
+ g.rumo=curvaAng(g.rumo,direcao,1-Math.exp(-dt*(mov.acao?52:ataque?36:19)));
  g.ofegante=limita(g.ofegante+(v>.9?.09:-.14)*dt,0,1);
  const agua=molhado()&&!s.barco;
  if(agua!==g.submerso){
@@ -279,9 +279,9 @@ function atualizarGestos(dt,andou){
   if(agua){g.guarda=g.carga=0;impacto(s,'agua','SPLASH!',.08)}
  }
  g.nado=mix(g.nado,agua?1:0,1-Math.exp(-dt*9));
- if(!s.barco){
+ if(!s.barco&&!mov.ar&&!mov.acao){
   const antes=floor(passo/PI);
-  passo+=andou*(agua?2.46:v>.88?2.97:3.73);
+  passo+=andou*(agua?2.46:mix(3.73,2.97,rampa(.67,1,v)));
   if(floor(passo/PI)!==antes&&andou>.001){
    const solo=cel(s.x,s.z);
    if(agua)salpico(s,'agua',4,.08);

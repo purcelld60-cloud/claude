@@ -12,10 +12,11 @@ let s,cache=new Map(),setores=new Map(),salas=[],pisoMina=new Set(),locais=[],bi
 const localAtual=()=>s.sub?s.sub-1:regioes(s.x);
 const centro=i=>({x:i*passoIlha,z:0});
 function estrutura(x,z,tipo,nome,i=0,id=0){locais.push({x,z,tipo,nome,i,id})}
+let lagoas=[];
 function gerar(){
  revisaoTerreno++;
  for(const m of setores.values())limpar(m);
- setores.clear();cache.clear();locais=[];bichos=[];peixes=[];pisoMina.clear();salas=[];chefao=null;
+ lagoas=[];setores.clear();cache.clear();locais=[];bichos=[];peixes=[];pisoMina.clear();salas=[];chefao=null;
  const alea=(i,j)=>ruido(i,j,s.seed+s.sub*111);
  if(!s.sub){
   for(let i=0;i<5;i++){
@@ -33,6 +34,13 @@ function gerar(){
    // Clareira de exploração longe da vila, sempre dentro da ilha.
    const sentido=alea(i,36)>.5?1:-1;
    estrutura(x+floor(alea(i,75)*25)-12,sentido*(15+floor(alea(i,79)*6)),'memoria',memoria[i],i);
+   if(s.geracao===2){
+    // A lagoa e o monumento ficam de lados opostos da estrada.
+    const p={x:x+round(alea(i,119)*16-8),z:-sentido*(14+round(alea(i,120)*4)),
+     raio:3+alea(i,121)*3,fase:alea(i,122)*6.28};
+    lagoas[i]=p;
+    for(let j=0;j<3;j++)peixes.push({x:p.x+j-1,z:p.z,baseX:p.x+j-1,baseZ:p.z,id:200+i*3+j,ang:j})
+   }
    for(let j=0;j<24;j++){
     const a=j*PI/12,r=31+alea(i,j)*3;
     let fx=x+r*cos(a),fz=(r+4)*sin(a);
@@ -81,14 +89,18 @@ function terreno(x,z){
   }
  }else{
   const i=a.i,u=x-i*passoIlha,f=s.seed%113;
-  const rad=hypot(u,z*.87)+1.32*sin(z*.43+f+i*2)+.84*cos(u*.57+f)+.44*sin((x+z)*.86+f);
-  const praia=rad>25.6;
+  const lago=lagoas[i];
+  const margem=lago?hypot(x-lago.x,(z-lago.z)*1.18)+.56*sin(x*.81+z*.46+lago.fase)-lago.raio:Infinity;
+  const recorte=lago?min(1,max(0,(abs(z)-8)/10))*(sin(u*.28+lago.fase)*2.6+sin(z*.61+f)*1.4):0;
+  const rad=recorte+hypot(u,z*.87)+1.32*sin(z*.43+f+i*2)+.84*cos(u*.57+f)+.44*sin((x+z)*.86+f);
+  const praia=rad>25.6||margem<1.36;
   const trilha=abs(z)<1.42||abs(u)<1.15&&abs(z)<9;
   const m=locais.find(l=>l.tipo==='memoria'&&l.i===i);
   const clareira=m&&hypot(m.x-x,m.z-z)<4.25;
   const vila=clareira||abs(u)<7&&abs(z)<7||abs(z)<3&&abs(u-11)<3;
   const relevo=sin(x*.26+f)*.85+cos(z*.23+i)*.79+sin(z*.42+x*.23+f*.37)*.3;
-  if(rad>28.3){a.tipo='agua';a.agua=true;a.y=rad<30?-.47:-1.1}
+  if(lago&&margem<0&&!vila&&!trilha){a.agua=true;a.tipo='agua';a.y=-.54}
+  else if(rad>28.3&&!clareira){a.tipo='agua';a.agua=true;a.y=rad<30?-.47:-1.1}
   else{
    a.tipo=praia?'areia':trilha?'trilha':'grama';
    a.y=praia?.02:vila||trilha?.42:.42+.43*max(0,min(floor(1.5+relevo*2.2),floor((25.7-rad)*.58)));

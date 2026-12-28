@@ -137,3 +137,29 @@ Usar os itens 11.1 a 11.9 desde o planejamento até o teste jogável, inclusive 
 Na revisão visual, comparar a ação com luz do dia, contraluz e pouca luz. Conferir se a sombra acompanha o movimento, se a mão alcança o objeto no espaço e se o alvo continua legível com efeitos ativos. Para a forja, conferir também a peça na tenaz, os três contatos do martelo, a têmpera e o gesto de inspeção na sequência longa e na curta.
 
 Distinguir no registro o que foi observado no jogo, o que passou em teste automatizado e o que ainda requer revisão. Uma prévia simplificada pode ajudar a acertar poses. Para aprovar iluminação, materiais, sombras ou interação com a interface, usar o jogo com os shaders ativos. A lista de ações desta seção descreve a direção permanente do projeto. Só marcar cada ação como concluída após a respectiva conferência.
+
+## 12. Movimento, objetos e orientação no mundo
+
+Esta seção complementa o item 11 e vale em todas as revisões. Preservar a história, os dois finais, a geração por semente e as proporções cúbicas clássicas com cabeça proporcional. Manter as referências de atuação de Minecraft: Story Mode, fluidez de Minecraft Dungeons e Minecraft Legends, expressividade de Actions & Stuff e Fresh Animations, trailers e demonstrações da comunidade. Os modelos, as poses, os ícones e os efeitos de Maré de Cacau têm autoria própria.
+
+### Locomoção e controle
+
+A sensação de correr, frear e fazer curvas já deve sustentar uma brincadeira sem inimigos. Ajustar marcha pela distância real dos pés, separar o olhar do tronco, transferir peso com a inclinação do chão e dobrar joelhos conforme a queda. Conferir braços, acessórios, esforço e assimetria entre os heróis. Rever a passagem entre repouso, caminhada, corrida, salto e retomada, inclusive ao inverter a direção.
+
+Manter em camadas a locomoção, as mãos, o contato da arma e os gestos cosméticos. Aceitar um comando por antecipação, permitir esquiva antes do contato ou na recuperação e impedir dano repetido. Testar correr ou andar durante o saque, antes e depois de rolar, disparar o dash e atacar ao sair de ambos. Se o direcional estiver neutro, usar a orientação do herói. Nenhuma manobra atravessa uma barreira. Validar em diagonais e com baixa taxa de quadros.
+
+- Rolar leva cerca de 0,35 a 0,50 s e cobre de dois a três blocos. Recolher membros, rodar sobre o eixo do corpo, soltar poeira e recuperar o apoio.
+- O dash dura cerca de 0,15 a 0,30 s e cobre de três a cinco blocos com recarga de um a dois segundos. Incluir impulso, inclinação, linhas de velocidade, vento, reação discreta da câmera e expressão ocasional. Manter botões de toque e atalhos independentes e configuráveis.
+- Articular a capa a partir dos ombros. O vento, a gravidade, o tronco e a velocidade modulam as ondas. Observar em marcha, arrancada, curva, salto, queda, aterrissagem, rolo, dash, ataque e parada. A ponta deve atrasar e repousar gradualmente. Rever penetração, vibração e silhueta de perfil e de costas.
+
+### Pertences, equipamentos e interfaces
+
+Manter uma coleção de pilhas por mundo, com nove espaços sempre acessíveis e mais 27 na mochila. Equipar ou retirar peças e mão secundária deve mudar o herói no mundo e no provador 3D. Mostrar ícones pixelados próprios, quantidades, desgaste, foco, atributos e espaços vazios. Permitir teclado, roda, toque e botões superiores do controle quando disponíveis. Testar cliques e arrasto, troca, empilhamento até 64 para materiais, divisão, limite, excedente, descarte, coleta próxima, uso, reparo e persistência. Impedir duplicação entre receitas, saque, descarte e salvamento. Proteger as ferramentas essenciais da campanha.
+
+Cada item pede pegada e ação próprias. Observar o punho e a mão de apoio ao empunhar, mirar, bloquear, minerar, cortar, iluminar, comer, beber, construir e trabalhar na bancada. Conferir o som e o momento em que o recurso muda. A barra deve continuar legível na luta, com gestos de troca que preservem o controle. Validar também em tela estreita e com o controle direcional pressionado.
+
+### Mapa, continuidade e entrega
+
+A carta e o radar devem refletir o terreno percorrido, construções, pontos de interesse e objetivos. Permitir marcar rotas e comparar sementes sem sacrificar uma partida. As vilas e a sequência narrativa podem usar referências fixas. A diferença de relevo, costa, água, matas, recursos, segredos e galerias deve poder ser constatada em jogo. Registrar a semente usada. Preservar a geografia de arquivos anteriores.
+
+Antes de entregar, repetir os quinze testes de movimentação, capa, inventário, salvamento e desempenho do pedido. Conferir a interface real e separar medições de simulação de taxa de quadros. Documentar o que foi visto em sequência, os dispositivos usados, amostras limitadas e o que falta medir em hardware real.

@@ -189,3 +189,93 @@ body.ocupado #direcional,body.ocupado #atalhos,body.ocupado #luta{opacity:.25;po
 @media(max-width:620px) and (orientation:landscape){
  body.ocupado #missao{left:auto;right:calc(var(--margem) + var(--r) + 12px);max-width:calc(100vw - 2 * var(--margem) - 283px);translate:none}
 }
+
+/* Cinto e mochila usam o mesmo componente de pilha. */
+#ajuda{display:none}
+#barra,.pilhas{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;padding:4px;background:#101f2deb;border:2px solid #729997;box-shadow:0 0 0 2px #142337,0 4px #102131a6}
+#barra{bottom:calc(var(--base) + 12px);width:min(42vw,492px);left:50%;translate:-50%;transition:opacity .2s}
+.casa{display:grid;place-items:center;width:100%;aspect-ratio:1;position:relative;min-width:0;background:linear-gradient(145deg,#152a3d,#294253);border:1px solid #476070;box-shadow:inset 2px 3px #07192888,inset -1px -2px #83c6c635;padding:0;border-radius:1px;touch-action:none}
+.casa img{position:absolute;width:81%;height:81%;image-rendering:pixelated;filter:drop-shadow(1px 2px #071728);pointer-events:none}
+.casa span{color:#6b8989}
+.casa small,.casa b{position:absolute;font:bold 12px/1 monospace;text-shadow:1px 1px #081721,-1px -1px #081721,0 2px #081721;z-index:1}
+.casa small{left:2px;top:1px;color:#d2e2d9;font-size:10px}
+.casa b{right:2px;bottom:2px;color:white}
+.casa i{position:absolute;bottom:2%;left:5%;height:3px;background:#72e6a1;box-shadow:0 1px #061727}
+.casa.atual{outline:2px solid #ffe395;border-color:#ffb843;background:linear-gradient(125deg,#6e5133,#414033);z-index:2}
+#atalhos{bottom:calc(var(--base) + min(5.1vw,58px) + 29px)}
+#acao{bottom:calc(var(--base) + min(5.1vw,58px) + 105px)}
+#luta{display:grid;grid-template-columns:auto auto auto;align-items:center;gap:12px 8px}
+#luta button:last-child{grid-column:3;grid-row:1/3}
+#luta #dash,#luta #rolar{background:linear-gradient(to top,#132634 var(--carga),transparent var(--carga)),linear-gradient(135deg,#29847c,#18475b)}
+body.ocupado #barra{opacity:0;visibility:hidden}
+dialog:has(#inventario){width:810px}
+#inventario{display:grid;grid-template-columns:27% 1fr;gap:14px}
+.traje{display:grid;grid-template-columns:1fr 24%;gap:5px;align-items:center;align-self:start}
+#girar{padding:0 0 6px;font-size:12px;min-width:0;background:#13293a;color:#ffdd97}
+#modelo{width:100%;display:block}
+.armadura{display:grid;gap:6px}
+.rapida{margin-top:8px;border-color:#cd9e5b}
+.detalhe,#dica{font-size:13px;line-height:1.5}
+.detalhe{margin-top:9px;color:#c7ebec}
+.opcoes{grid-column:1/-1;display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.opcoes button{font-size:13px;padding:9px;background:#20505b}
+#dica{flex:1 1 150px;color:#fcde9a}
+@media(max-width:1050px),(max-height:610px){
+ #barra{width:min(49vw,390px);bottom:calc(var(--base) + 7px)}
+ #atalhos{display:flex;gap:6px;bottom:calc(var(--base) + min(5.3vw,42px) + 23px)}
+ #atalhos button{width:39px;height:39px;padding:7px}
+ #acao{bottom:calc(var(--base) + min(5.3vw,42px) + 69px)}
+ #luta{gap:7px;bottom:calc(var(--base) + 12px)}
+ #luta button{width:42px;height:42px;padding:7px}
+ #luta button:last-child{width:52px;height:56px}
+ #barra,.pilhas{gap:2px;padding:3px}
+ dialog:has(#inventario){padding:10px 14px}
+ #inventario{gap:9px}
+ #inventario .casa{max-width:54px}
+ #inventario .pilhas{max-width:516px}
+}
+@media(max-width:660px){
+ #barra{width:min(92vw,402px)}
+ #direcional,#luta{bottom:calc(var(--base) + 65px)}
+ #luta{grid-template-columns:42px 47px}
+ #luta button:last-child{grid-column:2;grid-row:2/4;width:47px;height:72px}
+ #atalhos{display:grid;grid-template-columns:repeat(3,38px);bottom:calc(var(--base) + 66px)}
+ #acao{bottom:calc(var(--base) + 170px);max-width:47vw}
+ #inventario{display:flex;flex-direction:column}
+ .traje{width:100%;display:flex;justify-content:center}
+ #girar{width:102px}.armadura{display:flex;width:46%;gap:5px}
+ .opcoes{justify-content:center}#dica{flex-basis:100%;text-align:center}
+ .casa small{font-size:8px}
+}
+@media(max-width:660px) and (max-height:510px){
+ #barra{width:54vw}#direcional,#luta{bottom:calc(var(--base) + 10px)}
+ #atalhos{display:flex;bottom:calc(var(--base) + 54px)}
+ #acao{bottom:calc(var(--base) + 103px)}
+}
+
+dialog:has(#carta){width:724px}
+#carta{display:grid;grid-template-columns:54% 1fr;gap:16px}
+#ilha,#arquipelago{display:block;width:100%;border:2px solid #a1c5b8;cursor:crosshair;box-shadow:0 0 0 2px #0e1c2f}
+#arquipelago{margin-top:14px;cursor:pointer}
+.legenda{font-size:13px}
+.legenda strong{font-size:12px;letter-spacing:1px}
+#lugares,#mundos{display:flex;flex-wrap:wrap;gap:6px}
+#lugares button,#mundos button{font-size:13px;padding:7px 9px;box-shadow:inset 0 -3px #06152680;background:#102d43;border:1px solid #5f8990}
+#mundos button:first-child{background:#21645e}
+@media(max-width:580px){
+ #carta{display:block}.legenda{margin-top:12px}.legenda p{font-size:13px}
+ #lugares button{font-size:12px}
+}
+@media(max-width:370px) and (min-height:511px){
+ #atalhos{grid-template-columns:repeat(2,36px);gap:5px}
+ #atalhos button{width:36px;height:36px}
+ #acao{bottom:calc(var(--base) + 198px);max-width:70vw}
+ #direcional{width:90px;height:90px}
+}
+@media(max-height:382px){
+ #inventario .pilhas{max-width:388px}
+ #inventario .opcoes button{font-size:11px;padding:7px}
+ #inventario .detalhe,#dica{font-size:11px}
+ #painel:has(#inventario) h2{margin-bottom:6px;font-size:17px}
+ #painel:has(#inventario) .fechar{top:5px;width:30px;height:30px}
+}
