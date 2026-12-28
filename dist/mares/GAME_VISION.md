@@ -250,3 +250,52 @@ Quando a base estiver sólida, ampliar as estruturas de 13.2, inclusive vilas, c
 A ordem é mundo, arte, personagem, interfaces, sobrevivência, exploração, dungeons e narrativa. Em todas as etapas limitar separadamente desenho e simulação, descartar regiões distantes e usar neblina na borda configurável. Medir descarte por campo de visão, oclusão, níveis de detalhe, fusão de faces contíguas, remoção de faces ocultas, atlas, instâncias na GPU, geração assíncrona e custo dos atores. Não confundir renderização instanciada com fusão de faces ou um mapa de sombra com descarte por oclusão.
 
 Estudar visualmente as edições Java e Bedrock, Caves & Cliffs, Dungeons, Legends, Story Mode, trailers, Actions & Stuff, Fresh Animations e pacotes de texturas quando acessíveis. Registrar fontes e limitações em PESQUISA.md. Criar recursos próprios ou licenciados. Testar sementes distintas, persistência, ações em movimento, compatibilidade e custo em sessões longas. Registrar os testes reais, pendências e commits apenas na branch de testes, preservando o restante do projeto.
+
+## 15. Sobrevivência e descoberta natural · direção permanente
+
+Esta seção acrescenta os requisitos de sobrevivência às seções 11 a 14. Prevalece sobre qualquer regra anterior de equipamento inicial, estrada entre objetivos, carta onisciente ou teleporte ao entrar em cavernas naturais. Respeitar o gerador e o progresso das partidas já abertas. Manter exclusivamente a branch de testes até autorização expressa. As metas abaixo precisam de validação jogável, com resultados e lacunas registrados por entrega.
+
+### 15.1. Começar de mãos vazias
+
+- Em novos mundos, nove atalhos e 27 espaços vazios, sem equipamento de combate, ferramenta, mantimento, dinheiro ou insumo. Conservar apenas vestuário e capa de identidade. Ganhar os demais objetos por coleta, trabalho, descoberta, trocas ou recompensas merecidas. Evitar distribuir um kit na primeira conversa.
+- Permitir inícios diferentes. Buscar gravetos, seixos, sílex, folhas, frutas, fungos, sementes, fibras, conchas, ossos, galhos secos, lascas de cristal e carvão em habitats compatíveis. Dar a cada achado volume, gesto curto de coleta, contato e som. Exibir ajuda contextual e caderno de receitas sem uma sequência obrigatória.
+- Para obter troncos à mão, alternar punhos, olhar, apoio, inclinação e torção do peito. Comunicar esforço e cansaço, com recuo, careta ou dor ocasional. Som, serragem, partículas e onomatopeia acompanham o contato. Mostrar rachaduras graduais e soltar itens físicos. Medir a diferença de tempo até cortar a mesma espécie com um machado.
+- Conservar seis partes articuladas, proporção clássica, capa, expressão, corrida, nado, dash, rolamento, encadeamento de comandos e cinematografia. Aplicar a revisão 11.9 a cada ação, inclusive interromper, repetir, fabricar e empunhar. Usar as referências já estudadas de atuação, fisicalidade e humor com arte própria.
+
+### 15.2. Materiais, ferramentas e fabricação
+
+- Preservar cor e textura de troncos e tábuas por espécie, incluindo carvalho, bétula, pinheiro, acácia e palmeira. Processar troncos em tábuas e madeira descascada, tábuas em gravetos, componentes, objetos e blocos, madeira em carvão vegetal.
+- Registrar em catálogo extensível terra, grama, pedra, pedregulho, areia, cascalho, argila, troncos, tábuas, folhas, vidro, tijolos, blocos de carvão, metal e decoração, escadas, lajes, cercas, portas, alçapões, muros, tochas, baús, bancadas e fornalhas. Unificar tipo, miniatura volumétrica, modelo inspecionável, pegada, forma no chão, propriedades e ação ao instalar. Dar função real às peças. Permitir casas, bases, escadas, torres, travessias, fazendas, móveis e abrigos subterrâneos. Contornar seleção e antever destino. Impedir interseção com o corpo, duplicação, perda ao desmontar ou apagar alterações ao descarregar regiões.
+- Madeira e pedra iniciam famílias de picareta, machado, pá, espada e enxada. Cobre, ferro, bronze, aço, ligas especiais, cristais, raridades, encantamentos, artefatos míticos e materiais de dungeon ampliam possibilidades. Diferenciar desenho, gesto, resistência, vida útil, peso, velocidade, dano, eficiência e nível de extração.
+- Mãos recolhem material frágil, terra e madeira. Picareta primitiva abre rocha comum. Pedra libera metais iniciais. Metais alcançam minerais resistentes. Ferramentas avançadas recuperam cristais e riquezas raras. Avisar sobre requisito antes de destruir material. Distribuir carvão, cobre, ferro, estanho, prata, ouro, cristais, gemas e materiais de bioma, raros ou antigos em veios condicionados pelo estrato, rocha e ambiente.
+- Usar grade portátil 2 × 2, bancada 3 × 3, forja e bigorna com componentes. Na fornalha separar material, combustível, duração, chama, fumaça, luz e saída. Fundir minérios e lingotes, cozinhar, carbonizar madeira, fazer vidro, cerâmica e outros blocos. Persistir a carga por estação. Sincronizar ferramentas, faíscas e marteladas, oferecendo gestos curtos para repetições.
+
+### 15.3. Mundo subterrâneo contínuo
+
+Cavernas naturais integram as coordenadas do terreno. Descer a pé, atravessar ravinas, abrir passagens, buscar saídas distantes e construir dentro da rocha. Gerar volumes por ruído 3D e túneis conectados com seções, alturas e profundidades diversas. Distinguir esses ambientes das futuras masmorras de campanha.
+
+| Região | Recursos visuais e possibilidades |
+|---|---|
+| Exuberante | Musgo, cipós, flores luminosas, lagos, arvoretas, animais passivos |
+| Cristais | Geodos variados, reflexos coloridos e veios específicos |
+| Calcita | Estalactites, estalagmites, gotejamento, abismos |
+| Vulcânica | Basalto, lava, vapor, fumaça, fauna e minério resistente ao calor |
+| Congelada | Gelo suspenso, água parcialmente congelada, cristais azuis e estalos |
+| Inundada | Túneis submersos, vegetação, peixes, ruínas e recursos próprios |
+| Cogumelos | Esporos, fungos gigantes, bioluminescência e fauna |
+| Profunda e corrompida | Sombra, ruínas, criaturas perigosas, sons, artefatos e portais |
+
+Cada região precisa de transição gradual, fauna, iluminação, sons, recursos e riscos próprios. Preservar a importância de preparar tochas, lanternas e provisões. Usar sombra física, cristais, lava, criaturas emissivas e partículas. Acompanhar a mudança de luz natural para artificial.
+
+### 15.4. Visibilidade e privacidade da exploração
+
+- Detectar obstáculos no trajeto da câmera. Usar colisão da câmera, ocultação seletiva de teto, recorte ou transparência gradual localizada, inclusive em túneis escavados, fortalezas, casas, castelos, minas, templos, masmorras e edifícios de vários andares. Restaurar ao sair. Preservar a superfície e as paredes fora do campo relevante. Manter a regra especial de oclusão total das árvores.
+- Considerar conectividade e alcance de visão do personagem. Nunca exibir outras salas, passagens secretas, minério enterrado ou tesouro através de paredes. O recorte é exclusivamente visual. Preservar cobertura nas sombras, colisões, extração, IA, geografia e arquivos salvos.
+- Remover rede obrigatória de estradas globais. Manter vias locais ou justificadas pela trama. Descobrir vilas, fortalezas, torres, templos, minas, ruínas, acampamentos, naufrágios, portais e cavernas por pistas aproximadas, relevo e exploração. Variar posição, raridade e contexto por semente, com acesso garantido à trama principal.
+- O radar começa quase vazio. Revelar só por deslocamento, independentemente de carregar um chunk ou alterar o alcance. Guardar compactamente por região e camada. A carta completa por tecla e toque mostra apenas terreno conhecido, rios, biomas, montanhas, vilas, portais e estruturas descobertas. Permitir rotas, nomes personalizados, marcação de base e alternância entre superfície e profundidades visitadas. Registrar túneis, salas, acessos e ravinas conhecidos sem revelar inimigos, baús, segredos ou minérios.
+
+### 15.5. Desempenho e aceite
+
+Manter descarte por frustum e oclusão, níveis de detalhe, fusão de faces contíguas, eliminação de faces invisíveis, atlas, instâncias e gerenciamento dos chunks como requisitos de desempenho. Separar simulação e desenho. Limitar alcance e memória. Atualizar recorte por regiões e malhas agrupadas. Mapas usam dados leves sem segunda cena 3D.
+
+Reproduzir o percurso livre desde mãos vazias, graveto, socos, madeira, bancada, ferramentas de madeira e pedra, forno, carvão, tocha, entrada e saída da gruta, metais, construção e desmontagem de abrigo, exploração, raridades e portais. Verificar em sementes distintas os veios, biomas subterrâneos, colisão com recorte, segredo atrás de paredes, ausência de estradas globais, descoberta gradual na carta e radar, camadas, persistência, tempo, carga e descarregamento. Verificar regressões de combate, campanha e salvamentos antigos. Registrar separadamente observação visual, testes automáticos e lacunas. Consolidar sobrevivência antes de expandir chefes, dungeons, história e cenas interativas.
