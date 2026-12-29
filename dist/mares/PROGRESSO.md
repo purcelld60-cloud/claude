@@ -56,6 +56,46 @@ A amostragem rápida reduz quadros desenhados nos ensaios. O relógio de simula�
 
 ## Continuação
 
-Priorizar travessias longas em sementes adicionais, acessibilidade de encostas e cavernas, desempenho real em celular, exportação e validação mais profunda do salvamento. Depois revisar variedade de sementes agrícolas e preparo de refeições, reprodução, domesticação, rotinas de NPCs, resistência a tempestades e abrigo. Faltam arqueologia, mapas físicos, mecanismos, fluxos completos, melhorias de navegação, armas e trilhas adicionais. Manter a expansão das masmorras, chefes, reputação e cenas para depois da consolidação da base.
+Priorizar travessias longas em sementes adicionais, acessibilidade de encostas e cavernas, desempenho real em celular, exportação e validação mais profunda do salvamento. Depois revisar variedade de sementes agrícolas e preparo de refeições, rotinas de NPCs, resistência a tempestades e abrigo. Faltam arqueologia, mapas físicos, mecanismos, fluxos completos, melhorias de navegação, armas e trilhas adicionais. Manter a expansão das masmorras, chefes, reputação e cenas para depois da consolidação da base.
 
 A suíte integrada em amostragem rápida encerrou com “Dez ensaios sem gravar” e “Jornada 3D aprovada”. Após o ajuste de mira entre pouso e canteiro, repetimos todos os casos do gerador 5 no pacote final, incluindo a verificação específica de interação adjacente. As capturas de lavoura e acampamento usam composição de teste. A prévia de subida usa dois blocos construídos, câmera ampliada e repetição em câmera lenta.
+
+## Fazenda · continuação de Cordilheiras a partir de 79f14c8
+
+Em mundos do gerador 5, a colheita e a coleta na mata agora alimentam seis espécies. A primeira oferta cria um vínculo. O animal ganha um lenço turquesa e pode receber um nome. Ofertas posteriores aumentam a confiança até três níveis, com aproximação mais rápida e maior proximidade ao seguir. A criação aceita até 48 animais por mundo, incluindo filhotes. Esse limite inicial restringe o trabalho perto de currais densos e ainda precisa de medição em aparelhos móveis.
+
+### Como experimentar
+
+1. Em **Esc**, abra a semente **707333**. Partindo da vila em **(20, 20)**, procure a árvore em **(15, 21)**. Segure **J** com as mãos vazias e aproxime-se dos itens no chão para recolher duas fibras. Procure as vacas na planície perto de **(26, 40)**. Os animais andam.
+2. Selecione fibra na barra. Quando aparecer **Alimentar Vaca**, use **E** ou toque no botão de ação. Ofereça a segunda porção à outra vaca em até 45 segundos. Os adultos precisam estar a até cinco blocos um do outro, sem barreiras entre eles. O bezerro nasce com lenço dourado, acompanha os pais e cresce ao longo de um dia de jogo, 360 segundos. Os pais descansam pelo mesmo período.
+3. Troque para uma mão sem alimento compatível e use **E** para nomear, pedir para seguir por terra, ficar na área ou deixar livre com confirmação. Adultos permitem obter leite, ovos ou lã conforme a espécie e a ferramenta. Na superfície, abra **Esc → Caderno de campo → Minha criação**. Escolha um animal para acompanhar o losango dourado no radar.
+4. Faça a **Porteira da roça** na bancada. Use madeira, graveto e madeira na primeira linha, graveto, fibra e graveto na segunda e deixe a terceira livre. Instale entre cercas e abra ou feche com **E**. A passagem fica aberta se houver um animal nela.
+
+| Animais | Alimentos aceitos |
+| --- | --- |
+| Vaca e ovelha | Trigo ou fibra |
+| Galinha | Milho, semente ou fibra |
+| Porco | Cenoura, batata ou cacau |
+| Coelho | Cenoura ou erva |
+| Cavalo | Cenoura, trigo ou cacau |
+
+### Revisão da seção 11.9
+
+1. **Peso e alcance.** Da Roça avança o corpo e inclina o tronco ao oferecer a porção. A rotação do corpo e a distância ao alvo determinam a leitura do gesto. A mão ainda pode ficar afastada do focinho, em especial nas espécies baixas.
+2. **Animação.** O gesto de 0,69 s usa o braço da oferta e o outro como contrapeso. A cabeça do animal acompanha a aproximação. O movimento retorna ao repouso com a capa ativa e preserva a liberdade de mudar de ação.
+3. **Contato.** Aos 0,32 s, o jogo confere novamente o alvo, o alcance, a ação e o item antes do consumo. A porteira verifica a ocupação e muda de posição de uma vez. Falta interpolar o giro das dobradiças.
+4. **Efeitos.** Folhas, coração, lenços, pequeno salto no nascimento e crescimento de escala distinguem as etapas. Pintinhos têm penugem amarela e bezerros começam sem chifres. Em grupos apertados os corpos ainda podem se sobrepor.
+5. **Som.** O contato aciona o som de alimentação. O nascimento chama a voz da espécie e a porteira usa o som de abertura. Falta conferir de ouvido a sincronização e o volume em aparelho real.
+6. **Expressão.** O protagonista reage com satisfação. O animal fecha os olhos e mastiga. O enquadramento amplo limita a leitura dos olhos.
+7. **Ambiente.** Os animais respeitam cercas, vãos, água e desníveis. O par é escolhido pela distância entre os adultos, com preferência pelo mais próximo que esteja do mesmo lado da cerca. As travessas da cerca se ligam às vizinhas, inclusive ao atualizar a borda entre setores.
+8. **Personalidade.** A reação breve do recém-nascido e o filhote tentando acompanhar os pais dão movimento ao curral. Não há falas obrigatórias nem piadas repetidas.
+9. **Fluidez.** A separação do grupo consulta vizinhos em uma grade local a cada décimo de segundo. A simulação distante para e o relógio continua contando o crescimento. A posição e a identidade vêm do mesmo registro salvo. O seguimento é direto e pode parar em obstáculos ou quando o jogador sai do alcance. Ainda faltam desvio de rotas complexas, montaria e transporte marítimo de companheiros.
+
+### Verificação e limites
+
+- **Do zero, no Chromium.** Ensaio complementar na semente 707333 sem injetar itens. O jogo começou com os 36 espaços vazios. A árvore natural em (15, 21) caiu em sete golpes, a coleta por proximidade rendeu duas fibras e as duas vacas geradas pela semente receberam uma porção cada. O salvamento devolveu os dois adultos e uma única cria. Os deslocamentos até a árvore, os itens e os animais foram feitos por posicionamento de teste.
+- **Persistência.** O verificador interrompe a oferta por troca de item, repete o comando rapidamente, confere o consumo, a proteção do filhote, o leite, o nome, o afastamento, a recarga, o crescimento e o radar sem revelar área. Valida a rejeição de um registro sem origem. Na semente 710021 confere receita, consumo, abertura e fechamento, bloqueio por animal e recarga da passagem. Pares controlados em 710030 a 710035 exercitam as seis espécies. Em 710041 uma cerca isola o pretendente mais próximo e o par válido fica a mais de cinco blocos do jogador, mas dentro do alcance do outro adulto.
+- **Seguimento e tela.** Em percurso controlado, uma vaca reduziu a distância de cinco para 1,13 bloco em 3,1 segundos simulados. A posição se manteve ao suspender o setor e recarregar. Em Chromium com toque emulado a 844 × 390, duas ofertas pelo botão de ação produziram um bezerro. Foi possível salvar o nome Canela e escolhê-la no caderno. O destino apontou o animal e o contexto WebGL retornou zero.
+- **Inspeção.** A sequência de imagens de jogo usa duas vacas reposicionadas, curral preparado, trigo fornecido, câmera próxima e comandos pelo teclado. A prévia silenciosa repete a cena em câmera lenta. A revisão se apoiou em PESQUISA.md e nas capturas desta versão. Não houve nova análise de trailers externos. Ainda falta jogar uma sessão prolongada em aparelho físico, ouvir as interações e conferir a leitura dos gestos nas seis espécies em escala normal. A avaliação artística segue aberta.
+- **Continuação.** Verificar as rotas em currais com esquinas, testar o limite de criação em celular e revisar alcance da mão por espécie. Manter travessia de encostas, cavernas e salvamento entre as próximas prioridades. Campanha, finais e expansão de masmorras ficaram fora desta rodada.
+- **Suíte do pacote final.** O comando de verificação documentado acima com `AMOSTRA_RAPIDA=1` terminou com “Dez ensaios sem gravar” e “Jornada 3D aprovada”. Incluiu a regressão da distância entre adultos, as seis espécies e a comparação do armazenamento antes e depois dos ensaios. A amostragem reduz quadros desenhados e não mede FPS. O ZIP passou em `unzip -t` e o HTML extraído corresponde byte a byte ao testado.

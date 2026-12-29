@@ -373,3 +373,11 @@ Organizar recipientes pequenos e grandes por nome, pesquisa, categoria, transfer
 ### 17.7. Critério de entrega
 
 Priorizar a base funcional, depois sobrevivência, imersão, exploração, RPG e narrativa. Testar e otimizar em todas as etapas. Estudar referências visuais quando disponíveis, inclusive o incentivo à descoberta de Terraria, a preparação de Valheim e a curiosidade ambiental de Breath of the Wild. Adaptar princípios com arte e áudio originais ou licenciados. Evitar controles vazios, estatísticas inventadas e conclusões sem prova. Repetir o percurso de 15.5 com alimento, montanha, abrigo, oficina, fornalha, estrutura abandonada, portal, equipamento e masmorra disponível. Registrar em cada entrega testes, correções, limites e prioridades, separando o percurso jogado da simulação controlada.
+
+### 17.8. Famílias de animais e continuidade da fazenda
+
+- A primeira criação começa com o que Da Roça encontra ou cultiva. Permitir a descoberta de cada dieta observando a reação do animal e consultando o caderno após o encontro. Preservar o início vazio e a liberdade de ignorar a criação.
+- A oferta tem intenção, contato e recuperação. Revalidar distância, alimento e estado no contato. Cancelar antes desse instante preserva a porção. Exibir mastigação, resposta sonora e satisfação com moderação. Distinguir adultos de filhotes por escala, silhueta e detalhes de pelagem.
+- Verificar o espaço entre os adultos, inclusive cercas, água e desníveis. Proteger o filhote de coleta e golpes. Vincular crescimento e recuperação ao relógio do mundo. Nenhum animal exige que o jogador fique perto para sobreviver.
+- Manter identidade, nome, parentesco, confiança, última posição e escolha de acompanhar a cada recarga. Não duplicar o animal na origem nem movê-lo artificialmente por barreiras. A localização pelo caderno indica apenas animais já conhecidos e preserva a névoa da carta.
+- Tratar cercas e porteiras como construções utilizáveis pelos dois lados. Conferir a ocupação ao construir e fechar. Testar passagem, interrupção, tela pequena, recarga distante e grupos densos antes de ampliar o número de animais ou as opções de transporte.
