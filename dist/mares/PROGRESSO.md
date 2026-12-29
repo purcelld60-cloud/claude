@@ -1,3 +1,51 @@
+# Maré de Cacau · Interior
+
+Branch de testes `chatgpt/rpg-mares`. Esta passagem parte de `d15be99`. Novas partidas usam o gerador 6. A versão, os destinos e as alterações das partidas anteriores permanecem salvos. Os roteiros de Fazenda e Cordilheiras ao fim deste arquivo são históricos e dependem do gerador 5.
+
+## Para experimentar
+
+1. Em **Esc**, digite **917006** e selecione **Abrir mundo da semente**. Use uma semente livre para experimentar a nova geração. Um número já utilizado recupera a partida correspondente. A chegada começa sem materiais e sem ferramenta, com capa.
+2. Nesta semente, a praça do Porto do Cacau fica a noroeste, a cerca de 65 blocos em linha reta. Em **917009**, fica a sudeste, a 1.163 blocos. Compare o relevo, a vegetação e a carta em **M**. Esta distância mede o deslocamento entre as coordenadas, não a rota percorrida.
+3. Entre às 10h no Porto, procure Seu Edilson dois blocos a oeste do centro, aproxime-se pela praça e use **E**. Aceite procurar as faíscas e leia a pista sobre Jorge. Feche no × ou Esc. Compare os dois ângulos de aproximação e verifique se ambos os rostos aparecem.
+4. Da praça, dois blocos a leste e dois ao norte está a bancada. Mais dois a leste fica a fornalha. Dois a leste e um ao sul da praça fica o baú. Aproxime-se e use **E**. Examine os itens com **I**. Teste guardar uma picareta gasta e retirar após recarregar.
+5. Abra **Esc → Caderno de campo**. Registre uma nota, visite um animal, volte ao índice e vire para o bestiário. Observe os focinhos de perto e compare o apoio das patas durante o passeio e a fuga. Use o roteiro da Fazenda mais abaixo para alimentação e tosquia.
+6. Compare golpes em tronco com as mãos e com machado usando **J**. Observe as linhas na fibra e os fragmentos no contato. Uma ferramenta muito eficiente salta estágios. Repita em rocha com a ferramenta inadequada antes de testar uma picareta.
+
+## O que mudou
+
+- Vaca, ovelha, porco e cavalo ganharam perfis e articulações próprios. O burro compartilha a base equina. Há pelagens, lã removível, focinhos, crina, cascos, orelhas, caudas, passadas e reações de atenção. As aves inclinam a cabeça. A figura principal conserva as seis partes.
+- Atlas com motivos originais em grade de 16 pixels, faces para grama e madeira, rocha e minério revistos, dez faixas de fratura e variação por família de impacto. Ícones ortográficos em cache usam a geometria de construção e ferramentas.
+- Caderno ilustrado com descoberta progressiva, páginas, notas, som de papel e índice. Bilhetes nos recantos, tratamento de inscrições e mapa, falas em legenda com câmera que procura espaço entre volumes. Esta checagem ocorre ao abrir a fala. Grades de baú, bancada e forno abrem diretamente. Nos portais de âmbar, interagir com o material adequado em mãos inicia o ritual.
+- O mesmo cálculo distribui itens entre pilhas e espaços livres na mochila e no baú. Limite de 64 por bloco e uma unidade para equipamentos com durabilidade. Transferência parcial preserva saldo e desgaste.
+- A nova distribuição avalia candidatos no espaço do mundo, filtrando água, desnível, altitude e entorno. A classificação considera bioma e proximidade da água, com separação entre destinos. A chegada é sorteada separadamente. Se 80 tentativas falharem, a praça seca é a salvaguarda. Há variações de casas, telhados e abrigos. As pistas amostram o percurso até a vila. Sem rede global de estradas.
+- Manchas de flores, samambaias, fungos, capins e juncos levam em conta relevo por bioma, umidade e ruído em escalas diferentes. Variação de copa tropical e bétula, vento e reação ao atravessar a vegetação. Peças curtas diminuem à distância no shader e compartilham os lotes existentes.
+
+## Ensaios e correções
+
+- Chromium com WebGL via SwiftShader e Playwright em perfil isolado. Gerar o HTML com `python3 tools/empacotar-mares.py /tmp/mares.zip`, extrair e executar `AMOSTRA_RAPIDA=1 CHROMIUM=/usr/bin/chromium node dist/mares/verificar.cjs /tmp/Mare-de-Cacau.html` a partir da raiz. A opção reduz amostras de desenho na sala, mantendo a simulação. Não usar a partida pessoal para testes destrutivos.
+- Sementes 917000 a 917011. Distâncias em blocos até o primeiro porto, em ordem, de 871, 890, 424, 721, 662, 343, 65, 251, 920, 1.163, 232 e 891. Doze portos distintos. As cinco posições se repetiram ao consultar os locais em ordem inversa e ao recarregar. Foram verificados começo vazio, terra seca, ausência de estrada global, névoa preservada ao consultar o terreno e rotas locais da praça aos atores, arcos e farol. Um lampião sobre água levou à correção do perímetro da praça.
+- Nas doze sementes, posicionamento assistido junto a Edilson, primeira missão, mudança de objetivo e persistência. Teste de projeção dos rostos em 917006. O cálculo não prova que todos os percursos entre vilas sejam transitáveis nem substitui terminar a história nas doze sementes. A suíte verifica os dois finais em partidas de regressão anteriores. Após a aprovação da suíte com amostragem rápida, o ajuste final do ângulo e olhar foi verificado pela cena de conversa e pela repetição do trecho do gerador 6, incluindo as novas asserções de enquadramento e estações.
+- Em 918100, as 70 unidades ficaram em pilhas de 64 e 6. Transferência ao baú, salvamento, retorno da ferramenta com durabilidade 7, nove posições da bancada, três espaços e progresso do forno, índice e bestiário, dez faixas numéricas de dano e cache de 41 tipos de bloco. Conferência de seis miniaturas distintas. O teste de transferência foi corrigido para clicar dentro do baú. A barra rápida usa os mesmos identificadores de posição. Regressões incluem coleta parcial com mochila cheia, fabricação, etapas da forja, salto, escalada, dash, rolamento, queda, reprodução, tosquia, recuperação de save e cavernas.
+- Capturas controladas da Fazenda e do Interior com os mesmos quatro animais, 26 amostras de movimento, cenas de campo, praia, vila, mata tropical, carta, caderno, mochila e conversa. A primeira captura da mata excedeu 30 segundos e foi repetida isoladamente. Em 917006, perto de (-400, -360), janela de 35 × 35 com 80 árvores e cerca de 475 células de vegetação. Alcance 18, 36 lotes, cerca de 14,2 mil instâncias, maior lote com 641 e 36 chamadas no quadro amostrado. Três desenhos preservaram a névoa, com erro WebGL zero. Medição de carga, sem estimativa de FPS. O tempo da automação inclui concorrência e renderização por software.
+
+## Revisão da seção 11.9
+
+1. **Peso** — pernas com pivôs no ombro e quadril e balanço do dorso. Rever deslizamento de cascos em encostas e junto às cercas.
+2. **Ação** — capturas de caminhada e fuga em estúdio de teste, com pescoço, crina e cauda independentes. Falta avaliar o trote em deslocamento livre por tempo prolongado.
+3. **Contato** — a fratura depende do dano confirmado. O baú preserva a pilha no destino ou o saldo na origem. Revisar a junção de rachaduras nas quinas e a visibilidade da tampa sob a interface.
+4. **Efeitos** — diferenças de pelagem, manchas, fibras, poeira e ícones em três faces. A inspeção da progressão por cálculo ainda pede revisão visual golpe a golpe em todos os materiais.
+5. **Som** — papel ao abrir e folhear, contato vegetal e efeitos existentes de coleta e estações. Sincronismo e mixagem ainda exigem escuta humana.
+6. **Expressão** — olhos, focinhos, orelhas e olhares independentes. Ajuste do ângulo após observar uma copa cobrindo os interlocutores. Verificar casas construídas pelo jogador, retrato em tela estreita e variações de diálogo.
+7. **Ambiente** — vento, discretos movimentos e sons de passagem, recorte alfa e sombras existentes. Conferir mais horários, oclusão total em movimento e cavernas.
+8. **Personalidade** — farejo do porco, atenção das aves e mastigação. A comédia permanece ligada ao comportamento. Falta observar as pausas em encontros espontâneos.
+9. **Desempenho** — instanciamento, redução visual da relva à distância, teste local de obstáculos para a conversa e cache de ícones. Medir travamentos da primeira abertura, celular, GPU física e caminhada contínua em mata densa.
+
+## Pendências antes de expandir o RPG
+
+Revisar os outros mobs e o catálogo completo de faces e colisões. Ampliar o livro de receitas, cartas por remetente, artefatos, placas, mecanismos e interações antigas que ainda usam painéis. Validar transferências em todos os comerciantes e recipientes. Diversificar o miolo das vilas, profissões e plantações. Rever acessibilidade de rotas longas e progressão completa no Interior. Ampliar a vegetação interativa, as árvores e o subsolo. Completar a comparação com vídeos e a avaliação audiovisual em tempo real. A seção 18 de GAME_VISION.md registra os critérios permanentes.
+
+---
+
 # Maré de Cacau · Cordilheiras
 
 Versão de testes do gerador 5, a partir de `b7ad093`. O mundo novo usa Cordilheiras. Os geradores anteriores continuam disponíveis para suas próprias partidas. Os capítulos 16 e 17 de GAME_VISION.md são diretrizes de desenvolvimento, inclusive para funcionalidades futuras. Esta página descreve o alcance desta entrega.

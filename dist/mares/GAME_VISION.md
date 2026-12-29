@@ -381,3 +381,52 @@ Priorizar a base funcional, depois sobrevivência, imersão, exploração, RPG e
 - Verificar o espaço entre os adultos, inclusive cercas, água e desníveis. Proteger o filhote de coleta e golpes. Vincular crescimento e recuperação ao relógio do mundo. Nenhum animal exige que o jogador fique perto para sobreviver.
 - Manter identidade, nome, parentesco, confiança, última posição e escolha de acompanhar a cada recarga. Não duplicar o animal na origem nem movê-lo artificialmente por barreiras. A localização pelo caderno indica apenas animais já conhecidos e preserva a névoa da carta.
 - Tratar cercas e porteiras como construções utilizáveis pelos dois lados. Conferir a ocupação ao construir e fechar. Testar passagem, interrupção, tela pequena, recarga distante e grupos densos antes de ampliar o número de animais ou as opções de transporte.
+
+## 18. Revisão visual e exploração natural · diretriz permanente
+
+Esta etapa de acabamento precede novas expansões de sobrevivência, combate, dungeons e narrativa. Preservar as seções anteriores, em especial 11.9, o corpo de seis partes, a capa dinâmica, expressões e ações encadeáveis, salto e escalada contextual, dash e rolamento, a chegada sem kit, mineração, construção, fabricação, quedas físicas e coleta próxima. Manter biomas e recorte subterrâneos, névoa de guerra por camada, navegação manual, guilda, personagens, história e finais. Continuar em `chatgpt/rpg-mares` dentro de `dist/mares`. Versionar alterações de geração. Nunca reposicionar as conquistas de uma partida antiga.
+
+### 18.1. Geometria primeiro
+
+Revisar as malhas em vista frontal, lateral, diagonal e na distância de jogo. Conferir escala, silhueta, orientação, vínculos, pivôs, sobreposições, folgas, faces, UV, iluminação, sombras e colisões. Refazer uma geometria inadequada desde o volume principal. Estudar modelagem por peças e pivôs do Blockbench. Criar arte própria ou usar somente material licenciado.
+
+- Prioridade absoluta à vaca de corpo retangular, quatro apoios, cauda, focinho e chifres proporcionais, com pelagens claras, escuras, castanhas e malhadas.
+- Distinguir lã em volumes cúbicos sobre rosto, corpo e pernas curtas da ovelha. Mostrar o animal tosquiado com silhueta própria.
+- Porco de patas curtas, focinho projetado, cauda pequena, orelhas móveis, pele rosada e variação sutil.
+- Cavalo de pescoço articulado, cabeça comprida, focinho, orelhas, crina, cauda e cascos. Variar pelagens e passadas entre caminhada, trote e corrida. Reservar espaço para sela e montaria futura.
+
+### 18.2. Direção artística
+
+Em seguida, padronizar escala de pixels, leitura dos olhos, iluminação e animação dos demais animais e monstros. Observar apoio das patas, respiração, piscar, orelhas e caudas em movimento. Distinguir pastar, mastigar, farejar, balançar a crina e inclinar a cabeça. Incluir descanso, curiosidade, susto, dano e respostas ao grupo e ao entorno. Evitar sincronismo mecânico.
+
+Rever os blocos por família, preservando texturas que funcionam. Trabalhar em 16 ou 32 pixels com bordas nítidas, variações coerentes e contraste moderado. Comparar grama, terra, areia, argila, cascalho, rochas, pedregulho, minérios, troncos, tábuas, folhas, musgo, tijolos, vidro, gelo, neve, água, lava, mobiliário, estações, ruínas e fortalezas. Distinguir topo, base, lados e frente quando aplicável, incluindo anéis, casca, borda gramada, encaixes, fechadura e abertura da fornalha. Conferir iluminação ambiente, oclusão, contato, sombras da copa, neblina e luz colorida ao longo do dia, preservando meios-tons e leitura dos materiais.
+
+Representar o progresso real de mineração em cerca de dez estágios, com fibras de madeira, fissuras finas de vidro, gelo cristalino, fraturas angulares da pedra, terra se soltando e marcas no metal. Ligar fragmentos à textura e ao ponto de contato. Preservar resistência, ferramenta mínima, categoria, dano, durabilidade e regras de obtenção.
+
+### 18.3. A interação pertence ao objeto
+
+Usar um comando contextual direto. Deixar botões funcionais para navegação, operações e escolhas com significado. Abrir cadernos, livros e diários em páginas ilustradas, anotáveis e numeradas, com papel envelhecido, manchas, animação e som de abertura e virada. Cartas usam uma folha com marcas de seu remetente e época. Mapas mostram símbolos e pistas sobre papel e respeitam as áreas desconhecidas. Ler placas e inscrições na cena ou ampliar o próprio suporte. Permitir girar um artefato ao examiná-lo.
+
+Animar a tampa do baú e mostrar os dois inventários juntos. A bancada abre a grade 3 × 3 e a fornalha mostra insumo, combustível, resultado e tempo. Portas, interruptores e mecanismos respondem no cenário. Ativar portais fisicamente com os materiais exigidos. Dar às falas enquadramento, legendas, olhar, gestos, emoção, áudio disponível e escolhas narrativas dentro da cena. Conferir os dois rostos acima das legendas em telas pequenas.
+
+### 18.4. Inventário e miniaturas
+
+Usar um limite central por item em mochila, nove atalhos, baús, barris, comércio, coleta e estações. Até 64 unidades por pilha de bloco, uma para equipamentos com desgaste e limites específicos para outros itens. Completar pilhas existentes antes de abrir outra. De 60 mais 10 devem resultar 64 e 6. Excedente de coleta fica fisicamente no chão. Transferência parcial conserva o saldo na origem. Preservar desgaste e quantidade ao dividir, arrastar, trocar, guardar e recarregar.
+
+Renderizar uma vez e guardar em cache miniaturas transparentes, ortográficas, diagonais, com topo e dois lados iluminados distintamente. Reaproveitar o atlas e a geometria real, inclusive em escadas, portas, cercas, estações, armas e ferramentas. Manter bordas pixeladas, seleção clara, espaços quadrados, quantidade inferior direita, barra de desgaste, descrição e transferência rápida por toque e mouse.
+
+### 18.5. O mundo determina a jornada
+
+A seed e a versão do gerador determinam as estruturas, independentemente da ordem de visita. Aplicar a vilas, cidades, fortes, ruínas, templos, acampamentos, portais, minas e locais de missão. Avaliar bioma, altitude, inclinação, espaço, água, raridade e compatibilidade. Evitar coordenadas fixas, deslocamentos em torno da chegada e teto curto de distância. Garantir presença e acesso físico a destinos essenciais. Derivar pistas das paisagens reais. Evitar vias globais, teletransporte obrigatório e revelação automática de locais desconhecidos. Variar organização interna, materiais, telhados, relevo, número e forma das casas, lavouras, profissões, residentes e ornamentos. Preservar papéis e relações da campanha.
+
+### 18.6. Vegetação por paisagem
+
+Criar clareiras e agrupamentos pela combinação de umidade, temperatura, densidade, relevo e vizinhança. Nos campos alternar gramas baixas e altas, flores silvestres, moitas e rasteiras. Em matas combinar samambaias de diferentes portes, cogumelos, arbustos, musgo, folhas caídas e galhos. Nos trópicos favorecer cipós, trepadeiras, bromélias, folhas largas, mudas, cacaueiros e palmeiras. Distinguir capins secos e acácias de savana, cactos e oásis, dunas com conchas e vegetação costeira, flores de altitude e musgos da serra. Pântanos comportam juncos, mangues e vitórias-régias. Nas cavernas trabalhar raízes, cipós, flores luminosas e fungos.
+
+Rever carvalhos, bétulas, pinheiros, acácias, palmeiras, mangues, cacaueiros e árvores tropicais, gigantes e mortas. Variar altura, largura, tronco, galhos e copas. Usar recorte alfa, luz entre folhas, vento sutil e queda ocasional. Manter a copa intacta e o círculo apenas em ocultação total. Associar passagem a som, movimento e partículas. Integrar espécies adequadas à alimentação dos animais, coleta de fibras, sementes, frutos, gravetos, flores, fungos e ingredientes. Remover ou substituir a vegetação nas obras do jogador.
+
+### 18.7. Revisão e evidências
+
+Antes de editar, analisar imagens, demonstrações ou quadros reais disponíveis de Java, Bedrock, Actions & Stuff, Fresh Animations, Dungeons, Legends, trailers oficiais, Blockbench e pacotes detalhados. Registrar fonte e limites em PESQUISA.md. Conferir animais em movimento, fotografar antes e depois quando possível e testar os fluxos das seções 18.1 a 18.6. Comparar pelo menos dez sementes, repetir a geração, salvar e retomar, verificar acessibilidade e campanha. Em floresta densa conferir folhas recortadas, variação e custo real. Separar testes automáticos, inspeção visual e experiência interativa.
+
+Preservar descarregamento por regiões, distâncias independentes de desenho e simulação, descarte por câmera, oclusão e faces, agrupamento de superfícies, atlas, instâncias, reaproveitamento de objetos, níveis de detalhe e cache de ícones. Evitar simular individualmente vegetação e animais distantes. Registrar o que ainda não foi medido e os limites de cada teste. Avançar para expansões somente após consolidar o acabamento.
