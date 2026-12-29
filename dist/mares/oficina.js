@@ -154,9 +154,12 @@ function regar(){
  plano='';
  if(s.cheio){
   if(s.barco||molhado())return aviso('Procure grama em terra firme');
+  if(serrano()&&naFrente().obj==='canteiro'){
+   empunhar('balde');return agir(naFrente())
+  }
   plano='agua';aviso('Regue um bloco de grama com E')
  }else if(molhado()||vizinho(a=>a.agua,2.25)){
-  s.cheio=true;empunhar('balde');animar('agua');aviso('Balde cheio  ·  Use V na grama')
+  s.cheio=true;empunhar('balde');animar('agua');aviso(serrano()?'Balde cheio · E no canteiro ou V na grama':'Balde cheio  ·  Use V na grama')
  }else aviso('Chegue perto do mar')
 }
 
@@ -276,6 +279,7 @@ function objetosSoltos(dt){
 function usar(){
  if(forja>0||mov.acao||mov.borda)return;
  const k=s.item;
+ if(serrano()&&(classe(k)==='enxada'||k==='semente'))return escolherCultura();
  if(k==='bolo')return recuperar();
  if(continental()&&nutricao[k])return alimentar(k);
  if(k==='elixir'){consumir(k,1);gesto('beber',1.2);s.pm=100;s.pv=min(maxPV(),s.pv+36);somCurto('gole');return}
@@ -296,6 +300,7 @@ function usar(){
 }
 function descricao(k){
  const def=catalogo[k];
+ if(serrano()&&def?.uso==='enxada')return 'U escolhe a cultura · J planta · E colhe';
  if(def?.uso)return 'Eficiência ×'+def.velocidade+' · nível '+def.nivel+' · '+def.hp+' usos · dano '+def.dano+' · J';
  if(def?.bloco)return 'U prepara · E instala · B cancela';
  return ({espada:'Dano '+(gasto(k)?9:20+7*s.espada)+' · J golpe, F defesa',picareta:'Quebra pedra e minério · +'+s.picareta,
@@ -512,6 +517,7 @@ const formulas=[
 });
 function conheco(f){
  if(f.campo){
+  if(!serrano()&&(catalogo[f.k]?.prato||['leito','fogueira'].includes(f.k)))return false;
   if(!sobrevivencia())return false;
   const especie=Object.keys(f.custo).find(k=>/^(tronco|tabua)/.test(k));
   return !especie||!!s.bolsa[especie]||!!s.livros[especie]

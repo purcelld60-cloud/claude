@@ -14,6 +14,7 @@ const moradores=[
  ['edilson','Seu Edilson',4,17,'O carro me trouxe por cima da serra. Encaixa as três faíscas ali no farol. Quando o motor girar, puxa o Reeis de volta!','Se faltar faísca, confira o mapa. As ilhas do meio têm um arco de pedra do lado nascente.']
 ];
 function conversa(n){
+  registrarNoDiario('gente',n.nome);
   const j=n.i===0?n.id-3:n.i+1,b=s.bolsa,op=[],feito=s.feito[j];
   let fala=moradores[j][feito?5:4];
   const concluir=(texto,itens)=>{

@@ -79,10 +79,11 @@ function atualizarMapaLuz(alvo){
 const anguloSolar={value:0};
 const limiteVisual={value:34};
 const aberturaSerra={value:0};
-const luzUniformes={aberturaSerra,limiteVisual,anguloSolar,instante:relogio,vento,foco,clima,atlasLuz,origemLuz};
+const umidadeSolo={value:0};
+const luzUniformes={umidadeSolo,aberturaSerra,limiteVisual,anguloSolar,instante:relogio,vento,foco,clima,atlasLuz,origemLuz};
 const luzGLSL=`
  uniform float instante,anguloSolar;
- uniform float aberturaSerra,limiteVisual;
+ uniform float umidadeSolo,aberturaSerra,limiteVisual;
  uniform vec3 foco,clima;
  uniform vec2 origemLuz;
  uniform sampler2D atlasLuz;
@@ -186,6 +187,11 @@ base.onBeforeCompile=s=>{
  }
  if(dadosV.x==7.)outgoingLight+=diffuseColor.rgb*topo*luzDia*vec3(.33,.19,.035)*solto;
  if(dadosV.y<0.)outgoingLight+=diffuseColor.rgb*(.12+.17*(1.-dia));
+ if(umidadeSolo>.01&&dadosV.y>=0.&&dadosV.x<7.){
+  float brilho=pow(max(.0,sin(g.x*2.+g.y*3.)),6.);
+  outgoingLight*=1.-.26*umidadeSolo;
+  outgoingLight+=vec3(.065,.105,.14)*brilho*topo*umidadeSolo*(.3+dia);
+ }
  float distanciaCamera=length(p-foco.xz);
  if(distanciaCamera>limiteVisual)discard;
  float longe=smoothstep(2.,21.,distanciaCamera);
@@ -291,6 +297,8 @@ function ambiente(t,dia,sub,alvo,claroe,horaLocal=t/15%24){
  sol.target.position.set(x,serrano()&&!sub?alvo.y:0,z);
  cena.fog.color.set(sub?0x1b2941:0x233862).lerp(cor.set(0xb0dad2),k).lerp(cor.set(0xffad6e),poente);
  cena.fog.near=(sub?35:40)+sin(t*.4)*1.3;cena.fog.far=sub?56:66;
+ umidadeSolo.value=0;
+ if(serrano()&&!sub)luzDoTempo();
  claroe.sort((a,b)=>a.d-b.d);
  lanternas.forEach((l,i)=>{
   const f=claroe[i];l.intensity=f?(sub?20:15-k*12)*(1+.105*sin(t*10+f.x)+.04*cos(t*17+f.z)):0;

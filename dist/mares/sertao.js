@@ -91,6 +91,7 @@ function ferramentaAtual(){
  return catalogo[o.k]||{uso:o.k,nivel:4,velocidade:2,dano:20+7*s.espada}
 }
 function miniaturaCampo(k){
+ if(catalogo[k].prato||catalogo[k].hortalica)return safraNaMao(k);
  const {uso,cor:c,t,nivel:i,bloco}=catalogo[k],b=cubo;
  if(bloco)return local(0,-.14,.09,0,.28,0,()=>pecaCampo(k),.42);
  if(['bovina','suina','cordeiro','frango'].includes(k))return pecaDeBolsa(k);
@@ -169,6 +170,17 @@ function invalidar(a){
 }
 function pecaCampo(k,aberta=false){
  const b=cubo,{cor:c,forma,t}=catalogo[k];
+ if(forma==='leito'){
+  b(0,.064,0,.75,.13,.99,0x744734,8);b(0,.16,.11,.76,.13,.75,c,8);
+  b(0,.19,-.36,.66,.14,.25,0xffeaca,8);
+  for(const d of [-1,1])b(.28*d,.23,.12,.046,.015,.74,0xe49f48,8);
+  return
+ }
+ if(forma==='fogo'){
+  for(let j=0;j<8;j++)b(.37*cos(j*PI/4),.1,.37*sin(j*PI/4),.24,.19,.22,0x73656a,4,0,j*.5);
+  for(const d of [-1,1])b(0,.21,0,.15,.14,.74,0x794026,5,0,.75*d);
+  b(0,.27,0,.28,.09,.31,0xff7023,14);return
+ }
  if(forma==='mesa')return marco({obj:'bancada'});
  if(forma==='forno')return modeloPosto(1);
  if(forma==='bau')return desenharBau(0);
@@ -193,7 +205,7 @@ function pecaCampo(k,aberta=false){
   if(k==='mosaico')b(0,1,0,.61,.046,.61,ouro,9,0,.78)
  }
 }
-const estacoesCampo={bancada:0,fornalha:1,bauCampo:9};
+const estacoesCampo={fogueira:6,bancada:0,fornalha:1,bauCampo:9};
 const chaveObra=(a,d=s.dentro)=> (d?'g':'s')+chave(a.x,a.z);
 const idPosto=a=>a.interna?'g'+chave(a.x,a.z):chave(a.x,a.z);
 function planejar(k){
@@ -201,6 +213,7 @@ function planejar(k){
  plano=k;aviso('E coloca · toque no terreno · B encerra')
 }
 function podeInstalar(a){
+ if(s.dentro&&plano==='leito')return false;
  if(!livreCampo()||a.local||a.obj||a.agua||abs(a.y-altura())>1.3||dist(s,a)<.85||dist(s,a)>2.43)return false;
  const o=s.obras[chaveObra(a)];
  if(s.dentro&&(!a.interna||a.aberta||o||a.teto-a.y<3.38&&plano!=='tocha'&&!catalogo[plano].forma))return false;
@@ -224,11 +237,13 @@ function desmontarCampo(a,colher=true){
  if(colher)soltarNoChao(a,k,1);gesto('obra',.48,a);somCurto('madeira');invalidar(a);salvar()
 }
 function obraFisica(a,d=false){
+ if(serrano()&&s.horta[chaveObra(a,d)]){a.obj='canteiro';return}
  const lista=s.obras[chaveObra(a,d)];if(!lista)return;
  const k=lista.at(-1);
  if(k==='tocha'){a.construcao=k;return}
  const f=catalogo[k].forma;
  a.construcao=k;
+ if(k==='leito'){a.obj='pouso';a.nome='Descansar ou marcar retorno';return}
  if(k in estacoesCampo){
   a.obj='estacao';a.local={id:estacoesCampo[k],tipo:'estacao',nome:nomes[k],x:a.x,z:a.z}
  }else if(f==='porta'||f==='tampa'){
@@ -245,6 +260,8 @@ function mostrarObra(a,d=false){
  lista.forEach((k,j)=>local(a.x,(a.piso??a.y)+j,a.z,0,0,0,()=>pecaCampo(k,a.aberta)))
 }
 function trabalhoDeCampo(a){
+ if(serrano()&&a.obj==='pouso'){acampar(a);return true}
+ if(serrano()&&a.obj==='canteiro'){cuidar(a);return true}
  if(a.obj==='apanhar'){apanhar(a.a);return true}
  if(a.obj==='abrir'){
   const k=chaveObra(a);if(dist(s,a)<.72||dist(s,a)>2.4)return true;
@@ -556,6 +573,10 @@ function desenharCampo(t,luz){
  const x=round(s.x),z=round(s.z);
  for(let i=-7;i<=7;i++)for(let j=-7;j<=7;j++){
   const a=cel(x+i,z+j);
+  if(a.construcao==='fogueira'){
+   chama(a.x,a.y+.27,a.z,t);luz(a.x,a.y+.68,a.z,0xff9336,2.78);
+   if(dist(s,a)<3.5&&(mov.fogo||0)<t){somCurto('brasa');mov.fogo=t+1.63;salpico(a,'vapor',3,.42)}
+  }
   if(a.construcao==='fornalha'&&s.fornos[idPosto(a)]?.fim>t){
    chama(a.x,a.y+.45,a.z+.47,t);luz(a.x,a.y+.63,a.z+.57,0xff782b)
   }

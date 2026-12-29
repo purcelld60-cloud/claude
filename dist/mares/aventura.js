@@ -141,8 +141,8 @@ function desenhar(t){
  if(detalhe)alvoCam.add(vetorTela.set(.47,.59,-.32));
  cam.position.copy(alvoCam).add(vetorTela.set(20,detalhe?18:25.6,20));
  cam.lookAt(alvoCam.x,alvoCam.y+.6,alvoCam.z);
- if(gestos.impulso)cam.translateY(.064*gestos.impulso);
- if(gestos.abalo)cam.translateX(.56*sin(138*t)*gestos.abalo);
+ if(gestos.impulso)cam.translateY((s.ajustes?.tremor??1)*.064*gestos.impulso);
+ if(gestos.abalo)cam.translateX((s.ajustes?.tremor??1)*.56*sin(138*t)*gestos.abalo);
  cam.updateMatrixWorld();
  vizinhanca(alcance);
  function luz(x,y,z,cor,raio=1.8){
@@ -188,6 +188,8 @@ function desenhar(t){
   if(!s.dentro)gatoDaOficina(t);
   if(livreCampo())desenharCampo(t,luz);
   if(continental()&&!s.sub&&!s.dentro)vidaSilvestre(t,luz);
+  if(serrano()&&!s.sub&&!s.dentro)atmosfera(t);
+  if(serrano()&&!s.sub)desenharHorta(t);
   if(!s.dentro)for(const p of peixes)if(dist(s,p)<alcance&&!(s.pescados[p.id]>s.tempo))peixe3d(p.x,-.22+.16*sin(t*3+(p.fase??p.id)),p.z,p.ang,t);
   const mira=!plano&&forja<=0&&!nado&&!ataque?.recurso&&(s.item==='arco'?(ataque?.alvo||alvoArco()):maisPerto(bichos,2.85));
   if(!s.dentro)for(const b of bichos)if(dist(s,b)<alcance){
@@ -342,6 +344,12 @@ function hud(){
  $('pv').textContent=Math.ceil(s.pv)+' / '+maxPV();$('mana').style.width=s.pm+'%';
  const horaLocal=horaDaCena();
  $('hora').textContent=(horaLocal<6||horaLocal>18?'☾  ':'☀  ')+[floor(horaLocal),floor(horaLocal*60)%60].map(v=>String(v).padStart(2,'0')).join(':');
+ if(serrano()&&!s.sub&&!s.dentro){
+  const clima=tempoLocal(),noite=horaLocal<6||horaLocal>18;
+  $('hora').title=clima.nome+' · '+faseDaLua();
+  const simbolo=noite?['●','☽','◑','◕','○','◔','◐','☾'][(dia()+s.seed)%8]:'☀';
+  $('hora').textContent=(clima.chuva>.8?'ϟ':clima.chuva>.1?'☂':clima.neve>.1?'❄':simbolo)+' '+$('hora').textContent.slice(-5)
+ }
  const tarefa=gestos.oficio;
  document.body.classList.toggle('ocupado',!!tarefa);
  if(tarefa){
@@ -364,7 +372,8 @@ function hud(){
   if(serrano()&&!s.dentro&&s.y>4)$('capitulo').textContent+=' · '+round(s.y)+' m';
   if(s.dentro)$('capitulo').textContent=fundos[cel(s.x,s.z).tema]?.[0]||'Subsolo';
   if(!mov.destino&&s.fixar==null){
-   if(s.dentro)$('objetivo').textContent='J · escavar a parede   M · mapa';
+   if(serrano()&&classe(s.item)==='enxada')$('objetivo').textContent='U · escolher   J · '+nomes[s.cultura];
+   else if(s.dentro)$('objetivo').textContent='J · escavar a parede   M · mapa';
    else if(serrano()&&!plano&&!mov.ar&&!molhado()&&!ataque&&dicaBorda())$('objetivo').textContent=dicaBorda();
    else if(serrano()&&s.bolsa.rocha&&!s.bolsa.pedra)$('objetivo').textContent='I · Pedregulho → Pedra';
    else if(!s.slots.slice(0,36).some(Boolean))$('objetivo').textContent='J · golpear árvore   E · colher';
@@ -396,10 +405,10 @@ function turma(){
 function diario(){
  painel('Maré de Cacau','<p>Na festa de Itabuna, Seu Edilson ligou o carro ao farol. Reeis puxou a alavanca de pausa e o mar virou cacau.</p><em>'+objetivo().txt+'</em><p>Recupere as três faíscas em qualquer ordem. Entre nos arcos de pedra a leste das vilas e encontre os guardiões.</p>'+
  [1,2,3,4].map(i=>'<p class="cartao">'+(s.selos.includes(i)?'✓ ':'◇ ')+chefes[i]+' · '+ilhas[i]+'</p>').join('')+
- (s.fim?'<em>'+s.fim+'</em>':''),[['Abrir mapa',mapa],['Turma de Itabuna',turma],['Como jogar',ajuda]])
+ (s.fim?'<em>'+s.fim+'</em>':''),[...(serrano()?[['Caderno de campo',caderno]]:[]),['Abrir mapa',mapa],['Turma de Itabuna',turma],['Como jogar',ajuda]])
 }
 function ajuda(){
- const guia=serrano()?'<p><strong>Cordilheiras</strong>　Aproxime-se dos recursos para recolher. Corra em direção à borda e pressione '+nomeTecla('l')+' para pular ou escalar. Acima de dois blocos, construa um apoio ou procure outra rota. Se faltar espaço para a cabeça, a escalada é bloqueada.</p><p><strong>Ferramentas</strong>　Só picaretas do nível certo dão minério. Converta pedregulho em pedra na grade. Use tesoura nas ovelhas ou enxada na grama com uma semente na mochila. Mire e pressione J.</p>':'';
+ const guia=serrano()?'<p><strong>Cordilheiras</strong>　Aproxime-se dos recursos para recolher. Corra em direção à borda e pressione '+nomeTecla('l')+' para pular ou escalar. Acima de dois blocos, construa um apoio ou procure outra rota. Se faltar espaço para a cabeça, a escalada é bloqueada.</p><p><strong>Ferramentas</strong>　Só picaretas do nível certo dão minério. Converta pedregulho em pedra na grade. Use a tesoura nas ovelhas com J.</p><p><strong>Lavoura</strong>　Com sementes na mochila e a enxada na mão, escolha a cultura com U e plante na grama com J. Use V perto da água para encher o balde. Vire para a planta e use E para regar ou colher. A chuva também rega. Use a fogueira para cozinhar.</p><p><strong>Viagem</strong>　Marque o retorno num saco de dormir. A pausa dá acesso ao caderno de campo e às opções de som e clima visual.</p>':'';
  painel('Guia da guilda',guia+(sobrevivencia()?'<p><strong>Primeiros passos</strong>　E recolhe o que estiver no chão. Segure J perto de uma árvore. Em I → Grade 2 × 2 faça tábuas, gravetos e bancada. Quatro tábuas formam uma bancada. Use U para preparar o bloco e E para colocar. Use B para desmontar ou escavar o chão. A oeste da vila há uma descida natural. Leve picareta, comida e luz.</p>':'')+'<p><strong>Andar</strong>　WASD, setas ou analógico. Segure Shift ou empurre até a borda para correr. Entre no mar para nadar. Toque no chão para caminhar.</p><p><strong>Interagir</strong>　E ou botão central. A placa junto à casa azul recebe pedidos da guilda. Use a bancada de madeira para forjar.</p><p><strong>Atacar</strong>　Segure J ou a espada para lutar, derrubar árvores, minerar ou pescar perto dos cardumes. K ativa a magia, '+nomeTecla(' ')+' rola e H come bolo.</p><p><strong>Guarda</strong>　F bloqueia. Ao aparar no instante certo, use J para contra-atacar. Segure e solte R para um ataque pesado. X saca ou guarda a espada e C examina a lâmina.</p><p><strong>Construir</strong>　B ou martelo. Aponte o herói e confirme com E ou toque num bloco próximo. B encerra. Use V com o balde na praia e de novo perto da grama.</p><p><strong>Explorar</strong>　M abre o mapa, '+nomeTecla('i')+' abre a mochila, Z muda a câmera. Use o retrato para trocar de herói. Selecione com 1–9 ou a roda. U usa o item. '+nomeTecla(' ')+' rola, '+nomeTecla('q')+' dá um impulso e '+nomeTecla('l')+' salta. Personalize as teclas na pausa.</p>',[['Voltar ao jogo',fechar]])
 }
 // A sala de ensaios usa um mundo temporário. A simulação e os desenhos
@@ -464,7 +473,7 @@ function pausa(){
  if(emEnsaio)return menuEnsaios();
  salvar();
  painel('Maré de Cacau','<em>Itabuna  ·  Mundo '+s.seed+'</em><p>'+(erroSave?'Armazenamento indisponível neste navegador.':'O progresso fica neste navegador. Cada semente tem seu próprio salvamento. Digite o número de um mundo anterior para voltar.')+'</p><input id="semente" type="number" aria-label="Semente do mundo" min="1" max="99999999" value="'+s.seed+'">',
- [['Continuar',fechar],['Novo mundo aberto · manter este salvo',novoMundo],['Minhas partidas',escolherMundo],['Alcance · '+(s.distancia||34)+' blocos',()=>{s.distancia=({34:18,18:24,24:34})[s.distancia||34];dimensionar();pausa()}],['Teclas e atalhos',preferencias],['Como jogar',ajuda],['Sala de ensaios',()=>{
+ [['Continuar',fechar],['Novo mundo aberto · manter este salvo',novoMundo],['Minhas partidas',escolherMundo],...(serrano()?[['Caderno de campo',caderno],['Ambiente e conforto',conforto]]:[]),['Alcance · '+(s.distancia||34)+' blocos',()=>{s.distancia=({34:18,18:24,24:34})[s.distancia||34];dimensionar();pausa()}],['Teclas e atalhos',preferencias],['Como jogar',ajuda],['Sala de ensaios',()=>{
   if(erroSave)return aviso('Salve a partida antes de sair');
   const url=new URL(location.href);url.searchParams.set('ensaio','1');location.assign(url.href)
  }],[s.mudo?'Ativar efeitos sonoros':'Silenciar efeitos',()=>{s.mudo=!s.mudo;salvar();pausa()}],['Sortear semente',()=>{$('semente').value=1+floor(Math.random()*99999998)}],['Abrir mundo da semente',()=>{
@@ -541,13 +550,14 @@ tela.onpointerdown=e=>{
  if(plano){const frente=naFrente();return colocar(frente.camadas&&dist(a,frente)<frente.camadas*.97?frente:a)}
  if(dist(s,a)<2.36){
   if(livreCampo()&&a.coleta&&dist(s,a)<1.7)return apanhar(a);
-  if(interacoes.includes(a.obj)||a.obj==='abrir')return agir(a);
+  if(interacoes.includes(a.obj)||a.obj==='abrir'||a.obj==='canteiro'||a.obj==='pouso')return agir(a);
   if(recursos.includes(a.obj))return atacar(a)
  }
  alvoToque=a
 };
 let antes=performance.now();
 function frame(agora){
+ musicaDoLugar();
  const dt=min(.15,max(0,(agora-antes)*.001));antes=agora;
  if(!$('painel').open&&!document.hidden){
   controlePad();
@@ -762,7 +772,7 @@ function escolherMundo(){
  try{
   for(const k of Object.keys(localStorage).filter(k=>k.startsWith(prefixo)&&Number.isInteger(+k.slice(prefixo.length)))){
    const n=+k.slice(prefixo.length);if(!n)continue;
-   let p;try{p=JSON.parse(localStorage[k])}catch{continue}
+   const p=lerPartida(localStorage[k],n)||lerPartida(localStorage[k+'.anterior'],n);
    if(p?.seed===n)op.push([(n===s.seed?'◆ ':'')+(p.geracao===5?'Cordilheiras':p.geracao===4?'Sobrevivência':p.geracao===3?'Continentes':'Clássico')+' · '+n+' · Dia '+(1+floor(p.tempo/360)),()=>{fechar();carregar(n);hud()}])
   }
  }catch{aviso('Armazenamento indisponível')}

@@ -377,6 +377,7 @@ function desenharCelula(a){
   const p=acabamentos[s.cores[idCasa(x,z)]?.[a.camadas-1-k]]||acabamentos[0];
   b(x,y-.36-k*.72,z,1,.72,1,p[1],p[2])
  }
+ if(obj==='canteiro')return;
  if(obj==='recanto')local(x,y,z,0,0,0,()=>desenharRecanto(a.local));
  else if(obj)local(x,y,z,0,0,0,()=>marco(a));
  else if(a.bioma!=null&&vegetacao(a,n))return;
@@ -666,7 +667,7 @@ function vidaSilvestre(t,luz){
   }
  }
  const g=cel(s.x,s.z),b=g.bioma;
- if(b===8||b===20||b===13||b===15){
+ if(b===8&&!serrano()||b===20||b===13||b===15){
   const neve=b===8,cinza=b===15;
   for(let j=0;j<36;j++){
    const x=floor(s.x/8)*8+ruido(j,2,s.seed)*24-8+sin(t*.44+j),z=floor(s.z/8)*8+ruido(j,4,s.seed)*24-8;
@@ -751,25 +752,28 @@ function passosDaFauna(dt){
  if(serrano()&&s.dentro)return;
  const lideres=new Map();
  for(const a of fauna){
-  const d=dist(s,a);if(d>22)continue;
+  const d=dist(s,a);if(d>(s.ajustes?.raio??22))continue;
   const t=s.tempo+a.fase,tipo=a.tipo,calmo=tipo==='tartaruga',isca=s.item===bestiario[tipo][2]&&d<6;
   const grupo=serrano()&&a.grupo,guia=grupo&&lideres.get(grupo);
   if(grupo&&!guia)lideres.set(grupo,a);
   const seguir=guia&&dist(a,guia)>3.25,alarme=grupo&&!isca&&d<(tipo==='coelho'?3.1:1.1);
   a.susto=max(0,(a.susto||0)-dt);
-  if(grupo&&d<5&&(mov.vozAnimal||0)<s.tempo&&(a.fuga>0||sin(t*1.31)>.88)){
+  if(grupo&&a.repouso<.4&&d<5&&(mov.vozAnimal||0)<s.tempo&&(a.fuga>0||sin(t*1.31)>.88)){
    somCurto(tipo);mov.vozAnimal=s.tempo+3.4
   }
   if(d<3.5&&(alarme||ataque&&(!grupo||ataque.f>.47)||mov.acao||vel>.89)&&a.fuga<=0){a.fuga=1.34;if(d<2.3)balao({...a,y:cel(a.x,a.z).y},'!', '#ffec85',1.55)}
   a.fuga-=dt;
-  const fugiu=a.fuga>0,casa=dist(a,a.origem)>5;
+  const fugiu=a.fuga>0;
+  const recolher=grupo&&!isca&&(hora()<5.7||hora()>18.6||mov.tempoLocal?.chuva>.71);
+  const casa=dist(a,a.origem)>(recolher?.57:5);
+  const dormir=recolher&&!casa&&!fugiu;
   const rumo=seguir&&!fugiu&&!isca&&!casa?atan2(guia.x-a.x,guia.z-a.z):fugiu?atan2(a.x-s.x,a.z-s.z):isca?atan2(s.x-a.x,s.z-a.z):casa?atan2(a.origem.x-a.x,a.origem.z-a.z):t*.47;
   a.ang+=atan2(sin(rumo-a.ang),cos(rumo-a.ang))*min(1,dt*(fugiu?11:4));
-  const v=(a.susto>.1?0:fugiu?2.87:seguir&&!isca&&!casa?1.2:isca?d<1.36?0:1.37:casa?.87:sin(t*.88)<-.24?0:.58)*(calmo?.39:tipo==='coelho'?1.41:1);
+  const v=(a.susto>.1?0:fugiu?2.87:dormir?0:seguir&&!isca&&!casa?1.2:isca?d<1.36?0:1.37:casa?.87:sin(t*.88)<-.24?0:.58)*(calmo?.39:tipo==='coelho'?1.41:1);
   const x=a.x+sin(a.ang)*dt*v,z=a.z+cos(a.ang)*dt*v;
   a.andando=v>0&&!ocupado(x,z)&&!cel(x,z).agua&&(!grupo||abs(cel(x,z).y-cel(a.x,a.z).y)<.64);
   if(grupo){
-   a.repouso=mix(a.repouso||0,!a.andando&&!fugiu&&d>3&&cos(t*.46)>.24?1:0,min(1,dt*5));
+   a.repouso=mix(a.repouso||0,dormir||!a.andando&&!fugiu&&d>3&&cos(t*.46)>.24?1:0,min(1,dt*5));
    if(!a.andando&&v>0)a.ang+=dt*3
   }
   if(a.andando){a.passo+=dt*(v*4+3);a.x=x;a.z=z}
@@ -782,7 +786,7 @@ function desenharAnimal(a,t){
  const h=baixo?.22:ave?.48:poney?.8:.58,larg=ave?.5:siri?.85:.62,compr=ave?.62:siri?.52:.94;
  const tom=k==='ovelha'&&s.coletas[a.k]>s.tempo?0x927367:cor;
  const sono=a.repouso||0,susto=sin(PI*(a.susto||0)/.25);
- const comer=!a.andando&&d>2?(1-sono)*(.5+.5*sin(t*3+a.fase)):0;
+ const comer=!a.andando&&d>2?(1-sono)*(.5+.5*sin(t*(ave?10:k==='porco'?4.4:2.5)+a.fase)):0;
  const fechar=sono>.64||susto>.6||(t+a.fase)%3.66<.119;
  local(a.x,cel(a.x,a.z).y+(h+pulo+.23*susto-.12*sono)*tam,a.z,.05*andar-.27*susto,a.ang+(siri?PI/2:0),.044*andar,()=>{
   b(0,0,0,larg,baixo?.27:.49,compr,tom,8);

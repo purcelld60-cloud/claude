@@ -134,6 +134,7 @@ function prepararExtracao(a){
 }
 function quebrarRecurso(a,g){
  const k=g.colher?g.regra.produto:null;
+ if(k&&g.regra.uso==='picareta')registrarNoDiario('minerais',nomes[k]);
  if(a.obj==='veio'||a.obj==='solo')return cavar(a,k);
  if(a.construcao)return desmontarCampo(a,g.colher);
  if(a.obj==='arvore')espalhar(a,{['tronco'+especie(a)]:[3,1],fibra:[2,1],cacau:[1,1]});
@@ -149,8 +150,8 @@ function espalhar(a,tabela){
 }
 function trabalhoRural(){
  const a=naFrente(),uso=ferramentaAtual()?.uso;
- if(!['tesoura','espada','enxada'].includes(uso)||s.dentro||a.obj||a.construcao||a.agua||abs(a.y-s.y)>1.1)return;
- const plantar=uso==='enxada'&&a.tipo==='grama'&&s.bolsa.semente;
+ if(!['tesoura','espada','enxada'].includes(uso)||a.obj||a.construcao||a.agua||abs(a.y-s.y)>1.1)return;
+ const plantar=uso==='enxada'&&s.bolsa.semente&&(s.dentro?s.cultura==='fungo'&&!a.aberta&&!a.parede:s.cultura!=='fungo'&&a.tipo==='grama'&&!a.grota?.aberta);
  const cortar=['folha','erva','fibra','galho'].includes(a.coleta);
  if(!plantar&&!cortar)return;
  encarar(a);recarga=plantar?.61:.36;
@@ -162,8 +163,7 @@ function cultivar(g){
  if(a!==cel(a.x,a.z)||g.slot!==s.slots[s.slot]||dist(s,a)>2.38)return;
  if(g.rural==='plantar'){
   if(!s.bolsa.semente)return;
-  consumir('semente',1);editar(a.x,a.z,'agua');s.mudas[idCasa(a.x,a.z)]=s.tempo+45;
-  aviso('Cacaueiro plantado · 45 s')
+  semear(a)
  }else{
   s.colhidos[chave(a.x,a.z)]=true;soltarNoChao(a,a.coleta,classe(g.item)==='tesoura'?2:1);invalidar(a)
  }

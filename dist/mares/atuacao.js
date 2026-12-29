@@ -299,7 +299,7 @@ function atualizarGestos(dt,andou){
    if(agua)salpico(s,'agua',4,.08);
    else{
     if(v>.88)salpico(s,solo.tipo==='grama'?'folha':'poeira',4,.07);
-    if(solo.tipo==='areia'||solo.tipo==='trilha'){
+    if(solo.tipo==='areia'||solo.tipo==='trilha'||serrano()&&solo.bioma===8){
      const d=antes%2?.16:-.16;
      g.pegadas.push({x:s.x+d*cos(s.ang),z:s.z-d*sin(s.ang),h:solo.y+.014,ang:s.ang,vida:3});
      if(g.pegadas.length>18)g.pegadas.shift()
@@ -321,6 +321,7 @@ const residuos={
  lima:[0xffefb1,0xffb946],brasa:[0xffb139,0xff6426],agua:[0x66fafa,0xb9eaff],vapor:[0xd3edf0,0xc3e3de],folha:[0xabc853,0x618d32],poeira:[0xe5bb86,0xe7cfaa],golpe:[0xff7140,0xffd871]
 };
 function salpico(a,tipo,q,h){
+ q=round(q*(s.ajustes?.particulas??1));
  const z=cel(a.x,a.z),tons=residuos[tipo]||residuos.poeira;
  const altura=a.baseForja??(z.agua?-.22:z.y);
  for(let i=0;i<q&&partes.length<110;i++){
@@ -337,22 +338,23 @@ function balao(a,txt,cor,h){
 }
 let audioEfeito=null;
 function iniciarSom(){
- if(!window.AudioContext||s?.mudo)return;
+ if(!window.AudioContext||s?.mudo&&!s.ajustes?.musica)return;
  try{audioEfeito??=new window.AudioContext();if(audioEfeito.state==='suspended')audioEfeito.resume().catch(()=>{})}catch{}
 }
 addEventListener('pointerdown',iniciarSom);addEventListener('keydown',iniciarSom);
 function somCurto(tipo){
  const ctx=audioEfeito;
  if(!ctx||ctx.state!=='running'||s.mudo)return;
- const [freq,dur,ruido,misto]=({vaca:[109,.71,.08,1.54],porco:[154,.29,.47,1.21],ovelha:[317,.47,.16,1.61],
+ const [freq,dur,ruido,misto]=({chuva:[193,1.9,1,1],rajada:[104,1.54,.98,1],trovao:[48,1.63,.38,1.55],grilo:[2889,.22,.06,1.14],gota:[744,.16,.03,1.53],vaca:[109,.71,.08,1.54],porco:[154,.29,.47,1.21],ovelha:[317,.47,.16,1.61],
   galinha:[798,.16,.2,1.23],cavalo:[392,.56,.32,1.95],coelho:[1183,.116,.14,1.33],onda:[90,2.4,1,1],serra:[710,.19,.93,1.48],caldo:[233,.18,.32,1.75],encaixe:[833,.18,.1,2.04],abrir:[1710,.165,.79,2.1],gole:[347,.25,.11,1.33],lima:[1320,.126,.83,1.61],metal:[1100,.26,.09,2.64],pedra:[192,.12,.6,1.7],cristal:[1660,.28,.04,1.49],madeira:[117,.14,.26,2.2],
   tensao:[132,.18,.68,1.48],corda:[384,.23,.22,2.67],agua:[530,.26,.83,1.3],vapor:[2800,.39,1,1],vento:[210,.16,.96,1],brasa:[133,.19,.67,2],golpe:[91,.17,.41,1.4]})[tipo]||[110,.14,.5,2];
  const n=floor(ctx.sampleRate*dur),buffer=ctx.createBuffer(1,n,ctx.sampleRate),canal=buffer.getChannelData(0);
+ const paisagem=['chuva','rajada','grilo','gota'].includes(tipo);
  let som=0;
  for(let j=0;j<n;j++){
   const t=j/n,f=2*PI*freq*t*dur*(tipo==='golpe'?1-t*.38:tipo==='corda'?1-t*.31:tipo==='tensao'?.78+t*.48:crias[tipo]?1+.035*sin(23*t)-.24*t:1);
   som=mix(som,Math.random()*2-1,tipo==='metal'?.95:.35);
-  canal[j]=.21*min(1,t*80)*pow(1-t,3)*(ruido*som+(1-ruido)*(.72*sin(f)+.28*sin(f*misto)))
+  canal[j]=(s.ajustes?.som??1)*(paisagem?.078:.21)*min(1,t*80)*pow(1-t,3)*(ruido*som+(1-ruido)*(.72*sin(f)+.28*sin(f*misto)))
  }
  const src=ctx.createBufferSource();src.buffer=buffer;src.connect(ctx.destination);src.start()
 }

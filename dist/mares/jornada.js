@@ -14,14 +14,23 @@ function aviso(texto,id='aviso',ms=2250){
 }
 function salvar(){
  if(emEnsaio)return;
- try{localStorage.setItem(prefixo+s.seed,JSON.stringify(s));localStorage.setItem(prefixo+'ativo',s.seed)}
+ try{escreverPartida()}
  catch{if(!erroSave)aviso('Não foi possível salvar neste navegador');erroSave=true}
 }
 function carregar(seed,versao=emEnsaio?2:5){
- let dados;
+ let dados,recado='';
  if(!emEnsaio)try{
   seed=seed||Number(localStorage.getItem(prefixo+'ativo'))||1+floor(Math.random()*99999998);
-  dados=JSON.parse(localStorage.getItem(prefixo+seed))
+  const principal=localStorage.getItem(prefixo+seed),copia=localStorage.getItem(prefixo+seed+'.anterior');
+  dados=lerPartida(principal,seed);
+  if(!dados&&(principal!=null||copia!=null)){
+   dados=lerPartida(copia,seed);
+   if(dados)recado='Mundo '+seed+' recuperado da reserva anterior';
+   else{
+    recado='Dados ilegíveis em '+seed+' · preservados. Outro mundo foi aberto.';
+    do seed=1+floor(Math.random()*99999998);while(localStorage.getItem(prefixo+seed)!=null||localStorage.getItem(prefixo+seed+'.anterior')!=null)
+   }
+  }
  }catch{}
  s=dados||{geracao:versao,seed:seed||1+floor(Math.random()*99999998),x:0,z:0,ang:.78,sub:0,barco:false,tempo:152,pv:120,pm:100,hero:0,
   bolsa:{madeira:3,ferro:0,pedra:3,cristal:0,bolo:2,moeda:0,tocha:3,peixe:0,cacau:0},
@@ -35,9 +44,10 @@ function carregar(seed,versao=emEnsaio?2:5){
  if(continental()){
   s.livros??={};s.fornos??={};s.baus??={};s.fome??=100;s.cacas??={};s.coletas??={}
  }
+ if(serrano())prepararCiclos();
  s.pilhas??={};s.oficios??={};s.cores??={};
  // O XP antigo permanece como histórico. Somente o equipamento altera vida e dano.
- s.pv=min(s.pv,maxPV());carregarCena();salvar()
+ s.pv=min(s.pv,maxPV());carregarCena();salvar();if(recado)aviso(recado,'aviso',8500)
 }
 function carregarCena(){
  soltar();ataque=null;ultimoCorte=-3;plano='';alvoToque=null;proximo=null;partes=[];riscos=[];
@@ -94,8 +104,15 @@ function contexto(){
  if(plano&&catalogo[plano]?.bloco)return {obj:'obra',nome:'Colocar '+nomes[plano]};
  if(plano)return {obj:'obra',nome:(plano==='remover'?'':'Colocar ')+plantas[plano][0]};
  if(livreCampo()&&!s.barco&&!molhado()){
-  const q=vizinho(a=>a.construcao&&['estacao','abrir'].includes(a.obj)&&(!serrano()||abs(a.y-s.y)<2.22),2.36);
-  if(q)return q;
+  // Numa base compacta, dar prioridade à peça sob a mira antes da mais próxima.
+  const acessivel=a=>a.obj==='canteiro'?serrano()&&dist(s,a)<=1.95&&abs(a.y-s.y)<1.25:
+   a.construcao&&['estacao','abrir','pouso'].includes(a.obj)&&(!serrano()||abs(a.y-s.y)<2.22);
+  const alvo=serrano()&&naFrente();
+  const q=alvo&&acessivel(alvo)?alvo:vizinho(acessivel,2.36);
+  if(q?.obj==='canteiro'){
+   const p=s.horta[chaveObra(q)];
+   if(p)return {...q,nome:(p.fracao>=1?'Colher ':s.item==='agua'?'Regar ':'')+nomes[p.k]+' · '+floor(p.fracao*100)+'%'}
+  }else if(q)return q;
   if(s.dentro)return;
   const achado=coletaPerto();if(achado)return achado
  }
@@ -187,6 +204,7 @@ function desequilibrar(b,forca,duracao){
 }
 function ferir(a,n,golpeAtual=null,primeiro=true){
  if(a.hp<=0)return;
+ if(serrano())registrarNoDiario('lutas',a.boss?chefes[localAtual()]:a.noturno?'Sombra do cacau':'Sentinela da mina');
  const forte=golpeAtual?golpeAtual.tipo===2||golpeAtual.contra:n>=45;
  const h=a.boss?1.18:a.noturno?1.04:.65;
  a.hp-=n;
@@ -395,7 +413,7 @@ function dano(n,origem=null){
  if(!gestos.guarda){gestos.abalo=n>=17?.145:.07;somCurto('golpe')}
  imune=.9;s.pv-=max(2,n-3*protecao());
  if(!gestos.guarda)salpico(s,'brasa',10,.86);
- if(s.pv<=0){s.pv=maxPV();s.pm=100;viajar(localAtual());aviso('Resgatado pela guilda  ·  Mochila intacta')}
+ if(s.pv<=0){s.pv=maxPV();s.pm=100;if(resgatar())return;viajar(localAtual());aviso('Resgatado pela guilda  ·  Mochila intacta')}
 }
 function deslocarInimigo(b,ang,passada){
  const x=b.x+sin(ang)*passada,z=b.z+cos(ang)*passada;
@@ -475,6 +493,7 @@ function atualizar(dt){
  }
  locomover(dt);atualizarDescoberta();if($('painel').open)return;
  objetosSoltos(dt);
+ if(serrano()){observar();atualizarTempo(dt)}
  if(s.expedicao&&cel(s.x,s.z).fluxo===1&&imune<=0&&!mov.ar)dano(5);
  if(mov.ritual){
   const p=mov.ritual;
@@ -674,7 +693,7 @@ function locomover(dt){
 }
 function moverCapa(dt){
  const g=gestos,rol=mov.acao?.tipo==='rolar',onda=sin(s.tempo*2.6+s.x*.22+s.z*.14);
- const empurrao=.64*sin(PI*(g.trepa||0))+.29+g.vel*.65+g.acel*.26+g.impulso*.89-g.apoio*.27+
+ const empurrao=(mov.tempoLocal?.vento||0)*(.28+.12*onda)+.64*sin(PI*(g.trepa||0))+.29+g.vel*.65+g.acel*.26+g.impulso*.89-g.apoio*.27+
   g.ar*(.55-.063*mov.vy)+(ataque?.24*sin(PI*ataque.f):0);
  const alvo=rol?.44:limita(empurrao,.16,1.58);
  for(let i=0;i<g.capa.length;i++){
