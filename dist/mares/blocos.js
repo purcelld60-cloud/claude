@@ -101,7 +101,7 @@ function atualizarMapaLuz(alvo){
   const a=terreno(x+k,z+j),o=a.obj;
   amostras[i]=limita(round(a.y*32+48),0,255);
   amostras[i+1]=!o?0:o==='arvore'||o==='casa'||o==='carro'||o==='abrigo'?255:o==='poste'?80:152;
-  amostras[i+2]=a.agua?a.bioma==null?a.y>-.6?127:255:limita(round(-a.y*246),126,255):0;
+  amostras[i+2]=a.agua?a.bioma==null?a.y>-.6?127:255:limita(round(-(a.leito??a.y)*246),126,255):0;
   amostras[i+3]=limita(round(a.y*3),0,255)
  }
  relevoLuz.needsUpdate=true
@@ -274,13 +274,36 @@ function preencher(m,fn,movel=false){
  lote=anterior;animado=eraMovel
 }
 function limpar(m){cena.remove(m);m.dispose();m.geometry.dispose()}
+// Quatro esteiras no próprio material da água. xy é a posição no plano,
+// zw é o vetor de avanço com comprimento proporcional à velocidade.
+const esteiras=Array.from({length:4},()=>new T.Vector4());
+const totalEsteiras={value:0},larguraProa={value:0};
+function atualizarEsteiras(alvo,sub){
+ totalEsteiras.value=0;
+ larguraProa.value=0;
+ if(sub||!serrano())return;
+ if(molhado()){
+  const v=max(.07,gestos.esteira),ang=s.barco?s.ang:gestos.rumo;
+  larguraProa.value=s.barco?3.95:1.85;
+  esteiras[totalEsteiras.value++].set(s.x,s.z,v*sin(ang),v*cos(ang))
+ }
+ for(const a of fauna){
+  if(a.tipo!=='pato'||!(a.boia>.12)||dist(a,alvo)>min(14,alcance,s.ajustes?.raio??22))continue;
+  const v=a.boia*limita(.08+(a.ritmo||0)*.78,.08,1);
+  esteiras[totalEsteiras.value++].set(a.x,a.z,v*sin(a.ang),v*cos(a.ang));
+  if(totalEsteiras.value===esteiras.length)break
+ }
+}
 const oceano=new T.Mesh(new T.PlaneGeometry(100,100,112,112).rotateX(-PI/2),new T.ShaderMaterial({
- uniforms:luzUniformes,transparent:true,depthWrite:false,
+ uniforms:{...luzUniformes,esteiras:{value:esteiras},totalEsteiras,larguraProa},transparent:true,depthWrite:false,
  vertexShader:`uniform float instante; varying vec3 v;
  void main(){v=(modelMatrix*vec4(position,1.)).xyz;
  v.y+=sin(v.x*1.9+instante*2.)*.045+.028*cos(v.z*3.2-v.x+instante*2.4);
  gl_Position=projectionMatrix*viewMatrix*vec4(v,1.);}`,
  fragmentShader:luzGLSL+`
+ uniform vec4 esteiras[4];
+ uniform int totalEsteiras;
+ uniform float larguraProa;
  varying vec3 v;
  void main(){
   float t=instante,dia=clima.x,ouro=clima.y;
@@ -305,6 +328,24 @@ const oceano=new T.Mesh(new T.PlaneGeometry(100,100,112,112).rotateX(-PI/2),new 
   vec3 luz=mix(vec3(.33,.68,1.),vec3(1.,.99,.72),dia);
   luz=mix(luz,vec3(1.,.40,.075),ouro);
   agua+=luz*(reflexo+.33*ouro*trilha)+vec3(.64,.95,1.)*(.23+dia*.77)*(.79*espuma+.37*linha);
+  for(int i=0;i<4;i++){
+   if(i>=totalEsteiras)break;
+   vec4 e=esteiras[i];
+   float escala=i==0?max(1.,larguraProa):1.;
+   vec2 delta=(p-e.xy)/escala;
+   if(dot(delta,delta)>2.56)continue;
+   float rapidez=length(e.zw);
+   vec2 rumo=e.zw/max(.001,rapidez);
+   float atras=-dot(delta,rumo);
+   float lado=abs(dot(delta,vec2(rumo.y,-rumo.x)));
+   float ponta=abs(lado-.165-.39*atras+.027*sin(18.*atras-6.*t));
+   float viga=(1.-smoothstep(.012,.074,ponta))*smoothstep(-.22,.03,atras)
+             *(1.-smoothstep(.16,1.36,atras))*rapidez;
+   float raio=length(delta+.09*rumo);
+   float anel=fract(t*.82+e.x*.53);
+   float ondaPato=(1.-smoothstep(.01,.049,abs(raio-.18-.49*anel)))*(1.-anel);
+   agua+=vec3(.54,.87,1.)*(.21+.79*dia)*(.81*viga+.41*ondaPato);
+  }
   gl_FragColor=vec4(agua,min(.98,.61+.21*prof+.28*espuma+.22*reflexo));
   #include <colorspace_fragment>
  }`
@@ -329,6 +370,7 @@ function ambiente(t,dia,sub,alvo,claroe,horaLocal=t/15%24){
  anguloSolar.value=ang;atualizarMapaLuz(alvo);
  relogio.value=t;vento.value=sub?.09:.9+.5*sin(t*.51)+.25*cos(t*1.1);
  limiteVisual.value=s.distancia||34;foco.value.copy(alvo);clima.value.set(k,poente,sub?1:0);
+ atualizarEsteiras(alvo,sub);
  oceano.position.set(round(alvo.x),-.22,round(alvo.z));oceano.visible=!sub;
  sol.intensity=sub?.52:.82+2.96*k+poente*4.3;
  ceu.intensity=sub?1.15:1.08+.31*k;

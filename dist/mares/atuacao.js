@@ -4,7 +4,7 @@ const rampa=(a,b,x)=>{const p=limita((x-a)/(b-a),0,1);return p*p*(3-2*p)};
 const curvaAng=(a,b,k)=>a+atan2(sin(b-a),cos(b-a))*k;
 const gestos={};
 function resetarGestos(){
- Object.assign(gestos,{rumo:s.ang,vel:0,virar:0,nado:0,ferido:0,guarda:0,defesa:0,rebater:0,carga:0,
+ Object.assign(gestos,{rumo:s.ang,vel:0,virar:0,nado:0,bracada:0,esteira:0,ferido:0,guarda:0,defesa:0,rebater:0,carga:0,
   fase:0,bau:null,pontaVara:null,oficio:null,humor:0,olhar:0,passada:0,espada:0,emPunho:0,ofegante:0,abalo:0,
   poeira:0,espirrar:0,sons:[],pegadas:[],minerar:0,flash:0,frio:0,submerso:molhado(),acao:null})
 }
@@ -292,20 +292,28 @@ function atualizarGestos(dt,andou){
   if(agua){g.guarda=g.carga=0;impacto(s,'agua','SPLASH!',.08)}
  }
  g.nado=mix(g.nado,agua?1:0,1-Math.exp(-dt*9));
+ g.esteira=mix(g.esteira,molhado()?vel:0,1-Math.exp(-dt*8));
+ if(agua){
+  // Um único ciclo para ombros, pernadas e contato alternado das mãos.
+  const antes=floor(g.bracada/PI);
+  g.bracada+=dt*2.24+andou*1.8;
+  if(antes!==floor(g.bracada/PI)&&g.vel>.18&&!ataque){
+   const d=antes%2?1:-1,x=sin(g.rumo),z=cos(g.rumo);
+   const mao={x:s.x+.57*x+.49*d*z,z:s.z+.57*z-.49*d*x};
+   if(cel(mao.x,mao.z).agua)salpico(mao,'agua',4,.04)
+  }
+ }
  if(!s.barco&&!mov.ar&&!mov.acao&&!mov.borda){
   const antes=floor(passo/PI);
   passo+=andou*(agua?2.46:mix(3.73,2.97,rampa(.67,1,v)));
-  if(floor(passo/PI)!==antes&&andou>.001){
+  if(!agua&&floor(passo/PI)!==antes&&andou>.001){
    const solo=cel(s.x,s.z);
-   if(agua)salpico(s,'agua',4,.08);
-   else{
-    if(v>.88)salpico(s,solo.tipo==='grama'?'folha':'poeira',4,.07);
-    if(solo.tipo==='areia'||solo.tipo==='trilha'||serrano()&&solo.bioma===8){
-     const d=antes%2?.16:-.16;
-     g.pegadas.push({x:s.x+d*cos(s.ang),z:s.z-d*sin(s.ang),h:solo.y+.014,ang:s.ang,vida:3});
-     if(g.pegadas.length>18)g.pegadas.shift()
+   if(v>.88)salpico(s,solo.tipo==='grama'?'folha':'poeira',4,.07);
+   if(solo.tipo==='areia'||solo.tipo==='trilha'||serrano()&&solo.bioma===8){
+    const d=antes%2?.16:-.16;
+    g.pegadas.push({x:s.x+d*cos(s.ang),z:s.z-d*sin(s.ang),h:solo.y+.014,ang:s.ang,vida:3});
+    if(g.pegadas.length>18)g.pegadas.shift()
     }
-   }
   }
  }
  if(!s.sub&&(continental()?[6,8,16].includes(cel(s.x,s.z).bioma):localAtual()===3)&&!agua&&!g.frio){salpico(s,'vapor',3,1.76);g.frio=2.3}
@@ -347,13 +355,13 @@ function somCurto(tipo){
  const ctx=audioEfeito;
  if(!ctx||ctx.state!=='running'||s.mudo)return;
  const [freq,dur,ruido,misto]=({folhagem:[526,.22,.96,1.1],papel:[727,.24,.997,.65],chuva:[193,1.9,1,1],rajada:[104,1.54,.98,1],trovao:[48,1.63,.38,1.55],grilo:[2889,.22,.06,1.14],gota:[744,.16,.03,1.53],vaca:[109,.71,.08,1.54],porco:[154,.29,.47,1.21],ovelha:[317,.47,.16,1.61],
-  galinha:[798,.16,.2,1.23],cavalo:[392,.56,.32,1.95],coelho:[1183,.116,.14,1.33],onda:[90,2.4,1,1],serra:[710,.19,.93,1.48],caldo:[233,.18,.32,1.75],encaixe:[833,.18,.1,2.04],abrir:[1710,.165,.79,2.1],gole:[347,.25,.11,1.33],lima:[1320,.126,.83,1.61],metal:[1100,.26,.09,2.64],pedra:[192,.12,.6,1.7],cristal:[1660,.28,.04,1.49],madeira:[117,.14,.26,2.2],
+  pato:[364,.26,.34,1.97],galinha:[798,.16,.2,1.23],cavalo:[392,.56,.32,1.95],coelho:[1183,.116,.14,1.33],onda:[90,2.4,1,1],serra:[710,.19,.93,1.48],caldo:[233,.18,.32,1.75],encaixe:[833,.18,.1,2.04],abrir:[1710,.165,.79,2.1],gole:[347,.25,.11,1.33],lima:[1320,.126,.83,1.61],metal:[1100,.26,.09,2.64],pedra:[192,.12,.6,1.7],cristal:[1660,.28,.04,1.49],madeira:[117,.14,.26,2.2],
   tensao:[132,.18,.68,1.48],corda:[384,.23,.22,2.67],agua:[530,.26,.83,1.3],vapor:[2800,.39,1,1],vento:[210,.16,.96,1],brasa:[133,.19,.67,2],golpe:[91,.17,.41,1.4]})[tipo]||[110,.14,.5,2];
  const n=floor(ctx.sampleRate*dur),buffer=ctx.createBuffer(1,n,ctx.sampleRate),canal=buffer.getChannelData(0);
  const paisagem=['folhagem','chuva','rajada','grilo','gota'].includes(tipo);
  let som=0;
  for(let j=0;j<n;j++){
-  const t=j/n,f=2*PI*freq*t*dur*(tipo==='golpe'?1-t*.38:tipo==='corda'?1-t*.31:tipo==='tensao'?.78+t*.48:crias[tipo]?1+.035*sin(23*t)-.24*t:1);
+  const t=j/n,f=2*PI*freq*t*dur*(tipo==='golpe'?1-t*.38:tipo==='corda'?1-t*.31:tipo==='tensao'?.78+t*.48:tipo==='pato'?1+.09*sin(t*7)-.12*t:crias[tipo]?1+.035*sin(23*t)-.24*t:1);
   som=mix(som,Math.random()*2-1,tipo==='metal'?.95:.35);
   canal[j]=(s.ajustes?.som??1)*(paisagem?.078:.21)*min(1,t*80)*pow(1-t,3)*(ruido*som+(1-ruido)*(.72*sin(f)+.28*sin(f*misto)))
  }

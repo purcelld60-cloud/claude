@@ -347,12 +347,33 @@ function desenharCelula(a){
  if(a.parede&&!a.borda)return;
  const n=ruido(x,z,s.seed),b=cubo;
  if(a.agua){
-  b(x,y-.15,z,1.001,.3,1.001,y>-.6?0xb9c994:0x157986,3);
-  if(n<.14)b(x,y+.08,z,.24,.29,.23,0xe58060,7);
-  if(serrano()&&a.bioma===22&&n<.17&&campo(x,z,9,543)>.59){
-   b(x,-.007,z,.44,.045,.42,0x63a747,7,0,n*22);
-   if(n<.045)b(x,.054,z,.132,.092,.147,0xffacd3,8)
+  const fundo=a.leito??y,rio=a.bioma===22;
+  const espessura=rio?.62:.3;
+  b(x,fundo-espessura*.5,z,1.001,espessura,1.001,fundo>-.6?0xb9c994:0x157986,3);
+  if(rio){
+   const margem=fundo>-.64;
+   if(n<.14)b(x,fundo+.058,z,.28,.137,.225,0x778886,4,0,n*36);
+   if(serrano()&&n<.18&&campo(x,z,9,543)>.59){
+    const giro=n*31;
+    local(x,-.192,z,0,giro,0,()=>{
+     b(0,0,0,.397,.052,.372,0x63a747,7);
+     b(-.074,.003,.147,.198,.049,.193,0x85ba45,7);
+     if(n<.06){
+      b(0,.079,0,.16,.097,.095,0xffacd3,8);
+      b(0,.079,0,.095,.097,.16,0xffacd3,8);
+      b(0,.126,0,.059,.032,.061,0xffcc65,8)
+     }
+    })
+   }else if(margem&&n>.74&&campo(x,z,7,612)>.41){
+    for(let j=-1;j<=1;j++){
+     const h=-fundo+.106+j*.104;
+     b(x+.127*j,fundo+h*.48,z+n*.16,.063,h,.063,j?0x62883c:0x88a640,7,0,0,-j*.16,.052)
+    }
+    b(x,.128,z+n*.16,.086,.167,.086,0xa75a30,13,0,0,0,.055)
+   }
+   return
   }
+  if(n<.14)b(x,y+.08,z,.24,.29,.23,0xe58060,7);
   if(a.bioma!=null&&n>.925)for(let j=-1;j<=1;j++)b(x+j*.14,y+.19,z,.085,.48+n*j*.13,.08,j?0x288464:0x76ba54,7,0,0,-j*.27,.073)
   return
  }
@@ -572,6 +593,10 @@ function continente(a){
  if(serrano()&&g.riacho&&!aberto)a.riacho=true;
  const b=g.b,perfil=natureza[b],n=j=>ruido(x,z,s.seed+j*401);
  a.bioma=b;a.y=b===11?g.y:max(.08,g.y);a.agua=b===11||b===22;a.familia=perfil[2];
+ // Antes, o piso seco mínimo de 0,08 cobria a água (-0,22) de todo rio.
+ // Guardar a profundidade natural em separado para não deslocar galerias,
+ // pilares e obras salvas que tomam a antiga cota da coluna como referência.
+ if(b===22)a.leito=g.y;
  a.tipo=a.agua?'agua':praca&&(abs(v)<=1||abs(u)<=1)||estrada?'trilha':[4,10].includes(b)?'areia':'grama';
  if(perto){
   const dx=x-p.x,dz=z-p.z;
@@ -611,6 +636,7 @@ function renovarRegiao(){
    if(serrano())rebanho(x,z,k,tipo,n,anteriores);
    else if(!(s.cacas[k]>s.tempo))fauna.push(anteriores.get(k)||{x,z,k,tipo,origem:{x,z},ang:n*6,fase:17*n,passo:0,fuga:0})
   }
+  if(s.geracao>=6&&a.agua)patoDaMargem(a,n,anteriores);
   if(a.agua&&n<.84)animais.push({x,z,baseX:x,baseZ:z,id:chave(x,z),fase:17*n,ang:0})
  }
  if(serrano())carregarCriacao();
@@ -780,6 +806,137 @@ const bestiario={
  javali:[0x764839,.93,'cacau','',{carne:[2,1],pele:[1,.8]}]
 };
 const habitats={0:['vaca','ovelha','galinha','cavalo'],1:['veado','raposa','porco'],2:['javali','veado'],3:['burro','cavalo'],4:['burro','coelho'],5:['pato','porco'],6:['raposa','lobo'],7:['cabra'],8:['cabra','lobo'],9:['javali','galinha'],10:['caranguejo','tartaruga'],12:['coelho','ovelha'],16:['cabra'],17:['pato'],18:['veado','javali']};
+// A altura da ave acompanha a lâmina e não o leito. Na margem, transferir o
+// peso das patas para o peito antes de recolher os pés.
+const nivelDaAve=a=>a.agua?-.22:a.y;
+function passoDoPato(de,para){
+ return !para.construcao&&!para.grota?.aberta&&abs(nivelDaAve(de)-nivelDaAve(para))<.64
+}
+function patoDaMargem(a,n,anteriores){
+ if(a.bioma!==22||a.obj||a.construcao||n>.42)return;
+ const k='brejo:'+chave(a.x,a.z);
+ if(s.cacas[k]>s.tempo)return;
+ if(anteriores.has(k)){fauna.push(anteriores.get(k));return}
+ // O descanso acontece em terra firme, com acesso direto à água.
+ for(const [dx,dz] of viz4){
+  const p=terreno(a.x+dx,a.z+dz);
+  if(p.agua||p.obj||!passoDoPato(a,p))continue;
+  fauna.push({x:a.x,z:a.z,k,grupo:k,tipo:'pato',origem:{x:p.x,z:p.z},ang:atan2(-dx,-dz),
+   fase:17*n,passo:0,fuga:0,vida:10,variante:floor(7*n),susto:0,boia:1,apoio:-.22});
+  break
+ }
+}
+function animarPato(a,dt){
+ const piso=cel(a.x,a.z),naAgua=Number(piso.agua);
+ if(naAgua&&a.boia===0&&dist(s,a)<9){
+  salpico(a,'agua',5,.05);
+  if((mov.mergulhoAve||0)<s.tempo){somCurto('agua');mov.mergulhoAve=s.tempo+.65}
+ }
+ a.boia=mix(a.boia??naAgua,naAgua,min(1,dt*12));
+ if(abs(a.boia-naAgua)<.01)a.boia=naAgua;
+ a.apoio=mix(a.apoio??nivelDaAve(piso),nivelDaAve(piso),min(1,dt*20))
+}
+function olhoPequeno(x,y,z,lado,fechado,longe){
+ const b=cubo;
+ b(x,y,z,.047,fechado?.019:.091,.077,0x281e29);
+ if(!fechado&&!longe)b(x+.024*lado,y+.019,z+.015,.009,.028,.028,0xfff6d5)
+}
+function aveDaRoca(a,t,tam,jovem,ninho,longe,afeto,cor){
+ const b=cubo,pato=a.tipo==='pato',u=t+a.fase,p=a.passo,sono=a.repouso||0;
+ const susto=sin(PI*limita((a.susto||0)/.25,0,1)),nado=pato?a.boia||0:0;
+ const andar=a.andando?1:0,pressa=rampa(.65,2.6,a.ritmo||0);
+ const asa=max(susto,rampa(0,.29,a.fuga||0))*(1-.87*nado);
+ const atento=!andar&&!sono&&dist(s,a)<4.2;
+ const giro=atento?limita(curvaAng(a.ang,atan2(s.x-a.x,s.z-a.z),1)-a.ang,-.55,.55):.14*sin(2*u);
+ const bicar=afeto||(!andar&&!atento&&!sono?rampa(.14,.98,cos(u*7.6))*rampa(-.67,.2,sin(1.9*u)):0);
+ const pisca=sono>.7||bicar>.81||u%3.3<.102;
+ const pata=sin(p)*andar,portar=sin(ninho*PI)*.18;
+ const dorso=pato?.425:.5;
+ const flutua=.039*sin(1.9*a.x+t*2)+.023*cos(a.z*3.2-a.x+t*2.4);
+ const y=(pato?a.apoio??nivelDaAve(cel(a.x,a.z)):cel(a.x,a.z).y)+nado*flutua+
+  tam*(mix(dorso-.17*sono+.058*abs(pata),.133,nado)+.009*cos(u*3.9)+.146*susto+portar);
+ const peito=pato?0x975033:cor,pluma=pato?0xb9b9ac:cor;
+ const cabeca=pato?a.variante===1?0x785342:0x126859:cor;
+ const bico=pato?0xf6b632:0xf58a25;
+ local(a.x,y,a.z,.19*bicar-.143*susto+.027*cos(2*u),a.ang,.064*pata+.04*nado*sin(u*3),()=>{
+  b(0,0,0,.52,.427,pato?.85:.684,pluma,8);
+  b(0,-.033,pato?.32:.256,.492,.398,.264,peito,8);
+  b(0,-.194,.034,.458,.104,.606,pato?0xdcd5be:0xffe8b2,8);
+  // Leque da cauda e asas giram na base. Fora de alcance, apenas o contorno.
+  b(0,.115,-(pato?.42:.338),.321,.21,.315,pato?0x303744:pluma,8,pato?.25:.72+.09*sin(5*u));
+  for(const j of [-1,1]){
+   const batida=j*(.08+.21*bicar+asa*(.76+.67*sin(26*u)));
+   local(j*.257,.15,.087,0,0,batida,()=>{
+    b(j*.033,-.119,-.146,.113,.286,pato?.57:.458,pluma,8,.176);
+    if(!longe){
+     b(j*.047,-.071,-.326,.105,.133,.278,pato?0x374a89:jovem?0xe79b28:0xa74723,8,.14);
+     b(j*.046,-.145,-.32,.109,.051,.285,0xfff0d3,8,.14)
+    }
+   });
+   if(longe&&nado>.8)continue;
+   const passo=j*pata;
+   const l=mix(dorso-.19-.15*sono,.214,nado)-.065*max(0,passo);
+   local(j*.136,-.15,0,mix(-.54*passo,.68-.63*passo,nado),0,0,()=>{
+    b(0,-l*.5,0,.062,l,.065,bico,8);
+    b(0,-l,.051,pato?.143:.109,.051,pato?.218:.164,bico,8,.26*passo)
+   })
+  }
+  const levantar=.025*andar*sin(p*2+.34)+.051*susto-.15*sono;
+  const h=(pato?.41:.377)+levantar-(pato?.27:.37)*bicar;
+  const frente=(pato?.388:.344)+.143*bicar+.05*pressa;
+  b(0,h*.48,frente-.066,.245,h+.083,.245,cabeca,8,-.31);
+  if(pato)b(0,.194,frente-.065,.26,.079,.26,0xfff5dd,8);
+  local(0,h,frente,.91*bicar+.38*sono-.18*susto,giro,atento?.27*sin(u*3):-.052*pata,()=>{
+   const w=jovem?.475:.4;
+   b(0,0,0,w,.404,.383,cabeca,8);
+   if(!pato&&!jovem){
+    b(0,.24,-.023,.103,.12,.233,0xc63120,8);
+    if(!longe)b(0,.279,.062,.111,.117,.086,0xe54722,8);
+    b(0,-.177,.18,.106,.146,.109,0xbf3122,8)
+   }
+   b(0,-.046,.251,pato?.318:.221,.085,pato?.244:.151,bico,8);
+   if(!longe)b(0,-.104-.035*susto-.025*bicar,.251,pato?.29:.187,.04,pato?.22:.134,0xca5920,8);
+   for(const j of [-1,1])olhoPequeno(j*(w/2-.012),.04,.167,j,pisca,longe);
+   if(a.vinculo&&!longe)b(0,-.212,-.038,.27,.065,.282,jovem?0xffbc46:0x139ba6,8)
+  })
+ },tam)
+}
+function coelhoDaRoca(a,t,tam,jovem,ninho,longe,afeto,cor){
+ const b=cubo,u=t+a.fase,sono=a.repouso||0;
+ const susto=sin(PI*limita((a.susto||0)/.25,0,1));
+ const ciclo=(a.passo/(2*PI))%1,salto=a.andando?sin(PI*rampa(.13,.86,ciclo)):0;
+ const impulso=a.andando?sin(2*PI*ciclo):0;
+ const atento=!a.andando&&dist(s,a)<4;
+ const farejo=afeto||(!atento&&!a.andando&&!sono?rampa(-.1,.8,sin(2.1*u)):0);
+ const orelhas=.43*salto+.4*sono+.25*farejo;
+ const y=cel(a.x,a.z).y+tam*(.37+salto*.32+.19*susto+.19*sin(PI*ninho)-.07*sono);
+ local(a.x,y,a.z,-.23*impulso+.1*farejo,a.ang,0,()=>{
+  b(0,0,0,.52,.443,.71,cor,8);
+  b(0,-.126,.115,.429,.271,.47,0xffeccf,8);
+  b(0,.036,-.432,.222,.222,.213,0xfff4dc,8,.32+.22*impulso);
+  for(const j of [-1,1]){
+   b(j*.193,-.043,-.163,.245,.47,.406,cor,8,.27-.42*impulso);
+   b(j*.184,-.3+.051*sono,-.145-.124*impulso,.178,.139,.383,cor,8,-.68*impulso);
+   b(j*.131,-.226+.058*sono,.248-.122*impulso,.119,.29,.131,cor,8,.81*impulso);
+   if(!longe)b(j*.131,-.316+.058*sono,.303-.122*impulso,.124,.095,.17,0xfff4dc,8,.39*impulso)
+  }
+  if(a.vinculo)b(0,.133,.268,.437,.11,.212,jovem?0xffbc46:0x139ba6,8);
+  local(0,.255-.208*farejo-.116*sono,.368+.084*farejo,.6*farejo-.23*susto,.16*sin(2*u),.065*sin(u*3),()=>{
+   const w=jovem?.54:.478;
+   b(0,0,0,w,.419,.427,cor,8);
+   b(0,-.093,.191,.286,.184,.133,0xffefdc,8);
+   b(0,-.033+.012*sin(18*u),.267,.104,.071,.051,0xbc6a62,8);
+   for(const j of [-1,1]){
+    olhoPequeno(j*(w/2-.012),.034,.189,j,sono>.64||u%3.7<.12,longe);
+    local(j*.113,.17,-.061,-.14-orelhas+.13*sin(u*5+j),0,-j*(.16+.19*susto),()=>{
+     b(0,.219,0,.128,.503,.144,cor,8);
+     if(!longe)b(0,.231,.074,.071,.341,.022,0xe59988,8)
+    })
+   }
+  })
+ },tam)
+}
+
 function passosDaFauna(dt){
  if(serrano()&&s.dentro)return;
  if(serrano())espacamentoDaFauna();
@@ -802,7 +959,7 @@ function passosDaFauna(dt){
   const fugiu=a.fuga>0;
   const recolher=grupo&&!isca&&(hora()<5.7||hora()>18.6||mov.tempoLocal?.chuva>.71);
   if(a.vinculo&&(isca||a.seguir||seguir)){a.origem.x=a.x;a.origem.z=a.z}
-  const casa=dist(a,a.origem)>(recolher?.57:a.vinculo?2.1:5);
+  const casa=dist(a,a.origem)>(recolher&&tipo==='pato'&&cel(a.x,a.z).agua?.27:recolher?.57:a.vinculo?2.1:5);
   const dormir=recolher&&!casa&&!fugiu&&!seguir;
   const rumo=seguir&&!fugiu&&!isca&&!casa?atan2(guia.x-a.x,guia.z-a.z):fugiu?atan2(a.x-s.x,a.z-s.z):isca?atan2(s.x-a.x,s.z-a.z):casa?atan2(a.origem.x-a.x,a.origem.z-a.z):t*.47;
   const comendo=a.mastiga>s.tempo||gestos.acao?.tipo==='oferta'&&gestos.acao.alvo===a;
@@ -813,7 +970,13 @@ function passosDaFauna(dt){
   const dx=sin(a.ang)*v+(separar?limita(a.dxGrupo||0,-1,1):0);
   const dz=cos(a.ang)*v+(separar?limita(a.dzGrupo||0,-1,1):0);
   const x=a.x+dt*dx,z=a.z+dt*dz;
-  const livre=(u,w)=>!ocupado(u,w)&&!cel(u,w).agua&&(!grupo||!cel(u,w).grota?.aberta&&abs(cel(u,w).y-cel(a.x,a.z).y)<.64);
+  const pato=tipo==='pato'&&grupo;
+  const livre=(u,w)=>{
+   if(ocupado(u,w))return false;
+   const para=cel(u,w);
+   if(pato)return passoDoPato(cel(a.x,a.z),para);
+   return !para.agua&&(!grupo||!para.grota?.aberta&&abs(para.y-cel(a.x,a.z).y)<.64)
+  };
   a.andando=(v>0||abs(dx)+abs(dz)>.032)&&livre(x,z)&&(!grupo||round(x)===round(a.x)||round(z)===round(a.z)||livre(x,a.z)&&livre(a.x,z));
   if(grupo){
    a.repouso=mix(a.repouso||0,dormir||!a.andando&&!fugiu&&d>3&&cos(t*.46)>.24?1:0,min(1,dt*5));
@@ -821,6 +984,7 @@ function passosDaFauna(dt){
   }
   a.ritmo=mix(a.ritmo||0,a.andando?v:0,min(1,dt*9));
   if(a.andando){a.passo+=dt*(hypot(dx,dz)*4+3);a.x=x;a.z=z}
+  if(pato)animarPato(a,dt)
  }
 }
 function desenharAnimal(a,t){
@@ -828,46 +992,45 @@ function desenharAnimal(a,t){
  const tam=escala*(jovem?.56+.44*rampa(80,360,360+t-a.adulto):1)*(.68+.32*ninho);
  const cor=jovem&&k==='galinha'?0xffd658:a.tinta||base,b=cubo,d=dist(s,a),longe=d>14;
  const afeto=max(0,min(1,(a.mastiga||0)-t)*1.3);
+ if(k==='galinha'||k==='pato')return aveDaRoca(a,t,tam,jovem,ninho,longe,afeto,cor);
+ if(k==='coelho')return coelhoDaRoca(a,t,tam,jovem,ninho,longe,afeto,cor);
  if(formasDaRoca[k])return animalDeCampo(a,t,tam,jovem,ninho,longe,afeto);
- const casco=k==='tartaruga',siri=k==='caranguejo',ave=k==='pato'||k==='galinha',cao=k==='lobo'||k==='raposa',chifre=k==='cabra'||k==='veado';
- const baixo=casco||siri,andar=a.andando?sin(a.passo):0,pulo=k==='coelho'?.33*max(0,andar):.043*abs(andar);
- const h=baixo?.22:ave?.48:.58,larg=ave?.5:siri?.85:.62,compr=ave?.62:siri?.52:.94;
+ const casco=k==='tartaruga',siri=k==='caranguejo',cao=k==='lobo'||k==='raposa',chifre=k==='cabra'||k==='veado';
+ const baixo=casco||siri,andar=a.andando?sin(a.passo):0,pulo=.043*abs(andar);
+ const h=baixo?.22:.58,larg=siri?.85:.62,compr=siri?.52:.94;
  const tom=cor;
  const sono=a.repouso||0,susto=sin(PI*(a.susto||0)/.25);
- const comer=afeto>0?afeto*(.51+.23*cos(t*19)):!a.andando&&d>2?(1-sono)*(.5+.5*sin(t*(ave?10:2.5)+a.fase)):0;
+ const comer=afeto>0?afeto*(.51+.23*cos(t*19)):!a.andando&&d>2?(1-sono)*(.5+.5*sin(t*(2.5)+a.fase)):0;
  const fechar=afeto>.71||sono>.64||susto>.6||(t+a.fase)%3.66<.119;
  local(a.x,cel(a.x,a.z).y+(h+pulo+.21*sin(PI*ninho)+.23*susto-.12*sono)*tam,a.z,.05*andar-.27*susto,a.ang+(siri?PI/2:0),.044*andar,()=>{
   b(0,0,0,larg,baixo?.27:.49,compr,tom,8);
-  if(!baixo)b(0,-.18,.018,larg+.01,.11,compr*.81,ave?0xffedc0:0xffd3a3,8);
+  if(!baixo)b(0,-.18,.018,larg+.01,.11,compr*.81,0xffd3a3,8);
   if(casco)b(0,.155,0,.56,.16,.77,0x395e35,7);
   if(a.vinculo&&!longe){
-   const l=ave?.21:.26;
-   b(0,l,.36,ave?.46:.54,.097,.33,jovem?0xffbc46:0x139ba6,8);
+   const l=.26;
+   b(0,l,.36,.54,.097,.33,jovem?0xffbc46:0x139ba6,8);
    for(const u of [-1,1])b(.24*u,l-.08,.48,.086,.112,.087,ouro,9)
   }
   if(!longe&&a.grupo){
-   if(k==='coelho')b(0,.037,-.505,.14,.157,.14,cor,8,0,0,sin(t*6)*.34);
    if(a.variante===2)b(.034,.246,-.15,.27,.04,.33,0xffeccf,8)
   }
-  if(cao)b(0,cao?.17:-.16,-.55,cao?.19:.087,.56,.16,cao?cor:escuro,8,cao?-1.12:.39,0,.34*sin(t*6));
+  if(cao)b(0,.17,-.55,.19,.56,.16,cor,8,-1.12,0,.34*sin(t*6));
   for(const u of [-1,1]){
-   for(const v of ave?[1]:[-1,1]){
+   for(const v of [-1,1]){
     const l=baixo?.13:h-.14;
-    b(u*(baixo?.37:.18),-.14-l*.48,ave?0:v*.31,baixo?.24:.134,l,baixo?.26:.155,ave?ouro:baixo?cor:0x493334,5,andar*u*v*.52)
+    b(u*(baixo?.37:.18),-.14-l*.48,v*.31,baixo?.24:.134,l,baixo?.26:.155,baixo?cor:0x493334,5,andar*u*v*.52)
    }
-   if(ave)b(.27*u,0,-.04,.087,.3,.52,0xd8ccc0,8,0,0,u*(a.fuga>0?sin(t*24):.12));
    if(siri)b(.46*u,.07,.29,.26,.2,.27,cor,8,0,u*.41,u*andar*.6)
   }
   if(longe&&siri)return;
-  local(0,siri?.09:casco?0:.29-comer*.31,siri?.18:.425,comer*.94+.39*sono-.27*max(0,a.fuga),.19*sin(t*2+a.fase),ave&&!a.andando&&d<4?.245*sin(2*t+a.fase):0,()=>{
+  local(0,siri?.09:casco?0:.29-comer*.31,siri?.18:.425,comer*.94+.39*sono-.27*max(0,a.fuga),.19*sin(t*2+a.fase),0,()=>{
    const rosto=baixo?.28:jovem?.52:.44;
    if(!siri)b(0,0,0,rosto,rosto,rosto,cor,8);
-   if(!baixo)b(0,-.06,.25,ave?.32:.27,ave?.087:.17,cao?.34:.2,ave?ouro:0x996b50,8);
-   if(k==='galinha'&&!jovem)b(0,.24,0,.1,.17,.24,0xc73731);
+   if(!baixo)b(0,-.06,.25,.27,.17,cao?.34:.2,0x996b50,8);
    for(const u of [-1,1]){
     b(u*rosto*.31,siri?.146:.047,rosto*.508,.069,fechar?.018:a.fuga>0?.11:.083,.03,escuro);
     if(!fechar&&!longe)b(u*rosto*.31-.013,siri?.161:.066,rosto*.508+.016,.022,.025,.008,0xffffff);
-    if(!ave&&!baixo)b(.16*u,.25,0,.103,k==='coelho'||k==='burro'?.45:.161,.104,cor,8,-.26-.39*susto+.13*sin(t*5+a.fase),0,-u*(.22+.46*sono));
+    if(!baixo)b(.16*u,.25,0,.103,.161,.104,cor,8,-.26-.39*susto+.13*sin(t*5+a.fase),0,-u*(.22+.46*sono));
     if(chifre)b(.21*u,.33,-.08,.08,chifre?.41:.21,.09,0xefd2a5,0,-.51,0,-u*.53);
     if(k==='javali')b(.135*u,-.047,.31,.05,.165,.07,0xffecbc)
    }

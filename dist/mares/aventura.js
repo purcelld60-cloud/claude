@@ -240,7 +240,7 @@ function desenhar(t){
    local(a.x,cel(a.x,a.z).y+.46+.09*sin(t*3),a.z,.13,t,0,()=>ferramenta(a.k,t,0,gestoArco(0)),1.07)
   }
   if(s.barco)barquinho(s.x,-.1+sin(t*3)*.05,s.z,s.ang,t);
-  if(molhado())anel(s,s.barco?1.56:.78+.06*cos(t*6),0xbefbf3,-.13,t*.28,14);
+  if(!serrano()&&molhado())anel(s,s.barco?1.56:.78+.06*cos(t*6),0xbefbf3,-.13,t*.28,14);
   const g=gestos,of=g.oficio,etapa=of?faseForja(of.f):-1;
   let item=ataque?ataque.item:forja>0?'martelo':golpe>0?arma:plano&&catalogo[plano]?.bloco?plano:plano&&sobrevivencia()?s.item:plano?({bloco:'pedra',ponte:'madeira',tocha:'tocha',agua:'agua'})[plano]||'martelo':s.item;
   if(mov.borda)item='';

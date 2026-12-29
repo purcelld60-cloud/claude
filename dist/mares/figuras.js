@@ -219,6 +219,7 @@ function pessoa(id,x,y,z,rumo,t,passo=0,vel=0,golpe=0,item='',tam=1,rolar=0,leve
  const b=cubo,rat=id===1,pai=id===3,corpo=tintas[id],pele=rat?0xa8a0ae:id===2?0xe6ab69:id===5?0x9e5436:0xc37a50;
  const cabelo=pai?0x48342b:id===2?0xb85e2f:id===6?0xc7793b:id===7?0x482133:0x35222b;
  const corrida=rampa(.67,1,vel),agua=g?g.nado:nado?1:0;
+ const bracada=g?.bracada??t*5,remar=rampa(.06,.77,vel);
  const pressa=id===1?1.18:id===2?.9:1,cansaco=g?.ofegante||0;
  const fase=passo/PI,ritmo=rampa(0,.67,vel);
  const bal=-cos(passo+.26*corrida)*vel,folego=sin(t*(3+cansaco*2)*pressa+id);
@@ -274,7 +275,7 @@ function pessoa(id,x,y,z,rumo,t,passo=0,vel=0,golpe=0,item='',tam=1,rolar=0,leve
   for(const d of [-1,1]){
    const perna=pernaEmApoio(fase,marcha,corrida,altura,d,.122*firmeza,avancar*.56,apoio,alcance);
    const angulo=mix(perna-.32*pouso+(.67*d-.16)*salto+(.87*d-.22)*dash,-1.31+d*.22,encolher);
-   local((.14+.046*firmeza)*d,-.406,0,mix(angulo+salto*(corrida*.38*d-.24*cair)+puxa*(d>0?-1.23:.47)+.23*agarra,sin(t*8.5)*d*.36,agua),0,0,()=>{
+   local((.14+.046*firmeza)*d,-.406,0,mix(angulo+salto*(corrida*.38*d-.24*cair)+puxa*(d>0?-1.23:.47)+.23*agarra,sin(bracada*2+.63)*d*(.13+.26*remar),agua),0,0,()=>{
     b(0,-.407,0,.272,.814,.275,0x253649,8);
     b(.133*d,-.193,0,.019,.37,.053,corpo,8);
     b(0,-.657,0,.28,.28,.284,couro,5);
@@ -284,7 +285,7 @@ function pessoa(id,x,y,z,rumo,t,passo=0,vel=0,golpe=0,item='',tam=1,rolar=0,leve
    })
   }
   local(.052*transferir*(1-miraArco),-.022+resp,0,(tronco*(1-miraArco)+golpe*.25+inclinar+guarda*.09+inspecao*.1)*(1-agua),
-   -golpe*.25+torcer+(-.145*bal+virar*.25)*(1-miraArco),(-.26*banco-transferir*.065-prepara*.07-virar*.16-dor*.19)*(1-miraArco),()=>{
+   -golpe*.25+torcer+(-.145*bal+virar*.25)*(1-miraArco),(-.26*banco-transferir*.065-prepara*.07-virar*.16-dor*.19)*(1-miraArco)+agua*.18*remar*sin(bracada-.43),()=>{
    if((id<3||id>7)&&(!g||s.slots?.[37])){
     function pano(j){
      const ondula=.74*sin(t*4.6-.65*j)+.36*vel*sin(passo*2-.72*j);
@@ -342,7 +343,8 @@ function pessoa(id,x,y,z,rumo,t,passo=0,vel=0,golpe=0,item='',tam=1,rolar=0,leve
     const segurar=porte-.53-ergue+batida-.18*bal-.42*inspecao-.37*guarda+.61*sacar-.41*alimenta+baixar
      -.45*diagonal*prepara-.28*recuo+.15*variar*prepara-.52*pesca;
     const soltar=segura?rampa(.51,1,sacar)*(1-max(guarda,carga)):1;
-    const nadar=-1.14+d*sin(t*6)*1.78;
+    const puxada=d*sin(bracada);
+    const nadar=mix(-.67+.27*puxada,-1.23-1.51*d*cos(bracada),remar);
     const balanco=mix(mix(livre,segurar-.16,duas),nadar,agua);
     const guardaAlta=!mao&&g&&s.slots[38]?.k==='escudo'?guarda:0;
     const relaxar=mix(segurar,balanco,soltar)+.49*sin(PI*(g?.troca||0)/.18)*(mao?1:0);
@@ -351,7 +353,7 @@ function pessoa(id,x,y,z,rumo,t,passo=0,vel=0,golpe=0,item='',tam=1,rolar=0,leve
     const braco=oferta?mix(relaxar,mao?-1.6:.31,oferta):ataque?.mao?soco+(madeira?0:.41*estende):alavanca-2*agarra+.94*puxa-.77*erro+mix((relaxar-.73*guardaAlta)*(1-dash)+dash*(.55-.48*d)+salto*.57*d,-.96,encolher);
     const impulsoMao=-.18-inspecao*.41-alimenta*.92-guarda*.35+estende*.27;
     const abrirOmbro=mix(mix(impulsoMao,-.08-.18*corrida-.21*duas-.29*espirro,soltar),-.63,encolher);
-    const lado=(mao?.29:0)*oferta+d*(.076+.55*cair+.32*salto+agua*.45+dor*.35)+(mao?(.38*duas-.09):(-.71*duas-.31*guarda));
+    const lado=(mao?.29:0)*oferta+d*(.076+.55*cair+.32*salto+agua*(.46+.26*puxada)+dor*.35)+(mao?(.38*duas-.09):(-.71*duas-.31*guarda));
     local(d*.418,.276,0,braco+(ataque?.mao?0:abrirOmbro),ataque?.mao?-torcer:mao?giro+guarda*.66+inspecao*.53:-duas*.36,ataque?.mao?d*(.14-.46*estende):lado,()=>{
      b(0,-.275,0,.277,.824,.277,corpo,8);
      b(0,.049,0,.295,.184,.327,level?aco:0x44526e,9);

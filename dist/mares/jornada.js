@@ -704,13 +704,15 @@ function moverCapa(dt){
  const g=gestos,rol=mov.acao?.tipo==='rolar',onda=sin(s.tempo*2.6+s.x*.22+s.z*.14);
  const empurrao=(mov.tempoLocal?.vento||0)*(.28+.12*onda)+.64*sin(PI*(g.trepa||0))+.29+g.vel*.65+g.acel*.26+g.impulso*.89-g.apoio*.27+
   g.ar*(.55-.063*mov.vy)+(ataque?.24*sin(PI*ataque.f):0);
- const alvo=rol?.44:limita(empurrao,.16,1.58);
+ // No nado o tronco já está inclinado. A capa flutua atrás dos
+ // ombros, com atraso crescente entre o fecho e a bainha.
+ const alvo=mix(rol?.44:limita(empurrao,.16,1.58),1.01-.67*g.vel,g.nado);
  for(let i=0;i<g.capa.length;i++){
   const p=g.capa[i],prev=g.capa[i-1],u=i/6;
   const a=alvo+(prev?(prev.a-alvo)*.65:0)+(.022+.041*u)*onda+
    (.038+.082*g.vel)*sin(s.tempo*(3.6+3*g.vel)-u*4)+u*.025;
-  const l=-g.curva*.43+u*.06*onda+(ataque?.115*sin(PI*2*ataque.f):0);
-  const rigidez=rol?580:385-164*u;
+  const l=-g.curva*.43+u*.06*onda+(ataque?.115*sin(PI*2*ataque.f):0)+g.nado*u*.14*sin(g.bracada-3*u);
+  const rigidez=(rol?580:385-164*u)*(1-.46*g.nado);
   p.v+=((a-p.a)*rigidez-1.61*sqrt(rigidez)*p.v)*dt;
   p.w+=((l-p.l)*184-21*p.w)*dt;
   p.a=limita(p.a+p.v*dt,.11,1.64);p.l=limita(p.l+p.w*dt,-.53,.53)
