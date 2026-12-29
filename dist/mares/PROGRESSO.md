@@ -1,3 +1,45 @@
+# Maré de Cacau · Margens
+
+Continuação de `19276cc` na branch `chatgpt/rpg-mares`. Mantido o gerador 6, sem mudar coordenadas, inventários, chaves de armazenamento ou finais. O outro checkout apresentava alterações locais, que ficaram intactas. O registro desta rodada fica em `dist/mares` para respeitar o escopo autorizado.
+
+## Para ver a mudança
+
+Em **Esc → Abrir mundo da semente**, escolha **917006** se esse número estiver livre. A chegada fica em (-108, 297). Siga para o norte e um pouco para leste até (-103, 240). A margem fica a leste de Porto do Cacau. Da Roça começa sem itens de uso. Se já houver uma partida nesse número, o navegador retoma o que foi salvo.
+
+- Por volta das 10h08, sem isca ou ferramenta, aproxime-se da água. O pato nasce em (-102, 240) e pode se afastar. Observe o bico, as faixas das asas, as ondulações e a reação à aproximação. À noite, deixe a margem livre para o descanso.
+- Na margem oeste, segure **Shift + D + S** por cerca de um segundo para entrar no rio rumo leste. Solte as teclas para boiar. Observe a capa, os braços e a localização dos respingos. Use **E** ou toque em **Abrir veleiro** enquanto nada. Navegue com **WASD**. Reabra a partida para conferir o embarque.
+- Procure galinhas perto de (-113, 265) e coelhos perto de (-88, 255). Aproxime-se primeiro a pé e depois correndo. Procure a abertura das asas e o atraso das orelhas. Nascimentos continuam seguindo as regras da Fazenda.
+
+## Mudanças e limites
+
+- O fundo de rios e lagos do bioma 22 aparecia a +0,08 bloco, acima da água a −0,22. Agora o desenho do fundo e a amostra de profundidade da iluminação usam a cota natural do leito. A referência das construções, colisões e galerias salvas permanece a anterior. Pedras, juncos e vitórias-régias ocupam porções diferentes da margem. A água continua sendo uma superfície animada.
+- Patos de rio ocupam pontos determinísticos junto a uma margem baixa e livre. Podem atravessar água e subir para a margem, com bloqueio em cercas, construções e desníveis. Preservada a restrição terrestre para as demais espécies. A população silvestre segue a regra local de descarregamento. Os pontos de rio são adicionais aos animais de pântano, somente nos mundos do gerador 6.
+- Pato com peito, pescoço, bico achatado e faixa azul nas asas. Galinha com crista, barbela, leque de cauda e pernas finas. Pintinho amarelo sem crista. Coelho com pernas traseiras volumosas, nariz móvel, pés, cauda e orelhas independentes. Olhos piscam e o detalhe diminui além de 14 blocos.
+- Nado com alternância de ombros, braços e pernadas, cadência ligada ao deslocamento, capa amortecida e recuperação ao boiar. O shader da água desenha até quatro esteiras por quadro, reservando a primeira ao protagonista ou ao veleiro quando presentes. Nenhuma nova malha por ondulação.
+
+## Conferência da seção 11.9
+
+1. **Peso.** Transferência do peito do pato entre apoio e flutuação, corpo do coelho sobe e retorna à base, nadador desacelera e verticaliza ao soltar as teclas. Falta aferir as patas em todos os degraus.
+2. **Intenção e transições.** No susto a ave abre as asas. Em aproximação tranquila, inclina a cabeça para observar. Coelho projeta as patas no salto. Conferência por sequências de quadros. Falta validar paradas no meio da passada e repetição longa.
+3. **Contato.** Respingo lateral acompanha o ciclo da braçada e só aparece sobre água. A posição é estimada pelo rumo e distância ao corpo. Falta medir a distância exata do pulso em curvas rápidas.
+4. **Efeitos.** O shader diferencia ondulação curta do pato, abertura do nado e esteira larga do casco. Conferidos contraste e oclusão em capturas. Folhas podem esconder parcialmente um animal.
+5. **Som.** Grasnado sintético, contato com a água, sons de galinha e coelho. Verificados no Web Audio quatro sinais de amplitude não nula e silêncio ao desativar os efeitos. Pendente escuta de timbre, volume e sincronia.
+6. **Expressão.** Piscar, movimento do bico, inclinação e farejo. Olhos e narinas têm leitura limitada à distância.
+7. **Ambiente.** O mesmo ponto foi observado às 8h, 17h36 e 21h com o shader ativo. A iluminação diferencia a superfície, os reflexos e o fundo. O pouso na margem foi testado com horário controlado.
+8. **Personalidade.** A batida curta das asas e o nariz do coelho ficam a cargo do comportamento. Não se adicionou diálogo ou gag à história.
+9. **Fluidez.** Rastro calculado no material existente com orçamento compartilhado. Nas três amostras de luz, Chromium em 720 × 320 registrou 27, 36 e 35 chamadas de desenho, respectivamente. Sem erro WebGL. Medidas com renderização por software não representam FPS de aparelho físico.
+
+## Como foi verificado
+
+- Playwright e Chromium com WebGL por software. HTML extraído do pacote offline em perfis isolados. No diretório do projeto, executar `AMOSTRA_RAPIDA=1 CHROMIUM=/usr/bin/chromium node dist/mares/verificar.cjs /tmp/Mare-de-Cacau.html` com o arquivo já extraído nesse caminho. A amostragem reduz quadros desenhados nos ensaios, mantendo os passos de simulação.
+- Entre as sementes 917000 e 917011, doze coordenadas de água e pouso encontradas na exploração automatizada entraram no teste reprodutível. Comparação com a profundidade natural, altura da superfície e existência de terra adjacente. Rejeição de cerca e barranco testada pela regra de passagem. Em 917006, fuga pela água, repouso em terra à noite, corrida para a água, desaceleração, capa, embarque, avanço do veleiro, salvamento e recarga embarcado. A seleção dos 12 locais permite repetir casos conhecidos. Não garante todas as margens possíveis.
+- Controles por teclado e toque emulados. Inspeção de quadros com o renderizador real do jogo em 1080 × 480 e 720 × 320. Antes e depois na mesma margem, comparação de modelos em palco de teste, quatro instantes de cada fuga no mundo e 21 quadros de travessia em intervalos de 75 ms. O clipe sem som reproduz esses quadros em câmera lenta com enquadramento de inspeção. O ensaio usou posicionamento assistido no mapa e avanço de tempo controlado. Não foi realizada uma sessão manual prolongada.
+- Falta revisar percurso de retorno quando o jogador cerca uma margem depois da geração, comparar gestos de alimentação dos pequenos animais e perfilar bandos numerosos em aparelho físico. Preservar estas e as demais pendências de Interior antes de ampliar as masmorras.
+
+**Resultado.** A execução de `verificar.cjs` terminou com código 0, “Dez ensaios sem gravar” e “Jornada 3D aprovada”. As regressões incluem a campanha e seus dois finais em partidas de teste, controles de locomoção, guilda, mineração, equipamentos, inventário, armazenamento e criação de animais. A confirmação audiovisual integral do item 11.9 permanece pendente.
+
+---
+
 # Maré de Cacau · Interior
 
 Branch de testes `chatgpt/rpg-mares`. Esta passagem parte de `d15be99`. Novas partidas usam o gerador 6. A versão, os destinos e as alterações das partidas anteriores permanecem salvos. Os roteiros de Fazenda e Cordilheiras ao fim deste arquivo são históricos e dependem do gerador 5.
