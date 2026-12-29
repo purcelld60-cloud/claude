@@ -144,8 +144,14 @@ function desenhar(t){
  if(interlocutor&&$('painel').open){
   const q=interlocutor;
   const x=mix(s.x,q.x,.5),z=mix(s.z,q.z,.5);
-  cam.position.set(x+20,s.y+21,z+20);
-  cam.lookAt(x,s.y-.04,z);cam.zoom=2.22
+  // Coloque a dupla no centro da área livre acima das legendas, inclusive
+  // quando a largura pequena empurra a fala para várias linhas.
+  const visivel=limita($('painel').getBoundingClientRect().top/innerHeight,.28,1);
+  const lado=anguloDaConversa;
+  cam.position.set(x+28*sin(lado),s.y+20,z+28*cos(lado));
+  cam.lookAt(x,s.y+1.28,z);
+  cam.zoom=min(cam.top*visivel/1.84,cam.right/2.65);
+  cam.translateY(-cam.top*(1-visivel)/cam.zoom)
  }else cam.zoom=1;
  cam.updateProjectionMatrix();
  if(gestos.impulso)cam.translateY((s.ajustes?.tremor??1)*.064*gestos.impulso);

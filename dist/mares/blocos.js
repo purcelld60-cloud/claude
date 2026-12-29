@@ -397,9 +397,13 @@ function criarVisor(){
   const fundo=cena.background,sombra=render.shadowMap.autoUpdate;
   try{
    cena.background=null;render.shadowMap.autoUpdate=false;
-   lupa.position.copy(cam.position);lupa.quaternion.copy(cam.quaternion);lupa.translateY(.36);
+   lupa.position.copy(cam.position);lupa.quaternion.copy(cam.quaternion);
+   // O enquadramento de diálogo desloca o herói para fora do centro.
+   const pos=vetorTela.set(s.x,s.y+1.06,s.z).project(cam);
+   lupa.translateX(pos.x*cam.right/cam.zoom);lupa.translateY(pos.y*cam.top/cam.zoom);
    render.setRenderTarget(alvo);render.render(cena,lupa);render.setRenderTarget(null);
-   disco.scale.set(1.85/cam.right,1.85/cam.top,1);disco.position.y=.36/cam.top;
+   disco.scale.set(1.85*cam.zoom/cam.right,1.85*cam.zoom/cam.top,1);
+   disco.position.set(pos.x,pos.y,-1);
    render.autoClear=false;render.render(camada,frente)
   }finally{
    render.setRenderTarget(null);cena.background=fundo;render.shadowMap.autoUpdate=sombra;

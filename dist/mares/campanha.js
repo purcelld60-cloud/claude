@@ -13,14 +13,41 @@ const moradores=[
  ['paulinha','Tia Paulinha',3,17,'Meu Reeis ficou no farol. A chinela que mandei buscar ele voltou coberta de cinza! Me arranja três cristais pra tirar esse grude.','Se a fumaça cobrir o caminho, liga uma tocha. Os cristais brilham dentro das pedras.'],
  ['edilson','Seu Edilson',4,17,'O carro me trouxe por cima da serra. Encaixa as três faíscas ali no farol. Quando o motor girar, puxa o Reeis de volta!','Se faltar faísca, confira o mapa. As ilhas do meio têm um arco de pedra do lado nascente.']
 ];
-let interlocutor=null;
+let interlocutor=null,anguloDaConversa=0;
+// Medir uma vez ao iniciar a fala. O corredor precisa servir aos dois
+// rostos, mesmo quando há uma árvore logo atrás da câmera.
+function escolherPerfil(n){
+ const eixo=atan2(n.x-s.x,n.z-s.z);
+ let melhor=Infinity,angulo=0;
+ const volumes=[];
+ for(let i=-10;i<=10;i++)for(let j=-10;j<=10;j++){
+  const a=cel(n.x+i,n.z+j);
+  const r=a.obj==='arvore'?2.45:['casa','abrigo','tenda'].includes(a.obj)?2.2:
+   a.obj==='poste'?.38:a.construcao||a.obj==='carro'?.9:0;
+  if(r)volumes.push({a,r})
+ }
+ for(const sinal of [1,-1])for(const giro of [0,.36,-.36,.72,-.72]){
+  const ang=eixo+sinal*PI*.5+giro,dx=sin(ang),dz=cos(ang);
+  let custo=abs(giro);
+  for(const {a,r} of volumes)for(const p of [n,s]){
+   const x=a.x-p.x,z=a.z-p.z,d=x*dx+z*dz;
+   if(d<0||d>(r>1?9:3))continue;
+   custo+=max(0,r+.46-abs(x*dz-z*dx))*(r+.15)
+  }
+  if(custo<melhor){melhor=custo;angulo=ang}
+ }
+ return angulo
+}
 function conversa(n){
   registrarNoDiario('gente',n.nome);
   const j=n.i===0?n.id-3:n.i+1,b=s.bolsa,op=[],feito=s.feito[j];
   let fala=moradores[j][feito?5:4];
+  function enquadrar(){
+    if(serrano()){encarar(n);gestos.rumo=s.ang;anguloDaConversa=escolherPerfil(n);$('folha').className='legendaFala';interlocutor=n}
+  }
   const concluir=(texto,itens)=>{
     s.feito[j]=true;gesto('receber',.86,n);ganha(itens);salvar();
-    painel(n.nome, '<p>“'+texto+'”</p><em>'+Object.entries(itens).map(([k,v])=>'+'+v+' '+k).join(' · ')+'</em>',[['Até já!',fechar]]);
+    painel(n.nome, '<p>“'+texto+'”</p><em>'+Object.entries(itens).map(([k,v])=>'+'+v+' '+k).join(' · ')+'</em>',serrano()?[]:[['Até já!',fechar]]);enquadrar();
   };
   if(!feito){
     if(j===0)op.push(['Vou buscar as faíscas',()=>concluir(continental()?'Procura Jorge. '+rumor():'Leva o tanque reserva. Meu carro está na frente da oficina. Siga o caminho para sudeste até a praia e use o veleiro. Procura Jorge na segunda ilha!',sobrevivencia()?{}:{bolo:2,madeira:10})]);
@@ -41,11 +68,11 @@ function conversa(n){
   if(!serrano()&&(j===1||j===0))op.push(['Abrir mochila',()=>mochila()]);
   if(continental()){
     fala=fala.replace('pras ilhas a leste','pelo interior').replace('uma ilha','uma vila').replace('As ilhas do meio','As vilas dos guardiões');
-    if(serrano())fala+=' '+rumor();else op.push(['Pedir uma pista',()=>painel(n.nome,'<p>'+rumor()+'</p>',[['Ver mapa',mapa]])])
+    if(serrano()){if(j!==0||feito)fala+=' '+rumor()}else op.push(['Pedir uma pista',()=>painel(n.nome,'<p>'+rumor()+'</p>',[['Ver mapa',mapa]])])
   }
   if(!serrano())op.push(['Até já!',fechar]);
   painel(n.nome,'<small>'+ilhas[n.i]+'</small><p>“'+fala+'”</p>',op);
-  if(serrano()){encarar(n);$('folha').className='legendaFala';interlocutor=n}
+  enquadrar()
 }
 function escolhas(){
   return ['Soltar a maré','Ligar o farol ao carro'].map((a,i)=>[a,()=>{
