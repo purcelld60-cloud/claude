@@ -13,6 +13,7 @@ const moradores=[
  ['paulinha','Tia Paulinha',3,17,'Meu Reeis ficou no farol. A chinela que mandei buscar ele voltou coberta de cinza! Me arranja três cristais pra tirar esse grude.','Se a fumaça cobrir o caminho, liga uma tocha. Os cristais brilham dentro das pedras.'],
  ['edilson','Seu Edilson',4,17,'O carro me trouxe por cima da serra. Encaixa as três faíscas ali no farol. Quando o motor girar, puxa o Reeis de volta!','Se faltar faísca, confira o mapa. As ilhas do meio têm um arco de pedra do lado nascente.']
 ];
+let interlocutor=null;
 function conversa(n){
   registrarNoDiario('gente',n.nome);
   const j=n.i===0?n.id-3:n.i+1,b=s.bolsa,op=[],feito=s.feito[j];
@@ -37,13 +38,14 @@ function conversa(n){
     if(j===5)op.push(['Conferir o motor',()=>concluir('Quem tem amigo tem tudo. Até motor de reserva!',{bolo:3,cristal:2})]);
   }
   if(s.fim&&feito)fala=['Agora o carro pega de primeira. De segunda a sexta!','Vai um pedaço de bolo?','Juro pelo trio, essa festa vai entrar pra história!','BISCOITO! Viu como eu sei?','Mandei o Reeis voltar antes do jantar.','O farol acendeu até lá em Itabuna.'][j];
-  if(j===1||j===0)op.push(['Abrir mochila',()=>mochila()]);
+  if(!serrano()&&(j===1||j===0))op.push(['Abrir mochila',()=>mochila()]);
   if(continental()){
     fala=fala.replace('pras ilhas a leste','pelo interior').replace('uma ilha','uma vila').replace('As ilhas do meio','As vilas dos guardiões');
-    op.push(['Pedir uma pista',()=>painel(n.nome,'<p>'+rumor()+'</p>',[['Ver mapa',mapa]])])
+    if(serrano())fala+=' '+rumor();else op.push(['Pedir uma pista',()=>painel(n.nome,'<p>'+rumor()+'</p>',[['Ver mapa',mapa]])])
   }
-  op.push(['Até já!',fechar]);
+  if(!serrano())op.push(['Até já!',fechar]);
   painel(n.nome,'<small>'+ilhas[n.i]+'</small><p>“'+fala+'”</p>',op);
+  if(serrano()){encarar(n);$('folha').className='legendaFala';interlocutor=n}
 }
 function escolhas(){
   return ['Soltar a maré','Ligar o farol ao carro'].map((a,i)=>[a,()=>{
@@ -60,7 +62,7 @@ function escolhas(){
 const tonsGruta=[0x643749,0x316574,0x474478];
 function investigar(a){
  const p=a.local,j=p.indice,novo=!s.descobertas[p.k],op=[];
- const notas=['O tropeiro estende uma carta salpicada de cacau.','No último degrau, uma pegada de cinza aponta para a serra.','Há frutos maduros. Alguém riscou uma receita no cesto.','O diário descreve uma chave de cobre capaz de acordar as pedras.','O chão vibra. Há trilhos debaixo das raízes.','A inscrição pede uma chave solar ou três cristais de maré.','A água reflete uma galeria iluminada.','Pendurado na paliçada, um bilhete de Jorge.'];
+ const notas=['Levei os sacos de cacau até o último pouso. Se a chuva apagar minhas pegadas, confie na bússola. — O tropeiro','No último degrau, uma pegada de cinza aponta para a serra.','Há frutos maduros. Alguém riscou uma receita no cesto.','O diário descreve uma chave de cobre capaz de acordar as pedras.','O chão vibra. Há trilhos debaixo das raízes.','A inscrição pede uma chave solar ou três cristais de maré.','A água reflete uma galeria iluminada.','Prendi este bilhete bem alto. Se a água subir de novo, procure a luz da vila. — Jorge'];
  let texto=notas[j];
  if(novo){
   const itens=[{erva:2},{fragmento:1},{cacau:4,erva:3},{fragmento:2},{cobre:3},{fragmento:1},{cristal:1},{resina:2,moeda:8}][j];
@@ -68,7 +70,14 @@ function investigar(a){
   texto+=' <em>+'+custos(itens)+'</em>';salvar()
  }
  if([4,5,6].includes(j)){
-  const custo=j!==5||s.portais[p.k]?{}:s.bolsa.chave?{chave:1}:{cristal:3};
+  const custo=j!==5||s.portais[p.k]?{}:s.bolsa.chave&&(!serrano()||s.item!=='cristal'||s.bolsa.cristal<3)?{chave:1}:{cristal:3};
+  if(serrano()){
+   if(mov.ritual)return;
+   if(!tem(custo))return painel(p.nome,'<article class="inscricao">'+texto+'<p>'+custos(custo)+'</p></article>');
+   if(Object.keys(custo).length&&!(s.item in custo))return aviso('Portal de âmbar · equipe '+custos(custo)+' e use E');
+   ganha(custo,-1);s.portais[p.k]=true;encarar(a);gesto('receber',1.2,a);somCurto('cristal');
+   particulas(a,0x67ffe1);mov.ritual={...p,resta:1.2};imune=1.6;salvar();return
+  }
   op.push([Object.keys(custo).length?'Ativar · '+custos(custo):'Descer',()=>{
    if(!tem(custo)||mov.ritual)return;
    ganha(custo,-1);s.portais[p.k]=true;fechar();gesto('receber',1.2,a);somCurto('cristal');
@@ -76,6 +85,10 @@ function investigar(a){
   },tem(custo)])
  }
  if(j===0||j===2)op.push(['Negociar',feira]);
+ if(serrano()){
+  somCurto('papel');
+  return painel(p.nome,'<article class="bilhete tipo'+j+'"><p>'+texto+'</p><hr><p>'+rumor()+'</p></article>',op)
+ }
  op.push(['Abrir o mapa',mapa]);
  painel(p.nome,'<p>'+texto+'</p><p>'+rumor()+'</p>',op)
 }

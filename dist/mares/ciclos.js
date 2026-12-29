@@ -62,30 +62,65 @@ function observar(){
   if(ver)registrarNoDiario('fauna',a.tipo)
  }
 }
+// As ilustrações são traços próprios. Os registros e nomes entram como texto.
+const ramoCacau='<svg class="botanica" viewBox="0 0 200 94" aria-hidden="true" fill="none" stroke="#644127" stroke-width="2"><path d="M10 81Q114 35 184 16M85 53Q84 21 63 10Q48 39 85 53M138 32Q165 7 193 23Q177 44 138 32" fill="#8d9951"/><path d="M113 43Q154 38 173 79Q118 92 113 43" fill="#d98a3a"/><path d="M113 43Q124 75 173 79Q149 49 113 43L173 79M85 53L63 10M138 32L193 23M42 68Q24 44 8 48Q14 67 42 68" stroke-width="1.5"/></svg>';
 function caderno(){
- const d=s.caderno,op=[];
- const grupo=(titulo,obj,detalhe=k=>k)=>{
-  const itens=Object.keys(obj).filter(k=>obj[k]);
-  op.push([titulo+' · '+itens.length,()=>{
-   painel(titulo,'<p>Registros desta jornada</p>',[['Voltar ao diário',caderno]]);
-   for(const k of itens){
-    const e=document.createElement('p');e.className='cartao';e.textContent=detalhe(k);$('folha').append(e)
-   }
-  },!!itens.length])
- };
- grupo('Paisagens',d.biomas,k=>k+' · Dia '+d.biomas[k]);
- grupo('Bestiário',d.fauna,k=>{
-  const a=bestiario[k];
-  return k[0].toUpperCase()+k.slice(1)+' · Dia '+d.fauna[k]+(a?' · Gosta de '+(dieta[k]||[a[2]]).map(i=>nomes[i]).join(', ')+(a[3]?' · Fornece '+nomes[a[3]]:''):'')
+ const d=s.caderno;
+ const secoes=[
+  ['Paisagens',d.biomas,k=>k+' · Dia '+d.biomas[k]],
+  ['Bestiário',d.fauna,k=>{
+    const a=bestiario[k];
+    return k[0].toUpperCase()+k.slice(1)+' · Dia '+d.fauna[k]+(a?' — Gosta de '+(dieta[k]||[a[2]]).map(i=>nomes[i]).join(', ')+(a[3]?' · Fornece '+nomes[a[3]]:''):'')
+  }],
+  ['Encontros',d.gente],['Adversários',d.lutas],['Extrações',d.minerais],
+  ['Receitas aprendidas',s.livros,k=>nomes[k]||k],
+  ['Lugares investigados',s.descobertas,k=>s.descobertas[k]],
+  ['Marcos conhecidos',s.vistos,k=>s.vistos[k].nome+' · '+s.vistos[k].andar]
+ ];
+ const paginas=[];
+ const sumario=secoes.map(([titulo,reg,ler=k=>k])=>{
+  const dados=Object.keys(reg).filter(k=>reg[k]).map(ler),inicio=paginas.length+1;
+  for(let i=0;i<dados.length;i+=6)paginas.push({titulo,linhas:dados.slice(i,i+6)});
+  return {titulo,inicio,n:dados.length}
  });
- grupo('Encontros',d.gente);grupo('Adversários',d.lutas);grupo('Extrações',d.minerais);
- grupo('Receitas aprendidas',s.livros,k=>nomes[k]||k);
- grupo('Lugares investigados',s.descobertas,k=>s.descobertas[k]);
- grupo('Marcos conhecidos',s.vistos,k=>s.vistos[k].nome+' · '+s.vistos[k].andar);
- painel('Caderno de campo','<p>Dia '+dia()+' · '+faseDaLua()+' · '+tempoLocal().nome+'</p><input id="anotacao" maxlength="500" placeholder="Anote uma pista ou um lugar" aria-label="Anotação deste mundo">',[
-  ['Guardar anotação',()=>{d.nota=$('anotacao').value;salvar();if(!erroSave)aviso('Anotação salva')}],
-  ['Minha criação · '+Object.keys(s.criacao).length,caderneta],['Ver a missão',diario],['Carta explorada',mapa],...op]);
- $('anotacao').value=d.nota
+ painel('Caderno de campo','<article id="volume" aria-label="Caderno de campo"><section></section><section></section></article>');
+ const volume=$('volume'),[esq,dir]=volume.children;
+ const botao=(pai,label,fn,classe='')=>{
+  const e=document.createElement('button');e.textContent=label;e.onclick=fn;e.className=classe;pai.append(e);return e
+ };
+ function pagina(n){
+  somCurto('papel');
+  const atual=paginas[n-1];
+  for(const [i,el] of [esq,dir].entries()){
+   el.replaceChildren();el.dataset.folio=2*n+i+1;
+   const cab=document.createElement('small');cab.textContent=i?'MARÉ DE CACAU':'DA ROÇA   ✦   DIA '+dia();el.append(cab);
+   if(atual){
+    const t=document.createElement('h3');t.textContent=i?'Observações':atual.titulo;el.append(t);
+    const linhas=atual.linhas.slice(i*3,i*3+3);
+    for(const texto of linhas){const p=document.createElement('p');p.textContent=texto;el.append(p)}
+    if(!linhas.length)el.insertAdjacentHTML('beforeend',ramoCacau);
+    if(!i)botao(el,'‹ Índice',()=>pagina(0));
+    if(i&&n>1)botao(el,'‹ Anterior',()=>pagina(n-1));
+    if(i&&n<paginas.length)botao(el,'Próxima ›',()=>pagina(n+1))
+   }
+  }
+  if(!atual){
+   esq.insertAdjacentHTML('beforeend','<h3>Caderno de campo</h3>'+ramoCacau+'<p>'+faseDaLua()+' · '+tempoLocal().nome+'</p><textarea id="anotacao" rows="3" maxlength="500" placeholder="Anote uma pista ou um lugar…" aria-label="Anotação deste mundo"></textarea>');
+   $('anotacao').value=d.nota;
+   $('anotacao').oninput=e=>{d.nota=e.target.value};
+   botao(esq,'Guardar anotação',()=>{d.nota=$('anotacao').value;salvar();if(!erroSave)aviso('Anotação salva')},'destaque');
+   dir.insertAdjacentHTML('beforeend','<h3>Índice</h3>');
+   for(const {titulo,n,inicio} of sumario){
+    const e=botao(dir,titulo,()=>pagina(inicio),'capitulo');e.disabled=!n;
+    e.dataset.pagina=n?2*inicio+1:'–'
+   }
+   botao(dir,'Minha criação · '+Object.keys(s.criacao).length,caderneta,'capitulo');
+   botao(dir,'Missão',diario);botao(dir,'Carta explorada',()=>mapa())
+  }
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)dir.animate([{transform:'perspective(950px) rotateY(-69deg)',opacity:.5},{transform:'none',opacity:1}],{duration:265,easing:'ease-out'});
+  $('painel').scrollTop=0
+ }
+ pagina(0)
 }
 function conforto(){
  const a=s.ajustes;

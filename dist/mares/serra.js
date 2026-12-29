@@ -280,6 +280,15 @@ function marco(a){
  }
  if(o==='ferro'||o==='pedra'||o==='cristal'){
   b(0,.27,0,.79,.64,.83,0x667285,4);
+  if(o!=='cristal'){
+   b(-.14,.61,-.092,.472,.19,.513,0x808c9d,4);
+   b(.21,.18,.16,.493,.368,.633,0x87929d,4);
+   if(o==='ferro')for(let j=0;j<3;j++){
+    b(.393,.29+j*.113,-.219+j*.091,.041,.105,.164,0xe69055,9);
+    b(-.201+.112*j,.711,-.14+.07*(j%2),.109,.031,.128,0xf6ae70,9)
+   }
+   return
+  }
   for(let k=0;k<6;k++){
    const ang=k*1.047;
    b(.32*cos(ang),.56,.31*sin(ang),.23,k%2?.51:.79,.24,o==='ferro'?0xce8752:o==='cristal'?0x5eeeec:0x8b939b,o==='cristal'?14:9,.47*sin(ang),0,-.43*cos(ang))
@@ -834,7 +843,8 @@ function desenharAnimal(a,t){
    if(!baixo)b(0,-.06,.25,ave?.32:.27,ave?.087:.17,cao?.34:.2,ave?ouro:0x996b50,8);
    if(k==='galinha'&&!jovem)b(0,.24,0,.1,.17,.24,0xc73731);
    for(const u of [-1,1]){
-    b(u*rosto*.31,siri?.146:.047,rosto*.508,.063,fechar?.018:a.fuga>0?.11:.078,.03,escuro);
+    b(u*rosto*.31,siri?.146:.047,rosto*.508,.069,fechar?.018:a.fuga>0?.11:.083,.03,escuro);
+    if(!fechar&&!longe)b(u*rosto*.31-.013,siri?.161:.066,rosto*.508+.016,.022,.025,.008,0xffffff);
     if(!ave&&!baixo)b(.16*u,.25,0,.103,k==='coelho'||k==='burro'?.45:.161,.104,cor,8,-.26-.39*susto+.13*sin(t*5+a.fase),0,-u*(.22+.46*sono));
     if(chifre)b(.21*u,.33,-.08,.08,chifre?.41:.21,.09,0xefd2a5,0,-.51,0,-u*.53);
     if(k==='javali')b(.135*u,-.047,.31,.05,.165,.07,0xffecbc)

@@ -28,6 +28,7 @@ function texturas(){
  for(let j=0;j<16;j++){
   a.save();a.translate(j%4*64,floor(j/4)*64);
   const ret=(x,y,w,h,k)=>{a.fillStyle='rgb('+k+','+k+','+k+')';a.fillRect(x,y,w,h)};
+  a.beginPath();a.rect(0,0,64,64);a.clip();
   ret(0,0,64,64,248);
   for(let n=0;n<350;n++){
    const x=floor(ruido(n,7,j)*32)*2,y=floor(ruido(n,9,j)*32)*2;
@@ -52,9 +53,38 @@ function texturas(){
   if(j===7)for(let x=0;x<16;x++)for(let y=0;y<16;y++){
    if(ruido(x,y,922)<.235)a.clearRect(x*4,y*4,4,4)
   }
+  // Ilhas de cor em grade 16 x 16. Grãos curtos e juntas escalonadas.
+  if([1,2,3,4,5,6,8,11].includes(j)){
+   const px=(x,y,w,h,k)=>ret(4*x,4*y,4*w,4*h,k);
+   px(0,0,16,16,j===8?246:229);
+   for(let y=0;y<16;y++)for(let x=0;x<16;x++){
+    const a=ruido(x,y,81+j),v=ruido(x,y,27+j);
+    if(j===8&&a<.18)px(x,y,1,1,v>.52?230:255);
+    if(j===1&&a<.22){
+     px(x,y,1+floor(3*v),1,a<.08?207:244);
+     if(v>.66)px(x+1,y-1,1,1,253)
+    }
+    if(j===2&&a<.32){px(x,y,2,1,191+floor(v*62));if(v<.25)px(x,y-1,1,1,251)}
+    if(j===3&&a<.14)px(x,y,1+floor(v*2),1,a<.055?210:250);
+    if(j===4&&a<.13){
+     px(x,y,2+floor(v*4),2,209+floor(v*34));
+     px(x,y,2,1,249);px(x+2,y+1,2,1,198)
+    }
+    if(j===5&&a<.15){
+     px(x,y,1,2+floor(v*5),v>.33?185:153);
+     px(x+1,y+1,1,3,249)
+    }
+    if((j===6||j===11)&&a<.13)px(x,y,2+floor(3*v),1,a<.056?205:246)
+   }
+   if(j===6||j===11)for(let y=0;y<16;y+=4){
+    px(0,y,16,1,j===6?168:151);
+    const x=(y+(j===6?1:3))%8;
+    for(let u=x;u<16;u+=j===6?16:8){px(u,y,1,4,154);px(u+1,y+1,3,1,254)}
+   }
+  }
   a.restore()
  }
- const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.magFilter=T.NearestFilter;tex.minFilter=T.LinearMipmapLinearFilter;tex.generateMipmaps=true;return tex
+ const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.magFilter=T.NearestFilter;tex.minFilter=T.NearestMipmapLinearFilter;tex.generateMipmaps=true;return tex
 }
 // A textura local codifica altura, oclusão junto a objetos e a lâmina de água.
 // É compartilhada pelos materiais de terreno e de mar, sem captura de tela.
@@ -136,7 +166,9 @@ base.onBeforeCompile=s=>{
  }
  if(dadosV.x==5.&&abs(inverseTransformDirection(normalize(vNormal),viewMatrix).y)>.95){
   vec2 anel=floor(fract(vMapUv*4.)*16.)-7.5;
-  diffuseColor.rgb*=mod(max(abs(anel.x),abs(anel.y)),3.)<1.?1.45:.91;
+  float raio=max(abs(anel.x),abs(anel.y));
+  float anelLuz=raio>7.? .58 : mod(raio,3.)<1.?1.12:1.66;
+  diffuseColor.rgb=vColor.rgb*anelLuz+vec3(.091,.051,.012);
  }
  if(dadosV.x==1.){
   vec2 g=floor(ponto.xz*6.)/6.;
@@ -160,6 +192,9 @@ base.onBeforeCompile=s=>{
  vec3 n=inverseTransformDirection(normal,viewMatrix);
  vec2 p=ponto.xz;
  float topo=max(n.y,0.);
+ // Rebote suave na sombra e separação das faces dos personagens.
+ if(dadosV.y<0.&&dadosV.x!=14.)outgoingLight*=.95+.105*topo+.034*n.z;
+ if(dadosV.x==7.)outgoingLight+=diffuseColor.rgb*.07*dia;
  vec2 g=p+vec2(instante*.29,-instante*.12)+ponto.y*.27;
  float sombra=sin(g.x*.61+g.y*.4+sin(g.y*.86))+.62*sin(g.x*.79-g.y*.53);
  float solto=smoothstep(-1.25,.55,sombra);

@@ -6,7 +6,8 @@ function ganha(o,f=1){for(const k in o)s.bolsa[k]+=o[k]*f}
 function painel(titulo,texto,op=[]){
  soltar();ataque=null;
  const p=$('folha'),d=$('painel');
- p.onpointerdown=e=>{if(e.target.closest('button:not(:disabled)'))somCurto('abrir')};
+ p.className='';interlocutor=null;
+ p.onpointerdown=e=>{if(!e.target.closest('#volume')&&e.target.closest('button:not(:disabled)'))somCurto('abrir')};
  p.innerHTML='<button aria-label="Fechar" class="fechar">×</button><h2>'+titulo+'</h2>'+texto;
  p.firstChild.onclick=fechar;
  op.forEach(([label,acao,ok=true],i)=>{
@@ -712,9 +713,17 @@ function forno(a,material='cobre',comb='madeira'){
  }
  painel('Fornalha','<div class="fundir">'+fileira(material,f?n:s.bolsa[material])+' + '+fileira(comb,f?Math.ceil(n/carga):s.bolsa[comb])+' ➜ '+fileira(saida[material],n)+'</div><progress max="1" value="'+(f?1-resta/(4*n):0)+'"></progress><p>'+(f?resta?'Em brasa · faltam '+Math.ceil(resta)+' s de jogo. Feche para continuar.':'Pronto para recolher.':'Um combustível processa até '+carga+' unidades. O fogo continua enquanto você explora.')+'</p>',op)
 }
+function anguloTampa(k){
+ const t=gestos.tampa;
+ if(!t||t.k!==k)return 0;
+ return $('painel').open&&$('armazem')?rampa(0,280,performance.now()-t.inicio):1-rampa(0,.36,s.tempo-t.tempo)
+}
 function cofre(a){
  const k=idPosto(a),itens=s.baus[k]??=Array(27).fill(null);
- gestos.tampa={k,ate:s.tempo+.58};gesto('bau',.77,a);somCurto('madeira');
+ if(gestos.tampa?.obra)invalidar(gestos.tampa.obra);
+ gestos.tampa={k,inicio:performance.now(),tempo:s.tempo,obra:a.construcao?a:null};
+ if(a.construcao)invalidar(a);
+ gesto('bau',.77,a);somCurto('madeira');
  painel('Baú da vila','<section id="armazem"></section>');
  function listar(){
   const el=$('armazem');

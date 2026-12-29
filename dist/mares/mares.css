@@ -317,3 +317,57 @@ dialog:has(#artesao,#armazem){width:610px}
 #carta #apelido::placeholder {color:#d2d2bb}
 #carta #marcar,#carta #baseCasa {margin-top:6px;font-size:12px;padding:8px}
 @media(max-height:540px){#artesao .receitas{max-height:70px}}
+
+/* Caderno encadernado e correspondência dos recantos. */
+#painel:has(#volume){width:810px;padding:8px;border:4px solid #512c23;background:#97482d;box-shadow:0 0 0 2px #db9955,0 12px 30px #130d18aa;scrollbar-color:#aa7942 #edcd92}
+#folha:has(#volume)>h2{display:none}
+#volume{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));font-family:Georgia,serif}
+#volume section,#painel:has(.bilhete),#painel:has(#carta){
+ background:radial-gradient(ellipse at 90% 82%,#ae73372c 1%,transparent 9%),radial-gradient(ellipse at 6% 32%,#ab652321,transparent 18%),repeating-linear-gradient(2deg,#c3832c09 0px 1px,transparent 1px 4px),#f9e7b9;
+ color:#432916
+}
+#volume section{position:relative;min-height:380px;padding:24px 30px 38px;box-shadow:inset -19px 0 29px -18px #713d11ab,inset 0 0 5px #9b5327,0 4px #b9844f;transform-origin:left center}
+#volume section+section{box-shadow:inset 21px 0 28px -20px #73401cbb,inset 0 0 5px #b37838,0 4px #b9844f}
+#volume section:after{content:"—  " attr(data-folio) "  —";position:absolute;bottom:10px;left:0;width:100%;text-align:center;font-size:13px;color:#925332}
+#volume h3{font:bold clamp(22px,2.5vw,29px) Georgia,serif;margin:10px 0;color:#54331f}
+#volume small{font:700 11px Space;letter-spacing:.12em;color:#9e4728}
+#volume p,.bilhete p{font:italic 17px/1.55 Georgia,serif;overflow-wrap:anywhere}
+.botanica{display:block;width:70%;max-height:106px;margin:0 auto}
+#volume button{color:#94431f;background:none;box-shadow:none;border:0;min-height:31px;padding:4px 8px 4px 0;font:bold 15px Georgia,serif}
+#volume .capitulo{width:100%;text-align:left;color:#4c341c;border-bottom:1px dotted #967349}
+#volume .capitulo:after{content:attr(data-pagina);float:right;color:#9e4728}
+#volume button:disabled{opacity:.55;filter:none}
+#volume button:hover:enabled{color:#a24725;outline:1px dashed #ab7a42}
+#volume textarea{resize:vertical;border:none;user-select:text;background:repeating-linear-gradient(0deg,#94602355 0 1px,transparent 1px 24px);font:italic 17px/24px Georgia,serif;color:#453322;width:100%;padding:0 4px;min-height:72px}
+#volume textarea::placeholder{color:#856441}
+#folha:has(#volume,.bilhete)>.fechar{z-index:3;background:#98381e;color:#fff5d7;border:1px solid #c38745}
+#painel:has(.bilhete){border:5px double #a06133;transform:rotate(-1deg);padding:35px}
+#painel:has(.tipo7){background-color:#e1d4af;transform:rotate(1deg)}
+#painel:has(.bilhete,#carta) :is(h2,strong,em){color:#7d361d;text-shadow:none}
+#painel:has(.bilhete,#carta) button{color:#ffedc9}
+#painel .inscricao{padding:20px;background:repeating-linear-gradient(170deg,#414852 0 15px,#4c5058 16px 21px);color:#ffda89;border:4px ridge #999286}
+#painel:has(.legendaFala){margin:auto auto 5vh;width:min(700px,92vw);background:#102133eb;border:2px solid #bc8442}
+#painel:has(.legendaFala)::backdrop{background:linear-gradient(transparent 53%,#07132184);backdrop-filter:none}
+.legendaFala h2{display:inline;margin-right:14px}
+.legendaFala p{font-size:16px}
+#folha.legendaFala>button:not(.fechar){display:inline-block;width:auto;margin:6px 10px 0 0;min-height:36px}
+@media(max-width:610px){
+ #volume{grid-template-columns:1fr}
+ #volume section{padding:15px 20px 28px;min-height:230px}
+ .botanica{max-height:59px}
+}
+@media(max-height:480px){
+ #volume section{padding:10px 17px 25px;min-height:222px}
+ #volume h3{font-size:18px;margin:4px 0}
+ #volume button{min-height:24px;font-size:14px}
+ .botanica{max-height:55px}
+ #painel:has(.legendaFala){margin-bottom:1vh;padding:9px 14px}
+}
+#painel:has(.bilhete) button.destaque{color:#402315}
+body:has(#painel[open] .legendaFala) #hud{visibility:hidden}
+#painel:has(.legendaFala){background:#102133fa}
+#painel:has(.fundir){width:600px}
+#folha:has(.fundir)>button:not(.fechar){display:inline-block;width:auto;margin:6px 4px;font-size:13px;padding:9px;min-height:36px}
+#folha:has(.fundir) progress{height:14px}
+.fundir{padding:12px 4px;background:#0b2131;border:2px solid #82634d}
+#painel:has(#armazem){border-color:#e3b362;background:linear-gradient(#43261977,#211a25aa),repeating-linear-gradient(#734027 0 18px,#673c25 18px 21px)}

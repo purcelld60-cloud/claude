@@ -170,6 +170,13 @@ function invalidar(a){
 }
 function pecaCampo(k,aberta=false){
  const b=cubo,{cor:c,forma,t}=catalogo[k];
+ if(k==='grama'){
+  b(0,.391,0,1,.782,1,0x986043,2);b(0,.891,0,1,.218,1,c,1);
+  for(let i=0;i<4;i++)local(0,0,0,0,i*PI/2,0,()=>{
+   for(const x of [-.31,.13])b(x,.754,.496,.122,.112,.017,c,1)
+  });
+  return
+ }
  if(forma==='leito'){
   b(0,.064,0,.75,.13,.99,0x744734,8);b(0,.16,.11,.76,.13,.75,c,8);
   b(0,.19,-.36,.66,.14,.25,0xffeaca,8);
@@ -271,6 +278,7 @@ function obraFisica(a,d=false){
 function mostrarObra(a,d=false){
  const lista=s.obras[chaveObra(a,d)];
  if(!lista)return;
+ if(a.construcao==='bauCampo'&&gestos.tampa?.k===idPosto(a))return;
  if(serrano()&&cercaEm(a.x,a.z,d))return local(a.x,a.y,a.z,0,0,0,()=>cercaDeCampo(a,d));
  if(lista[0]==='tocha')return cubo(a.x,a.y+.52,a.z,.1,1.04,.1,couro,5);
  lista.forEach((k,j)=>local(a.x,(a.piso??a.y)+j,a.z,0,0,0,()=>pecaCampo(k,a.aberta)))
@@ -330,7 +338,13 @@ function contatoCampo(g){
  a.abalado=s.tempo;a.total=g.regra?.resistencia??(arv?7:solo?3:5+exigir(a));
  a.hp=s.fraturas[id]=(s.fraturas[id]??a.total)-g.forca;
  const tipo=g.regra?.som||(arv?'madeira':solo?'pedra':exigir(a)>1?'metal':'pedra');
+ const inicio=partes.length;
  impacto(a,tipo,a.hp<=0?'CRACK!':g.mao&&gestos.minerar%4===0?'TUM!':'',arv?1:.47);
+ const material=catalogo[arv?'tronco'+especie(a):a.construcao||a.material||a.obj];
+ for(let j=inicio;j<partes.length;j+=2){
+  partes[j].atlas=material?.t??4;
+  partes[j].tom=material?.cor??(a.obj==='ferro'?0xd59269:0x788699)
+ }
  if(arv&&g.mao&&gestos.minerar%5===0){gestos.ferido=.14;balao(s,'Ai!','#ffdf8c',2.5)}
  if(a.hp>0)return;
  delete s.fraturas[id];
@@ -590,6 +604,7 @@ function desenharCampo(t,luz){
  const x=round(s.x),z=round(s.z);
  for(let i=-7;i<=7;i++)for(let j=-7;j<=7;j++){
   const a=cel(x+i,z+j);
+  if(a.construcao==='bauCampo'&&gestos.tampa?.k===idPosto(a))local(a.x,a.y,a.z,0,0,0,()=>desenharBau(anguloTampa(idPosto(a))));
   if(a.construcao==='fogueira'){
    chama(a.x,a.y+.27,a.z,t);luz(a.x,a.y+.68,a.z,0xff9336,2.78);
    if(dist(s,a)<3.5&&(mov.fogo||0)<t){somCurto('brasa');mov.fogo=t+1.63;salpico(a,'vapor',3,.42)}
@@ -603,11 +618,36 @@ function desenharCampo(t,luz){
  const arv=a.obj==='arvore',r=arv?.32:.49,h=a.y+(arv?1.1:.53);
  const frac=s.fraturas[idCasa(a.x,a.z)+':'+a.obj];
  const ang=atan2(a.x-s.x,a.z-s.z);
+ if(frac>0&&serrano())desenharFratura(a,frac);
  local(a.x,h,a.z,0,ang,0,()=>{
   if(!ataque)for(const d of [-1,1])cubo(d*.26,0,-r,.043,.46,.044,0xffeba6,14);
-  if(frac>0){
+  if(frac>0&&!serrano()){
    const n=round(8*(1-frac/(serrano()?regraBloco(a).resistencia:arv?7:5+exigir(a))));
    for(let j=0;j<=n;j++)cubo(.044*(j%2),.23-.09*j,-r-.032,.038,.16,.04,0x25151e,0,0,0,j%2?.76:-.76)
   }
  })
+}
+
+// Ranhuras saem de um ponto de impacto. Um golpe forte pode saltar fases.
+const etapaFratura=(restante,total)=>limita(Math.ceil(10*(1-restante/total)),0,10);
+function desenharFratura(a,frac){
+ const regra=regraBloco(a),fase=etapaFratura(frac,regra.resistencia);
+ const madeira=regra.som==='madeira',metal=regra.som==='metal',vidro=regra.som==='cristal';
+ const arv=a.obj==='arvore',solo=a.obj==='solo',obra=!!a.construcao;
+ const largura=arv?.22:obra?.5:.4,alto=arv?1.14:obra?(a.piso??a.y)-a.y+.55:.36;
+ const escuro=madeira?0x351d1a:vidro?0xcfedff:metal?0x43292a:0x263044;
+ function linhas(){
+  for(let i=0;i<(madeira?3:5);i++){
+   const rumo=madeira?PI*(i%2):i*2.513;
+   let x=madeira?(i-1)*.067:0,y=0;
+   for(let j=0;j<fase-i;j+=2){
+    const ang=rumo+(vidro?.06:madeira?.29:.75)*sin(j*4+i+1);
+    const r=madeira?.099:.054,dx=sin(ang)*r,dy=cos(ang)*r;
+    cubo(x+dx/2,y+dy/2,0,vidro?.012:.026,r+.014,.014,escuro,0,0,0,-ang);
+    x+=dx;y+=dy
+   }
+  }
+ }
+ if(solo)return local(a.x,a.y+.012,a.z,PI/2,0,0,linhas);
+ for(let j=0;j<2;j++)local(a.x+(j?largura+.008:0),a.y+alto,a.z+(j?0:largura+.018),0,j*PI/2,0,linhas)
 }

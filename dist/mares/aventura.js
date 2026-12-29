@@ -141,6 +141,13 @@ function desenhar(t){
  if(detalhe)alvoCam.add(vetorTela.set(.47,.59,-.32));
  cam.position.copy(alvoCam).add(vetorTela.set(20,detalhe?18:25.6,20));
  cam.lookAt(alvoCam.x,alvoCam.y+.6,alvoCam.z);
+ if(interlocutor&&$('painel').open){
+  const q=interlocutor;
+  const x=mix(s.x,q.x,.5),z=mix(s.z,q.z,.5);
+  cam.position.set(x+20,s.y+21,z+20);
+  cam.lookAt(x,s.y-.04,z);cam.zoom=2.22
+ }else cam.zoom=1;
+ cam.updateProjectionMatrix();
  if(gestos.impulso)cam.translateY((s.ajustes?.tremor??1)*.064*gestos.impulso);
  if(gestos.abalo)cam.translateX((s.ajustes?.tremor??1)*.56*sin(138*t)*gestos.abalo);
  cam.updateMatrixWorld();
@@ -153,7 +160,8 @@ function desenhar(t){
    if(dist(s,l)>alcance)continue;
    const {x,z,tipo}=l,y=cel(x,z).y;
    if(tipo==='npc'){
-    pessoa(l.id,x,y,z,dist(l,s)<3?atan2(s.x-x,s.z-z):.61,t);
+    const fala=l===interlocutor&&$('painel').open;
+    pessoa(l.id,x,y,z,dist(l,s)<3?atan2(s.x-x,s.z-z)+(fala?.094*sin(3*t):0):.61,t);
     if(!s.feito[l.i?l.i+1:l.id-3]){
      const h=y+2.72+.13*sin(3*t+x);
      cubo(x,h,z,.21,.32,.21,0xffda42,14,0,t,.78);brilhar(x,h,z,.84,ouro,.5)
@@ -174,7 +182,7 @@ function desenhar(t){
     }
    }
    if(tipo==='estacao'&&l.id===9){
-    const f=gestos.tampa?.k===chave(x,z)?limita((gestos.tampa.ate-s.tempo)*2,0,1):0;
+    const f=anguloTampa(chave(x,z));
     local(x,y,z,0,0,0,()=>desenharBau(f))
    }
    if(tipo==='memoria')luz(x,y+2,z,copas[l.i][3],2.8);
@@ -207,7 +215,7 @@ function desenhar(t){
   detalhes(t,luz);
   for(const p of partes){
    const d=p.tipo==='serragem'?.044:p.tipo==='vapor'?.082+(1-p.t)*.136:p.tipo==='poeira'?.067:.093;
-   cubo(p.x,p.y,p.z,d,p.tipo==='metal'?.193:p.tipo==='serragem'?.113:d,d*.72,p.tom,['vapor','poeira','folha','madeira','serragem'].includes(p.tipo)?8:14,t*5,t*3)
+   cubo(p.x,p.y,p.z,d,p.tipo==='metal'?.193:p.tipo==='serragem'?.113:d,d*.72,p.tom,p.atlas??(['vapor','poeira','folha','madeira','serragem'].includes(p.tipo)?8:14),t*5,t*3)
   }
   for(const p of mov.rastro){
    for(const d of [-1,1]){
@@ -574,6 +582,10 @@ function frame(agora){
   desenhar(s.tempo);
   if(s.tempo>=tempoHUD){hud();tempoHUD=s.tempo+.1}
  }
+ if($('painel').open&&$('armazem')&&gestos.tampa&&!gestos.tampa.abriu){
+  desenhar(s.tempo);gestos.tampa.abriu=anguloTampa(gestos.tampa.k)>=1
+ }
+ if($('painel').open&&interlocutor&&!document.hidden)desenhar(s.tempo+.27*sin(agora*.004));
  requestAnimationFrame(frame)
 }
 
