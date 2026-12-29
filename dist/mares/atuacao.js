@@ -13,27 +13,27 @@ function gesto(tipo,duracao,alvo=null){
 }
 function sacada(){if(sobrevivencia()){if(ferramentaAtual()?.uso==='espada')gestos.emPunho=Infinity;return}gestos.emPunho=Infinity;empunhar('espada')}
 function guardar(){
- if(sobrevivencia()&&ferramentaAtual()?.uso!=="espada")return;
+ if(mov.borda||sobrevivencia()&&ferramentaAtual()?.uso!=="espada")return;
  if(ataque||forja>0||molhado())return;
  if(gestos.emPunho>0)gestos.emPunho=0;else sacada()
 }
 function examinar(){
- if(sobrevivencia()&&ferramentaAtual()?.uso!=="espada")return;
+ if(mov.borda||sobrevivencia()&&ferramentaAtual()?.uso!=="espada")return;
  if(ataque||forja>0||molhado())return;
  sacada();gestos.olhar=1.75;gesto('inspecao',1.75)
 }
 function proteger(){
- if(sobrevivencia()&&ferramentaAtual()?.uso!=="espada")return;
+ if(mov.borda||sobrevivencia()&&ferramentaAtual()?.uso!=="espada")return;
  if(ataque||forja>0||molhado()||esquiva>0||gestos.defesa>0)return;
  sacada();gestos.defesa=1.12;gestos.guarda=1;gestos.carga=0;gestos.olhar=0
 }
 function carregarGolpe(){
- if(sobrevivencia()&&ferramentaAtual()?.uso!=="espada")return;
+ if(mov.borda||sobrevivencia()&&ferramentaAtual()?.uso!=="espada")return;
  if(ataque||recarga>0||forja>0||molhado()||esquiva>0||gestos.guarda||gestos.carga)return;
  sacada();gestos.carga=.001;gestos.olhar=0
 }
 function soltarGolpe(){
- if(sobrevivencia()&&ferramentaAtual()?.uso!=='espada'){gestos.carga=0;return}
+ if(mov.borda||sobrevivencia()&&ferramentaAtual()?.uso!=='espada'){gestos.carga=0;return}
  if(!gestos.carga)return;
  const carga=min(1,gestos.carga/.92);
  gestos.carga=0;
@@ -291,7 +291,7 @@ function atualizarGestos(dt,andou){
   if(agua){g.guarda=g.carga=0;impacto(s,'agua','SPLASH!',.08)}
  }
  g.nado=mix(g.nado,agua?1:0,1-Math.exp(-dt*9));
- if(!s.barco&&!mov.ar&&!mov.acao){
+ if(!s.barco&&!mov.ar&&!mov.acao&&!mov.borda){
   const antes=floor(passo/PI);
   passo+=andou*(agua?2.46:mix(3.73,2.97,rampa(.67,1,v)));
   if(floor(passo/PI)!==antes&&andou>.001){

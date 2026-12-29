@@ -220,7 +220,7 @@ function desenhar(t){
    luz(p.x,p.y,p.z,0x57fff0,.7)
   }
   for(const a of serrano()?proximosDoSolo():s.solo)if(a.sub===zona()&&!!a.interna===!!s.dentro&&dist(a,s)<min(20,alcance)){
-   if(serrano()){desenharDrop(a,t,luz);continue}
+   if(serrano()){if(lote.count<lote.instanceMatrix.count-1900)desenharDrop(a,t,luz);continue}
    local(a.x,cel(a.x,a.z).y+.46+.09*sin(t*3),a.z,.13,t,0,()=>ferramenta(a.k,t,0,gestoArco(0)),1.07)
   }
   if(s.barco)barquinho(s.x,-.1+sin(t*3)*.05,s.z,s.ang,t);
@@ -361,9 +361,12 @@ function hud(){
    $('capitulo').textContent=s.expedicao?.nome||(s.sub?ilhas[localAtual()]:natureza[cel(s.x,s.z).bioma][0]);
   }
  if(livreCampo()&&!tarefa){
+  if(serrano()&&!s.dentro&&s.y>4)$('capitulo').textContent+=' · '+round(s.y)+' m';
   if(s.dentro)$('capitulo').textContent=fundos[cel(s.x,s.z).tema]?.[0]||'Subsolo';
   if(!mov.destino&&s.fixar==null){
    if(s.dentro)$('objetivo').textContent='J · escavar a parede   M · mapa';
+   else if(serrano()&&!plano&&!mov.ar&&!molhado()&&!ataque&&dicaBorda())$('objetivo').textContent=dicaBorda();
+   else if(serrano()&&s.bolsa.rocha&&!s.bolsa.pedra)$('objetivo').textContent='I · Pedregulho → Pedra';
    else if(!s.slots.slice(0,36).some(Boolean))$('objetivo').textContent='J · golpear árvore   E · colher';
    else if(s.slots.some(o=>o?.k.startsWith('tronco')))$('objetivo').textContent='I · Grade 2 × 2 → Tábuas'
   }
@@ -396,7 +399,8 @@ function diario(){
  (s.fim?'<em>'+s.fim+'</em>':''),[['Abrir mapa',mapa],['Turma de Itabuna',turma],['Como jogar',ajuda]])
 }
 function ajuda(){
- painel('Guia da guilda',(sobrevivencia()?'<p><strong>Primeiros passos</strong>　E recolhe o que estiver no chão. Segure J perto de uma árvore. Em I → Grade 2 × 2 faça tábuas, gravetos e bancada. Quatro tábuas formam uma bancada. Use U para preparar o bloco e E para colocar. Use B para desmontar ou escavar o chão. A oeste da vila há uma descida natural. Leve picareta, comida e luz.</p>':'')+'<p><strong>Andar</strong>　WASD, setas ou analógico. Segure Shift ou empurre até a borda para correr. Entre no mar para nadar. Toque no chão para caminhar.</p><p><strong>Interagir</strong>　E ou botão central. A placa junto à casa azul recebe pedidos da guilda. Use a bancada de madeira para forjar.</p><p><strong>Atacar</strong>　Segure J ou a espada para lutar, derrubar árvores, minerar ou pescar perto dos cardumes. K ativa a magia, '+nomeTecla(' ')+' rola e H come bolo.</p><p><strong>Guarda</strong>　F bloqueia. Ao aparar no instante certo, use J para contra-atacar. Segure e solte R para um ataque pesado. X saca ou guarda a espada e C examina a lâmina.</p><p><strong>Construir</strong>　B ou martelo. Aponte o herói e confirme com E ou toque num bloco próximo. B encerra. Use V com o balde na praia e de novo perto da grama.</p><p><strong>Explorar</strong>　M abre o mapa, '+nomeTecla('i')+' abre a mochila, Z muda a câmera. Use o retrato para trocar de herói. Selecione com 1–9 ou a roda. U usa o item. '+nomeTecla(' ')+' rola, '+nomeTecla('q')+' dá um impulso e '+nomeTecla('l')+' salta. Personalize as teclas na pausa.</p>',[['Voltar ao jogo',fechar]])
+ const guia=serrano()?'<p><strong>Cordilheiras</strong>　Aproxime-se dos recursos para recolher. Corra em direção à borda e pressione '+nomeTecla('l')+' para pular ou escalar. Acima de dois blocos, construa um apoio ou procure outra rota. Se faltar espaço para a cabeça, a escalada é bloqueada.</p><p><strong>Ferramentas</strong>　Só picaretas do nível certo dão minério. Converta pedregulho em pedra na grade. Use tesoura nas ovelhas ou enxada na grama com uma semente na mochila. Mire e pressione J.</p>':'';
+ painel('Guia da guilda',guia+(sobrevivencia()?'<p><strong>Primeiros passos</strong>　E recolhe o que estiver no chão. Segure J perto de uma árvore. Em I → Grade 2 × 2 faça tábuas, gravetos e bancada. Quatro tábuas formam uma bancada. Use U para preparar o bloco e E para colocar. Use B para desmontar ou escavar o chão. A oeste da vila há uma descida natural. Leve picareta, comida e luz.</p>':'')+'<p><strong>Andar</strong>　WASD, setas ou analógico. Segure Shift ou empurre até a borda para correr. Entre no mar para nadar. Toque no chão para caminhar.</p><p><strong>Interagir</strong>　E ou botão central. A placa junto à casa azul recebe pedidos da guilda. Use a bancada de madeira para forjar.</p><p><strong>Atacar</strong>　Segure J ou a espada para lutar, derrubar árvores, minerar ou pescar perto dos cardumes. K ativa a magia, '+nomeTecla(' ')+' rola e H come bolo.</p><p><strong>Guarda</strong>　F bloqueia. Ao aparar no instante certo, use J para contra-atacar. Segure e solte R para um ataque pesado. X saca ou guarda a espada e C examina a lâmina.</p><p><strong>Construir</strong>　B ou martelo. Aponte o herói e confirme com E ou toque num bloco próximo. B encerra. Use V com o balde na praia e de novo perto da grama.</p><p><strong>Explorar</strong>　M abre o mapa, '+nomeTecla('i')+' abre a mochila, Z muda a câmera. Use o retrato para trocar de herói. Selecione com 1–9 ou a roda. U usa o item. '+nomeTecla(' ')+' rola, '+nomeTecla('q')+' dá um impulso e '+nomeTecla('l')+' salta. Personalize as teclas na pausa.</p>',[['Voltar ao jogo',fechar]])
 }
 // A sala de ensaios usa um mundo temporário. A simulação e os desenhos
 // continuam os do jogo. Uma nova cena começa com o relógio limpo.
@@ -520,6 +524,7 @@ pad.onpointermove=e=>{
 };
 pad.onlostpointercapture=()=>{joy={x:0,y:0};pad.firstChild.style.transform=''};
 tela.onpointerdown=e=>{
+ if(mov.borda)return;
  const ray=new T.Raycaster(),p=new T.Vector3();
  ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam);
  ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),-s.y),p);

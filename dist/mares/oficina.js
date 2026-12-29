@@ -132,7 +132,9 @@ function colocar(a){
  if(!tem(c)){plano='';return aviso('Falta material')}
  if(gasto('martelo')&&plano!=='remover'&&plano!=='agua')return aviso('Repare o martelo na mochila')
  if(plano==='remover'){
-  ganha(plantas[a.obj][1]);
+  if(serrano()){
+   for(const [item,n] of Object.entries(plantas[a.obj][1]))soltarNoChao(a,item,n)
+  }else ganha(plantas[a.obj][1]);
   if(a.obj==="bloco"&&s.cores[k])s.cores[k].length=max(0,a.camadas-1);
   if(a.camadas>1){s.pilhas[k]=a.camadas-1;editar(a.x,a.z,'bloco')}
   else{delete s.pilhas[k];editar(a.x,a.z,'')}

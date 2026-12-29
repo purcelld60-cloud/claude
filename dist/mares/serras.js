@@ -1,7 +1,7 @@
 'use strict';
 // Gerador 5. A chave do mundo determina tanto as dobras quanto as espécies.
 const serrano=()=>s?.geracao===5;
-function cordilheira(g,x,z,rio,costa){
+function cordilheira(g,x,z,rio,costa,natural){
  if([10,11,22].includes(g.b))return;
  const n=(e,k)=>campo(x,z,e,k),u=x+43*(n(91,310)-.5),v=z+37*(n(77,311)-.5);
  const crista=1-abs(campo(u,v,139,312)*2-1);
@@ -18,7 +18,7 @@ function cordilheira(g,x,z,rio,costa){
  if(lago<.085&&forte<.18){g.y=-.52;g.b=22;return}
  const baixo=forte<.18?rampa(.09,.17,lago):1;
  let h=(.45+1.35*n(53,320)+6*colinas+contraforte*(29+26*dobra+6*n(19,321))+chapada*9)*interior*leito*ravina*baixo;
- if(s.cidades){
+ if(!natural&&s.cidades){
   const c=centro(regiaoDe(x,z)),d=hypot(x-c.x,z-c.z);
   // Proteger acessos sem nivelar o trajeto entre vilas.
   h=mix(.43,h,rampa(18,56,d)*rampa(2,19,hypot(x-c.x+41,z-c.z)))
@@ -85,8 +85,8 @@ function trepar(dt){
  if(!bordaLivre(p)){
   s.x=p.x;s.z=p.z;s.y=p.y;mov.borda=null;g.trepa=0;g.frustrado=.4;return
  }
- const subir=.3*rampa(0,.24,f)+.7*rampa(.24,.67,f);
- const passar=rampa(.65,.98,f);
+ const subir=.3*rampa(0,.24,f)+.7*rampa(.24,.62,f);
+ const passar=rampa(.62,.94,f);
  s.y=mix(p.y,p.alvo.y,subir)+.07*sin(PI*passar);
  s.x=mix(p.x,p.alvo.x,passar);s.z=mix(p.z,p.alvo.z,passar);
  if(ant<.25&&f>=.25){somCurto('pedra');salpico(p.alvo,'poeira',3,.03)}
@@ -129,8 +129,8 @@ function prepararExtracao(a){
  const duracao=compativel?max(.29,r.tempo-.075*t.velocidade):r.tempo+.03;
  const forca=compativel&&colher?t.forca||2.6:r.manual?1:compativel?.83:.42;
  encarar(a);gestos.minerar++;recarga=duracao;
- ataque={item:mao?'':s.item,slot:s.slots[s.slot],mao,forca:compativel&&colher?forca*t.velocidade:forca,
-  tipo:2,ang:s.ang,duracao,f:0,recurso:a,regra:r,colher,variacao:gestos.minerar%2,diagonal:t?.uso==='machado'||t?.uso==='espada'}
+ ataque={item:mao?'':s.item,slot:s.slots[s.slot],mao,forca,
+  tipo:2,ang:s.ang,duracao,f:0,recurso:a,regra:r,colher,pisoAnterior:s.pocos[a.id]?.y,variacao:gestos.minerar%2,diagonal:t?.uso==='machado'||t?.uso==='espada'}
 }
 function quebrarRecurso(a,g){
  const k=g.colher?g.regra.produto:null;
@@ -184,12 +184,13 @@ function proximosDoSolo(){
 function novoDrop(origem,k,n,esperar=false){
  const ang=s.solo.length*2.4+s.tempo,base=cel(origem.x,origem.z);
  const piso=base.agua?-.21:base.y;
- const a={x:origem.x,z:origem.z,y:piso+.56,k,n,sub:zona(),interna:!!s.dentro,esperar,
-  vx:.81*sin(ang),vz:.81*cos(ang),vy:2.24,coletar:s.tempo+.57,ang};
+ const a=mov.reservaItens?.pop()||{};
+ Object.assign(a,{x:origem.x,z:origem.z,y:piso+.56,k,n,sub:zona(),interna:!!s.dentro,esperar,
+  vx:.81*sin(ang),vz:.81*cos(ang),vy:2.24,coletar:s.tempo+.57,ang});
  s.solo.push(a)
 }
 function passoDoItem(a,dt){
- const x=a.x+a.vx*dt,z=a.z+a.vz*dt,b=cel(x,z);
+ const x=a.x+(a.vx||0)*dt,z=a.z+(a.vz||0)*dt,b=cel(x,z);
  if(!b.parede&&b.y<=a.y+.04&&!ocupado(x,z)){a.x=x;a.z=z}
  else{a.vx=0;a.vz=0}
  const q=cel(a.x,a.z),h=q.agua?-.21:q.y;
@@ -215,7 +216,12 @@ function recolherCampo(dt){
   if(a.coletar>s.tempo||a.esperar||a.vy)continue;
   const limite=limitePilha(a.k);
   if(agrupar&&a.n<limite){
-   const id=a.k+':'+round(a.x)+':'+round(a.z),b=pilhas.get(id);
+   const x=floor(a.x),z=floor(a.z),id=a.k+':'+x+':'+z;
+   let b=pilhas.get(id);
+   if(!b)for(let dx=-1;dx<=1&&!b;dx++)for(let dz=-1;dz<=1&&!b;dz++){
+    const p=pilhas.get(a.k+':'+(x+dx)+':'+(z+dz));
+    if(p&&dist(a,p)<.86&&abs(a.y-p.y)<.4)b=p
+   }
    if(b&&dist(a,b)<.86&&abs(a.y-b.y)<.4){
     const n=min(a.n,limite-b.n);b.n+=n;a.n-=n;
     if(!a.n){mudou=true;continue}
@@ -233,10 +239,17 @@ function recolherCampo(dt){
   mudou=true;sincronizar();somCurto('encaixe');aviso('+'+(antes-a.n)+' '+nomes[a.k]);
   if(!ataque&&!gestos.acao&&!mov.acao&&!mov.borda)gesto('receber',.32,a)
  }
- if(mudou)s.solo=s.solo.filter(a=>a.n>0);
+ if(mudou){
+  const reserva=mov.reservaItens??=[];
+  s.solo=s.solo.filter(a=>{
+   if(a.n>0)return true;
+   if(reserva.length<96)reserva.push(a);
+   return false
+  })
+ }
  if(!s.dentro&&!s.sub&&!mov.borda&&!mov.ar&&!molhado()&&s.tempo>=(mov.coletaNatural||0)){
   mov.coletaNatural=s.tempo+.16;
-  const a=vizinho(q=>q.coleta&&abs(q.y-s.y)<.5,1.05);
+  const a=vizinho(q=>q.coleta&&abs(q.y-s.y)<.5&&q!==ataque?.recurso,1.05);
   if(a&&s.slots.some((o,i)=>!vestido(i)&&(!o||o.k===a.coleta&&o.n<64))){
    s.colhidos[chave(a.x,a.z)]=true;novoDrop(a,a.coleta,1);invalidar(a)
   }
@@ -303,3 +316,10 @@ function atingirAnimal(a,g){
  return true
 }
 
+function dicaBorda(){
+ if(mov.borda)return 'Apoiando as mãos…';
+ const a=cel(s.x+.8*sin(s.ang),s.z+.8*cos(s.ang)),h=a.y-altura();
+ if(a.agua||a.parede||h<=degrauLivre||ocupado(a.x,a.z))return '';
+ if(h>estatura||a.teto-a.y<estatura)return 'Procure apoio ou outra rota';
+ return nomeTecla('l')+(h>saltoLivre?' · escalar a borda':' · saltar')
+}

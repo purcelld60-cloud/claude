@@ -94,13 +94,13 @@ function contexto(){
  if(plano&&catalogo[plano]?.bloco)return {obj:'obra',nome:'Colocar '+nomes[plano]};
  if(plano)return {obj:'obra',nome:(plano==='remover'?'':'Colocar ')+plantas[plano][0]};
  if(livreCampo()&&!s.barco&&!molhado()){
-  const q=vizinho(a=>a.construcao&&['estacao','abrir'].includes(a.obj),2.36);
+  const q=vizinho(a=>a.construcao&&['estacao','abrir'].includes(a.obj)&&(!serrano()||abs(a.y-s.y)<2.22),2.36);
   if(q)return q;
   if(s.dentro)return;
   const achado=coletaPerto();if(achado)return achado
  }
  if(s.barco){
-  const a=vizinho(q=>!q.agua&&!q.grota?.aberta&&!ocupado(q.x,q.z),2.28);
+  const a=vizinho(q=>!q.agua&&(!serrano()||q.y<=saltoLivre)&&!q.grota?.aberta&&!ocupado(q.x,q.z),2.28);
   if(a)return {obj:'descer',nome:'Desembarcar',a};
   return {obj:'nadar',nome:'Mergulhar'}
  }
@@ -110,16 +110,16 @@ function contexto(){
   if(b)return {obj:'coleta',nome:'Coletar '+nomes[bestiario[b.tipo][3]].toLowerCase(),b}
  }
  const a=vizinho(q=>interacoes.includes(q.obj),2.36);
- if(a&&!(a.obj==='altar'&&chefao))return a;
+ if(a&&!(a.obj==='altar'&&chefao)&&(!serrano()||abs(a.y-s.y)<=2.22))return a;
  if(!s.sub){
-  const agua=vizinho(q=>q.agua,2.2);if(agua)return {obj:'veleiro',nome:'Abrir veleiro',a:agua}
+  const agua=vizinho(q=>q.agua&&(!serrano()||s.y<=saltoLivre),2.2);if(agua)return {obj:'veleiro',nome:'Abrir veleiro',a:agua}
  }
 }
 function legenda(a){
  return a.nome||a.local?.nome||({mesa:'Bancada',abrigo:'Descansar no chalé'})[a.obj]
 }
 function agir(a=contexto()){
- if(!a||mov.borda||mov.ritual||gestos.carga||forja>0||ataque||$('painel').open)return;
+ if(!a||serrano()&&a.y!=null&&abs(a.y-s.y)>2.22||mov.borda||mov.ritual||gestos.carga||forja>0||ataque||$('painel').open)return;
  const i=localAtual(),l=a.local;
  if(plano==='escavar'){plano='';return}
  if(plano)return colocar(naFrente());
@@ -250,6 +250,10 @@ function avancarFlecha(p,passada,lado=0){
   for(const b of bichos)if(b.hp>0&&dist(p,b)<(b.boss?1.04:.62)){
    ferir(b,p.dano);return false
   }
+  if(serrano()&&!s.dentro&&!s.sub){
+   const b=fauna.find(b=>dist(p,b)<.55&&abs(p.y-cel(b.x,b.z).y-.7)<.83);
+   if(b){atingirAnimal(b,{dano:p.dano,tipo:0,item:'arco'});return false}
+  }
   if(p.passou>=12)return false
  }
  return true
@@ -272,7 +276,7 @@ function avancarGolpe(dt){
   }else{
    let acertos=0;
    if(!s.dentro)for(const b of bichos){
-    if(b.hp<=0)continue;
+    if(b.hp<=0||serrano()&&abs(cel(b.x,b.z).y-s.y)>1.68)continue;
     const d=dist(s,b),frente=((b.x-s.x)*sin(a.ang)+(b.z-s.z)*cos(a.ang))/max(.001,d);
     if(d<[2.87,3.48,3.08][a.tipo]&&(frente>[.12,.74,.48][a.tipo]||d<.9)){
      const danoBase=(sobrevivencia()?(a.dano??4):gasto('espada')?9:20+7*s.espada)*[1,1.18,1.84][a.tipo];
@@ -317,7 +321,7 @@ function atacar(alvo){
   recarga=.59;ataque={item:'arco',tipo:1,ang:s.ang,duracao:recarga,f:0,alvo:alvoVivo};return
  }
  const inim=s.dentro?null:maisPerto(bichos.filter(b=>b.hp>0),2.85);
- if(!alvo&&!inim&&serrano()&&livreCampo()&&!plano&&trabalhoRural())return;
+ if(!alvo&&!inim&&serrano()&&livreCampo()&&!plano&&!animalNaMira(s.ang)&&trabalhoRural())return;
  const a=inim||!alvo&&serrano()&&!s.sub&&!s.dentro&&!plano&&animalNaMira(s.ang)?null:alvo||(livreCampo()?alvoNatural():vizinho(q=>recursos.includes(q.obj),2.36));
  if(sobrevivencia()&&a)return golpeCampo(a);
  if(inim||a)encarar(inim||a);
@@ -396,8 +400,8 @@ function dano(n,origem=null){
 function deslocarInimigo(b,ang,passada){
  const x=b.x+sin(ang)*passada,z=b.z+cos(ang)*passada;
  const antesX=b.x,antesZ=b.z;
- if(!ocupado(x,b.z)&&!cel(x,b.z).agua)b.x=x;
- if(!ocupado(b.x,z)&&!cel(b.x,z).agua)b.z=z;
+ if(!ocupado(x,b.z)&&!cel(x,b.z).agua&&(!serrano()||abs(cel(x,b.z).y-cel(b.x,b.z).y)<.81))b.x=x;
+ if(!ocupado(b.x,z)&&!cel(b.x,z).agua&&(!serrano()||abs(cel(b.x,z).y-cel(b.x,b.z).y)<.81))b.z=z;
  b.passo+=hypot(b.x-antesX,b.z-antesZ)*5
 }
 function combater(dt){
@@ -423,7 +427,7 @@ function combater(dt){
   if(b.boss&&d<espaco)deslocarInimigo(b,d>.01?atan2(b.x-s.x,b.z-s.z):PI,(espaco-d)*min(1,dt*11));
   if(b.impacto>0)continue;
   b.ang=atan2(s.x-b.x,s.z-b.z);
-  if(b.rec<=0&&d<(b.boss?5:1.55)){
+  if(b.rec<=0&&d<(b.boss?5:1.55)&&(!serrano()||abs(s.y-cel(b.x,b.z).y)<1.8)){
    b.rec=b.boss?2.5:2;
    const r=b.boss?[1.95,1.18,2.76,1.85,2.1][i]:1.36;
    const lados=b.boss&&i===1?1:0;
@@ -455,7 +459,7 @@ function combater(dt){
     if(dist(s,r)>=r.r)somCurto(b.boss?'pedra':'vento')
    }
   }
-  if(r.t<=0&&dist(s,r)<r.r)dano(r.dano,antes>0?b:null)
+  if(r.t<=0&&dist(s,r)<r.r&&(!serrano()||abs(s.y-cel(b.x,b.z).y)<1.8))dano(r.dano,antes>0?b:null)
  }
  riscos=riscos.filter(r=>r.origem.hp>0&&r.t>-r.dura);bichos=bichos.filter(b=>b.hp>0)
 }
@@ -540,6 +544,7 @@ function pedir(tipo,guardar=true,ang=intencao().ang){
    if(tentarBorda(ang))return;
    mov.base=altura()
   }
+  if(serrano())gestos.arranque=.127;
   mov.ar=true;mov.vy=serrano()?7.14:6.95;mov.pico=s.y;mov.fila=null;
   salpico(s,'poeira',3,.06);somCurto('vento');return
  }
@@ -635,7 +640,7 @@ function locomover(dt){
  mov.apoio*=Math.exp(-dt*10);
  if(!mov.ar&&!molhado()&&s.y-chao>(serrano()?degrauLivre:.63)){mov.base=s.y;mov.ar=true;mov.pico=s.y;mov.vy=0}
  if(mov.ar){
-  if(s.dentro&&s.y+2.34>=cel(s.x,s.z).teto)mov.vy=min(mov.vy,0);
+  if(!serrano()&&s.dentro&&s.y+2.34>=cel(s.x,s.z).teto)mov.vy=min(mov.vy,0);
   if(serrano()){
    s.y+=mov.vy*dt-11.5*dt*dt;mov.vy-=23*dt;
    if(s.dentro){
@@ -649,10 +654,17 @@ function locomover(dt){
   if(s.y<=chao&&mov.vy<=0){
    mov.apoio=limita((mov.pico-chao)*.76,.2,1);
    mov.ar=false;s.y=chao;mov.vy=0;
+   if(serrano()&&!molhado()&&mov.pico-chao>2.6){
+    somCurto('golpe');balao(s,'TUM!','#ffdf96',.78);gestos.ferido=.18
+   }
    if(!molhado()){salpico(s,'poeira',round(mov.apoio*12),.06);somCurto('madeira');gestos.abalo=.041*mov.apoio}
   }
  }else s.y=mix(s.y,chao,1-Math.exp(-dt*18));
  const g=gestos;
+ if(serrano()){
+  g.arranque=max(0,(g.arranque||0)-dt);
+  g.queda=mix(g.queda||0,mov.ar?limita(-mov.vy/8,0,1):0,1-Math.exp(-dt*18))
+ }
  g.troca=max(0,g.troca-dt);g.ar=mix(g.ar,mov.ar?1:0,1-Math.exp(-dt*21));
  g.apoio=mov.apoio;g.subida=mov.declive;g.impulso=pulso;
  g.acel=mix(g.acel,limita((hypot(mov.vx,mov.vz)-antes)/max(dt, .003)/72,-1,1),1-Math.exp(-dt*16));

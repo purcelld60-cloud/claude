@@ -417,7 +417,7 @@ function campo(x,z,escala,sal){
  const i=floor(x),j=floor(z),u=rampa(0,1,x-i),v=rampa(0,1,z-j),k=s.seed+sal*947;
  return mix(mix(ruido(i,j,k),ruido(i+1,j,k),u),mix(ruido(i,j+1,k),ruido(i+1,j+1,k),u),v)
 }
-function geografia(x,z){
+function geografia(x,z,natural=false){
  const n=(e,k)=>campo(x,z,e,k);
  const terra=.64*n(173,1)+.26*n(61,2)+.10*n(19,3);
  const erosao=n(41,4),serra=1-abs(n(68,5)*2-1);
@@ -448,7 +448,7 @@ function geografia(x,z){
  const relevo=.43*floor(1+max(0,costa)*4+pico*15+n(18,13)*1.2+n(9,14)*.53);
  const y=b===11?-.47-1.7*rampa(0,.13,-costa):b===22?-.49-.46*rampa(.019,0,rio):b===10?.08+.43*floor(n(8,15)*2.3)*rampa(.01,.055,costa):b===5||b===17?.24:relevo*rampa(0,.09,costa)*mix(.35,1,rampa(.02,.084,rio)+0);
  const geo={b,y,calor,umidade,erosao,terra,mata};
- if(serrano())cordilheira(geo,x,z,rio,costa);
+ if(serrano())cordilheira(geo,x,z,rio,costa,natural);
  return geo
 }
 function distribuirVilas(){
@@ -457,14 +457,14 @@ function distribuirVilas(){
  // A vila inicial precisa de um interior seco, inclusive em sementes oceânicas.
  for(let j=0;j<100;j++){
   const x=origem.x+round(sin(j*2.4)*j*4),z=origem.z+round(cos(j*2.4)*j*4);
-  if(geografia(x,z).terra>.44&&[[0,0],[10,0],[-10,0],[0,10],[0,-10]].every(([u,v])=>![11,22].includes(geografia(x+u,z+v).b))){Object.assign(origem,{x,z});break}
+  if(geografia(x,z,true).terra>.44&&[[0,0],[10,0],[-10,0],[0,10],[0,-10]].every(([u,v])=>![11,22].includes(geografia(x+u,z+v,true).b))){Object.assign(origem,{x,z});break}
  }
  const cidades=[origem],giro=ponto(2,3)*2*PI;
  for(let i=1;i<5;i++){
   let melhor,nota=-Infinity;
   for(let j=0;j<32;j++){
    const a=giro+(i-1)*PI/2+(ponto(i,20+j)-.5)*.98,r=82+i*19+ponto(i,62+j)*48;
-   const x=origem.x+round(r*sin(a)),z=origem.z+round(r*cos(a)),g=geografia(x,z);
+   const x=origem.x+round(r*sin(a)),z=origem.z+round(r*cos(a)),g=geografia(x,z,true);
    const afinidade=[[0],[1,2,9,13,18],[3,4,15,19],[6,7,8,16,20],[10,12,0]][i].includes(g.b);
    const v=([11,22].includes(g.b)?-10:afinidade?2:0)+ponto(i,j+120);
    if(v>nota){nota=v;melhor={x,z}}

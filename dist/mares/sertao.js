@@ -73,7 +73,7 @@ for(const [i,[m,n,c,hp,velocidade,dano]] of patamares.entries()){
   const k=uso+(i+1);
   const nivel=[1,2,3,4,5,6,7,8,3,9,9,10][i];
   const [potencia,ritmo,ataque]=({picareta:[1,1,.52],machado:[1.1,1.18,.9],pa:[.9,.91,.42],espada:[.7,.79,1],enxada:[.82,.92,.38]})[uso];
-  registrar(k,nome+' de '+n,c,{uso,nivel,hp,velocidade,forca:2.6*potencia,
+  registrar(k,nome+' de '+n,c,{uso,nivel,hp,velocidade,forca:potencia*[2.6,3.68,4.2,5.1,5.6,6.2,7.6,8.9,4.7,10.9,11,13][i],
    intervalo:ritmo*[1,1.05,.93,1.08,1.04,1.15,.87,.84,.76,.96,1.13,.92][i],
    dano:round(dano*ataque)});
   receitaCampo(k,1,molde.map(l=>l.replaceAll('@',m)),i<2?0:2)
@@ -153,11 +153,11 @@ function achado(a){
  return op[floor(ruido(x,z,s.seed+987)*op.length)]
 }
 function coletaPerto(){
- const a=vizinho(a=>a.coleta,1.65);
+ const a=vizinho(a=>a.coleta&&(!serrano()||abs(a.y-s.y)<=1.35),1.65);
  if(a)return {obj:'apanhar',a,nome:'Pegar '+nomes[a.coleta]}
 }
 function apanhar(a){
- if(a!==cel(a.x,a.z)||!a.coleta||dist(s,a)>1.7||s.dentro)return;
+ if(a!==cel(a.x,a.z)||!a.coleta||dist(s,a)>1.7||s.dentro||serrano()&&abs(a.y-s.y)>1.35)return;
  const k=a.coleta;encarar(a);gesto('bau',.42,a);somCurto('encaixe');
  s.colhidos[chave(a.x,a.z)]=true;receber(k,1);invalidar(a);
  aviso('+1 '+nomes[k]+' · I abre as receitas');salvar()
@@ -287,6 +287,8 @@ function golpeCampo(a){
 }
 function contatoCampo(g){
  if(g.rural)return cultivar(g);
+ if(g.regra&&(g.recurso.obj==='solo'||g.recurso.obj==='veio')&&s.pocos[g.recurso.id]?.y!==g.pisoAnterior)return;
+ if(g.regra&&g.slot!==s.slots[s.slot])return;
  const a=g.recurso,id=idCasa(a.x,a.z)+':'+a.obj,arv=a.obj==='arvore',solo=a.obj==='solo',parede=a.obj==='veio';
  if(dist(a,s)>(g.mao?1.8:2.55)||!g.mao&&(s.slots[s.slot]!==g.slot||!g.slot.hp))return;
  if(!solo&&!parede&&a!==cel(a.x,a.z)||g.regra&&abs(a.y-s.y)>2.32)return;

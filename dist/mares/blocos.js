@@ -124,6 +124,15 @@ base.onBeforeCompile=s=>{
  s.fragmentShader=luzGLSL+'varying vec3 ponto;varying vec2 dadosV;\n'+s.fragmentShader;
  s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`
  #include <color_fragment>
+ // Mesma densidade do atlas nas faces verticais de colunas altas.
+ if(dadosV.x==4.&&dadosV.y>=0.&&ponto.y>3.&&abs(inverseTransformDirection(normalize(vNormal),viewMatrix).y)<.1){
+  float faixa=floor(ponto.y+.32);
+  vec2 rocha=vec2(fract(vMapUv.x*4.+faixa*.37),fract(ponto.y+.32));
+  vec4 texel=texture2D(map,(vec2(0.,2.)+rocha*.98+.01)/4.);
+  float sedimento=sin(faixa*.85+floor((ponto.x+ponto.z)*.23)*.39);
+  diffuseColor.rgb=texel.rgb*vColor.rgb*(.95+.085*sedimento);
+  if(rocha.y<.055)diffuseColor.rgb*=.86;
+ }
  if(dadosV.x==5.&&abs(inverseTransformDirection(normalize(vNormal),viewMatrix).y)>.95){
   vec2 anel=floor(fract(vMapUv*4.)*16.)-7.5;
   diffuseColor.rgb*=mod(max(abs(anel.x),abs(anel.y)),3.)<1.?1.45:.91;
