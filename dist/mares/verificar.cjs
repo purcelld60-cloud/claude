@@ -977,6 +977,37 @@ const {chromium}=require('playwright');
   check(render.getContext().getError()===0,'WebGL após ícones');
   return ['pilhas, baú, ferramentas, fraturas, páginas e ícones de blocos',ks.length]
  }));
+ // Rios do Interior. Mesma margem usada nas capturas de nado e de regresso.
+ console.log(await run(()=>{
+  const margens=[[-388,-39],[-366,386],[-225,-103],[-181,-276],[-161,291],[-257,-67],
+    [-102,240],[-290,267],[-443,162],[-257,-294],[238,-355],[-33,151]];
+  for(const [i,[x,z]] of margens.entries()){
+   carregar(917000+i);levar(x,z);renovarRegiao();
+   const rio=cel(x,z),a=fauna.find(a=>a.k==='brejo:'+chave(x,z));
+   check(rio.agua&&rio.leito<-.3&&rio.leito===geografia(x,z).y,'leito na semente '+s.seed);
+   check(a&&a.boia===1&&!cel(a.origem.x,a.origem.z).agua,'pouso na margem '+s.seed)
+  }
+  carregar(917006);levar(-103,240);renovarRegiao();
+  const pato=fauna.find(a=>a.k==='brejo:-102,240'),x=pato.x;
+  check(!passoDoPato(cel(x,240),{y:1.5})&&!passoDoPato(cel(x,240),{y:0,construcao:'cerca'}),'relevo e cerca');
+  avanca(.375);
+  check(pato.x>x+.7&&pato.boia===1&&pato.apoio===-.22,'fuga na superfície');
+  levar(-104,240);s.tempo=305;avanca(12);
+  check(!cel(pato.x,pato.z).agua&&pato.boia===0&&pato.repouso>.9,'dormir em terra');
+  s.tempo=512;levar(-103,240);
+  tecla.d=tecla.s=tecla.shift=true;avanca(.95);soltar();
+  const estado=gestos.capa[6].a;
+  check(molhado()&&gestos.nado>.98&&gestos.bracada>6,'entrada e braçadas');
+  avanca(.4);desenhar(s.tempo);
+  check(gestos.capa[6].a>estado&&larguraProa.value===1.85,'capa flutua ao parar');
+  agir();check(s.barco,'embarque durante o nado');
+  const partida=s.x;tecla.d=tecla.s=true;avanca(.28);soltar();desenhar(s.tempo);
+  check(s.x>partida+1&&larguraProa.value===3.95&&totalEsteiras.value<=4,'esteira do veleiro');
+  salvar();carregar(917006);check(s.barco&&molhado(),'retomar embarcado');
+  atualizarEsteiras(s,true);check(!totalEsteiras.value,'limpar esteiras no subsolo');
+  check(render.getContext().getError()===0,'água WebGL');
+  return '12 leitos e pousos, fuga, sono, nado, capa e veleiro'
+ }));
  // Compare todo o armazenamento, inclusive a semente ativa, após os dez ensaios.
  await run(()=>salvar());
  const armazenamento=()=>run(()=>JSON.stringify(Object.entries(localStorage).sort()));
