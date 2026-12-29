@@ -806,6 +806,100 @@ const {chromium}=require('playwright');
   }
   await ctx.close();return 'fogueira, chocolate, sono, renascimento e duas trilhas decodificadas'
  }));
+ // Fazenda. Usar um par gerado e verificar a persistência pelo identificador de origem.
+ console.log(await run(()=>{
+  carregar(707333);
+  s.tempo+=370;levar(27,39);ultimoSetor='';renovarRegiao();
+  const um='26,40',dois='26,40:1',pais=[um,dois].map(k=>fauna.find(a=>a.k===k));
+  check(pais.every(a=>a?.tipo==='vaca'),'vacas da planície');
+  receber('trigo',3);empunhar('trigo');encarar(pais[0]);
+  const antes=s.bolsa.trigo;agir();avanca(.21);check(s.bolsa.trigo===antes,'aguardar contato');
+  escolher((s.slot+1)%9);avanca(.54);check(!s.criacao[um]&&s.bolsa.trigo===antes,'interromper oferta');
+  empunhar('trigo');
+  for(const p of pais){
+   encarar(p);const alvo=contexto();check(alvo?.b===p&&alvo.servir,'mira de alimentação '+p.k);
+   agir(alvo);agir(alvo);avanca(.8)
+  }
+  const filho=s.criacao['cria-1'];
+  check(filho&&filhote(filho)&&s.bolsa.trigo===antes-2&&s.nascimentos===1,'uma cria por par');
+  check(filho.pais.includes(um)&&filho.pais.includes(dois),'parentesco');
+  check(!atingirAnimal(filho,{tipo:0,dano:99})&&filho.vida===17,'filhote protegido');
+  const leite=s.bolsa.leite;
+  agir({obj:'coleta',b:filho});check(s.bolsa.leite===leite,'sem ordenha de filhote');
+  fichaAnimal(pais[0]);$('nomeBicho').value='Canela';
+  const opcao=nome=>[...document.querySelectorAll('#folha button')].find(b=>b.textContent.startsWith(nome)).click();
+  opcao('Guardar nome');fichaAnimal(pais[0]);opcao('Coletar');check(s.bolsa.leite===leite+1,'leite');
+  fichaAnimal(pais[0]);opcao('Seguir');check(pais[0].seguir,'acompanhar');
+  const foto=JSON.stringify(s.criacao);levar(210,210);renovarRegiao();
+  check(!fauna.some(a=>a.vinculo),'suspender fazenda');salvar();carregar(707333);
+  check(foto===JSON.stringify(s.criacao),'restaurar família');
+  const nevoa=JSON.stringify(s.nevoa);caderneta();opcao('Canela');hud();
+  check(mov.destino?.animal===um&&JSON.stringify(s.nevoa)===nevoa,'guia sem desvendar');
+  const ruim=JSON.parse(JSON.stringify(s));delete ruim.criacao[um].origem;
+  check(!lerPartida(JSON.stringify(ruim),707333),'rejeitar animal inválido');
+  levar(27,39);renovarRegiao();
+  for(const k of Object.keys(s.criacao))check(fauna.filter(a=>a.k===k).length===1,'identidade única '+k);
+  s.tempo+=361;avanca(.2);check(!filhote(s.criacao['cria-1']),'crescer longe do jogador');
+  caderneta();check($('folha').textContent.includes('Canela'),'nome no caderno');fechar();
+  return 'alimentação interrompida, nascimento, nome, leite, proteção e persistência da família'
+ }));
+ console.log(await run(()=>{
+  carregar(710021);const c=centro(0);
+  const a=cel(c.x+2,c.z+2);levar(a.x,a.z-1);renovarRegiao();
+  const planoGrade=['madeira','graveto','madeira','graveto','fibra','graveto','','',''];
+  const f=conferirGrade(planoGrade,3,0);check(f?.k==='porteira','receita da porteira');
+  receber('madeira',2);receber('graveto',3);receber('fibra',1);
+  const mesa=cel(c.x+1,c.z+1);receber('bancada',1);plano='bancada';instalar(mesa);plano='';
+  check(produzir(f,cel(mesa.x,mesa.z),1,planoGrade),'fabricar porteira');avanca(forja+.68);
+  check(!s.bolsa.graveto&&!s.bolsa.fibra&&!s.bolsa.madeira&&s.bolsa.porteira===1,'consumo da porteira');
+  empunhar('porteira');usar();s.ang=0;agir();
+  const portao=()=>cel(a.x,a.z);
+  check(portao().construcao==='porteira'&&ocupado(a.x,a.z),'fechada');
+  agir(portao());check(!ocupado(a.x,a.z)&&portao().aberta,'aberta');
+  fauna.push({tipo:'porco',x:a.x,z:a.z});agir(portao());fauna.pop();
+  check(portao().aberta,'evitar fechar sobre animal');
+  salvar();carregar(710021);check(portao().aberta,'abertura salva');
+  agir(portao());check(ocupado(a.x,a.z),'fechar de novo');
+  return 'porteira · bancada, consumo, passagem, proteção e persistência'
+ }));
+ // Pares controlados. Isolar dieta, intervalo e crescimento de cada espécie.
+ console.log(await run(()=>{
+  const resultado=[];
+  for(const [i,tipo] of Object.keys(dieta).entries()){
+   carregar(710030+i);const c=centro(0);levar(c.x,c.z);renovarRegiao();fauna=[];
+   rebanho(c.x-1,c.z+1,'teste',tipo,.1,new Map());
+   const dois=fauna.slice(0,2);check(dois.length===2,'par '+tipo);
+   const comida=dieta[tipo][0];receber(comida,3);empunhar(comida);
+   for(const alvo of dois){
+    encarar(alvo);agir();avanca(.77)
+   }
+   const cria=s.criacao['cria-1'];
+   check(cria?.tipo===tipo&&s.bolsa[comida]===1,'reprodução de '+tipo);
+   acaoAnimal({b:dois[0],servir:true});avanca(.7);
+   check(s.nascimentos===1&&s.bolsa[comida]===1,'intervalo '+tipo);
+   salvar();carregar(710030+i);check(fauna.filter(a=>a.vinculo).length===3,'família '+tipo);
+   resultado.push(tipo)
+  }
+  return ['reprodução e persistência',resultado]
+ }));
+ // O raio de formação do par parte do animal alimentado. A cerca separa
+ // os dois currais mesmo que o pretendente do outro lado esteja mais perto.
+ console.log(await run(()=>{
+  carregar(710041);const c=centro(0);
+  levar(c.x+3.5,c.z+2);renovarRegiao();fauna=[];
+  rebanho(c.x-1,c.z+2,'pares','vaca',.1,new Map());
+  const [a,b]=fauna;
+  a.x=c.x+2;b.x=c.x-2;
+  const portao=cel(c.x+2,c.z+1);
+  const outro={...b,k:'vizinho',x:c.x+2,z:c.z};
+  fauna.push(outro);
+  for(const p of [b,outro]){p.vinculo=1;p.cortejo=s.tempo+45;s.criacao[p.k]=p}
+  s.obras[chaveObra(portao)]=['cerca'];invalidar(portao);
+  check(dist(b,s)>5&&dist(b,a)<5&&mesmoCurral(a,b)&&!mesmoCurral(a,outro),'currais adjacentes');
+  receber('trigo',1);empunhar('trigo');encarar(a);acaoAnimal({b:a,servir:true});avanca(.73);
+  check(s.criacao['cria-1']?.pais.includes(b.k)&&outro.cortejo>s.tempo,'distância entre adultos e cerca');
+  return 'par ao alcance do animal, sem atravessar a cerca'
+ }));
  // Compare todo o armazenamento, inclusive a semente ativa, após os dez ensaios.
  await run(()=>salvar());
  const armazenamento=()=>run(()=>JSON.stringify(Object.entries(localStorage).sort()));
