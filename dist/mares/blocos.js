@@ -108,12 +108,12 @@ function atualizarMapaLuz(alvo){
 }
 const anguloSolar={value:0};
 const limiteVisual={value:34};
-const aberturaSerra={value:0};
+const aberturaSerra={value:0},raioSerra={value:5.9};
 const umidadeSolo={value:0};
-const luzUniformes={umidadeSolo,aberturaSerra,limiteVisual,anguloSolar,instante:relogio,vento,foco,clima,atlasLuz,origemLuz};
+const luzUniformes={raioSerra,umidadeSolo,aberturaSerra,limiteVisual,anguloSolar,instante:relogio,vento,foco,clima,atlasLuz,origemLuz};
 const luzGLSL=`
  uniform float instante,anguloSolar;
- uniform float umidadeSolo,aberturaSerra,limiteVisual;
+ uniform float raioSerra,umidadeSolo,aberturaSerra,limiteVisual;
  uniform vec3 foco,clima;
  uniform vec2 origemLuz;
  uniform sampler2D atlasLuz;
@@ -192,7 +192,7 @@ base.onBeforeCompile=s=>{
   vec3 delta=ponto-foco;
   vec2 proj=delta.xz-vec2(.8)*(delta.y-1.);
   float raio=length(proj);
-  float fade=1.-smoothstep(3.4,5.9,raio);
+  float fade=1.-smoothstep(raioSerra*.58,raioSerra,raio);
   float limiar=fract(dot(floor(gl_FragCoord.xy),vec2(.75488,.56984)));
   if(delta.y>.36 && limiar<fade*aberturaSerra) discard;
  }
@@ -364,6 +364,7 @@ function brilhar(x,y,z,r,tom,intensidade){
  const m=brilhos[usados++];m.visible=true;m.position.set(x,y,z);m.scale.setScalar(r);m.material.color.set(tom);m.material.opacity=intensidade
 }
 function ambiente(t,dia,sub,alvo,claroe,horaLocal=t/15%24){
+ raioSerra.value=mix(raioSerra.value,direto()&&s.dentro?3.25+2.6*rampa(20,94,mov.sala?.length||0):5.9,.13);
  aberturaSerra.value=s.dentro?min(1,aberturaSerra.value+.35):max(0,aberturaSerra.value-.32);
  const ang=(horaLocal-6)*PI/12,alturaSol=sin(ang),k=sub?0:dia;
  const poente=sub?0:max(0,1-abs(alturaSol-.14)/.56)**1.5;

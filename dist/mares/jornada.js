@@ -17,7 +17,7 @@ function salvar(){
  try{escreverPartida()}
  catch{if(!erroSave)aviso('Não foi possível salvar neste navegador');erroSave=true}
 }
-function carregar(seed,versao=emEnsaio?2:6){
+function carregar(seed,versao=emEnsaio?2:7){
  let dados,recado='';
  if(!emEnsaio)try{
   seed=seed||Number(localStorage.getItem(prefixo+'ativo'))||1+floor(Math.random()*99999998);
@@ -56,7 +56,8 @@ function carregar(seed,versao=emEnsaio?2:6){
 function carregarCena(){
  soltar();ataque=null;ultimoCorte=-3;plano='';alvoToque=null;proximo=null;partes=[];riscos=[];
  recarga=golpe=magia=forja=esquiva=folego=vel=0;imune=.85;ultimaGravacao=tempoHUD=0;
- resetarGestos();iniciarMovimento();iniciarBolsa();gato=null;gerar();gestos.proxima=0;gestos.submerso=molhado();moverGato(0);s.y=altura();atualizarInicio();aviso(s.sub?'Galerias  •  '+ilhas[localAtual()]:s.geracao>=6&&dist(s,centro(localAtual()))>17?natureza[cel(s.x,s.z).bioma][0]:ilhas[localAtual()],'area');
+ document.body.classList.toggle('direto',direto());$('bolsa').title=direto()?'Mochila (E)':'Mochila (I)';
+ resetarGestos();iniciarMovimento();iniciarBolsa();gato=null;gerar();recolherBandeja();gestos.proxima=0;gestos.submerso=molhado();moverGato(0);s.y=altura();atualizarInicio();aviso(s.sub?'Galerias  •  '+ilhas[localAtual()]:s.geracao>=6&&dist(s,centro(localAtual()))>17?natureza[cel(s.x,s.z).bioma][0]:ilhas[localAtual()],'area');
  dimensionar();retrato()
 }
 function viajar(i,sub=false,saida=false){
@@ -176,7 +177,7 @@ function agir(a=contexto()){
   case 'nadar':s.barco=false;break;
   case 'veleiro':case 'descer':
    s.barco=a.obj==='veleiro';s.x=a.a.x;s.z=a.a.z;s.y=altura();alvoToque=null;
-   aviso(s.barco?'Navegue com WASD  ·  J pesca perto dos peixes':ilhas[localAtual()]);break;
+   aviso(s.barco?(direto()?'Navegue com WASD · clique esquerdo para pescar':'Navegue com WASD  ·  J pesca perto dos peixes'):ilhas[localAtual()]);break;
   case 'arco':case 'farol':
    if(i===4&&faiscas()<3)return painel('Faltam faíscas','<p>Vença Marcos, o Gigante e Dedé para abrir a porta do farol.</p>',[['Ver mapa',mapa]]);
    return painel(legenda(a),i===4?'<p>As três faíscas se encaixam no motor. Acenda as runas de Da Roça, Menezes e Nikolas nas galerias. Troque de herói pelo retrato.</p>':'<p>O caminho central leva ao guardião. Galerias laterais escondem minério, cristais e baús.</p>',[['Entrar',()=>viajar(i,true)],['Preparar a turma',turma]]);
@@ -303,6 +304,7 @@ function avancarGolpe(dt){
   }else{
    let acertos=0;
    if(!s.dentro)for(const b of bichos){
+    if(a.preciso&&(b!==a.marcado||!passagemDaMao(b,cel(b.x,b.z).y+.9)))continue;
     if(b.hp<=0||serrano()&&abs(cel(b.x,b.z).y-s.y)>1.68)continue;
     const d=dist(s,b),frente=((b.x-s.x)*sin(a.ang)+(b.z-s.z)*cos(a.ang))/max(.001,d);
     if(d<[2.87,3.48,3.08][a.tipo]&&(frente>[.12,.74,.48][a.tipo]||d<.9)){
@@ -312,7 +314,7 @@ function avancarGolpe(dt){
     }
    }
    if(!acertos&&serrano()&&!s.sub&&!s.dentro){
-    const b=animalNaMira(a.ang);
+    const b=a.preciso?a.marcado&&fauna.includes(a.marcado)&&dist(s,a.marcado)<2.76&&passagemDaMao(a.marcado,cel(a.marcado.x,a.marcado.z).y+.64)&&a.marcado:animalNaMira(a.ang);
     if(b&&atingirAnimal(b,a))acertos++
    }else if(!acertos&&continental()&&!s.sub&&!s.dentro&&classe(s.item)==='espada'){
     const b=maisPerto(fauna.filter(b=>(b.x-s.x)*sin(a.ang)+(b.z-s.z)*cos(a.ang)>0),2.47);
@@ -330,7 +332,7 @@ function avancarGolpe(dt){
  }
  if(a.f>=1)ataque=null
 }
-function atacar(alvo){
+function atacar(alvo,preciso=false,marcado=null){
  if(mov.borda||forja>0||esquiva>0||gestos.carga||ataque||recarga>0)return;
  if(gestos.guarda&&!gestos.rebater)return;
  gestos.olhar=0;gestos.guarda=0;
@@ -342,14 +344,14 @@ function atacar(alvo){
   else aviso('Aproxime-se de um peixe');
   return
  }
- if(!alvo&&s.item==='arco'&&!gestos.rebater){
-  const alvoVivo=alvoArco();
+ if(!alvo&&s.item==='arco'&&(!preciso||s.slots[s.slot]?.hp)&&!gestos.rebater){
+  const alvoVivo=preciso?marcado:alvoArco();
   if(alvoVivo)encarar(alvoVivo);
   recarga=.59;ataque={item:'arco',tipo:1,ang:s.ang,duracao:recarga,f:0,alvo:alvoVivo};return
  }
- const inim=s.dentro?null:maisPerto(bichos.filter(b=>b.hp>0),2.85);
- if(!alvo&&!inim&&serrano()&&livreCampo()&&!plano&&!animalNaMira(s.ang)&&trabalhoRural())return;
- const a=inim||!alvo&&serrano()&&!s.sub&&!s.dentro&&!plano&&animalNaMira(s.ang)?null:alvo||(livreCampo()?alvoNatural():vizinho(q=>recursos.includes(q.obj),2.36));
+ const inim=preciso||s.dentro?null:maisPerto(bichos.filter(b=>b.hp>0),2.85);
+ if(!preciso&&!alvo&&!inim&&serrano()&&livreCampo()&&!plano&&!animalNaMira(s.ang)&&trabalhoRural())return;
+ const a=preciso?alvo:inim||!alvo&&serrano()&&!s.sub&&!s.dentro&&!plano&&animalNaMira(s.ang)?null:alvo||(livreCampo()?alvoNatural():vizinho(q=>recursos.includes(q.obj),2.36));
  if(sobrevivencia()&&a)return golpeCampo(a);
  if(inim||a)encarar(inim||a);
  sequencia=!a&&s.tempo-ultimoCorte<1.26?(sequencia+1)%3:0;
@@ -363,7 +365,7 @@ function atacar(alvo){
   if(esp)sacada();
   gestos.rebater=0;
   recarga=dura*(serrano()?t?.intervalo||1:t?.nivel>=4?1.1:1);
-  ataque={tipo,contra,ang:s.ang,duracao:recarga,f:0,item:t?s.item:'',mao:!t,dano:t?.dano||4,variacao:sequencia%2};return
+  ataque={tipo,contra,preciso,marcado,ang:s.ang,duracao:recarga,f:0,item:t||preciso&&s.item!=='arco'?s.item:'',mao:!t,dano:t?.dano||4,variacao:sequencia%2};return
  }
  if(!a){sacada();gestos.rebater=0}else gestos.minerar++;
  ataque={tipo,contra,diagonal:contra||a?.obj==='arvore',variacao:gestos.minerar%2,ang:s.ang,duracao:recarga,f:0,recurso:a,item:a?a.obj==='arvore'?'machado':'picareta':'espada'}
@@ -492,6 +494,7 @@ function combater(dt){
 }
 
 function atualizar(dt){
+ passoDaMesa(dt,0);
  const partida={x:s.x,z:s.z};
  s.tempo+=dt;recarga-=dt;magia-=dt;imune-=dt;golpe-=dt;forja-=dt;
  s.pm=min(100,s.pm+dt*(s.runa?10:5));
@@ -512,7 +515,7 @@ function atualizar(dt){
   s.portos.push(localAtual());aviso(ilhas[localAtual()],'area');salvar()
  }
 
- atualizarGestos(dt,dist(s,partida));avancarGolpe(dt);if(pressionado||tecla.j)atacar();
+ gestos.agachar=mix(gestos.agachar||0,direto()&&tecla.shift&&!mov.ar&&!mov.acao?1:0,min(1,dt*15));atualizarGestos(dt,dist(s,partida));avancarGolpe(dt);if(pressionado&&direto())baterNaMira();else if(pressionado||tecla.j)atacar();
  moverGato(dt);
  if(s.sub)combater(dt);
  else{
@@ -552,7 +555,7 @@ function iniciarMovimento(){
 function intencao(){
  const dir=(a,b)=>tecla[a]||tecla[b]?1:0;
  const x=joy.x+dir('d','arrowright')-dir('a','arrowleft'),z=joy.y+dir('s','arrowdown')-dir('w','arrowup');
- if(x||z)return {ang:atan2(x+z,z-x),ritmo:tecla.shift||hypot(joy.x,joy.y)>.87?1:.67};
+ if(x||z)return {ang:atan2(x+z,z-x),ritmo:direto()&&tecla.shift?.31:(direto()?tecla.control:tecla.shift)||hypot(joy.x,joy.y)>.87?1:.67};
  if(alvoToque&&dist(s,alvoToque)>.15)return {ang:atan2(alvoToque.x-s.x,alvoToque.z-s.z),ritmo:.67};
  return {ang:s.ang,ritmo:0}
 }
@@ -594,6 +597,7 @@ function deslocar(dx,dz,impulso){
   if((!continental()||s.sub)&&(abs(x-2*passoIlha)>=2*passoIlha+43||abs(z)>=45)||s.barco&&!cel(x,z).agua)return false;
   if(livreCampo()){
    const a=cel(x,z),b=cel(s.x,s.z);
+   if(direto()&&tecla.shift&&!mov.ar&&!impulso&&(b.y-a.y>.36||!b.agua&&a.agua))return false;
    if(serrano()&&!passagem(x,z))return false;
    if(s.dentro&&(a.parede||abs(a.y-b.y)>1.08||a.teto-a.y<2.25))return false;
    if(!s.dentro&&(a.grota?.aberta||b.grota?.aberta)&&abs(a.y-b.y)>1.08)return false;

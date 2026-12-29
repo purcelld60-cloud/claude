@@ -376,3 +376,48 @@ body:has(#painel[open] .legendaFala) #hud{visibility:hidden}
 .casa small,.casa b{z-index:1}
 .casa b{font-size:clamp(11px,1.1vw,15px);text-shadow:1px 1px #111927,-1px -1px #111927,-1px 1px #111927,1px -1px #111927}
 .casa.atual{outline:3px solid #ffde87;box-shadow:inset 0 0 0 2px #873b1e,0 3px #301823}
+
+/* Campo livre para apontar. O direcional só é necessário no toque. */
+.direto :is(#acao,#luta,#atalhos,#ajuda){display:none!important}
+.direto #vista{cursor:crosshair;touch-action:none}
+@media(pointer:fine){.direto #direcional{display:none}}
+
+/* Caderno de ofícios e tabuleiro de encaixe. */
+#painel:has(#mesaDireta){--u:min(5.65vw,10.45dvh,57px);width:max-content;padding:0;overflow:auto;border:3px solid #271d22;background:#37272a;box-shadow:0 0 0 2px #edb863,0 12px 0 #100e1a88}
+#folha:has(#mesaDireta)>h2{display:none}
+#folha:has(#mesaDireta)>.fechar{z-index:3;right:7px;top:7px;width:28px;height:28px;min-height:0;padding:0;font:24px/1 monospace;background:#7e3e2e;color:#ffecca}
+#mesaDireta{display:flex;gap:4px;user-select:none;touch-action:none;font:600 14px monospace}
+#mesaDireta section,#mesaDireta aside{padding:calc(.34 * var(--u));background:repeating-linear-gradient(#ffffff04 0 3px,transparent 3px 9px),#375264;box-shadow:inset 3px 3px #83a399,inset -3px -3px #19283a}
+#mesaDireta aside{width:calc(5.92 * var(--u));background:repeating-linear-gradient(#ffffff06 0 2px,transparent 2px 8px),#804532;box-shadow:inset 3px 3px #cb8455,inset -3px -3px #45272a}
+#mesaDireta h3{margin:0 0 10px;color:#ffedb9;font:bold clamp(13px,2.2vh,18px) monospace;letter-spacing:.04em;text-shadow:2px 2px #271e25}
+#mesaDireta .casa{width:var(--u);height:var(--u);background-color:#233544;border:solid 2px #4c6871;box-shadow:inset 3px 3px #112233,inset -2px -2px #668690;cursor:pointer;overflow:visible}
+#mesaDireta .casa>*{pointer-events:none}
+#mesaDireta .casa:hover{background:#517880;outline:2px solid #fff4bf;z-index:2}
+#mesaDireta .casa:is(.falta,.fantasma) img{opacity:.36}
+#mesaDireta .casa.pronta{background:#296356;border-color:#a6dc8a}
+#mesaDireta #tipos{display:flex;gap:4px;margin:0 0 10px}
+#mesaDireta #tipos .casa{background:#412831;border-color:#96593d}
+#receituario,.fileiras,.molde{display:grid;grid-template-columns:repeat(9,var(--u));width:max-content}
+#receituario{grid-template-columns:repeat(5,var(--u));max-height:calc(5.65 * var(--u));overflow:auto;scrollbar-width:thin;scrollbar-color:#ffc473 #5c3424;touch-action:pan-y;max-width:100%}
+#extras{display:contents}
+#mesaDireta .reserva{padding-top:calc(.24 * var(--u));margin-top:calc(.24 * var(--u));border-top:3px groove #668581}
+.maoRapida{margin-top:calc(.21 * var(--u))}
+.montagem,.caldeira{display:flex;align-items:center;justify-content:space-evenly;color:#ffd885;font-size:calc(.55 * var(--u))}
+.molde{grid-template-columns:repeat(var(--lado),var(--u))}
+#mesaDireta #modelo{width:calc(2.7 * var(--u));height:calc(3.06 * var(--u));border:2px solid #192d3b}
+#mesaDireta #resultado,.caldeira>[data-posicao]{outline:2px solid #ffca72}
+#mesaDireta #naMao{position:fixed;top:8px;left:7px;pointer-events:none;z-index:9;background:none;box-shadow:none;border:0}
+#mesaDireta #naMao[hidden]{display:none}
+#mesaDireta #calor{width:calc(3 * var(--u));height:18px}
+#chama{text-align:center;color:#73959f}
+#chama.acesa{color:#ffce57;text-shadow:0 0 8px #ff6927}
+@media(max-aspect-ratio:1/1){
+ #painel:has(#mesaDireta){--u:min(9vw,6.7dvh)}
+ #mesaDireta{flex-direction:column}
+ #mesaDireta aside{width:100%}
+ #mesaDireta #tipos{float:left;display:grid;grid-template-columns:repeat(2,1fr)}
+ #receituario{float:right;grid-template-columns:repeat(6,var(--u));max-height:calc(2.3 * var(--u))}
+}
+#mesaDireta .montagem{float:none;flex-direction:row;width:100%;gap:0;margin:0;padding:calc(.1 * var(--u))}
+#painel:has(#mesaDireta){--u:min(5.65vw,9.8dvh,57px)}
+@media(max-aspect-ratio:1/1){#painel:has(#mesaDireta){--u:min(9vw,6.7dvh)}}

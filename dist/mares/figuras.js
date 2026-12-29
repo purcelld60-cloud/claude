@@ -270,7 +270,7 @@ function pessoa(id,x,y,z,rumo,t,passo=0,vel=0,golpe=0,item='',tam=1,rolar=0,leve
  const marcha=ritmo*(1-.68*firmeza)*(1-encolher)*(1-salto)*(1-dash);
  const altura=mix(1.205,quadril,marcha)-.17*preparar-estende*.115-guarda*.085-.132*carga-.072*espirro-.235*pouso-.105*dash;
  const transferir=sin(passo+.47*corrida)*marcha*(1-agua);
- const tronco=.37*oferta+.12*(g?.frente||0)+.36*preparar-.14*cair+.51*puxa+.14*agarra-.21*erro+.42*dash+.13*(g?.subida||0)+.15*(g?.acel||0)+.27*pouso+.34*encolher+vel*(.131+.115*corrida)+.08*cansaco+.025*folego*cansaco+.52*abrir-.1*beber;
+ const tronco=.44*(g?.agachar||0)+.37*oferta+.12*(g?.frente||0)+.36*preparar-.14*cair+.51*puxa+.14*agarra-.21*erro+.42*dash+.13*(g?.subida||0)+.15*(g?.acel||0)+.27*pouso+.34*encolher+vel*(.131+.115*corrida)+.08*cansaco+.025*folego*cansaco+.52*abrir-.1*beber;
  local(x+sin(rumo)*avancar,y+tam*(mix(altura,1.22,agua)+-.103*encolher),z+cos(rumo)*avancar,rolar*PI*2+agua*(.31+vel*.87),rumo,0,()=>{
   for(const d of [-1,1]){
    const perna=pernaEmApoio(fase,marcha,corrida,altura,d,.122*firmeza,avancar*.56,apoio,alcance);
@@ -388,9 +388,9 @@ function pessoa(id,x,y,z,rumo,t,passo=0,vel=0,golpe=0,item='',tam=1,rolar=0,leve
    const esforco=limita(.93*agarra+.7*erro+(tarefa?.apoio||0)*.48+prepara*.6+guarda*.66+corrida*.46+golpe*.38,0,1);
    const alegria=rampa(0,.65,g?.humor||0);
    const abertura=(1-fecharOlhos)*(1-.26*esforco-.15*cansaco);
-   local(0,.701,.022,-.082+.21*(g?.frente||0)-.18*agarra+.31*puxa+.25*cair+sin(t*2.4)*.025-inclinar*.51-agua*(.27+.73*vel)+inspecao*.32+dor*.18
+   local(0,.701,.022,(g?.provaY||0)*.46-.082+.21*(g?.frente||0)-.18*agarra+.31*puxa+.25*cair+sin(t*2.4)*.025-inclinar*.51-agua*(.27+.73*vel)+inspecao*.32+dor*.18
     -.7*tronco*(1-agua)-.23*beber-.076*provar+.19*abrir+.35*espirro-.16*inspirar+.42*encolher,
-    bal*.086-torcer*(tiro?.97:.73)+.19*curioso*espiar(relance-.18)+virar*.47,-.11*inspecao+.052*transferir+.09*virar,()=>{
+    (g?.provaX||0)*.59+bal*.086-torcer*(tiro?.97:.73)+.19*curioso*espiar(relance-.18)+virar*.47,-.11*inspecao+.052*transferir+.09*virar,()=>{
     b(0,0,0,.664,.664,.664,pele);
     b(0,.083,-.186,.714,.58,.37,cabelo,5);
     b(0,.249,0,.73,.238,.7,cabelo,5);

@@ -240,9 +240,9 @@ function safraNaMao(k){
  }
 }
 function escolherCultura(){
- painel('Sementes da roça','<p>Com a enxada, mire na grama e use J. Cada plantio usa uma semente. O cogumelo prefere o subsolo. Regue com o balde cheio ou espere a chuva. A colheita devolve sementes.</p>',
+ painel('Sementes da roça','<p>'+(direto()?'Clique com o botão direito na grama. Shift e clique direito nas sementes troca a cultura. ':'Com a enxada, mire na grama e use J. ')+'Cada plantio usa uma semente. O cogumelo prefere o subsolo. Regue com o balde cheio ou espere a chuva. A colheita devolve sementes.</p>',
  Object.entries(lavouras).map(([k,[nome,,tempo]])=>[(k===s.cultura?'◆ ':'')+nome+' · '+tempo+' s em boas condições',()=>{
-  s.cultura=k;fechar();aviso('J · plantar '+nome)
+  s.cultura=k;fechar();aviso((direto()?'Clique direito · plantar ':'J · plantar ')+nome)
  }]))
 }
 // Índice efêmero por camada e setor. Somente os dados de s.horta vão ao disco.

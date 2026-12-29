@@ -18,6 +18,10 @@ function cordilheira(g,x,z,rio,costa,natural){
  if(lago<.085&&forte<.18){g.y=-.52;g.b=22;return}
  const baixo=forte<.18?rampa(.09,.17,lago):1;
  let h=(.45+1.35*n(53,320)+6*colinas+contraforte*(29+26*dobra+6*n(19,321))+chapada*9)*interior*leito*ravina*baixo;
+ if(s.geracao>=7){
+  const agulhas=rampa(.46,.89,contraforte)*rampa(.26,.88,dobra);
+  h+=agulhas*(8+19*campo(u,v,23,326))*interior*leito*ravina*baixo
+ }
  if(!natural&&s.cidades){
   const c=centro(regiaoDe(x,z)),d=hypot(x-c.x,z-c.z);
   // Proteger acessos sem nivelar o trajeto entre vilas.
@@ -50,7 +54,15 @@ function passagem(x,z){
  const limite=origem.agua?.25:mov.ar?min(mov.base+saltoLivre,s.y+.012):min(s.y+.36,origem.y+degrauLivre);
  for(const [dx,dz] of apoios){
   const a=cel(x+dx,z+dz);
-  if(a.parede||a.y>limite+.001&&!a.agua||a.teto<max(a.y,s.y)+estatura)return false
+  if(a.parede||a.teto<max(a.y,s.y)+estatura)return false;
+  if(a.y>limite+.001&&!a.agua){
+   // Na descida a sola pode ainda tocar o piso anterior. Permitir só
+   // que a interseção diminua, sem entrar de novo no degrau alto.
+   if(!direto()||!dx||a!==cel(s.x+dx,s.z+dz))return false;
+   const afastandoX=abs(x-a.x)>=abs(s.x-a.x)&&abs(x-a.x)>.5;
+   const afastandoZ=abs(z-a.z)>=abs(s.z-a.z)&&abs(z-a.z)>.5;
+   if(!afastandoX&&!afastandoZ)return false
+  }
  }
  return true
 }
@@ -117,11 +129,12 @@ definirEstrato('basalto','picareta',18,9,'pedra',null,.71);
 definirEstrato('vidro tocha','martelo',2,0,'cristal');
 matas.forEach((_,i)=>definirEstrato('tronco'+i+' tabua'+i,'machado',5,0,'madeira'));
 function regraBloco(a){return estratos[a.construcao||a.material||a.obj]||estratos.pedra}
+const alcanceExtracao=t=>t?2.44:1.79;
 function prepararExtracao(a){
  const t=ferramentaAtual(),r=regraBloco(a),compativel=t?.uso===r.uso;
  const colher=r.manual||compativel&&t.nivel>=r.nivel;
  const mao=!t;
- if(dist(s,a)>(mao?1.79:2.44)||abs(a.y-s.y)>2.32){recarga=.23;return aviso('Aproxime-se do bloco')}
+ if(dist(s,a)>alcanceExtracao(t)||abs(a.y-s.y)>2.32){recarga=.23;return aviso('Aproxime-se do bloco')}
  if(!colher){
   const nome=r.uso==='tesoura'?'Tesoura':nomes['picareta'+(r.nivel===9?10:r.nivel)];
   aviso('Sem recurso · use '+nome+' ou melhor')
@@ -129,7 +142,7 @@ function prepararExtracao(a){
  const duracao=compativel?max(.29,r.tempo-.075*t.velocidade):r.tempo+.03;
  const forca=compativel&&colher?t.forca||2.6:r.manual?1:compativel?.83:.42;
  encarar(a);gestos.minerar++;recarga=duracao;
- ataque={item:mao?'':s.item,slot:s.slots[s.slot],mao,forca,
+ ataque={item:mao&&(!direto()||s.item==='arco')?'':s.item,slot:s.slots[s.slot],indice:s.slot,mao,forca,
   tipo:2,ang:s.ang,duracao,f:0,recurso:a,regra:r,colher,pisoAnterior:s.pocos[a.id]?.y,variacao:gestos.minerar%2,diagonal:t?.uso==='machado'||t?.uso==='espada'}
 }
 function quebrarRecurso(a,g){
@@ -148,8 +161,8 @@ function espalhar(a,tabela){
   if(ruido(round(a.x)+floor(s.tempo*10),round(a.z),s.seed+37*i++)<chance)soltarNoChao(a,k,n)
  }
 }
-function trabalhoRural(){
- const a=naFrente(),uso=ferramentaAtual()?.uso;
+function trabalhoRural(a=naFrente()){
+ const uso=ferramentaAtual()?.uso;
  if(!['tesoura','espada','enxada'].includes(uso)||a.obj||a.construcao||a.agua||abs(a.y-s.y)>1.1)return;
  const plantar=uso==='enxada'&&s.bolsa.semente&&(s.dentro?s.cultura==='fungo'&&!a.aberta&&!a.parede:s.cultura!=='fungo'&&a.tipo==='grama'&&!a.grota?.aberta);
  const cortar=['folha','erva','fibra','galho'].includes(a.coleta);
@@ -181,11 +194,11 @@ function proximosDoSolo(){
  }
  return mov.itens
 }
-function novoDrop(origem,k,n,esperar=false){
+function novoDrop(origem,k,n,esperar=false,original=null){
  const ang=s.solo.length*2.4+s.tempo,base=cel(origem.x,origem.z);
  const piso=base.agua?-.21:base.y;
  const a=mov.reservaItens?.pop()||{};
- Object.assign(a,{x:origem.x,z:origem.z,y:piso+.56,k,n,sub:zona(),interna:!!s.dentro,esperar,
+ Object.assign(a,{hp:original?.hp,x:origem.x,z:origem.z,y:piso+.56,k,n,sub:zona(),interna:!!s.dentro,esperar,
   vx:.81*sin(ang),vz:.81*cos(ang),vy:2.24,coletar:s.tempo+.57,ang});
  s.solo.push(a)
 }
@@ -234,7 +247,7 @@ function recolherCampo(dt){
   const u=1-Math.exp(-dt*12);
   a.x=mix(a.x,s.x,u);a.z=mix(a.z,s.z,u);
   if(d>.19)continue;
-  const antes=a.n;a.n=guardarPilha(a.k,a.n);
+  const antes=a.n;a.n=guardarPilha(a.k,a.n,s.slots,a);
   if(antes===a.n)continue;
   mudou=true;sincronizar();somCurto('encaixe');aviso('+'+(antes-a.n)+' '+nomes[a.k]);
   if(!ataque&&!gestos.acao&&!mov.acao&&!mov.borda)gesto('receber',.32,a)
@@ -323,7 +336,7 @@ function dicaBorda(){
  const a=cel(s.x+.8*sin(s.ang),s.z+.8*cos(s.ang)),h=a.y-altura();
  if(a.agua||a.parede||h<=degrauLivre||ocupado(a.x,a.z))return '';
  if(h>estatura||a.teto-a.y<estatura)return 'Procure apoio ou outra rota';
- return nomeTecla('l')+(h>saltoLivre?' · escalar a borda':' · saltar')
+ return (direto()?'Espaço':nomeTecla('l'))+(h>saltoLivre?' · escalar a borda':' · saltar')
 }
 
 // Animais vinculados têm identidade estável. A fauna local usa as próprias
@@ -350,12 +363,12 @@ function pertoDoAnimal(a){
  }
  return true
 }
-function manejo(){
+function manejo(escolhido){
  // Preferir o adulto visado. Um animal já alimentado não deve
  // interceptar a próxima porção quando há outro adulto esperando.
  let b,melhor=Infinity;
  for(const a of fauna){
-  if(!dieta[a.tipo]||!pertoDoAnimal(a))continue;
+  if(escolhido&&a!==escolhido||!dieta[a.tipo]||!pertoDoAnimal(a))continue;
   const atrair=gosta(a,s.item)&&!filhote(a);
   if(!atrair&&!a.vinculo)continue;
   const d=dist(a,s),dot=((a.x-s.x)*sin(s.ang)+(a.z-s.z)*cos(s.ang))/max(.01,d);
@@ -549,8 +562,9 @@ function vilasDoInterior(){
 function pontoDeChegada(){
  // Clareira independente do porto. Só usar dados naturais e a posição
  // determinística dos pontos de interesse, sem reservar estrada até a vila.
- for(let r=0;r<80;r++){
-  const x=round((ruido(r,1,s.seed+910)-.5)*630),z=round((ruido(r,2,s.seed+910)-.5)*630);
+ for(let r=0;s.geracao>=7||r<80;r++){
+  const faixa=s.geracao>=7?840+floor(r/128)*240:630;
+  const x=round((ruido(r,1,s.seed+910)-.5)*faixa),z=round((ruido(r,2,s.seed+910)-.5)*faixa);
   const g=geografia(x,z,true);
   if(![0,1,2,3,6,9,12,21].includes(g.b)||g.y>6||s.cidades.some(c=>dist(c,{x,z})<25))continue;
   const p=distrito(floor(x/48),floor(z/48));
@@ -559,6 +573,23 @@ function pontoDeChegada(){
   for(const [dx,dz] of viz4){
    const q=geografia(x+dx,z+dz,true);
    if([11,22].includes(q.b)||abs(g.y-q.y)>.25)aberto=false
+  }
+  if(aberto&&s.geracao>=7){
+   if(g.riacho||s.cidades.some(c=>dist(c,{x,z})<58))continue;
+   for(let u=-1;u<=1;u++)for(let v=-1;v<=1;v++){
+    const viz=distrito(floor(x/48)+u,floor(z/48)+v);
+    if(viz&&dist(viz,{x,z})<20)aberto=false
+   }
+   let lenha=false;
+   for(let i=-7;aberto&&i<=7&&!lenha;i++)for(let j=-7;j<=7;j++){
+    if(hypot(i,j)<2||hypot(i,j)>7)continue;
+    const q=geografia(x+i,z+j,true),h=ruido(x+i,z+j,s.seed+802);
+    if(q.riacho||abs(q.y-g.y)>1||[11,22].includes(q.b)||h>=natureza[q.b][3])continue;
+    let arvore=true;
+    for(let u=-1;u<=1;u++)for(let v=-1;v<=1;v++)if(ruido(x+i+u,z+j+v,s.seed+802)<h)arvore=false;
+    if(arvore){lenha=true;break}
+   }
+   if(!lenha)continue
   }
   if(aberto)return {x,z}
  }

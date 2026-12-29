@@ -111,6 +111,16 @@ function miniaturaCampo(k){
   registrarPonta(uso,s.tempo);
   b(0,.12,0,.087,.67,.084,couro,5);
   const liga=i>2?ouro:0x775243;
+  if(i>=2){
+   b(0,-.108,0,.098,.225,.098,0x613730,5);
+   for(let j=0;j<3;j++)b(0,-.2+.084*j,0,.106,.018,.106,liga)
+  }
+  if(i>=4&&uso==='espada'){
+   for(const d of [-1,1])b(.22*d,.24,0,.066,.155,.092,liga,9,0,0,-.48*d);
+   b(.058,.535,.031,.036,.54,.026,0xfff1d1,9)
+  }
+  if(i>=3&&uso==='machado')b(0,.33,.208,.14,.17,.17,c,9,.42);
+  if(i>=3&&uso==='picareta')for(const d of [-1,1])b(0,.46,d*.214,.14,.11,.14,c,9,-.34*d);
   b(0,.29,0,.115,.11,.108,liga,9);
   if(uso==='espada'){
    b(0,.2,0,.44,.09,.11,liga,9);b(0,.49,0,.15,.58,.078,c,9);
@@ -161,7 +171,7 @@ function apanhar(a){
  if(a!==cel(a.x,a.z)||!a.coleta||dist(s,a)>1.7||s.dentro||serrano()&&abs(a.y-s.y)>1.35)return;
  const k=a.coleta;encarar(a);gesto('bau',.42,a);somCurto('encaixe');
  s.colhidos[chave(a.x,a.z)]=true;receber(k,1);invalidar(a);
- aviso('+1 '+nomes[k]+' · I abre as receitas');salvar()
+ aviso('+1 '+nomes[k]+(direto()?' · E abre as receitas':' · I abre as receitas'));salvar()
 }
 function invalidar(a){
  revisaoTerreno++;cache.delete(chave(a.x,a.z));
@@ -231,9 +241,12 @@ function planejar(k){
  if(molhado()||s.sub)return;
  plano=k;aviso('E coloca · toque no terreno · B encerra')
 }
-function podeInstalar(a){
+function podeInstalar(a,sobre=false){
  if(serrano()&&!s.dentro&&fauna.some(b=>dist(a,b)<.62))return false;
  if(s.dentro&&plano==='leito')return false;
+ if(sobre&&direto()&&livreCampo()&&!s.dentro&&a.obj==='estacao'&&a.construcao){
+  return dist(s,a)>=.85&&dist(s,a)<=2.43&&abs(a.y+1-altura())<=1.3&&catalogo[plano]?.bloco&&!catalogo[plano].forma
+ }
  if(!livreCampo()||a.local||a.obj||a.agua||abs(a.y-altura())>1.3||dist(s,a)<.85||dist(s,a)>2.43)return false;
  const o=s.obras[chaveObra(a)];
  if(s.dentro&&(!a.interna||a.aberta||o||a.teto-a.y<3.38&&plano!=='tocha'&&!catalogo[plano].forma))return false;
@@ -241,8 +254,8 @@ function podeInstalar(a){
  if(o&&(o.length>=10||catalogo[o.at(-1)].forma||catalogo[plano].forma))return false;
  return !ocupado(a.x,a.z,true)||!!o
 }
-function instalar(a){
- if(!(catalogo[plano]?.bloco||plano==='tocha')||!s.bolsa[plano]||!podeInstalar(a))return aviso('Espaço ocupado ou fora do alcance');
+function instalar(a,sobre=false){
+ if(!(catalogo[plano]?.bloco||plano==='tocha')||!s.bolsa[plano]||!podeInstalar(a,sobre))return aviso('Espaço ocupado ou fora do alcance');
  const k=plano,id=chaveObra(a);
  (s.obras[id]??=[]).push(k);if(serrano()&&cercaEm(a.x,a.z,s.dentro))atualizarCercas(a);s.stats.obras++;consumir(k,1);
  if(!s.bolsa[k]||k in estacoesCampo)plano='';
@@ -252,7 +265,9 @@ function instalar(a){
 function desmontarCampo(a,colher=true){
  const id=chaveObra(a),lista=s.obras[id],k=lista?.at(-1);
  if(!k||dist(s,a)<.83||dist(s,a)>2.5)return;
- if(s.fornos[idPosto(a)]||s.baus[idPosto(a)]?.some(Boolean))return aviso('Esvazie a estação antes de remover');
+ const fornoLocal=s.fornos[idPosto(a)];
+ if(fornoLocal?.slots&&!fornoLocal.slots.some(Boolean))delete s.fornos[idPosto(a)];
+ if(k in estacoesCampo&&(s.fornos[idPosto(a)]||s.baus[idPosto(a)]?.some(Boolean)))return aviso('Esvazie a estação antes de remover');
  if(serrano()&&cercaEm(a.x,a.z,s.dentro))atualizarCercas(a);
  if(a.obj==='abrir')delete s.colhidos[id];
  lista.pop();if(!lista.length)delete s.obras[id];
@@ -294,8 +309,7 @@ function trabalhoDeCampo(a){
  }
  return false
 }
-function soloAlvo(){
- const a=naFrente();
+function soloAlvo(a=naFrente()){
  if(a.obj||a.local||a.agua||a.construcao||a.tipo==='trilha'||a.grota&&!s.pocos[chave(a.x,a.z)]||dist(s,a)<.8||dist(s,a)>2.4)return;
  const id=chave(a.x,a.z),nivel=s.pocos[id]?.nivel||0;
  const k=a.tipo==='areia'?'areia':a.bioma===5?'argila':a.bioma===7?'cascalho':nivel?'terra':'grama';
@@ -330,7 +344,10 @@ function golpeCampo(a){
 function contatoCampo(g){
  if(g.rural)return cultivar(g);
  if(g.regra&&(g.recurso.obj==='solo'||g.recurso.obj==='veio')&&s.pocos[g.recurso.id]?.y!==g.pisoAnterior)return;
- if(g.regra&&g.slot!==s.slots[s.slot])return;
+ // Um recurso recolhido no meio do soco pode preencher a mão antes
+ // vazia. Conservar apenas o soco original, sem bônus do novo item.
+ if(g.regra&&g.slot!==s.slots[s.slot]&&!(direto()&&g.mao&&!g.slot&&g.indice===s.slot))return;
+ if(direto()&&!passagemDaMao(g.recurso,g.recurso.y+.5))return;
  const a=g.recurso,id=idCasa(a.x,a.z)+':'+a.obj,arv=a.obj==='arvore',solo=a.obj==='solo',parede=a.obj==='veio';
  if(dist(a,s)>(g.mao?1.8:2.55)||!g.mao&&(s.slots[s.slot]!==g.slot||!g.slot.hp))return;
  if(!solo&&!parede&&a!==cel(a.x,a.z)||g.regra&&abs(a.y-s.y)>2.32)return;
@@ -379,11 +396,14 @@ function galeria(a){
  if(u>=0&&u<=l&&abs(v)<=13){
   const d=min(u,l-u),giro=campo(x,z,9,214+sal),eje=round(sin(PI*u/l)*3*sin(.34*u+sal)),r=abs(v-eje);
   const ramal=abs(u-round(l*.48)-round(sin(v*.49)))<=1&&abs(v)<=10;
-  const largura=1+floor(3*giro*min(1,d/9));
+  // Aberturas variam entre paredões, com câmaras ligadas pelo mesmo eixo.
+  const grande=s.geracao>=7;
+  const bojo=grande?rampa(.11,.76,campo(x,z,21,552+sal)):0;
+  const largura=1+floor(3*giro*min(1,d/9)+bojo*(d<6?3:5)*rampa(0,3,d+1));
   if(r<=largura||ramal){
-   const passo=min(12,d)+max(0,abs(v)-4)*.75;
+   const passo=min(12,d)+max(0,abs(v)-(grande?6:4))*.75;
    piso=(sentido===-1&&l===32?(c.y??.43):.43)-.59*passo;
-   altura=2.85+1.4*giro;aberta=d<7;
+   altura=2.85+1.4*giro+bojo*4.2;aberta=d<7;
    if(!aberta&&a.y-piso<2.66)piso=a.y-2.8;
   }
  }

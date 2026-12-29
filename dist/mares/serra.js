@@ -1201,10 +1201,13 @@ function floraDoInterior(a,n){
  const seco=b===3||b===4||b===19,praia=b===10,serra=[7,8,16].includes(b);
  const umidade=campo(x,z,77,8)*.75+campo(x,z,21,9)*.25;
  const campoFlores=campo(x,z,8,880),mancha=campo(x,z,5,881)*.67+campo(x,z,17,882)*.33;
- const densidade=(b===12?.96:serra?.28:seco||praia?.4:mata?.78:.61)*(mancha*1.7+umidade*.39-.32);
+ // Clareiras com bordas irregulares e vegetação mais alta junto aos cursos d'água.
+ const margem=s.geracao>=7?rampa(.06,.018,abs(campo(x,z,65,12)-.5))*umidade:0;
+ const clareira=s.geracao>=7?rampa(.26,.46,mancha):1;
+ const densidade=margem*.4+clareira*(b===12?.96:serra?.28:seco||praia?.4:mata?.78:.61)*(mancha*1.7+umidade*.39-.32);
  const f=ruido(x,z,s.seed+5229);
  if(n>densidade||b===4&&f<.66)return false;
- const h=.19+.29*f+(seco||alagado?.18:0),giro=f*PI;
+ const h=.19+.29*f+margem*.24+(seco||alagado?.18:0),giro=f*PI;
  const verde=seco?0xb9a246:alagado?0x5a9655:mata?0x32884b:praia?0x87a04c:serra?0x678e67:0x69a339;
  const ponta=seco?0xf1c25e:serra?0xadc28d:mata?0x8cc84d:0xb8d954;
  const flor=campoFlores>(b===12?.36:.67)&&f>.31&&!praia&&!seco;
