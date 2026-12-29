@@ -299,3 +299,77 @@ Cada região precisa de transição gradual, fauna, iluminação, sons, recursos
 Manter descarte por frustum e oclusão, níveis de detalhe, fusão de faces contíguas, eliminação de faces invisíveis, atlas, instâncias e gerenciamento dos chunks como requisitos de desempenho. Separar simulação e desenho. Limitar alcance e memória. Atualizar recorte por regiões e malhas agrupadas. Mapas usam dados leves sem segunda cena 3D.
 
 Reproduzir o percurso livre desde mãos vazias, graveto, socos, madeira, bancada, ferramentas de madeira e pedra, forno, carvão, tocha, entrada e saída da gruta, metais, construção e desmontagem de abrigo, exploração, raridades e portais. Verificar em sementes distintas os veios, biomas subterrâneos, colisão com recorte, segredo atrás de paredes, ausência de estradas globais, descoberta gradual na carta e radar, camadas, persistência, tempo, carga e descarregamento. Verificar regressões de combate, campanha e salvamentos antigos. Registrar separadamente observação visual, testes automáticos e lacunas. Consolidar sobrevivência antes de expandir chefes, dungeons, história e cenas interativas.
+
+## 16. Cordilheiras, fauna, coleta e escalada
+
+Diretrizes permanentes de projeto. O registro de execução deve distinguir o que está jogável, o que passou por ensaio controlado e o que ainda é objetivo.
+
+### 16.1. Deixar que a topografia proponha o desafio
+
+Sobrepor continentalidade, cristas dobradas, falhas, altitude, erosão, temperatura e umidade em coordenadas mundiais contínuas. Contrastar longas planícies abertas com colinas, contrafortes florestados, paredões rochosos, ravinas, cavernas, picos nevados e travessias de vários minutos. Rios, lagos, cachoeiras e praias devem acompanhar as bacias. Variar os trajetos por semente, garantir acesso à história e respeitar as versões antigas. Conservar rotas alternativas, saliências, recursos e locais onde construir ou minerar faça diferença. Evitar escadarias sistemáticas.
+
+### 16.2. Movimento vertical
+
+- Um comando interpreta direção, velocidade, apoio e espaço livre. Usar como ponto de partida 15% da estatura para passo automático suave, 50% para salto balístico e 100% para subida com as mãos. Acima do alcance, procurar outra rota, alterar o terreno, construir apoios ou usar escada, corda, cipó ou equipamento conquistado. Repetir o comando contra uma parede lisa não pode dar altura ilimitada.
+- Testar volume do corpo, teto, quinas, trajetória e destino ao iniciar e durante o movimento. Manter corrida, dash e rolamento independentes. Animar impulso, contato das mãos, transferência de peso, tronco inclinado, pernas sobre a borda e recuperação nos seis segmentos. Distinguir corrida, salto, queda, aterrissagem conforme altura e tentativa frustrada. Usar capa, expressão, som e poeira com parcimônia.
+
+### 16.3. Animais e itens no chão
+
+- Priorizar vacas, ovelhas, porcos, galinhas, coelhos e cavalos em grupos compatíveis com o bioma. Variar pelagem e silhueta. Animar olhos, cabeça, cauda, orelhas, alimentação, repouso, caminhada, fuga e reação a ameaças e golpes. Diferenciar sons e interações entre indivíduos.
+- Registrar probabilidades, quantidades e condições por fonte. Preservar carne específica e couro quando cabível, lã das ovelhas, penas das aves, ossos e flechas de arqueiros, troncos por espécie, terra, pedregulho e minério bruto. Respeitar colheitas renováveis e não violentas.
+- Mostrar recursos de combate, exploração e mineração como miniaturas reconhecíveis após o contato. Aplicar impulso, gravidade, colisão, quique, sombra, rotação, flutuação e sinal discreto de raridade. Agrupar só pilhas compatíveis, manter estado e durabilidade. Atrair a cerca de 1–1,5 bloco com som e gesto. Remover apenas a quantidade confirmada na mochila. Preservar excedentes e objetos de missão mesmo fora do alcance de simulação.
+- Limitar física, desenho, instâncias e memória por região. Conferir muitos animais, centenas de unidades no chão, coleta parcial, mochila lotada, recarga de setores e salvamento durante a coleta.
+
+### 16.4. Ferramenta, material e contato
+
+Registrar por bloco a categoria, resistência, tempo, uso das mãos, ferramenta ideal, nível mínimo de coleta, resultado, som e fragmentos. Por ferramenta, separar classe, material, peso, nível, força, eficiência, velocidade, durabilidade e atributos de combate. Madeira, pedra, cobre, ferro, bronze, aço, ouro, diamante, cristais, ligas e materiais de masmorra devem ter compromissos distintos.
+
+Picaretas extraem rocha, metais e cristais. Machados cortam madeira e suas construções. Pás escavam solos, areia e neve. Enxadas preparam terra e vegetação. Espadas cortam plantas frágeis e teias. Tesouras colhem folhas, cipós e lã. Martelos trabalham ferraria, componentes e construção. Tratar cada gesto pela seção 11. Punhos contra pedra exigem mais esforço que contra madeira. Sincronizar resistência, rachaduras, desgaste e queda do item com o contato.
+
+Terra, tronco e areia admitem mãos. Usar madeira como referência para pedra e carvão, pedra para cobre e ferro, ferro para ouro e diamante e diamante para rocha excepcional. Uma tentativa inadequada pode destruir lentamente o alvo com desgaste e sem render recurso. Cobrir explicitamente mãos e machado de diamante em pedra, picareta de madeira em diamante e os respectivos controles com a picareta adequada.
+
+## 17. Mundo vivo e evolução criativa
+
+A jornada deve sustentar horas de vida própria desde as mãos vazias até casa, lavoura, companheiros, equipamentos, descobertas e histórias pessoais. Conservar o elenco, a mitologia, as escolhas e os finais. A equipe pode rever ritmo, controles, arte e equilíbrio por iniciativa própria. Apresentar antes mudanças fundamentais na estrutura, história, identidade do protagonista ou direção artística.
+
+### 17.1. Ritmo do mundo
+
+- Integrar amanhecer com névoa, sombras solares graduais, poente quente, lua em fases, estrelas e céu noturno às rotinas de fauna, NPCs e criaturas exclusivas da escuridão. Modular garoa, chuva intensa, trovoadas, nevascas, ventos e areia pelo bioma. Transições graduais, superfícies úmidas, pingos, abrigo dos animais, árvores e capa sob vento, arco-íris e estrelas cadentes ocasionais.
+- Dar necessidades e hábitos às espécies. Vacas pastam, ovelhas seguem o grupo, porcos fuçam e brincam na lama, galinhas bicam e se assustam, patos nadam, peixes formam cardumes, lobos caçam, raposas farejam e pássaros pousam. Integrar água, repouso e filhotes. Tratar confiança, nomes, comandos, defesa, companhia, montaria e carga como vínculos persistentes de lobos, gatos, cavalos, burros e espécies locais.
+- Espaçar encontros como migrações, viajantes e comerciantes, expedições, resgates, ataques a acampamentos, meteoros e visitas lunares. Selecionar por contexto e reservar silêncio entre eles.
+
+### 17.2. Curiosidade e memória
+
+Variar arcos naturais, vales escondidos, ilhas fluviais ou tropicais, florestas gigantes, cascatas de montanha, crateras alagadas, falésias, ravinas florestais, cavernas imensas, oásis e rochedos. Misturar indícios menores, como carroças, fogueiras frias, mochilas, túmulos, altares, árvores marcadas, poços, cabanas, estátuas partidas, fósseis, armas, esconderijos e ruínas. Alguns devem apenas sugerir o passado.
+
+Criar arqueologia com pincel, solos suspeitos, moedas, cacos, inscrições, documentos e restauração de artefatos. Mapas físicos vindos de naufrágios, ruínas, baús e pousos devem apontar por pistas a ocorrências reais da semente. Conservar o sigilo da carta. Diário com notas pessoais, bestiário gradual, paisagens, adversários, minérios, receitas, lugares, personagens, relíquias e missões conforme descobertos.
+
+### 17.3. Subsistência e viagem
+
+- Enxada, plantio, rega, luz, clima, crescimento e colheita devem conectar trigo, cenoura, batata, milho, tomate, abóbora, melancia, mandioca, cana, cacau, ervas e culturas subterrâneas. Valorizar o cacau na cozinha e no comércio. Cercados, atração por alimento, reprodução, filhotes, ovos, ordenha e tosquia renováveis sem punir ausência do jogador.
+- Variar pesca por rio, lago, praia e oceano, com vara, isca, lançamento, reação, recolhimento e achados raros. Dar propósito a pães, sopas, ensopados, assados, espetos, bolos, tortas, sucos, chocolate e bebidas com animações e efeitos temporários equilibrados.
+- Permitir acampamentos construídos com barraca, luz, saco de dormir, baús portáteis, utensílios, fogueira, fumaça e lugar para companheiros. Dormir e avançar até a manhã com segurança. Validar retorno em cama ou pouso, ter resgate alternativo, proteger itens essenciais, oferecer marcador temporário da morte e escolha sobre manter a mochila conforme dificuldade.
+- Aplicar gravidade seletiva a areia, cascalho, neve solta e entulho com aviso audiovisual. Água e lava devem interagir. Correntes, nado, mergulho, ar, flutuação, bolhas, capa e acústica submersa. Escadas fabricáveis, cordas, alçapões, plataformas, pontes suspensas e equipamento vertical avançado conquistado. Barcos com remo, carga, passageiros e riscos de tempestade, navegação manual, ruínas submersas, naufrágios e fauna aquática.
+
+### 17.4. Construir e organizar
+
+Permitir orientar e prever em transparência escadas, lajes, cercas, portões, janelas, portas, telhados, vigas, pilares, correntes, lanternas, placas, bandeiras, estantes, mesas, cadeiras, camas, vasos, barris, baús e expositores. Evoluir alavancas, botões, pressão, portas, interruptores e armadilhas para uma lógica própria de sinais em casa e em enigmas.
+
+Organizar recipientes pequenos e grandes por nome, pesquisa, categoria, transferência rápida, ordenação, novidades e comparação. Preservar ícones coerentes, grade manual 3 × 3, arraste para distribuir, livro de receitas, quantidade, preenchimento, faltantes, objetivo fixado, comparação do resultado e cancelamento seguro.
+
+### 17.5. Risco, recompensa e narrativa
+
+- Distinguir espada equilibrada, machado de recuperação lenta, adaga curta, lança direcional, martelo pesado, arco tensionado, besta com recarga e escudo direcional. Integrar saltos, movimento, leves, pesados, carga, combos, bloqueio, esquiva, interrupções, empurrão e recuperação. Dosar pausa, sons materiais, onomatopeias, expressão, partículas direcionais e câmera. Variar flanco, alerta de grupo, recuo, alcance, defesa, cobertura, fuga e proteção territorial. Antecipar ameaças de forma legível.
+- Depois de consolidar a sobrevivência, combinar entradas físicas, chaves, cristais, acontecimentos, artefatos e enigmas com salas artesanais conectadas. Garantir solução mesmo com pontes frágeis, inundações, luzes, segredos, armadilhas, salas mutáveis, bibliotecas, prisões, adormecidos, resgates e rotas alternativas. Chefes com história, apresentação, silhueta, música, fases, sinais e fraquezas próprias. Botas, capas, amuletos, cristais e armas conquistados devem abrir escolhas e caminhos.
+- Nas vilas, alternar lavoura, ferraria, pesca, comércio, guarda, carpintaria, expedição, cura, estudo e viagem com conversas, reações e descanso. Reputação local proporcional influencia preços, confiança, falas, pedidos, ajuda e informação. Missões com famílias, dilemas, desaparecimentos, humor, mistérios e expedições em lugares da semente. Preservar cenas com silêncio, tempo de resposta quando adequado, interrupção, gestos, olhares, câmera e memória das decisões.
+
+### 17.6. Imersão e qualidade técnica
+
+- Usar folhas, grama reativa, insetos, vaga-lumes, borboletas, pólen, poeira, gotas, espuma, pegadas em neve ou areia, chaminés, cristais e cinzas como sinais discretos. Buscar oclusão ambiente, suavidade entre blocos, sombra de contato, emissivos coloridos, reflexo simplificado, neblina e luz pela copa sem perder legibilidade do subsolo.
+- Ambiência e passos por material, água, vento, fauna, ecos, ruínas e música contextual com pausas. Alternar repouso com olhares, ajuste da capa, inspeção, espreguiçar, tirar poeira, sentir frio ou chuva, reagir a bichos, sentar e bocejar, respeitando seis partes.
+- Somar aos critérios de 15.5 geração assíncrona, reutilização de objetos, instâncias na GPU, suspensão de simulação remota e descarte efetivo da geometria distante. Preservar por mundo semente, gerador, posição, inventário, equipamentos, obras, terreno, estações, animais, descobertas, mapa, decisões, masmorras e configurações. Gravar automaticamente, manter recuperação e jamais apagar mundos sem autorização.
+- Oferecer qualidade, alcances de desenho e simulação, áudio separado, sensibilidade, atalhos, partículas, tremor, escala da interface, dificuldade, orientação, legendas e velocidade de diálogo. Separar ferramentas de teste da partida normal. Cobrir sementes, biomas, teleporte, fauna, estruturas, equipamento, masmorras, colisões, setores, saque, receitas, desempenho e restauração sem conceder itens na aventura.
+
+### 17.7. Critério de entrega
+
+Priorizar a base funcional, depois sobrevivência, imersão, exploração, RPG e narrativa. Testar e otimizar em todas as etapas. Estudar referências visuais quando disponíveis, inclusive o incentivo à descoberta de Terraria, a preparação de Valheim e a curiosidade ambiental de Breath of the Wild. Adaptar princípios com arte e áudio originais ou licenciados. Evitar controles vazios, estatísticas inventadas e conclusões sem prova. Repetir o percurso de 15.5 com alimento, montanha, abrigo, oficina, fornalha, estrutura abandonada, portal, equipamento e masmorra disponível. Registrar em cada entrega testes, correções, limites e prioridades, separando o percurso jogado da simulação controlada.
