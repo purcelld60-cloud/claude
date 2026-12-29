@@ -271,7 +271,7 @@ function desenharDrop(a,t,luz){
 
 // Núcleo da manada e companheiros usam o mesmo sorteio, mesmo na borda do setor.
 const crias={
- vaca:[17,'bovina',[0x6b4333,0x382c38,0xa96742]],
+ vaca:[17,'bovina',[0x6b4333,0x302934,0xa96742,0xfff1da]],
  ovelha:[10,'cordeiro',[0xf5edde,0xd1bda9,0xada5a1]],
  porco:[13,'suina',[0xe99491,0xc47760,0xffb9a4]],
  galinha:[5,'frango',[0xfbeecf,0xc48659,0xffdf96]],
@@ -285,7 +285,7 @@ function rebanho(x,z,k,tipo,n,anteriores){
   const u=x+(j===1?2:j===2?-2:0),v=z+(j===2?1:0),a=terreno(u,v);
   const id=j?k+':'+j:k;
   if(s.criacao[id]||a.obj||a.agua||a.grota?.aberta||a.construcao||abs(a.y-b.y)>.77||s.cacas[id]>s.tempo)continue;
-  const f=ruido(u,v,s.seed+439),variante=floor(f*3);
+  const f=ruido(u,v,s.seed+439),variante=floor(f*(perfil?.[2].length||3));
   fauna.push(anteriores.get(id)||{x:u,z:v,k:id,grupo:k,tipo,origem:{x:u,z:v},ang:n*6+f,fase:17*f,
    passo:0,fuga:0,vida:perfil?.[0]||10,variante,tinta:perfil?.[2][variante],susto:0})
  }
