@@ -158,7 +158,8 @@ const portes=[
  {altura:4.4,raio:1.4,largura:1.48,espessura:.72,ponta:.57}
 ];
 function arvore(a){
- const {x,z}=a,i=a.familia??a.i,n=ruido(x,z,s.seed),p=portes[i],folha=copas[i],b=cubo;
+ const {x,z}=a,i=a.familia??a.i,n=ruido(x,z,s.seed),p=portes[i],b=cubo;
+ const folha=a.bioma===21?[0x477d38,0x6eaa38,0xb5d242,0xdfea6c]:a.bioma===9?[0x195945,0x187556,0x58b441,0x9bce3d]:copas[i];
  // Cacaueiros jovens na frente da praça, inclusive os de (0,9) e (9,6).
  // Mantêm tronco, frutos, colisão e ponto de contato do machado.
  const u=x-i*passoIlha,jovem=!continental()&&z>=3&&z<=12&&u>=-1&&u<=13&&abs(u-z)<=9;
@@ -189,7 +190,7 @@ function arvore(a){
      b(raio+.29,v-queda*.46,.46,.13,queda,.13,folha[0],7,0,0,.06,.15)
     }
    }
-   b(.31,jovem?1+.13*j:1.15+j*.31,0,.23,.49,.21,j%2?0xe77c25:0xffbe33,13,0,0,-.35)
+   if(!serrano()||[0,2,9,18].includes(a.bioma))b(.31,jovem?1+.13*j:1.15+j*.31,0,.23,.49,.21,j%2?0xe77c25:0xffbe33,13,0,0,-.35)
   })
  }
  const w=jovem?.83:i===2?1.43:1.94,topo=jovem?.38:p.ponta;
@@ -348,6 +349,10 @@ function desenharCelula(a){
  if(a.agua){
   b(x,y-.15,z,1.001,.3,1.001,y>-.6?0xb9c994:0x157986,3);
   if(n<.14)b(x,y+.08,z,.24,.29,.23,0xe58060,7);
+  if(serrano()&&a.bioma===22&&n<.17&&campo(x,z,9,543)>.59){
+   b(x,-.007,z,.44,.045,.42,0x63a747,7,0,n*22);
+   if(n<.045)b(x,.054,z,.132,.092,.147,0xffacd3,8)
+  }
   if(a.bioma!=null&&n>.925)for(let j=-1;j<=1;j++)b(x+j*.14,y+.19,z,.085,.48+n*j*.13,.08,j?0x288464:0x76ba54,7,0,0,-j*.27,.073)
   return
  }
@@ -617,6 +622,7 @@ function renovarRegiao(){
 
 function vegetacao(a,n){
  const {bioma:b,x,y,z}=a;
+ if(serrano()&&floraDoInterior(a,n))return true;
  if(b===10){
   if(n<.043){
    cubo(x,y+.047,z,.25,.084,.19,0xfba58b,13,0,n*143);
@@ -690,6 +696,9 @@ function vidaSilvestre(t,luz){
   }
  }
  const g=cel(s.x,s.z),b=g.bioma;
+ if(serrano()&&!s.dentro&&g.botanica&&vel>1.2&&(mov.relva||0)<t){
+  mov.relva=t+.53;salpico(g,'folha',3,.12);somCurto('folhagem')
+ }
  if(b===8&&!serrano()||b===20||b===13||b===15){
   const neve=b===8,cinza=b===15;
   for(let j=0;j<36;j++){
@@ -1018,4 +1027,53 @@ function animalDeCampo(a,t,tam,jovem,ninho,longe,afeto){
    })
   }
  },tam)
+}
+
+// O campo de densidade é calculado ao montar o setor. Não consultar terreno()
+// de vizinhos durante a montagem evita dependência da ordem dos setores.
+function floraDoInterior(a,n){
+ const {x,z,y,bioma:b}=a;
+ if(a.tipo==='trilha'||a.grota?.aberta||a.construcao||a.coleta||b===15)return false;
+ const mata=[1,2,6,9,13,14,18,21].includes(b),alagado=b===17||b===5;
+ const seco=b===3||b===4||b===19,praia=b===10,serra=[7,8,16].includes(b);
+ const umidade=campo(x,z,77,8)*.75+campo(x,z,21,9)*.25;
+ const campoFlores=campo(x,z,8,880),mancha=campo(x,z,5,881)*.67+campo(x,z,17,882)*.33;
+ const densidade=(b===12?.96:serra?.28:seco||praia?.4:mata?.78:.61)*(mancha*1.7+umidade*.39-.32);
+ const f=ruido(x,z,s.seed+5229);
+ if(n>densidade||b===4&&f<.66)return false;
+ const h=.19+.29*f+(seco||alagado?.18:0),giro=f*PI;
+ const verde=seco?0xb9a246:alagado?0x5a9655:mata?0x32884b:praia?0x87a04c:serra?0x678e67:0x69a339;
+ const ponta=seco?0xf1c25e:serra?0xadc28d:mata?0x8cc84d:0xb8d954;
+ const flor=campoFlores>(b===12?.36:.67)&&f>.31&&!praia&&!seco;
+ a.botanica=flor?'flor':mata&&mancha>.62?'samambaia':alagado?'junco':seco?'palha':'capim';
+ local(x+(n-.5)*.47,y,z+(f-.5)*.42,0,giro,0,()=>{
+  if(mata&&campoFlores<.34&&umidade>.5){
+   a.botanica='fungo';
+   for(let i=0;i<2;i++){
+    const r=i?.18:.26;
+    cubo(.22*i,r*.4,.14*i,.087,r*.86,.088,0xffedc8,8);
+    cubo(.22*i,r*.89,.14*i,r,.105,r,b===13?0x63e6e7:i?0xd29345:0xde6048,8)
+   }
+   return
+  }
+  if(mata&&mancha>.62&&!flor){
+   for(let j=0;j<5;j++)local(0,0,0,0,j*1.257,0,()=>{
+    const r=h*(j%2?1:1.34);
+    cubo(.143,r*.43,0,.147,r*1.18,.062,j%2?verde:ponta,7,0,0,-.72,.053)
+   });
+   return
+  }
+  for(let i=-1;i<=1;i++){
+   const alto=h*(i===0?1.17:i<0?.61:.79);
+   cubo(i*.106,alto*.46,i*.052,.094,alto,.085,i===1?ponta:verde,7,0,0,-i*.48,.048)
+  }
+  if(flor){
+   const cor=b===9?0xff6236:serra?0xc8ddff:[0xffc334,0xff814f,0xfff8eb,0xe699ff][floor(4*campo(x,z,3,888))%4];
+   cubo(0,h*.58,0,.052,h*1.16,.057,verde,0,0,0,0,.036);
+   cubo(0,h*1.21,0,.275,.094,.13,cor,8,0,0,0,.043);
+   cubo(0,h*1.21,0,.13,.09,.275,cor,8,0,0,0,.043);
+   cubo(0,h*1.28,0,.088,.088,.081,0xffb342,0,0,0,0,.045)
+  }else if(alagado||b===3)cubo(0,h*1.22,0,.086,.21,.095,alagado?0x9c5d38:0xf1cb6e,13,0,0,0,.059)
+ })
+ return true
 }

@@ -125,6 +125,7 @@ function moverFolhas(shader,visivel){
  shader.vertexShader=`
  attribute vec2 dados;
  uniform float instante,vento;
+ uniform vec3 foco;
  varying vec3 ponto;
  varying vec2 dadosV;
  `+shader.vertexShader;
@@ -134,6 +135,13 @@ function moverFolhas(shader,visivel){
  vec3 origem=instanceMatrix[3].xyz;
  if(dados.y>0.){
   float dx=dados.y*vento*(.65+.36*position.y)*sin(instante*2.2+origem.x*.68+origem.z*.45);
+  vec2 vDist=origem.xz-foco.xz;
+  if(dados.y<.061){
+   float perto=1.-smoothstep(.12,.68,length(vDist));
+   dx+=perto*.21*(position.y+.5)*sign(vDist.x);
+   // LOD da vegetação rasteira e do pólen, sem mexer nas copas.
+   transformed*=1.-smoothstep(17.,24.,length(vDist));
+  }
   vec3 eixoX=vec3(instanceMatrix[0].x,instanceMatrix[1].x,instanceMatrix[2].x);
   vec3 escala2=vec3(dot(instanceMatrix[0].xyz,instanceMatrix[0].xyz),
    dot(instanceMatrix[1].xyz,instanceMatrix[1].xyz),dot(instanceMatrix[2].xyz,instanceMatrix[2].xyz));
