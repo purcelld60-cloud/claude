@@ -197,7 +197,8 @@ function arvore(a){
  b(.03,h+.91*topo,0,w*.83,topo*.58,w*.8,folha[2],7,0,0,0,.13);
  b(-.08,h+1.3*topo,0,w*.57,topo*.27,w*.53,folha[3],7,0,0,0,.16)
 }
-function casinha(pequena=false){
+function casinha(pequena=false,estilo=0){
+ const telha=[[0x176c82,0x258791],[0x9e3d2c,0xc75b34],[0x42507a,0x5d719b],[0x5f6338,0x83834b]][estilo];
  const b=cubo,r=pequena?1.1:1.65;
  b(0,.14,0,r*2+.3,.33,r*1.7,0x6f747d,11);
  b(0,1.28,0,r*2,2.03,r*1.54,0xffd49c,11);
@@ -207,7 +208,7 @@ function casinha(pequena=false){
   b(d*(r+.138),1.34,0,.065,.07,1,couro);b(d*(r+.138),1.34,0,.065,.85,.076,couro);
   for(let i=0;i<6;i++){
    const x=(r+.35)*(1-i/6);
-   b(d*x,2.39+i*.221,0,(r+.38)/6+.11,.287,r*1.84+.46, i%2?0x176c82:0x258791,10);
+   b(d*x,2.39+i*.221,0,(r+.38)/6+.11,.287,r*1.84+.46, telha[i%2],10);
    for(const k of [-1,1])b(d*x,2.39+i*.221,k*(r*.92+.25),.44,.29,.16,0xe69240,6)
   }
   b(d*.73,1.06,r*.81,.139,1.74,.168,couro,5)
@@ -221,7 +222,7 @@ function marco(a){
  const b=cubo,o=a.obj,j=a.i;
  if(o==='arvore')arvore(a);
  if(o==='estacao')modeloPosto(a.local.id);
- if(o==='casa'||o==='abrigo')casinha(o==='abrigo');
+ if(o==='casa'||o==='abrigo')casinha(o==='abrigo',a.local?.estilo||0);
  if(o==='memoria'){
   const corLuz=[0xffcd56,0x66f19b,0xff542d,0x5fedff,0xff8dd1][j];
   for(let k=0;k<8;k++){
@@ -462,6 +463,7 @@ function geografia(x,z,natural=false){
  return geo
 }
 function distribuirVilas(){
+ if(s.geracao>=6)return vilasDoInterior();
  const ponto=(i,j)=>ruido(i,j,s.seed+8729);
  const origem={x:round(ponto(0,3)*220-110),z:round(ponto(0,4)*220-110)};
  // A vila inicial precisa de um interior seco, inclusive em sementes oceânicas.
@@ -514,6 +516,14 @@ function abrirContinentes(){
   [[4,-2],[6,-2],[-7,-1],[-7,2],[3,5],[5,5],[-3,5],[-5,5],[2,1]].forEach(([u,v],j)=>por(u,v,'estacao',postos[j+1],j+1));
   por(11,0,i===4?'farol':'arco',i===4?'Entrar no farol':i?'Arco de '+ilhas[i]:'Mina do Porto');
   if(!i){por(3,2,'npc','Lucas Sapo',4);por(-4,3,'carro','Carro a gás')}
+  if(s.geracao>=6){
+   const estilo=[7,8,6,16].includes(c.b)?2:[4,3,10].includes(c.b)?1:[1,2,9,18].includes(c.b)?3:c.estilo;
+   locais.find(l=>l.tipo==='casa'&&l.i===i).estilo=estilo;
+   const posicoes=[[-7,6],[7,-6],[-1,-6],[7,6]];
+   for(let j=0;j<=c.estilo;j++){
+    const [u,v]=posicoes[(j+i)%4];por(u,v,'abrigo','Pouso de '+ilhas[i]);locais.at(-1).estilo=estilo
+   }
+  }
   por(0,3,'braseiro','Descansar na fogueira');por(6,1,'placa',sobrevivencia()?'Carta da vila':'Marco das estradas');
   for(const [u,v] of [[-2,-3],[2,4],[9,-2],[9,2],[-9,1]])por(u,v,'poste','Lampião');
   const m={x:x+floor(ruido(i,52,s.seed)*17)-8,z:z+(ruido(i,62,s.seed)<.5?-17:17)};
@@ -545,14 +555,14 @@ function distrito(u,v){
 function continente(a){
  const {x,z}=a,c=centro(a.i),u=x-c.x,v=z-c.z,r=hypot(u,v),g=geografia(x,z);
  const trilha=estradas.get(chave(x,z)),p=distrito(floor(x/48),floor(z/48));
- const praca=abs(u)<=8&&abs(v)<=7||abs(u-10)<=4&&abs(v)<=3;
+ const praca=abs(u)<=(s.geracao>=6?9:8)&&abs(v)<=7||abs(u-10)<=4&&abs(v)<=3;
  const marco=r<24&&locais.some(l=>l.tipo==='memoria'&&abs(l.x-x)<4&&abs(l.z-z)<4);
  const perto=p&&max(abs(x-p.x),abs(z-p.z))<=4;
  const estrada=trilha&&trilha.d<=2;
  const aberto=praca||marco||trilha||perto;
  if(praca||marco||perto||trilha){
   if(g.b===11||g.b===22||g.b===10)g.b=0;
-  g.y=perto?p.y:praca||marco?.43:max(.22,min(2.58,g.y))
+  g.y=perto?p.y:praca||marco?(c.y??.43):max(.22,min(2.58,g.y))
  }
  if(serrano()&&g.riacho&&!aberto)a.riacho=true;
  const b=g.b,perfil=natureza[b],n=j=>ruido(x,z,s.seed+j*401);
@@ -575,6 +585,9 @@ function continente(a){
  }
  if(praca&&[[-5,1],[5,-3],[-1,-6],[-6,4],[0,6],[7,-4]].some(([i,j])=>i===u&&j===v))a.obj='arvore';
  if(praca&&(u===4||u===5)&&v===3)a.obj='pedra';
+ if(s.geracao>=6&&praca&&a.obj==='arvore'&&locais.some(l=>l.i===a.i&&l.tipo==='abrigo'&&abs(l.x-x)<=2&&abs(l.z-z)<=2))a.obj='';
+ if(s.chegada&&dist(a,s.chegada)<1.5){a.obj='';a.agua=false;delete a.riacho}
+
 
 }
 function renovarRegiao(){

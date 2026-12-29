@@ -296,6 +296,8 @@ function objetivo(){
   const voltar=s.selos.includes(localAtual())&&(s.sub!==5||s.fim);
   dest=chefao||runa||locais.find(l=>l.tipo===(voltar?'saida':'altar'));
   txt=chefao?'Vença o guardião':voltar?'Volte à superfície':runa?runa.nome:'Alcance o altar'
+ }else if(!s.feito[0]&&s.geracao>=6&&dist(s,centro(0))>15){
+  return {dest:s.guia?locais[0]:null,txt:'Porto do Cacau · '+direcao(centro(0))+' · '+natureza[centro(0).b][0]}
  }else if(!s.feito[0]){dest=locais[0];txt='Fale com Seu Edilson'}
  else{
   const i=[1,2,3,4].find(i=>!s.selos.includes(i))||4;
@@ -389,7 +391,7 @@ function hud(){
    else if(s.dentro)$('objetivo').textContent='J · escavar a parede   M · mapa';
    else if(serrano()&&!plano&&!mov.ar&&!molhado()&&!ataque&&dicaBorda())$('objetivo').textContent=dicaBorda();
    else if(serrano()&&s.bolsa.rocha&&!s.bolsa.pedra)$('objetivo').textContent='I · Pedregulho → Pedra';
-   else if(!s.slots.slice(0,36).some(Boolean))$('objetivo').textContent='J · golpear árvore   E · colher';
+   else if(!s.slots.slice(0,36).some(Boolean)&&s.geracao<6)$('objetivo').textContent='J · golpear árvore   E · colher';
    else if(s.slots.some(o=>o?.k.startsWith('tronco')))$('objetivo').textContent='I · Grade 2 × 2 → Tábuas'
   }
  }
@@ -735,14 +737,23 @@ if(emEnsaio)menuEnsaios();
 function novoMundo(){
  salvar();if(erroSave)return;
  let n;do n=1+floor(Math.random()*99999998);while(localStorage.getItem(prefixo+n));
- fechar();carregar(n,5);hud()
+ fechar();carregar(n,6);hud()
 }
 function proximaVila(){return [1,2,3,4].find(i=>!s.selos.includes(i))||4}
 function direcao(p){
  return ['N','NE','L','SE','S','SO','O','NO'][(round(4*atan2(p.x-s.x,s.z-p.z)/PI)+8)%8]
 }
-function rumor(i=proximaVila()){
+function rumor(i=s.geracao>=6&&!s.feito[0]?0:proximaVila()){
  const p=centro(i),d=dist(s,p);
+ if(s.geracao>=6&&d>=16){
+  const sinais=[];
+  for(let j=1;j<24;j++){
+   const g=geografia(round(mix(s.x,p.x,j/24)),round(mix(s.z,p.z,j/24)));
+   if(!sinais.includes(g.b))sinais.push(g.b)
+  }
+  const paisagem=sinais.find(b=>[7,8,11,22,10,9,18].includes(b)&&b!==p.b);
+  return 'Procure '+ilhas[i]+' a '+direcao(p)+', na região de '+natureza[p.b][0]+'.'+(paisagem!=null?' Em linha reta, o caminho cruza '+natureza[paisagem][0]+'.':'')
+ }
  return d<16?'Na vila de '+ilhas[i]+', procure a passagem a leste da praça.':
  ilhas[i]+' fica a '+direcao(p)+', a uns '+round(d/10)*10+' blocos. Observe o relevo e siga a bússola. A vila fica em '+natureza[cel(p.x,p.z).bioma][0]+'.'
 }
@@ -790,7 +801,7 @@ function escolherMundo(){
   for(const k of Object.keys(localStorage).filter(k=>k.startsWith(prefixo)&&Number.isInteger(+k.slice(prefixo.length)))){
    const n=+k.slice(prefixo.length);if(!n)continue;
    const p=lerPartida(localStorage[k],n)||lerPartida(localStorage[k+'.anterior'],n);
-   if(p?.seed===n)op.push([(n===s.seed?'◆ ':'')+(p.geracao===5?'Cordilheiras':p.geracao===4?'Sobrevivência':p.geracao===3?'Continentes':'Clássico')+' · '+n+' · Dia '+(1+floor(p.tempo/360)),()=>{fechar();carregar(n);hud()}])
+   if(p?.seed===n)op.push([(n===s.seed?'◆ ':'')+(p.geracao>=6?'Interior':p.geracao===5?'Cordilheiras':p.geracao===4?'Sobrevivência':p.geracao===3?'Continentes':'Clássico')+' · '+n+' · Dia '+(1+floor(p.tempo/360)),()=>{fechar();carregar(n);hud()}])
   }
  }catch{aviso('Armazenamento indisponível')}
  painel('Minhas partidas','<p>Cada mundo guarda sua mochila, construções e jornada neste navegador.</p>',[['Novo mundo aberto',novoMundo],...op,['Voltar',pausa]])

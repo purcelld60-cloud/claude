@@ -17,7 +17,7 @@ function salvar(){
  try{escreverPartida()}
  catch{if(!erroSave)aviso('Não foi possível salvar neste navegador');erroSave=true}
 }
-function carregar(seed,versao=emEnsaio?2:5){
+function carregar(seed,versao=emEnsaio?2:6){
  let dados,recado='';
  if(!emEnsaio)try{
   seed=seed||Number(localStorage.getItem(prefixo+'ativo'))||1+floor(Math.random()*99999998);
@@ -40,7 +40,11 @@ function carregar(seed,versao=emEnsaio?2:5){
   s.nevoa??={};s.pinos??=[];s.vistos??={};s.colhidos??={};s.obras??={};s.pocos??={};s.fraturas??={};
   if(!dados){s.slots=Array(39).fill(null);s.slots[37]={k:'capa',n:1};s.slot=0;s.item='';s.solo=[];s.bolsa={}}
  }
- if(continental()&&!s.cidades){s.cidades=distribuirVilas();Object.assign(s,centro(0))}
+ if(continental()&&!s.cidades){
+  distritos.clear();estradas.clear();s.cidades=distribuirVilas();
+  if(s.geracao>=6){s.portos=[];s.chegada=pontoDeChegada()}
+  Object.assign(s,s.chegada||centro(0))
+ }
  if(continental()){
   s.livros??={};s.fornos??={};s.baus??={};s.fome??=100;s.cacas??={};s.coletas??={}
  }
@@ -52,7 +56,7 @@ function carregar(seed,versao=emEnsaio?2:5){
 function carregarCena(){
  soltar();ataque=null;ultimoCorte=-3;plano='';alvoToque=null;proximo=null;partes=[];riscos=[];
  recarga=golpe=magia=forja=esquiva=folego=vel=0;imune=.85;ultimaGravacao=tempoHUD=0;
- resetarGestos();iniciarMovimento();iniciarBolsa();gato=null;gerar();gestos.proxima=0;gestos.submerso=molhado();moverGato(0);s.y=altura();atualizarInicio();aviso(s.sub?'Galerias  •  '+ilhas[localAtual()]:ilhas[localAtual()],'area');
+ resetarGestos();iniciarMovimento();iniciarBolsa();gato=null;gerar();gestos.proxima=0;gestos.submerso=molhado();moverGato(0);s.y=altura();atualizarInicio();aviso(s.sub?'Galerias  •  '+ilhas[localAtual()]:s.geracao>=6&&dist(s,centro(localAtual()))>17?natureza[cel(s.x,s.z).bioma][0]:ilhas[localAtual()],'area');
  dimensionar();retrato()
 }
 function viajar(i,sub=false,saida=false){

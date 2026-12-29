@@ -1,6 +1,6 @@
 'use strict';
 // Gerador 5. A chave do mundo determina tanto as dobras quanto as espécies.
-const serrano=()=>s?.geracao===5;
+const serrano=()=>s?.geracao>=5;
 function cordilheira(g,x,z,rio,costa,natural){
  if([10,11,22].includes(g.b))return;
  const n=(e,k)=>campo(x,z,e,k),u=x+43*(n(91,310)-.5),v=z+37*(n(77,311)-.5);
@@ -21,7 +21,7 @@ function cordilheira(g,x,z,rio,costa,natural){
  if(!natural&&s.cidades){
   const c=centro(regiaoDe(x,z)),d=hypot(x-c.x,z-c.z);
   // Proteger acessos sem nivelar o trajeto entre vilas.
-  h=mix(.43,h,rampa(18,56,d)*rampa(2,19,hypot(x-c.x+41,z-c.z)))
+  h=mix(c.y??.43,h,rampa(18,56,d)*rampa(2,19,hypot(x-c.x+(s.geracao>=6?42:41),z-c.z)))
  }
  g.y=.25*round(max(.25,h)*4);
  if(h>19+12*g.calor)g.b=8;
@@ -501,4 +501,67 @@ function cercaDeCampo(a,d){
  b(0,1.03,0,.22,.09,.22,0xe7a556,6);
  for(const [u,v] of lados.length?lados:viz4.slice(0,2))
   for(const y of [.33,.78])b(u*.25,y,v*.25,u?.52:.11,.15,v?.52:.11,0xc98a4b,6)
+}
+
+// Gerador 6. Candidatos independentes no espaço mundial. A posição inicial
+// do jogador não participa da seleção e a consulta não precisa carregar setores.
+function vilasDoInterior(){
+ const candidatas=[],escolhidas=[];
+ const afinidades=[[0,1,12,21],[1,2,9,13,18],[3,4,15,19],[6,7,8,16,20],[10,12,0]];
+ const agua=b=>b===11||b===22;
+ for(let faixa=0;candidatas.length<34||escolhidas.length<5;faixa++){
+  for(let u=-faixa;u<=faixa;u++)for(let v=-faixa;v<=faixa;v++){
+   if(max(abs(u),abs(v))!==faixa)continue;
+   const n=i=>ruido(u,v,s.seed+7117+i);
+   if(n(3)<.25)continue;
+   const x=u*112+floor(n(1)*94),z=v*112+floor(n(2)*94);
+   const g=geografia(x,z,true);
+   if(agua(g.b)||g.riacho||g.y>24)continue;
+   let inclinacao=0,espaco=true,margem=0;
+   for(const [dx,dz] of [[14,0],[-12,0],[0,10],[0,-10],[-9,8],[9,-8],[-9,-8],[9,8]]){
+    const a=geografia(x+dx,z+dz,true);
+    if(agua(a.b)){espaco=false;break}
+    inclinacao=max(inclinacao,abs(a.y-g.y))
+   }
+   if(!espaco||inclinacao>max(3,g.y*.68))continue;
+   for(const [dx,dz] of viz4)if(agua(geografia(x+32*dx,z+32*dz,true).b))margem++;
+   candidatas.push({x,z,b:g.b,y:max(.43,g.y),margem,inclinacao})
+  }
+  if(candidatas.length<34)continue;
+  // Classificação global por afinidade e raridade. Separação mínima para
+  // não sobrepor entradas, praças ou as galerias das duas povoações.
+  while(escolhidas.length<5){
+   const i=escolhidas.length;
+   let melhor,pontos=-Infinity;
+   for(const p of candidatas){
+    if(escolhidas.some(q=>dist(p,q)<100))continue;
+    const nota=ruido(p.x,p.z,s.seed+7130+i)*2.6+(afinidades[i].includes(p.b)?1.35:0)
+     +p.margem*(i===0||i===4?.46:.12)-p.inclinacao*.094;
+    if(nota>pontos){melhor=p;pontos=nota}
+   }
+   if(!melhor)break;
+   const {x,z,b,y}=melhor;
+   escolhidas.push({x,z,b,y,estilo:floor(ruido(x,z,s.seed+909)*4)})
+  }
+ }
+ return escolhidas
+}
+function pontoDeChegada(){
+ // Clareira independente do porto. Só usar dados naturais e a posição
+ // determinística dos pontos de interesse, sem reservar estrada até a vila.
+ for(let r=0;r<80;r++){
+  const x=round((ruido(r,1,s.seed+910)-.5)*630),z=round((ruido(r,2,s.seed+910)-.5)*630);
+  const g=geografia(x,z,true);
+  if(![0,1,2,3,6,9,12,21].includes(g.b)||g.y>6||s.cidades.some(c=>dist(c,{x,z})<25))continue;
+  const p=distrito(floor(x/48),floor(z/48));
+  if(p&&dist(p,{x,z})<8)continue;
+  let aberto=true;
+  for(const [dx,dz] of viz4){
+   const q=geografia(x+dx,z+dz,true);
+   if([11,22].includes(q.b)||abs(g.y-q.y)>.25)aberto=false
+  }
+  if(aberto)return {x,z}
+ }
+ // Semente excepcionalmente inóspita. O centro da praça é sempre seco.
+ return {x:centro(0).x,z:centro(0).z}
 }

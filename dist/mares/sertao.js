@@ -366,10 +366,11 @@ const fundos=[
 ];
 const viz4=[[1,0],[-1,0],[0,1],[0,-1]];
 function galeria(a){
+ if(s.chegada&&dist(a,s.chegada)<1.5&&!s.pocos[chave(a.x,a.z)])return;
  const {x,z,i}=a,id=chave(x,z),obra=s.pocos[id],c=centro(i);
  // Uma galeria próxima a cada vila e outras sob os marcos rochosos.
  const p=distrito(floor(x/48),floor(z/48));
- let u=c.x-x-9,v=z-c.z,l=32,sal=i*23,sentido=-1;
+ let u=c.x-x-(s.geracao>=6?10:9),v=z-c.z,l=32,sal=i*23,sentido=-1;
  if(u<0||u>l||abs(v)>13){
   if(!p||![4,6,3].includes(p.tipo))u=-1;
   else {sentido=p.x%48>0&&p.x%48<24||p.x%48< -24?1:-1;u=(x-p.x)*sentido-3;v=z-p.z;l=16;sal=p.x+p.z}
@@ -381,7 +382,7 @@ function galeria(a){
   const largura=1+floor(3*giro*min(1,d/9));
   if(r<=largura||ramal){
    const passo=min(12,d)+max(0,abs(v)-4)*.75;
-   piso=.43-.59*passo;
+   piso=(sentido===-1&&l===32?(c.y??.43):.43)-.59*passo;
    altura=2.85+1.4*giro;aberta=d<7;
    if(!aberta&&a.y-piso<2.66)piso=a.y-2.8;
   }
