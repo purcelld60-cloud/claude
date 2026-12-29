@@ -172,7 +172,7 @@ const nomes={bolsao:'Mochila +9',runa:'Runa de maré',...rotulo,espada:'Espada',
 const coresItem={carne:0xd84c45,assado:0xcf7136,leite:0xf5eee0,ovo:0xf8d990,la:0xf2edd9,pele:0x915235,pena:0xc5ebeb,bolsao:0xaf6934,runa:0x52efcb,fibra:0xefd888,resina:0xf59526,erva:0x74d654,cobre:0xd87349,eter:0xef80fc,basalto:0x655272,lingote:0xff9a52,aco:0xbaceff,fragmento:0xffce63,chave:0xfdae1b,elixir:0xbf64ff,cabo:0xb17a42,espada:0x8ce7ff,picareta:0xbde5ed,machado:0xb5c7df,arco:0xebac50,martelo:0x86adbe,
  madeira:0xca7f37,pedra:0x9eafbb,ferro:0xcceaff,cacau:0xd87737,cristal:0x43f9cf,bolo:0xffc38e,peixe:0x36ccd9,
  tocha:0xffb334,moeda:0xffcd38,escudo:0x53bed4,colete:0x8dbfe8,capa:0xe8584d,garrafa:0x54defd,balde:0x87a2ad};
-const limitePilha=k=>rotulo[k]?64:k==='garrafa'?16:1;
+const limitePilha=k=>resistencia[k]||equipamento.includes(k)?1:k==='garrafa'?16:catalogo[k]?.bloco||rotulo[k]?64:1;
 const protecao=()=>!s.slots||s.slots[36]?s.colete:0;
 function iniciarBolsa(){
  if(!s.slots){
@@ -195,15 +195,16 @@ function iniciarBolsa(){
  Object.defineProperty(s,'bolsa',{value:bolsa,enumerable:false,configurable:true});
  sincronizar();if(s.item==='espada')gestos.emPunho=Infinity
 }
-function guardarPilha(k,n){
- const limite=limitePilha(k);
- for(const o of s.slots){
+function guardarPilha(k,n,destino=s.slots,original=null){
+ const limite=limitePilha(k),bolsa=destino===s.slots;
+ for(const o of destino){
   if(!n)break;
   if(o?.k!==k)continue;
-  const cabe=min(n,limite-o.n);o.n+=cabe;n-=cabe
+  const cabe=min(n,max(0,limite-o.n));o.n+=cabe;n-=cabe
  }
- for(let i=0;n&&i<s.slots.length;i++)if(!vestido(i)&&!s.slots[i]){
-  const cabe=min(n,limite);s.slots[i]={k,n:cabe,...(resistencia[k]?{hp:resistencia[k]}:{})};n-=cabe
+ for(let i=0;n&&i<destino.length;i++)if(!(bolsa&&vestido(i))&&!destino[i]){
+  const cabe=min(n,limite);
+  destino[i]={k,n:cabe,...(resistencia[k]?{hp:original?.hp??resistencia[k]}:{})};n-=cabe
  }
  return n
 }
@@ -311,20 +312,68 @@ function descricao(k){
  moeda:'Compras na feira',madeira:'Ponte ou material de construção',pedra:'Coloque um bloco',tocha:'Ilumine a trilha ou coloque no chão',
  cristal:'Reforça o colete na forja',peixe:'Ingrediente da moqueca',cacau:'Ingrediente de bolo',ferro:'Melhora armas na forja',runa:'Dobra a recuperação de mana',bolsao:'Adiciona nove espaços',chave:'Abre portais de âmbar',elixir:'Recupera mana e vida'})[k]||(nutricao[k]?'Alimento · +'+nutricao[k]+' de saciedade':'Material de fabricação')
 }
+// Uma única cena ortográfica para todos os itens. A leitura da GPU ocorre
+// só na primeira consulta de cada ícone, inclusive no livro de receitas.
+let vitrineItem;
+function materialDeMostruario(){
+ const m=new T.MeshLambertMaterial({map:atlasVoxel,alphaTest:.48});
+ m.onBeforeCompile=shader=>{
+  moverFolhas(shader,true);
+  shader.fragmentShader='varying vec2 dadosV;\n'+shader.fragmentShader;
+  shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`
+   #include <color_fragment>
+   if(dadosV.x==5.&&abs(inverseTransformDirection(normalize(vNormal),viewMatrix).y)>.95){
+    vec2 anel=floor(fract(vMapUv*4.)*16.)-7.5;
+    float raio=max(abs(anel.x),abs(anel.y));
+    diffuseColor.rgb=vColor.rgb*(raio>7.?.58:mod(raio,3.)<1.?1.12:1.66)+vec3(.091,.051,.012);
+   }
+  `)
+ };
+ return m
+}
+function retratoDoBloco(k){
+ const lado=64;
+ if(!vitrineItem){
+  const mundo=new T.Scene(),m=iniciarLote(192),camara=new T.OrthographicCamera(-1,1,1,-1,.05,24);
+  const alvo=new T.WebGLRenderTarget(lado,lado),luz=new T.DirectionalLight(0xffecd6,2.15);
+  luz.position.set(-3,6,4);alvo.texture.colorSpace=T.SRGBColorSpace;
+  m.material=materialDeMostruario();m.castShadow=false;
+  mundo.add(m,luz,new T.HemisphereLight(0xfffaff,0x9faccb,1.64));
+  vitrineItem={mundo,m,camara,alvo,pixels:new Uint8Array(lado*lado*4)}
+ }
+ const {mundo,m,camara,alvo,pixels}=vitrineItem;
+ preencher(m,()=>{
+  if(k==='madeira'||k==='pedra')cubo(0,.5,0,1,1,1,coresItem[k],k==='pedra'?4:6);
+  else if(catalogo[k]?.bloco)pecaCampo(k);
+  else local(0,0,0,0,0,-.59,()=>ferramenta(k,1,0,gestoArco(0)))
+ });
+ m.computeBoundingBox();
+ const centro=m.boundingBox.getCenter(new T.Vector3()),dim=m.boundingBox.getSize(new T.Vector3());
+ if(!m.count)return;
+ camara.position.copy(centro).add(new T.Vector3(5,4.7,5));camara.lookAt(centro);
+ camara.zoom=1.87/max((dim.x+dim.z)*.707,dim.y*.833+(dim.x+dim.z)*.392);
+ camara.updateProjectionMatrix();
+ const anterior=render.getRenderTarget(),alpha=render.getClearAlpha();
+ try{
+  render.setRenderTarget(alvo);render.setClearAlpha(0);render.render(mundo,camara);
+  render.readRenderTargetPixels(alvo,0,0,lado,lado,pixels)
+ }finally{render.setRenderTarget(anterior);render.setClearAlpha(alpha)}
+ const cv=document.createElement('canvas');cv.width=cv.height=lado;
+ const ctx=cv.getContext('2d'),im=ctx.createImageData(lado,lado),linha=4*lado;
+ for(let i=0;i<lado;i++)im.data.set(pixels.subarray(i*linha,(i+1)*linha),(lado-1-i)*linha);
+ ctx.putImageData(im,0,0);return cv.toDataURL()
+}
 const imagens=new Map();
 function iconeItem(k){
  if(imagens.has(k))return imagens.get(k);
+ if(catalogo[k]?.bloco||k==='madeira'||k==='pedra'||resistencia[k]){
+  const url=retratoDoBloco(k);
+  if(url){imagens.set(k,url);return url}
+ }
  const c=document.createElement('canvas');c.width=c.height=16;
  const p=c.getContext('2d'),cor='#'+coresItem[k].toString(16).padStart(6,'0'),luz='#fff4c8',sombra='#57343a',metal='#a3ced3';
  const r=(x,y,w,h,f=cor)=>{p.fillStyle=f;p.fillRect(x,y,w,h)};
- if(k==='porteira'||k==='cerca'){
-  for(const x of [1,12]){r(x,2,3,13,sombra);r(x,2,2,12);r(x,2,3,2,'#ffca76')}
-  if(k==='porteira')for(let i=0;i<5;i++){
-   r(3+i,5+i,2,2,'#f2ac57');r(11-i,5+i,2,2,'#f2ac57')
-  }
-  for(const y of [4,10]){r(3,y,10,3,sombra);r(3,y,10,2)}
-  if(k==='porteira')r(7,4,2,3,'#ffdc65')
- }else if(k==='trigo'||k==='milho'){
+ if(k==='trigo'||k==='milho'){
   for(let i=0;i<10;i++)r(2+i,13-i,2,2,'#80ab46');
   for(let j=0;j<4;j++){
    r(5+j*2,9-j*2,2,4);r(3+j*2,7-j*2,3,2);
@@ -334,15 +383,6 @@ function iconeItem(k){
  }else if(k==='cenoura'){
   for(let i=0;i<9;i++)r(2+i,13-i-floor(i/3),2,2+floor(i/2));
   r(10,2,2,4,'#8cba38');r(11,4,4,2,'#709b45');r(8,7,2,1,luz)
- }else if(catalogo[k]?.bloco){
-  for(let x=1;x<=14;x++){
-   const d=floor(abs(7.5-x)*.5);
-   r(x,1+d,1,14-2*d);r(x,1+d,1,7-d*2,'#fff6c05e');
-   if(x>7)r(x,8-d,1,7,'#0a152845');
-   if(catalogo[k].t===6)for(let j=1;j<4;j++)r(x,7-d+2*j,1,1,'#26151c66')
-  }
-  if(k==='fornalha'){r(3,8,5,4,'#27273d');r(4,10,3,1,'#ff833b')}
-  if(k==='bancada'||k==='bauCampo'){r(4,6,2,6,sombra);r(9,7,2,3,luz)}
  }else if(k==='graveto'||k==='galho'||k==='osso'){
   for(let j=2;j<14;j++){r(j,14-j,2,2);r(j,14-j,1,1,'#fff6bf77')}
  }else if(k==='chave'||k==='fragmento'||k==='runa'){
@@ -403,7 +443,7 @@ function transferir(i,j,metade=false){
  const a=s.slots[i],b=s.slots[j];
  if(!a||i===j||vestido(j)&&equipamento[j-36]!==a.k||vestido(i)&&b&&equipamento[i-36]!==b.k)return false;
  if(metade&&(a.n<2||b&&a.k!==b.k))return false;
- if(b?.k===a.k||metade){
+ if(b?.k===a.k&&limitePilha(a.k)>1||metade){
   const n=min(metade?floor(a.n/2):a.n,limitePilha(a.k)-(b?.n||0));
   if(!n)return false;
   s.slots[j]={k:a.k,n:(b?.n||0)+n};a.n-=n;
@@ -417,7 +457,7 @@ function verRoupa(item){
   const grupo=new T.Scene(),modelo=iniciarLote(410),camera=new T.OrthographicCamera(-1.33,1.33,1.51,-1.51,.1,16);
   const alvo=new T.WebGLRenderTarget(220,250);
   alvo.texture.colorSpace=T.SRGBColorSpace;
-  modelo.material=new T.MeshLambertMaterial();
+  modelo.material=materialDeMostruario();
   const luz=new T.DirectionalLight(0xffecc8,2.1);luz.position.set(-1,2,3);
   grupo.add(modelo,new T.HemisphereLight(0xfff5ec,0xa5bdff,1.88),luz);
   grupo.background=new T.Color(0x13293a);camera.position.set(0,1.82,6);camera.lookAt(0,1.23,0);
@@ -732,12 +772,10 @@ function cofre(a){
    const d=e.target.closest('button')?.dataset;if(!d)return;
    if(d.bau!=null){
     const o=itens[d.bau];if(!o)return;
-    o.n=guardarPilha(o.k,o.n);if(!o.n)itens[d.bau]=null
+    o.n=guardarPilha(o.k,o.n,s.slots,o);if(!o.n)itens[d.bau]=null
    }else{
     const o=s.slots[d.casa];if(!o)return;
-    if(limitePilha(o.k)===1)return aviso('Equipamento pessoal fica na mochila');
-    for(const p of itens)if(p?.k===o.k){const q=min(o.n,limitePilha(o.k)-p.n);p.n+=q;o.n-=q}
-    const j=itens.indexOf(null);if(o.n&&j>=0){itens[j]={...o};o.n=0}
+    o.n=guardarPilha(o.k,o.n,itens,o);
     if(!o.n)s.slots[d.casa]=null
    }
    somCurto('encaixe');sincronizar();salvar();listar()
