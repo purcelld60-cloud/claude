@@ -558,6 +558,254 @@ const {chromium}=require('playwright');
   ir(0,0);vizinhanca(12);check(cel(a.x,a.z).obj==='abrigo'&&cel(alvo.x,alvo.z).y===alvo.y-.5,'persistência dos setores');
   return ['receitas e ícones',formulas.filter(f=>f.campo).length,'abrigo, escavação e 100 deslocamentos',setores.size,cache.size,round(performance.now()-ms)]
  }));
+ // Gerador 5. Ensaios de física e economia com alvos isolados.
+ console.log(await run(()=>{
+ const alturas=[];
+ for(const seed of [695002,695111,696200]){
+  carregar(seed);const c=centro(0);s.distancia=18;
+  check(serrano()&&!s.slots.slice(0,36).some(Boolean),'início');
+  let topo=0,planicie=0,pico,quedas=0;
+  for(let x=-500;x<=500;x+=6)for(let z=-500;z<=500;z+=6){
+   const g=geografia(x,z);if(g.y>topo){topo=g.y;pico=[x,z]}
+   if(g.riacho)quedas++;if(!g.b&&g.y<3)planicie++
+  }
+  alturas.push([seed,topo,pico,planicie,quedas]);
+  check(topo>23&&planicie>180,'relevo '+alturas);
+  for(let i=0;i<5;i++){const p=centro(i);check(!cel(p.x,p.z).agua&&cel(p.x+11,p.z).local,'vila')}
+ }
+ return alturas
+ }));
+ console.log(await run(()=>{
+  carregar(695003);const c=centro(0),testes=[];
+  const x=c.x+1,z=c.z;
+  for(const h of [.25,1,2,3]){
+   const a=cel(x,z);a.y=.43+h;a.camadas=floor(h);a.obj='';
+   levar(c.x,c.z);tecla.d=tecla.s=true;avanca(.2);
+   if(h===.25)check(s.x>x-.5,'degrau');
+   else{
+    check(s.x<x-.5,'auto '+h);
+    pedir('pular');check(!!mov.borda===(h===2),'intenção '+h);
+    avanca(h===2?.55:.39);
+    check((s.x>x-.5)===(h<3),'transpor '+h+' '+[s.x-c.x,s.y]);
+   }
+   testes.push([h,s.x-c.x,s.y]);soltar();avanca(.6)
+  }
+  levar(c.x,c.z);const q=cel(x,z);q.y=2.43;q.teto=4;
+  s.ang=PI/2;pedir('pular');check(!mov.borda,'teto');avanca(.8);
+  return testes
+ }));
+ console.log(await run(()=>{
+  const ensaio=(k,alvo,drop,j)=>{
+   carregar(707000+j);
+   const c=centro(0),x=c.x+4,z=c.z+3;
+   levar(x,z-1);s.ang=0;mov.coletaNatural=Infinity;
+   if(k){receber(k,1);empunhar(k)}
+   editar(x,z,alvo);const a=cel(x,z);if(alvo==='arvore')drop='tronco'+especie(a);
+   let golpes=0;
+   while(cel(x,z).obj&&golpes<30){
+    atacar(a);check(ataque?.recurso===a,'mirar '+k);
+    const dur=ataque.duracao;
+    avanca(.1);check(!s.solo.length,'sem drop antes do contato '+[k,alvo,s.solo.map(a=>a.k)]);
+    avanca(dur-.08);golpes++
+   }
+   check(!cel(x,z).obj,'quebrar '+alvo);
+   check(drop?s.solo.some(a=>a.k===drop):!s.solo.length,'loot '+[k,alvo,drop,s.solo.map(a=>a.k)]);
+   if(k)check(s.slots[s.slot].hp===resistencia[k]-golpes,'desgaste');
+   if(drop){levar(x,z);avanca(1.65);check(s.bolsa[drop]>0,'ímã '+drop)}
+   return golpes
+  };
+  const n=[['','pedra'],['picareta1','pedra','rocha'],['machado10','pedra'],['picareta1','diamante'],['picareta4','diamante','diamante'],['picareta10','pedra','rocha'],['','arvore','tronco0'],['machado1','arvore','tronco0'],['picareta2','ferro','ferroBruto'],['picareta1','carvao','carvao']].map(([k,a,b],i)=>ensaio(k,a,b,i));
+  check(n[0]>n[1]&&n[1]>n[5]&&n[6]>n[7],'eficiência');
+  return ['golpes',n]
+ }));
+ console.log(await run(()=>{
+  carregar(707400);const c=centro(0);
+  for(let i=0;i<36;i++)s.slots[i]={k:'terra',n:64};
+  soltarNoChao(s,'diamante',5);avanca(.15);const y=s.solo[0].y;
+  let voltou=false;for(let i=0;i<18;i++){const a=s.solo[0],v=a.vy;avanca(.025);if(v<0&&a.vy>0&&a.y<y)voltou=true}check(voltou,'quique');
+  avanca(1);check(!s.bolsa.diamante&&s.solo[0].n===5,'cheio');
+  salvar();carregar(707400);s.slots[3]={k:'diamante',n:62};avanca(1);
+  check(s.bolsa.diamante===64&&s.solo[0].n===3,'parcial');
+  s.slots[2]=null;avanca(.35);check(!s.solo.length&&s.bolsa.diamante===67,'resto');
+  for(let i=0;i<500;i++)soltarNoChao({x:c.x+100+i,z:c.z},'fibra',2);
+  for(let i=0;i<160;i++)soltarNoChao({x:c.x+4,z:c.z},'fibra',1);
+  const t=performance.now();avanca(5);const ms=performance.now()-t;
+  check(proximosDoSolo().length<12&&s.solo.reduce((n,a)=>n+a.n,0)===1160,'agrupar '+proximosDoSolo().length);
+  return ['200 passos',ms,'itens ativos',proximosDoSolo().length,'fauna',fauna.length]
+ }));
+ console.log(await run(()=>{
+  carregar(707333);const c=centro(0),achados={},provas=[];
+  for(let i=0;i<55&&Object.keys(achados).length<6;i++){
+   levar(c.x+i*24,c.z);renovarRegiao();
+   for(const a of fauna)if(crias[a.tipo]&&!achados[a.tipo]&&!ocupado(a.x,a.z-1)&&!cel(a.x,a.z-1).agua&&abs(cel(a.x,a.z-1).y-cel(a.x,a.z).y)<.6)achados[a.tipo]={x:a.x,z:a.z,k:a.k}
+  }
+  receber('espada10',1);empunhar('espada10');
+  for(const k of ['vaca','porco','ovelha','galinha','cavalo','coelho']){
+    salvar();carregar(707333);const a=achados[k];check(a,'encontrar '+k);levar(a.x,a.z-1);renovarRegiao();
+   const b=fauna.find(b=>b.k===a.k);check(b,'recarregar '+k);encarar(b);pedir('golpe');avanca(.275);
+   const loot=s.solo.filter(q=>dist(q,b)<1.6).map(q=>q.k);
+   check(s.cacas[a.k]&&loot.includes(crias[k][1]||'carne')||k==='cavalo'&&s.cacas[a.k],'caça '+k+': '+JSON.stringify({a,b,ang:s.ang,hit:ataque?.item,loot,mira:animalNaMira(s.ang)}));
+   if(k==='ovelha')check(loot.includes('la'),'lã');
+   provas.push([k,a.x,a.z,...loot]);avanca(.8)
+  }
+  return provas
+ }));
+ console.log(await run(()=>{
+  carregar(708105);const c=centro(0);
+  levar(c.x-8,c.z);tecla.a=tecla.w=true;avanca(1.7);soltar();avanca(.6);
+  check(s.dentro&&s.y< -1&&mov.sala.length,'descida');const fundo=s.y;salvar();carregar(708105);
+  tecla.d=tecla.s=true;
+  for(let i=0;i<10&&s.dentro;i++){pedir('pular');avanca(.6)}
+  soltar();avanca(.6);check(!s.dentro&&s.y>.08,'saída '+[s.x-c.x,s.y]);
+  carregar(695002);
+  let achou=false;
+  for(let x=270;x<310&&!achou;x++)for(let z=-224;z< -186;z++){
+   const a=cel(x,z),b=cel(x+1,z),q=cel(x+2,z),h=b.y-a.y;
+   if(a.y<16||a.obj||b.obj||q.obj||q.coleta||ocupado(x+2,z,true)||h<=1.11||h>2.22||abs(b.y-q.y)>.25||q.grota||b.grota||a.grota)continue;
+   levar(x,z);s.ang=PI/2;pedir('pular');if(!mov.borda)continue;
+   const capa=gestos.capa[6].a;avanca(.25);check(abs(capa-gestos.capa[6].a)>.05,'capa');avanca(.4);
+   check(s.y===b.y&&round(s.x)===x+1,'escalar serra');
+   receber('rocha',1);plano='rocha';instalar(q);
+   check(cel(q.x,z).construcao==='rocha','construir no alto');
+   receber('picareta1',1);empunhar('picareta1');s.ang=PI/2;
+   for(let i=0;i<3;i++){atacar(cel(q.x,z));avanca(.58)}
+   check(!cel(q.x,z).construcao,'minerar no alto');
+   achou=[x,z,a.y,b.y];break
+  }
+  check(achou,'subida em relevo natural');
+  return ['caverna',fundo,'borda natural, construção e mineração',achou]
+ }));
+ console.log(await run(()=>{
+  carregar(707999);const c=centro(0);
+  check(JSON.stringify(s.cidades)===JSON.stringify(distribuirVilas()),'repetir vilas');
+  levar(c.x-4,c.z+1);avanca(1.6);check(s.bolsa.graveto===1,'coleta automática de graveto');
+  const a=cel(c.x+2,c.z+2);levar(a.x,a.z-1);s.ang=0;
+  receber('enxada1',1);empunhar('enxada1');receber('semente',1);const n=s.bolsa.semente;
+  atacar();avanca(.77);check(s.bolsa.semente===n-1&&s.horta[chaveObra(a)]?.k==='cacau','plantio '+a.obj);
+  receber('rocha',3);const f=formulas.find(f=>f.campo&&f.k==='pedra');
+  check(produzir(f,null,3)&&!s.bolsa.rocha&&s.bolsa.pedra===3,'processar pedregulho');
+  carregar(707333);levar(-5,4);renovarRegiao();
+  const o=fauna.find(a=>a.tipo==='ovelha'&&a.k==='-5,5');
+  check(!o,'abate persistiu');
+  s.tempo+=370;ultimoSetor='';renovarRegiao();const b=fauna.find(a=>a.k==='-5,5');
+  check(b?.tipo==='ovelha','rebanho de volta');
+  receber('tesoura',1);empunhar('tesoura');encarar(b);pedir('golpe');avanca(.31);
+  check(b.vida===10&&s.solo.some(p=>p.k==='la'&&p.n===2)&&s.coletas[b.k]>s.tempo,'tosquia');
+  return 'vilas estáveis, graveto, plantio com enxada, pedregulho, retorno do rebanho e tosquia'
+ }));
+ console.log(await run(()=>{
+  carregar(710001);const c=centro(0);
+  check(!s.slots.slice(0,36).some(Boolean)&&!s.item,'mochila nova');
+  const ir=(x,z)=>{levar(c.x+x,c.z+z);avanca(.075)};
+  const fazer=(k,a=null,n=1)=>{
+   atelier(a);const f=formulas.find(f=>f.k===k&&f.posto===0&&conheco(f)&&tem(custoReal(f)));
+   check(f,'falta '+k);document.querySelector('[data-formula="'+f.id+'"]').click();
+   const botao=$(n===1?'fazer':'lote');check(botao&&!botao.disabled,'receita '+k);
+   botao.click();avanca(max(.78,forja+.31));check(!$('painel').open,'produção '+k)
+  };
+  ir(-4,1);avanca(1.5);check(s.bolsa.graveto===1,'graveto');
+  const derrubar=(x,z)=>{
+   const arvore=cel(c.x+x,c.z+z),k='tronco'+especie(arvore);
+   ir(x,z-1);s.ang=0;tecla.j=true;avanca(4.28);soltar();ir(x,z);avanca(1.55);
+   check(s.bolsa[k]===3,'madeira '+k);fazer('tabua'+especie(arvore),null,3)
+  };
+  derrubar(-5,1);fazer('bancada');fazer('graveto');ir(0,0);
+  empunhar('bancada');usar();s.ang=PI/2;agir();const mesa=cel(c.x+1,c.z);
+  check(mesa.construcao==='bancada','bancada física');fazer('picareta1',mesa);
+  for(const x of [4,5]){
+   ir(x,2);empunhar('picareta1');s.ang=0;tecla.j=true;avanca(1.55);soltar();ir(x,3);avanca(1.4)
+  }
+  check(s.bolsa.rocha===4,'quatro pedregulhos');fazer('pedra',null,4);
+  ir(0,0);fazer('picareta2',mesa);empunhar('picareta2');
+  check(ferramentaAtual().nivel===2&&s.bolsa.cacau,'progressão com alimento');
+  escolher(s.slots.slice(0,9).findIndex(o=>!o));derrubar(0,6);
+  empunhar('picareta2');ir(-8,0);tecla.a=tecla.w=true;avanca(1.7);soltar();avanca(.6);check(s.dentro,'entrada');
+  for(let j=7;j<27;j++)for(let v=-6;v<=6;v++){
+   const g=terreno(c.x-9-j,c.z+v).grota;
+   if(!g||g.aberta||g.y< -6.7)continue;
+   s.dentro=true;ir(-9-j,v);
+   for(const [dx,dz] of viz4){
+    s.ang=atan2(dx,dz);const q=faceGaleria();
+    if(!q||!(q.material==='pedra'&&s.bolsa.rocha<11||q.material==='cobre'&&!s.bolsa.cobre))continue;
+    for(let i=0;i<4&&ocupado(q.x,q.z);i++){s.ang=atan2(dx,dz);atacar();avanca(.58)}
+    avanca(1.48);
+   }
+  }
+  check(s.bolsa.cobre&&s.bolsa.rocha>=10,'galeria '+JSON.stringify(s.slots));
+  s.dentro=false;ir(0,0);fazer('pedra',null,10);fazer('fornalha',cel(c.x+1,c.z));fazer('madeira',null,2);
+  empunhar('fornalha');usar();s.ang=0;agir();let fornoA=cel(c.x,c.z+1);
+  check(fornoA.construcao==='fornalha','forno');forno(fornoA);document.querySelector('.destaque').click();
+  avanca(1);salvar();carregar(710001);avanca(3.3);forno(cel(c.x,c.z+1));document.querySelector('.destaque').click();
+  check(s.bolsa.lingote===1,'fusão');plano='abrigo';let pouso;
+  for(let i=-5;i<6&&!pouso;i++)for(let j=-5;j<6;j++){
+   const a=cel(c.x+i,c.z+j);if(valido(a)){colocar(a);pouso=a;break}
+  }
+  check(pouso&&cel(pouso.x,pouso.z).obj==='abrigo','chalé '+JSON.stringify(s.slots));
+  salvar();carregar(710001);check(cel(pouso.x,pouso.z).obj==='abrigo','persistência chalé');
+  let achados=[];
+  for(const tipo of [1,5]){
+   let alvo;
+   for(let i=-4;i<5&&!alvo;i++)for(let j=-4;j<5;j++){const p=distrito(i,j);if(p?.tipo===tipo){alvo=p;break}}
+   check(alvo,'recanto');levar(alvo.x,alvo.z-1);avanca(.1);s.ang=0;agir(cel(alvo.x,alvo.z));
+   achados.push([alvo.nome,alvo.x,alvo.z,$('folha').innerText.slice(0,100)]);fechar()
+  }
+  check(achados[0][3].includes('Torre partida')&&achados[1][3].includes('Portal de âmbar'),'investigar recantos');
+  const salvo=JSON.stringify(s.slots);salvar();s.tempo+=1;salvar();
+  const id=prefixo+s.seed;localStorage.setItem(id,'quebrado');carregar(710001);
+  check(s.seed===710001&&JSON.stringify(s.slots)===salvo&&cel(c.x+1,c.z).construcao==='bancada','reserva');
+  localStorage.setItem(prefixo+710002,'ilegível');localStorage.setItem(prefixo+710002+'.anterior','ilegível');
+  carregar(710002);check(s.seed!==710002&&localStorage.getItem(prefixo+710002)==='ilegível','preservar corrupção');
+  return 'do graveto ao chalé e ao lingote sem injetar itens, torre, portal, recuperação e isolamento'
+ }));
+ console.log(await run(()=>{
+  carregar(710003);const c=centro(0);levar(c.x+2,c.z+1);
+  receber('enxada1',1);receber('semente',1);empunhar('enxada1');usar();
+  const botao=[...document.querySelectorAll('#folha button')].find(b=>b.textContent.includes('Milho'));
+  check(botao,'menu de culturas');botao.click();s.ang=0;atacar();avanca(.8);
+  const id=chaveObra(naFrente());check(s.horta[id]?.k==='milho','plantar milho');
+  receber('leito',1);empunhar('leito');usar();s.ang=PI/2;agir();
+  check(contexto()?.obj==='pouso','mirar pouso ao lado da lavoura');
+  s.ang=0;check(contexto()?.obj==='canteiro','mirar plantio');
+  receber('balde',1);s.balde=1;s.cheio=true;empunhar('balde');agir();
+  check(!s.cheio&&s.horta[id].molhado>s.tempo+50,'regar');
+  caderno();$('anotacao').value='Milho perto da feira';document.querySelector('#folha .destaque').click();fechar();
+  levar(c.x+200,c.z+200);check(!plantiosLocais().length,'setor distante');
+  s.tempo+=150;salvar();carregar(710003);avanca(.8);
+  check(s.horta[id].fracao<1,'lavoura distante suspensa');
+  levar(c.x+2,c.z+1);s.ang=0;avanca(1);
+  check(s.caderno.nota==='Milho perto da feira'&&s.horta[id].fracao===1,'diário e crescimento');
+  agir();levar(c.x+2,c.z+2);avanca(1.8);check(s.bolsa.milho===3&&s.bolsa.semente>=2&&!s.horta[id],'colheita');
+  const tipos=new Set();for(let t=0;t<3600;t+=10)for(const b of [1,4,8,20])tipos.add(frente(t,b).nome);
+  check(tipos.size===7,'frentes '+[...tipos]);
+  const antes=JSON.stringify(s.nevoa);caderno();fechar();
+  check(antes===JSON.stringify(s.nevoa),'diário não revela mapa');
+  return ['milho, água, diário e clima',...tipos]
+ }));
+ console.log(await run(async()=>{
+  carregar(710004);const c=centro(0);
+  receber('la',2);receber('fibra',2);receber('graveto',2);receber('silex',1);receber('madeira',1);
+  const cria=k=>check(produzir(formulas.find(f=>f.k===k),null,1),'fabricar '+k);
+  cria('leito');cria('fogueira');
+  const por=(k,ang)=>{empunhar(k);usar();s.ang=ang;agir()};
+  por('leito',PI/2);const leito=cel(c.x+1,c.z);check(leito.obj==='pouso','saco');
+  s.tempo=303;agir(leito);
+  document.querySelectorAll('#folha button')[2].click();
+  check(hora()===6&&s.acampamento,'sono e retorno');
+  por('fogueira',0);const fog=cel(c.x,c.z+1);
+  check(fog.construcao==='fogueira','cozinha de viagem');
+  receber('cacau',1);receber('cana',1);agir(fog);
+  const f=formulas.find(f=>f.k==='chocolate');
+  document.querySelector('[data-formula="'+f.id+'"]').click();$('fazer').click();avanca(forja+.5);
+  check(s.bolsa.chocolate===1&&!s.bolsa.cacau&&!s.bolsa.cana,'chocolate');
+  levar(c.x-6,c.z);imune=0;dano(500);
+  check(s.x===c.x+1&&s.z===c.z&&s.bolsa.chocolate===1,'resgate');
+  const ctx=new AudioContext();
+  for(const k of ['vale','gruta']){
+   const faixa=await ctx.decodeAudioData(Uint8Array.from(atob(trilhasMare[k]),c=>c.charCodeAt(0)).buffer);
+   check(abs(faixa.duration-32)<.1,'áudio '+k)
+  }
+  await ctx.close();return 'fogueira, chocolate, sono, renascimento e duas trilhas decodificadas'
+ }));
  // Compare todo o armazenamento, inclusive a semente ativa, após os dez ensaios.
  await run(()=>salvar());
  const armazenamento=()=>run(()=>JSON.stringify(Object.entries(localStorage).sort()));
