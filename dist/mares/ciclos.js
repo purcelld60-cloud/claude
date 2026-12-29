@@ -10,6 +10,14 @@ function lerPartida(texto,n){
   if(a.slots&&(!Array.isArray(a.slots)||a.slots.length<39||a.slots.some(o=>o&&(!nomes[o.k]||!Number.isInteger(o.n)||o.n<1))))return;
   if(a.geracao>=3&&(!Array.isArray(a.cidades)||a.cidades.length!==5||a.cidades.some(c=>![c.x,c.z].every(Number.isFinite))))return;
   if(a.geracao>=4&&(!Array.isArray(a.solo)||!Array.isArray(a.slots)||!a.obras||!a.nevoa))return;
+  if(a.criacao!=null){
+   if(typeof a.criacao!=='object'||Array.isArray(a.criacao)||!Number.isSafeInteger(a.nascimentos)||a.nascimentos<0)return;
+   for(const [id,p] of Object.entries(a.criacao)){
+    if(!p||p.k!==id||!Object.hasOwn(dieta,p.tipo)||!p.vinculo||
+       ![p.x,p.z,p.ang,p.vida,p.origem?.x,p.origem?.z].every(Number.isFinite)||
+       (p.adulto!=null&&(!Number.isFinite(p.adulto)||!Array.isArray(p.pais))))return
+   }
+  }
   return a
  }catch{return}
 }
@@ -29,6 +37,7 @@ function prepararCiclos(){
  s.caderno??={biomas:{},fauna:{},lutas:{},minerais:{},gente:{},nota:''};
  s.ajustes??={particulas:1,tremor:1,som:1,raio:22};
  s.ajustes.musica??=.7;
+ s.criacao??={};s.nascimentos??=0;
  s.horta??={};s.cultura??='cacau';
  talhoes.clear();
  for(const p of Object.values(s.horta))indexarPlantio(p)
@@ -67,7 +76,7 @@ function caderno(){
  grupo('Paisagens',d.biomas,k=>k+' · Dia '+d.biomas[k]);
  grupo('Bestiário',d.fauna,k=>{
   const a=bestiario[k];
-  return k[0].toUpperCase()+k.slice(1)+' · Dia '+d.fauna[k]+(a?' · Gosta de '+nomes[a[2]]+(a[3]?' · Fornece '+nomes[a[3]]:''):'')
+  return k[0].toUpperCase()+k.slice(1)+' · Dia '+d.fauna[k]+(a?' · Gosta de '+(dieta[k]||[a[2]]).map(i=>nomes[i]).join(', ')+(a[3]?' · Fornece '+nomes[a[3]]:''):'')
  });
  grupo('Encontros',d.gente);grupo('Adversários',d.lutas);grupo('Extrações',d.minerais);
  grupo('Receitas aprendidas',s.livros,k=>nomes[k]||k);
@@ -75,7 +84,7 @@ function caderno(){
  grupo('Marcos conhecidos',s.vistos,k=>s.vistos[k].nome+' · '+s.vistos[k].andar);
  painel('Caderno de campo','<p>Dia '+dia()+' · '+faseDaLua()+' · '+tempoLocal().nome+'</p><input id="anotacao" maxlength="500" placeholder="Anote uma pista ou um lugar" aria-label="Anotação deste mundo">',[
   ['Guardar anotação',()=>{d.nota=$('anotacao').value;salvar();if(!erroSave)aviso('Anotação salva')}],
-  ['Ver a missão',diario],['Carta explorada',mapa],...op]);
+  ['Minha criação · '+Object.keys(s.criacao).length,caderneta],['Ver a missão',diario],['Carta explorada',mapa],...op]);
  $('anotacao').value=d.nota
 }
 function conforto(){
@@ -336,6 +345,8 @@ registrar('leito','Saco de dormir',0xb63c34,{bloco:true,forma:'leito',t:8});
 registrar('fogueira','Fogueira de viagem',0xca752c,{bloco:true,forma:'fogo',t:5});
 receitaCampo('leito',1,['la la','fibra fibra']);
 receitaCampo('fogueira',1,['graveto silex','madeira graveto']);
+// Acrescentar ao fim para não mudar os índices de receitas já fixadas.
+receitaCampo('porteira',1,['madeira graveto madeira','graveto fibra graveto']);
 definirEstrato('leito fogueira','machado',3,0,'madeira');
 function acampar(a){
  if(a.interna||s.dentro||s.sub||!serrano()||dist(a,s)>2.37||a!==cel(a.x,a.z))return;

@@ -103,7 +103,7 @@ const estratos=Object.create(null);
 function definirEstrato(ids,uso,resistencia,nivel,som,produto,tempo=.58){
  for(const k of ids.split(' '))estratos[k]={uso,resistencia,nivel,som,produto:produto||k,tempo,manual:nivel===0}
 }
-definirEstrato('arvore tora cerca porta alcapao degrau bancada bauCampo','machado',7,0,'madeira');
+definirEstrato('arvore tora cerca porteira porta alcapao degrau bancada bauCampo','machado',7,0,'madeira');
 definirEstrato('terra grama areia argila cascalho neve','pa',3,0,'pedra');
 definirEstrato('folha','tesoura',2,1,'folha');
 definirEstrato('pedra','picareta',6,1,'pedra','rocha');
@@ -284,7 +284,7 @@ function rebanho(x,z,k,tipo,n,anteriores){
  for(let j=0;j<total;j++){
   const u=x+(j===1?2:j===2?-2:0),v=z+(j===2?1:0),a=terreno(u,v);
   const id=j?k+':'+j:k;
-  if(a.obj||a.agua||a.grota?.aberta||a.construcao||abs(a.y-b.y)>.77||s.cacas[id]>s.tempo)continue;
+  if(s.criacao[id]||a.obj||a.agua||a.grota?.aberta||a.construcao||abs(a.y-b.y)>.77||s.cacas[id]>s.tempo)continue;
   const f=ruido(u,v,s.seed+439),variante=floor(f*3);
   fauna.push(anteriores.get(id)||{x:u,z:v,k:id,grupo:k,tipo,origem:{x:u,z:v},ang:n*6+f,fase:17*f,
    passo:0,fuga:0,vida:perfil?.[0]||10,variante,tinta:perfil?.[2][variante],susto:0})
@@ -299,10 +299,12 @@ function animalNaMira(ang){
 }
 function atingirAnimal(a,g){
  const y=cel(a.x,a.z).y;
+ if(filhote(a))return false;
  if(g.item==='tesoura'&&a.tipo==='ovelha'){
   if(s.coletas[a.k]>s.tempo)return false;
   s.coletas[a.k]=s.tempo+96;soltarNoChao(a,'la',2);somCurto('serra');salpico(a,'poeira',6,.53);salvar();return true
  }
+ if(a.vinculo){a.fuga=1.1;return false}
  a.vida-=round((g.dano||4)*(1+(g.carga||0)*.92)*[1,1.18,1.84][g.tipo]);
  a.susto=.25;
  for(const b of fauna)if(b.grupo===a.grupo)b.fuga=1.79;
@@ -322,4 +324,181 @@ function dicaBorda(){
  if(a.agua||a.parede||h<=degrauLivre||ocupado(a.x,a.z))return '';
  if(h>estatura||a.teto-a.y<estatura)return 'Procure apoio ou outra rota';
  return nomeTecla('l')+(h>saltoLivre?' · escalar a borda':' · saltar')
+}
+
+// Animais vinculados têm identidade estável. A fauna local usa as próprias
+// entradas do salvamento, sem uma segunda cópia da posição ou do parentesco.
+const dieta={
+ vaca:['trigo','fibra'],ovelha:['trigo','fibra'],galinha:['milho','semente','fibra'],
+ porco:['cenoura','batata','cacau'],coelho:['cenoura','erva'],cavalo:['cenoura','trigo','cacau']
+};
+const limiteCurral=48;
+const filhote=a=>a.adulto>s.tempo;
+const gosta=(a,k)=>dieta[a.tipo]?.includes(k)??(bestiario[a.tipo][2]===k);
+const tituloAnimal=a=>a.apelido||a.tipo[0].toUpperCase()+a.tipo.slice(1);
+function carregarCriacao(){
+ for(const a of Object.values(s.criacao)){
+  if(abs(a.x-s.x)>32||abs(a.z-s.z)>32)continue;
+  fauna.push(a)
+ }
+}
+function pertoDoAnimal(a){
+ if(!a||s.dentro||s.sub||s.barco||molhado()||dist(a,s)>2.22||abs(terreno(a.x,a.z).y-s.y)>1.2)return false;
+ for(const t of [.25,.5,.75]){
+  const x=mix(s.x,a.x,t),z=mix(s.z,a.z,t);
+  if(ocupado(x,z)||cel(x,z).y>s.y+1.17)return false
+ }
+ return true
+}
+function manejo(){
+ // Preferir o adulto visado. Um animal já alimentado não deve
+ // interceptar a próxima porção quando há outro adulto esperando.
+ let b,melhor=Infinity;
+ for(const a of fauna){
+  if(!dieta[a.tipo]||!pertoDoAnimal(a))continue;
+  const atrair=gosta(a,s.item)&&!filhote(a);
+  if(!atrair&&!a.vinculo)continue;
+  const d=dist(a,s),dot=((a.x-s.x)*sin(s.ang)+(a.z-s.z)*cos(s.ang))/max(.01,d);
+  const valor=d-2.18*dot+(atrair?(a.cortejo>s.tempo||a.descanso>s.tempo?6:0):7);
+  if(valor<melhor){melhor=valor;b=a}
+ }
+ if(!b)return;
+ const servir=gosta(b,s.item)&&!filhote(b)&&!(b.cortejo>s.tempo||b.descanso>s.tempo);
+ return {obj:'manejo',b,servir,nome:(servir?'Alimentar ':'Cuidar de ')+tituloAnimal(b)}
+}
+function acaoAnimal({b,servir}){
+ if(!fauna.includes(b)||!pertoDoAnimal(b)||mov.acao||mov.ar||gestos.acao?.tipo==='oferta')return;
+ if(!servir)return fichaAnimal(b);
+ if(!gosta(b,s.item)||filhote(b)||b.cortejo>s.tempo||b.descanso>s.tempo)return;
+ if(!b.vinculo&&Object.keys(s.criacao).length>=limiteCurral)return aviso('Criação cheia · deixe um animal livre primeiro');
+ encarar(b);gesto('oferta',.69,b);gestos.acao.item=s.item;
+ b.fuga=0
+}
+function contatoRacao(g){
+ const a=g.alvo;
+ if(ataque||mov.acao||mov.ar||s.item!==g.item||!s.bolsa[g.item]||!fauna.includes(a)||!pertoDoAnimal(a))return;
+ if(!a.vinculo){
+  s.criacao[a.k]=a;a.origem={x:a.x,z:a.z};a.vinculo=0
+ }
+ consumir(g.item,1);a.vinculo=min(3,a.vinculo+1);
+ a.vida=crias[a.tipo][0];a.cortejo=s.tempo+45;a.mastiga=s.tempo+.86;
+ gestos.humor=.84;somCurto('gole');salpico(a,'folha',4,.48);
+ const candidatos=fauna.filter(p=>p!==a&&p.tipo===a.tipo&&p.cortejo>s.tempo&&p.vinculo&&dist(a,p)<=5);
+ const par=maisPerto(candidatos.filter(p=>mesmoCurral(a,p)),5,a);
+ if(Object.keys(s.criacao).length>=limiteCurral){
+  aviso('Criação cheia · libere espaço antes de criar filhotes')
+ }else if(par)nascer(a,par);
+ else{
+  balao(a,'♥','#ff91a3',1.83);
+  aviso(candidatos.length?'Aproxime os dois adultos em terreno livre':'Alimente outro adulto da mesma espécie perto daqui · 45 s')
+ }
+ salvar()
+}
+function mesmoCurral(a,b){
+ // Não cruzar cercas, paredes ou cursos de água para formar um par.
+ const n=Math.ceil(dist(a,b)*4),h=cel(a.x,a.z).y;
+ for(let j=1;j<=n;j++){
+  const x=mix(a.x,b.x,j/n),z=mix(a.z,b.z,j/n),q=cel(x,z);
+  if(q.agua||q.grota?.aberta||ocupado(x,z)||abs(q.y-h)>.64)return false
+ }
+ return true
+}
+function nascer(a,b){
+ const tipo=a.tipo,k='cria-'+(++s.nascimentos),f=ruido(s.nascimentos,171,s.seed);
+ const origem={x:mix(a.x,b.x,.5),z:mix(a.z,b.z,.5)};
+ const c={...origem,origem,k,tipo,grupo:k,ang:a.ang+.54,fase:f*15,passo:0,fuga:0,susto:0,
+  vida:crias[tipo][0],variante:floor(f*3),tinta:f<.5?a.tinta:b.tinta,
+  pais:[a.k,b.k],adulto:s.tempo+360,vinculo:1};
+ for(const p of [a,b]){p.cortejo=0;p.descanso=s.tempo+360}
+ s.criacao[k]=c;fauna.push(c);somCurto(tipo);salpico(c,'folha',8,.34);
+ balao(c,'♥','#ffe593',1.58);aviso('Nasceu um filhote! Veja sua criação no caderno.');
+ return true
+}
+function fichaAnimal(a){
+ if(!a.vinculo||!s.criacao[a.k])return;
+ const jovem=filhote(a),estado=jovem?'Cresce em '+Math.ceil(a.adulto-s.tempo)+' s':a.descanso>s.tempo?
+  'Descansa por '+Math.ceil(a.descanso-s.tempo)+' s':a.cortejo>s.tempo?
+  'Espera outro adulto por '+Math.ceil(a.cortejo-s.tempo)+' s':'Pode receber alimento';
+ const k=bestiario[a.tipo][3],op=[];
+ if(k&&!jovem){
+  const faltam=Math.ceil((s.coletas[a.k]||0)-s.tempo);
+  op.push(['Coletar '+nomes[k]+(faltam>0?' · '+faltam+' s':''),()=>{
+   fechar();agir({obj:'coleta',b:a})
+  },faltam<=0])
+ }
+ op.push(['Guardar nome',()=>{a.apelido=$('nomeBicho').value.trim().slice(0,18);fechar()}]);
+ op.push([a.seguir?'Ficar aqui':'Seguir por terra',()=>{
+  a.seguir=!a.seguir;a.origem={x:a.x,z:a.z};fechar()
+ }]);
+ op.push(['Deixar livre…',()=>painel('Deixar livre','<p>O animal deixará a criação. Seus filhotes continuam com você.</p>',[
+  ['Voltar',()=>fichaAnimal(a)],['Confirmar',()=>{
+   delete s.criacao[a.k];delete a.vinculo;delete a.cortejo;delete a.seguir;
+   if(a.pais)fauna=fauna.filter(p=>p!==a);
+   else{a.origem={x:a.x,z:a.z};ultimoSetor=''}
+   fechar()
+  }]
+ ])]);
+ painel(tituloAnimal({tipo:a.tipo}),'<p>'+estado+' · Confiança '+a.vinculo+'/3</p><p>Com confiança maior, este animal acompanha seu passo mais de perto.</p><p>Come '+dieta[a.tipo].map(k=>nomes[k]).join(', ')+'.</p><input id="nomeBicho" maxlength="18" placeholder="Dê um nome" aria-label="Nome do animal">',op);
+ $('nomeBicho').value=a.apelido||''
+}
+function caderneta(){
+ painel('Minha criação','<p>Com alimento na mão, use E perto de dois adultos da mesma espécie em até 45 segundos. Sem comida, use E para cuidar, nomear ou pedir que sigam você. Filhotes crescem em um dia de jogo. Na superfície, selecione um animal para segui-lo no radar.</p>',[['Voltar',caderno]]);
+ for(const a of Object.values(s.criacao)){
+  const e=document.createElement('button');
+  e.disabled=!!(s.sub||s.dentro);
+  e.onclick=()=>{
+   mov.destino={x:a.x,z:a.z,nome:tituloAnimal(a),animal:a.k,andar:'superfície'};
+   fechar();aviso('Siga o losango dourado até '+tituloAnimal(a))
+  };
+  e.textContent=tituloAnimal(a)+' · '+a.tipo+(filhote(a)?' jovem':a.seguir?' seguindo':'')+' · '+chave(a.x,a.z);
+  $('folha').append(e)
+ }
+}
+
+// A cada décimo de segundo, consultar só os vizinhos dos nove quadrados
+// mais próximos. O impulso lateral evita concentrar o bando num único ponto.
+function espacamentoDaFauna(){
+ if(mov.proximaManada>s.tempo)return;
+ mov.proximaManada=s.tempo+.1;
+ const grade=new Map();
+ for(const a of fauna){
+  if(dist(a,s)>s.ajustes.raio)continue;
+  const x=floor(a.x/2),z=floor(a.z/2);
+  a.dxGrupo=a.dzGrupo=0;
+  const raio=bestiario[a.tipo][1]*(filhote(a)?.35:.6);
+  for(let i=x-1;i<=x+1;i++)for(let j=z-1;j<=z+1;j++){
+   const local=grade.get(chave(i,j));if(!local)continue;
+   for(const b of local){
+    const d=dist(a,b),r=raio+bestiario[b.tipo][1]*(filhote(b)?.35:.6);
+    if(d>=r)continue;
+    const v=min(.85,(r-d)*2),dx=v*(d?(a.x-b.x)/d:1),dz=v*(d?(a.z-b.z)/d:0);
+    a.dxGrupo+=dx;a.dzGrupo+=dz;b.dxGrupo-=dx;b.dzGrupo-=dz
+   }
+  }
+  const id=chave(x,z);
+  if(!grade.has(id))grade.set(id,[]);
+  grade.get(id).push(a)
+ }
+}
+function cercaEm(x,z,interna){
+ const k=s.obras[chaveObra({x,z},interna)]?.at(-1);
+ return k==='cerca'||k==='porteira'
+}
+function atualizarCercas(a){
+ for(const [dx,dz] of viz4){
+  const x=a.x+dx,z=a.z+dz;
+  if(cercaEm(x,z,s.dentro))invalidar({x,z})
+ }
+}
+function cercaDeCampo(a,d){
+ const b=cubo,k=a.construcao;
+ const lados=viz4.filter(([u,v])=>cercaEm(a.x+u,a.z+v,d));
+ if(k==='porteira'){
+  const vertical=lados.some(([u,v])=>v)&&!lados.some(([u])=>u);
+  return local(0,0,0,0,vertical?PI/2:0,0,()=>pecaCampo(k,a.aberta))
+ }
+ b(0,.52,0,.19,1.04,.19,0x8b5533,5);
+ b(0,1.03,0,.22,.09,.22,0xe7a556,6);
+ for(const [u,v] of lados.length?lados:viz4.slice(0,2))
+  for(const y of [.33,.78])b(u*.25,y,v*.25,u?.52:.11,.15,v?.52:.11,0xc98a4b,6)
 }

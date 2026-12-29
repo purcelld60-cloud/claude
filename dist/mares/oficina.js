@@ -316,7 +316,24 @@ function iconeItem(k){
  const c=document.createElement('canvas');c.width=c.height=16;
  const p=c.getContext('2d'),cor='#'+coresItem[k].toString(16).padStart(6,'0'),luz='#fff4c8',sombra='#57343a',metal='#a3ced3';
  const r=(x,y,w,h,f=cor)=>{p.fillStyle=f;p.fillRect(x,y,w,h)};
- if(catalogo[k]?.bloco){
+ if(k==='porteira'||k==='cerca'){
+  for(const x of [1,12]){r(x,2,3,13,sombra);r(x,2,2,12);r(x,2,3,2,'#ffca76')}
+  if(k==='porteira')for(let i=0;i<5;i++){
+   r(3+i,5+i,2,2,'#f2ac57');r(11-i,5+i,2,2,'#f2ac57')
+  }
+  for(const y of [4,10]){r(3,y,10,3,sombra);r(3,y,10,2)}
+  if(k==='porteira')r(7,4,2,3,'#ffdc65')
+ }else if(k==='trigo'||k==='milho'){
+  for(let i=0;i<10;i++)r(2+i,13-i,2,2,'#80ab46');
+  for(let j=0;j<4;j++){
+   r(5+j*2,9-j*2,2,4);r(3+j*2,7-j*2,3,2);
+   r(5+j*2,7-j*2,1,1,luz)
+  }
+  if(k==='milho'){r(5,5,6,5);r(5,6,5,1,luz);r(2,8,3,5,'#63823c');r(5,10,6,2,'#a7cc50')}
+ }else if(k==='cenoura'){
+  for(let i=0;i<9;i++)r(2+i,13-i-floor(i/3),2,2+floor(i/2));
+  r(10,2,2,4,'#8cba38');r(11,4,4,2,'#709b45');r(8,7,2,1,luz)
+ }else if(catalogo[k]?.bloco){
   for(let x=1;x<=14;x++){
    const d=floor(abs(7.5-x)*.5);
    r(x,1+d,1,14-2*d);r(x,1+d,1,7-d*2,'#fff6c05e');
@@ -517,7 +534,7 @@ const formulas=[
 });
 function conheco(f){
  if(f.campo){
-  if(!serrano()&&(catalogo[f.k]?.prato||['leito','fogueira'].includes(f.k)))return false;
+  if(!serrano()&&(catalogo[f.k]?.prato||['leito','fogueira','porteira'].includes(f.k)))return false;
   if(!sobrevivencia())return false;
   const especie=Object.keys(f.custo).find(k=>/^(tronco|tabua)/.test(k));
   return !especie||!!s.bolsa[especie]||!!s.livros[especie]

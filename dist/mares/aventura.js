@@ -338,6 +338,11 @@ function retrato(){
 }
 function hud(){
  const {dest,txt}=objetivo();
+ if(mov.destino?.animal){
+  const a=s.criacao[mov.destino.animal];
+  if(a){mov.destino.x=a.x;mov.destino.z=a.z;mov.destino.nome=tituloAnimal(a)}
+  else mov.destino=null
+ }
  if(mov.destino&&dist(s,mov.destino)<1.9){mov.destino=null;aviso('Você chegou ao destino')}
  radar(mov.destino||dest);
  $('nome').textContent=herois[s.hero];$('nivel').textContent=['Palha','Ferro','Aço','Cristal','Maré'][min(protecao(),4)];$('vida').style.width=100*s.pv/maxPV()+'%';
@@ -386,7 +391,7 @@ function hud(){
   $('saciedade').title='Saciedade · '+round(s.fome)+'%';
  }
  const a=proximo=tarefa?null:contexto();$('acao').hidden=!a;
- if(a)$('acao').innerHTML='<span class="e">E　</span>'+legenda(a);
+ if(a){$('acao').innerHTML='<span class="e">E　</span>';$('acao').append(legenda(a))}
  $('chefe').hidden=!chefao;document.body.classList.toggle('duelo',!!chefao);
  if(chefao){$('chefe').firstChild.textContent=chefes[localAtual()]+(innerWidth<541?'  ·  Você '+Math.ceil(s.pv)+' PV':'');$('chefe').querySelector('span span').style.width=100*chefao.hp/chefao.max+'%'}
  $('magia').disabled=magia>0||s.pm<24;for(const k of ['rolar','dash']){
@@ -408,7 +413,7 @@ function diario(){
  (s.fim?'<em>'+s.fim+'</em>':''),[...(serrano()?[['Caderno de campo',caderno]]:[]),['Abrir mapa',mapa],['Turma de Itabuna',turma],['Como jogar',ajuda]])
 }
 function ajuda(){
- const guia=serrano()?'<p><strong>Cordilheiras</strong>　Aproxime-se dos recursos para recolher. Corra em direção à borda e pressione '+nomeTecla('l')+' para pular ou escalar. Acima de dois blocos, construa um apoio ou procure outra rota. Se faltar espaço para a cabeça, a escalada é bloqueada.</p><p><strong>Ferramentas</strong>　Só picaretas do nível certo dão minério. Converta pedregulho em pedra na grade. Use a tesoura nas ovelhas com J.</p><p><strong>Lavoura</strong>　Com sementes na mochila e a enxada na mão, escolha a cultura com U e plante na grama com J. Use V perto da água para encher o balde. Vire para a planta e use E para regar ou colher. A chuva também rega. Use a fogueira para cozinhar.</p><p><strong>Viagem</strong>　Marque o retorno num saco de dormir. A pausa dá acesso ao caderno de campo e às opções de som e clima visual.</p>':'';
+ const guia=serrano()?'<p><strong>Cordilheiras</strong>　Aproxime-se dos recursos para recolher. Corra em direção à borda e pressione '+nomeTecla('l')+' para pular ou escalar. Acima de dois blocos, construa um apoio ou procure outra rota. Se faltar espaço para a cabeça, a escalada é bloqueada.</p><p><strong>Ferramentas</strong>　Só picaretas do nível certo dão minério. Converta pedregulho em pedra na grade. Use a tesoura nas ovelhas com J.</p><p><strong>Lavoura</strong>　Com sementes na mochila e a enxada na mão, escolha a cultura com U e plante na grama com J. Use V perto da água para encher o balde. Vire para a planta e use E para regar ou colher. A chuva também rega. Use a fogueira para cozinhar.</p><p><strong>Criação</strong>　Ofereça alimento a dois adultos da mesma espécie com E. Consulte a dieta no bestiário. Guarde o alimento e use E para escolher um nome ou pedir companhia.</p><p><strong>Viagem</strong>　Marque o retorno num saco de dormir. A pausa dá acesso ao caderno de campo e às opções de som e clima visual.</p>':'';
  painel('Guia da guilda',guia+(sobrevivencia()?'<p><strong>Primeiros passos</strong>　E recolhe o que estiver no chão. Segure J perto de uma árvore. Em I → Grade 2 × 2 faça tábuas, gravetos e bancada. Quatro tábuas formam uma bancada. Use U para preparar o bloco e E para colocar. Use B para desmontar ou escavar o chão. A oeste da vila há uma descida natural. Leve picareta, comida e luz.</p>':'')+'<p><strong>Andar</strong>　WASD, setas ou analógico. Segure Shift ou empurre até a borda para correr. Entre no mar para nadar. Toque no chão para caminhar.</p><p><strong>Interagir</strong>　E ou botão central. A placa junto à casa azul recebe pedidos da guilda. Use a bancada de madeira para forjar.</p><p><strong>Atacar</strong>　Segure J ou a espada para lutar, derrubar árvores, minerar ou pescar perto dos cardumes. K ativa a magia, '+nomeTecla(' ')+' rola e H come bolo.</p><p><strong>Guarda</strong>　F bloqueia. Ao aparar no instante certo, use J para contra-atacar. Segure e solte R para um ataque pesado. X saca ou guarda a espada e C examina a lâmina.</p><p><strong>Construir</strong>　B ou martelo. Aponte o herói e confirme com E ou toque num bloco próximo. B encerra. Use V com o balde na praia e de novo perto da grama.</p><p><strong>Explorar</strong>　M abre o mapa, '+nomeTecla('i')+' abre a mochila, Z muda a câmera. Use o retrato para trocar de herói. Selecione com 1–9 ou a roda. U usa o item. '+nomeTecla(' ')+' rola, '+nomeTecla('q')+' dá um impulso e '+nomeTecla('l')+' salta. Personalize as teclas na pausa.</p>',[['Voltar ao jogo',fechar]])
 }
 // A sala de ensaios usa um mundo temporário. A simulação e os desenhos

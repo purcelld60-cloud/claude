@@ -109,6 +109,10 @@ function contexto(){
    a.construcao&&['estacao','abrir','pouso'].includes(a.obj)&&(!serrano()||abs(a.y-s.y)<2.22);
   const alvo=serrano()&&naFrente();
   const q=alvo&&acessivel(alvo)?alvo:vizinho(acessivel,2.36);
+  if(serrano()&&!s.dentro&&q!==alvo){
+   const animal=manejo();
+   if(animal&&(!q||animal.servir||dist(s,animal.b)<dist(s,q)))return animal
+  }
   if(q?.obj==='canteiro'){
    const p=s.horta[chaveObra(q)];
    if(p)return {...q,nome:(p.fracao>=1?'Colher ':s.item==='agua'?'Regar ':'')+nomes[p.k]+' · '+floor(p.fracao*100)+'%'}
@@ -122,8 +126,8 @@ function contexto(){
   return {obj:'nadar',nome:'Mergulhar'}
  }
  if(molhado())return {obj:'veleiro',nome:'Abrir veleiro',a:s};
- if(continental()&&!s.sub){
-  const b=maisPerto(fauna.filter(q=>bestiario[q.tipo][3]&&!(s.coletas[q.k]>s.tempo)),2.1);
+ if(continental()&&!s.sub&&!s.dentro){
+  const b=maisPerto(fauna.filter(q=>(!serrano()||!q.vinculo&&pertoDoAnimal(q))&&bestiario[q.tipo][3]&&!(s.coletas[q.k]>s.tempo)),2.1);
   if(b)return {obj:'coleta',nome:'Coletar '+nomes[bestiario[b.tipo][3]].toLowerCase(),b}
  }
  const a=vizinho(q=>interacoes.includes(q.obj),2.36);
@@ -143,9 +147,10 @@ function agir(a=contexto()){
  if(livreCampo()&&trabalhoDeCampo(a))return;
  if(l)encarar(a);
  switch(a.obj){
+  case 'manejo':return acaoAnimal(a);
   case 'coleta':{
    const b=a.b,k=bestiario[b.tipo][3];
-   if(!k||s.coletas[b.k]>s.tempo||dist(b,s)>2.21)return;
+   if(!k||s.coletas[b.k]>s.tempo||dist(b,s)>2.21||serrano()&&(filhote(b)||!fauna.includes(b)||!pertoDoAnimal(b)))return;
    encarar(b);s.coletas[b.k]=s.tempo+96;receber(k,1);gesto('receber',.73,b);somCurto('encaixe');aviso('+1 '+nomes[k]);salvar();return
   }
   case 'estacao':return atelier(a);

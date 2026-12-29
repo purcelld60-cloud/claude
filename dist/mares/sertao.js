@@ -34,7 +34,7 @@ for(const [k,n,c,t,forma] of [
  ['argila','Argila',0xab9094,4],['cascalho','Cascalho',0x929293,4],['folha','Folhas',0x79bc49,7],
  ['rocha','Pedregulho',0x7e889c,4],['vidro','Vidro',0x98edf5,12,'janela'],['tijolo','Tijolos',0xbb5939,11],
  ['tora','Tronco descascado',0xe6b674,5],['degrau','Escada',0xbd7538,6,'escada'],['laje','Laje',0xb5b4ab,4,'laje'],
- ['cerca','Cerca',0xc28141,5,'cerca'],['porta','Porta',0xb66d39,6,'porta'],['alcapao','Alçapão',0xbd8643,6,'tampa'],
+ ['porteira','Porteira da roça',0xaf592e,6,'porteira'],['cerca','Cerca',0xc28141,5,'cerca'],['porta','Porta',0xb66d39,6,'porta'],['alcapao','Alçapão',0xbd8643,6,'tampa'],
  ['muro','Muro',0x7a7881,11,'muro'],['hulha','Bloco de carvão',0x353441,4],['metal','Bloco de cobre',0xee925b,9],
  ['mosaico','Mosaico do farol',0x2ba4b8,11],['bancada','Bancada',0xb86b31,6,'mesa'],['fornalha','Fornalha',0x616678,11,'forno'],['bauCampo','Baú',0xd58b39,6,'bau']
 ])registrar(k,n,c,{bloco:true,t,forma});
@@ -181,6 +181,18 @@ function pecaCampo(k,aberta=false){
   for(const d of [-1,1])b(0,.21,0,.15,.14,.74,0x794026,5,0,.75*d);
   b(0,.27,0,.28,.09,.31,0xff7023,14);return
  }
+ if(forma==='porteira'){
+  for(const u of [-1,1]){
+   b(.46*u,.52,0,.1,1.04,.16,c,5);
+   b(.46*u,1.04,0,.13,.1,.19,ouro,9);
+   local(.42*u,0,0,0,aberta?u*PI*.5:0,0,()=>{
+    for(const y of [.33,.8])b(-.21*u,y,0,.42,.12,.13,0xcf8b4c,6);
+    b(-.21*u,.57,0,.1,.54,.09,c,t,0,0,-u*.54);
+    b(-.36*u,.8,0,.072,.18,.15,ouro,9)
+   })
+  }
+  return
+ }
  if(forma==='mesa')return marco({obj:'bancada'});
  if(forma==='forno')return modeloPosto(1);
  if(forma==='bau')return desenharBau(0);
@@ -213,6 +225,7 @@ function planejar(k){
  plano=k;aviso('E coloca · toque no terreno · B encerra')
 }
 function podeInstalar(a){
+ if(serrano()&&!s.dentro&&fauna.some(b=>dist(a,b)<.62))return false;
  if(s.dentro&&plano==='leito')return false;
  if(!livreCampo()||a.local||a.obj||a.agua||abs(a.y-altura())>1.3||dist(s,a)<.85||dist(s,a)>2.43)return false;
  const o=s.obras[chaveObra(a)];
@@ -224,7 +237,7 @@ function podeInstalar(a){
 function instalar(a){
  if(!(catalogo[plano]?.bloco||plano==='tocha')||!s.bolsa[plano]||!podeInstalar(a))return aviso('Espaço ocupado ou fora do alcance');
  const k=plano,id=chaveObra(a);
- (s.obras[id]??=[]).push(k);s.stats.obras++;consumir(k,1);
+ (s.obras[id]??=[]).push(k);if(serrano()&&cercaEm(a.x,a.z,s.dentro))atualizarCercas(a);s.stats.obras++;consumir(k,1);
  if(!s.bolsa[k]||k in estacoesCampo)plano='';
  encarar(a);gesto('obra',.5,a);impacto(a,catalogo[k]?.t===6?'madeira':'pedra','',.36);
  invalidar(a);salvar()
@@ -233,6 +246,8 @@ function desmontarCampo(a,colher=true){
  const id=chaveObra(a),lista=s.obras[id],k=lista?.at(-1);
  if(!k||dist(s,a)<.83||dist(s,a)>2.5)return;
  if(s.fornos[idPosto(a)]||s.baus[idPosto(a)]?.some(Boolean))return aviso('Esvazie a estação antes de remover');
+ if(serrano()&&cercaEm(a.x,a.z,s.dentro))atualizarCercas(a);
+ if(a.obj==='abrir')delete s.colhidos[id];
  lista.pop();if(!lista.length)delete s.obras[id];
  if(colher)soltarNoChao(a,k,1);gesto('obra',.48,a);somCurto('madeira');invalidar(a);salvar()
 }
@@ -246,7 +261,7 @@ function obraFisica(a,d=false){
  if(k==='leito'){a.obj='pouso';a.nome='Descansar ou marcar retorno';return}
  if(k in estacoesCampo){
   a.obj='estacao';a.local={id:estacoesCampo[k],tipo:'estacao',nome:nomes[k],x:a.x,z:a.z}
- }else if(f==='porta'||f==='tampa'){
+ }else if(f==='porteira'||f==='porta'||f==='tampa'){
   a.obj='abrir';a.nome=nomes[k];a.aberta=!!s.colhidos[chaveObra(a,d)]
  }else if(!f||f==='laje'||f==='escada'){
   a.piso=a.y;a.y+=f==='laje'?.48:f==='escada'?.8:lista.length;
@@ -256,6 +271,7 @@ function obraFisica(a,d=false){
 function mostrarObra(a,d=false){
  const lista=s.obras[chaveObra(a,d)];
  if(!lista)return;
+ if(serrano()&&cercaEm(a.x,a.z,d))return local(a.x,a.y,a.z,0,0,0,()=>cercaDeCampo(a,d));
  if(lista[0]==='tocha')return cubo(a.x,a.y+.52,a.z,.1,1.04,.1,couro,5);
  lista.forEach((k,j)=>local(a.x,(a.piso??a.y)+j,a.z,0,0,0,()=>pecaCampo(k,a.aberta)))
 }
@@ -265,6 +281,7 @@ function trabalhoDeCampo(a){
  if(a.obj==='apanhar'){apanhar(a.a);return true}
  if(a.obj==='abrir'){
   const k=chaveObra(a);if(dist(s,a)<.72||dist(s,a)>2.4)return true;
+  if(serrano()&&!s.dentro&&a.aberta&&fauna.some(b=>dist(a,b)<.67))return aviso('Há um animal passando'),true;
   s.colhidos[k]=!a.aberta;somCurto('abrir');gesto('bau',.52,a);invalidar(a);salvar();return true
  }
  return false

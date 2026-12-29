@@ -267,6 +267,7 @@ function atualizarGestos(dt,andou){
  }
  if(g.acao){
   const a=g.acao,antes=a.t;a.t+=dt;
+  if(a.tipo==='oferta'&&antes<.32&&a.t>=.32)contatoRacao(a);
   if(a.tipo==='beber'&&antes<.56&&a.t>=.56){
    somCurto('gole');balao(s,'GLUP!','#91efff',2.45);g.humor=1
   }
