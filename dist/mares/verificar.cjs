@@ -905,7 +905,7 @@ const {chromium}=require('playwright');
  console.log(await run(()=>{
   const sementes=[],portos=new Set();
   for(let i=0;i<12;i++){
-   carregar(917000+i);check(s.geracao===6&&!s.portos.length&&!s.slots.slice(0,36).some(Boolean),'chegada independente');
+   carregar(917000+i,6);check(s.geracao===6&&!s.portos.length&&!s.slots.slice(0,36).some(Boolean),'chegada independente');
    const original=JSON.stringify(s.cidades),inicio={x:s.x,z:s.z};
    check(!ocupado(s.x,s.z)&&!cel(s.x,s.z).agua&&!estradas.size,'início seco e sem estrada');
    const nevoa=JSON.stringify(s.nevoa);
@@ -952,21 +952,25 @@ const {chromium}=require('playwright');
  }));
  console.log(await run(()=>{
   carregar(918100);const c=centro(0);levar(c.x,c.z);
-  const clicar=sel=>$('armazem').querySelector(sel).click();
+  const clicar=(l,i)=>{
+   const el=$('armazem').querySelector('[data-l="'+l+'"][data-posicao="'+i+'"]');
+   el.scrollIntoView({block:'center'});const r=el.getBoundingClientRect();
+   el.dispatchEvent(new PointerEvent('pointerdown',{clientX:r.x+5,clientY:r.y+5,shiftKey:true,bubbles:true}))
+  };
   receber('terra',60);receber('terra',10);
   check(s.slots[0].n===64&&s.slots[1].n===6,'repartir 60+10');
   receber('picareta1',2);s.slots[2].hp=7;
   const a=cel(c.x+2,c.z+1);
-  agir(a);check($('armazem')&&document.querySelectorAll('[data-bau]').length===27,'baú direto');
-  clicar('[data-casa="1"]');clicar('[data-casa="0"]');clicar('[data-casa="2"]');
+  agir(a);check($('armazem')&&document.querySelectorAll('[data-l=c]').length===27,'baú direto');
+  clicar('i',1);clicar('i',0);clicar('i',2);
   const ba=s.baus[idPosto(a)];
   check(ba[0].n===64&&ba[1].n===6&&ba[2].hp===7,'baú e ferramenta');
-  fechar();salvar();carregar(918100);agir(cel(c.x+2,c.z+1));clicar('[data-bau="2"]');
+  fechar();salvar();carregar(918100);agir(cel(c.x+2,c.z+1));clicar('c',2);
   check(s.slots[0].hp===7,'desgaste preservado');fechar();
   levar(c.x+2,c.z-1);agir(cel(c.x+2,c.z-2));
   check(document.querySelectorAll('#artesao [data-pos]').length===9,'bancada direta');fechar();
   levar(c.x+4,c.z-1);agir(cel(c.x+4,c.z-2));
-  check(document.querySelectorAll('.fundir .casa').length===3&&$('folha').querySelector('progress'),'fornalha direta');fechar();
+  check(document.querySelectorAll('.caldeira .casa').length===3&&$('folha').querySelector('progress'),'fornalha direta');fechar();
   const ks=Object.keys(catalogo).filter(k=>catalogo[k].bloco);
   for(const k of ks)check(limitePilha(k)===64&&iconeItem(k)===imagens.get(k),'ícone '+k);
   check(new Set(['tronco2','tabua2','bauCampo','fornalha','grama','terra'].map(iconeItem)).size===6,'imagens distintas');
@@ -995,7 +999,7 @@ const {chromium}=require('playwright');
   levar(-104,240);s.tempo=305;avanca(12);
   check(!cel(pato.x,pato.z).agua&&pato.boia===0&&pato.repouso>.9,'dormir em terra');
   s.tempo=512;levar(-103,240);
-  tecla.d=tecla.s=tecla.shift=true;avanca(.95);soltar();
+  tecla.d=tecla.s=tecla.control=true;avanca(.95);soltar();
   const estado=gestos.capa[6].a;
   check(molhado()&&gestos.nado>.98&&gestos.bracada>6,'entrada e braçadas');
   avanca(.4);desenhar(s.tempo);

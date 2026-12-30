@@ -436,3 +436,45 @@ Preservar descarregamento por regiões, distâncias independentes de desenho e s
 Ao revisar rios e lagos, conferir a altura do leito, a lâmina ondulante e o limite de colisão em conjunto. Comparar a mesma margem de manhã, com sol baixo e à noite. Assegurar que o jogador veja a água antes de começar a nadar. Verificar pés, peito e apoio na entrada, ao boiar e na saída. Coordenar mão, respingo, giro do corpo, pernada e inércia da capa. Conferir a esteira por escala e velocidade do nadador, da fauna e do casco sem excesso de espuma.
 
 Em aves e pequenos mamíferos, testar a aproximação tranquila, fuga, repouso e alimentação. Conferir de perto e à distância do jogo. Silhuetas, focinhos, orelhas, patas e caudas devem comunicar espécie e ação. Conferir a variação entre adulto e filhote quando houver criação. O animal que nada precisa de um ponto de descanso alcançável e de um retorno seguro à margem. Repetir os testes junto a desníveis, cercas e obras do jogador.
+
+## Diretriz permanente · mãos livres e mundo natural
+
+Estas regras substituem qualquer instrução incompatível sobre modos de construção, teclas, abas, confirmações e botões de ação. Preservar a identidade, as receitas, os personagens, a campanha, os finais, os dados antigos e a seção 11. Usar mecânicas familiares com arte própria. A ordem abaixo é obrigatória antes de ampliar conteúdo, combate ou masmorras. Uma diretriz é um critério de aceitação, não uma declaração de entrega.
+
+### 1 · Controles e mira
+
+- Durante a partida manter a barra de nove espaços, seleção, quantidades, durabilidade e navegação indispensável. Retirar a coleção de botões de ação. WASD movimenta, Control corre, Shift agacha e protege a borda, Espaço salta ou escala, E abre e fecha a mochila, Q solta uma unidade e Ctrl + Q solta a pilha. Rodar a roda muda a mão imediatamente. Usar dois toques em Ctrl para dash e em Shift para rolar, preservando o fluxo da corrida, da capa e do salto. Evitar atalhos obrigatórios adicionais e conflitos com o navegador.
+- Mouse orienta câmera, alvo e interação na perspectiva elevada. Usar raio, alcance, face e linha de visão. O único realce do terreno é um contorno discreto. Paredes continuam sólidas, mesmo durante recortes. Nunca acertar, atravessar ou colocar através delas ou dentro do protagonista. Liberar o cursor em qualquer interface e impedir que um clique atravesse o painel.
+- Esquerdo golpeia com qualquer item, inclusive mãos vazias, comida, graveto e bloco. Segurar repete a mineração. Preparar o golpe, aplicar resistência, fraturas e fragmentos no contato. Respeitar família e nível da ferramenta independentemente do dano. Mãos contra pedra, machado contra minério ou picareta insuficiente não produzem recurso protegido. Manter drops físicos, aproximação e recuperação de durabilidade exata ao recolher.
+- Direito opera diretamente portas, mecanismos, estações, recipientes, documentos, animais, pessoas e ferramentas, planta, come ou coloca a peça selecionada. Priorizar o objeto visado. Shift permite colocar em vez de abrir, se houver apoio válido. Só gastar no sucesso. Dispensar modo, confirmação ou menu de construção. Cada objeto conserva sua representação específica, com páginas de cadernos e livros, carta avulsa, mapa com névoa, gestos de diálogo e mecanismos físicos. Reservar escolhas para decisões reais.
+
+### 2 · Mochila e transferências
+
+- Ao abrir, apresentar 27 espaços de reserva, nove da barra, equipamento, capa, mão secundária, personagem vestido em 3D, grade 2 × 2 com saída e livro à esquerda. A cabeça acompanha o cursor nos dois eixos com limites naturais, o tronco segue menos, os olhos piscam, o corpo respira e a capa oscila. Manter os seis segmentos principais e a peça empunhada. Sem abas de ações comuns.
+- Esquerdo pega, arrasta, troca, junta ou coloca. Direito separa metade e distribui unidades durante o arrasto. Shift transfere rapidamente. Q descarta sem restaurar desgaste. Máximo de 64 por pilha de blocos em qualquer recipiente, com peças duráveis individuais. Completar pilhas, ocupar espaços livres e preservar o excedente no chão. Garantir conservação ao salvar, fechar, trocar de mundo e retomar com a mochila cheia.
+
+### 3 · Fabricação por encaixe
+
+- Grade portátil 2 × 2 e bancada física 3 × 3 compartilham as fórmulas. Tela de estação com livro à esquerda, grade, seta, saída em ícone, inventário e barra abaixo. Eliminar prévia ampliada do resultado, listas de comandos e botões de confirmação. Usar ícones de categorias e receitas conhecidas, destacar disponibilidade, mostrar faltas discretamente e distribuir ingredientes disponíveis no formato real ao clicar. Permitir também encaixe manual com e sem formato.
+- Conferir madeira por espécie, tábuas, gravetos, bancada, picaretas, machados, pás, enxadas, espadas, fornalhas, baús, portas, cercas, degraus, tochas, decoração, armaduras, equipamentos avançados e componentes próprios. Só consumir quando a saída puder ser retirada. Shift permite lotes. Repetir sem fechar nem exigir a conclusão de uma animação. Recuperar a mão e ingredientes ao sair. Grade e cursor têm um único dono a cada instante.
+- Na fornalha separar insumo, combustível, chama, tempo e saída. Iniciar ao combinar pilhas válidas, suspender com saída bloqueada, preservar carga, conteúdo e tempo. Baús transferem diretamente. Aplicar a mesma linguagem às demais estações, com efeitos físicos breves e coerentes.
+
+### 4 · Arte dos itens
+
+Refinar silhueta, volume, material e acabamento em armas, ferramentas por nível, alimentos, carnes, matérias-primas, cristais, equipamentos, documentos, mapas e artefatos. Conferir ícone, mão e chão. Gerar blocos ortográficos com topo e duas laterais, luzes distintas, texturas do mundo nítidas, geometria real, transparência e cache. Preservar bordas pixeladas, números legíveis e contraste de seleção.
+
+### 5 e 6 · Chegada e geração
+
+- Cada mundo começa sem kit, provisões, armas, ferramentas ou estação, em natureza segura e variada, longe de vila, comerciante, acampamento e baú. Validar solo seco, altura livre, declive, possibilidade de coleta e ausência de perigos imediatos. Só roupa e capa de identidade. A seed define a chegada independentemente da distribuição dos cinco núcleos narrativos.
+- Estruturas essenciais garantidas e alcançáveis, com locais, cavernas, fortalezas, portais e ruínas condicionados ao terreno. Mesma versão e seed reproduzem tudo independentemente da ordem dos setores. Sem teto curto de viagem, estrada global ou descoberta automática. Pistas e campanha leem o mundo gerado.
+- Combinar continentalidade, altitude, erosão, temperatura, umidade, densidade, vegetação e veios. Procurar cordilheiras nevadas, vales, colinas, penhascos, planícies, arcos, ravinas, rios, cachoeiras, lagos, praias e oceanos. Agrupar capins, flores, arbustos, samambaias, cogumelos, cipós, cacaueiros, palmeiras, plantas aquáticas, musgo e folhagem recortada por clima, preservando clareiras e a geometria dos animais.
+
+### 7 · Subsolo e câmera
+
+Integrar volumes 3D, salões e túneis, travessias de montanha, bocas múltiplas, águas, desníveis, cristais, ruínas, estalactites e estalagmites. Distinguir ambientes exuberantes, cristalinos, fúngicos, congelados, vulcânicos, inundados, profundos e corrompidos com materiais, vegetação, criaturas, sons, luz e descobertas próprias. Adaptar enquadramento suavemente ao espaço, preservando mira, protagonista e ameaças. Dissolver só a obstrução entre a câmera e a área conectada imediatamente visível. Não revelar minério enterrado, câmaras secretas ou iluminação solar indevida. Restaurar cobertura ao sair. Preservar colisões, trechos construídos, casas, minas, templos, fortalezas e dungeons. Evitar refazer malhas ao mover a câmera.
+
+### 8 · Verificação permanente
+
+- Estudar controles e fabricação de Java e Bedrock, exemplos em movimento, arte e terreno de Caves & Cliffs. Identificar a origem e os limites de cada observação. Preservar descarte de faces, frustum e oclusão, níveis de detalhe, mesclagem, atlas, instâncias, reaproveitamento, setores assíncronos, descarga e limites distintos para desenho e simulação.
+- Partir de uma seed nova sem conceder recursos. Cortar árvore com os punhos, recolher troncos, arrastar à grade, retirar tábuas, obter gravetos e bancada, fechar com E, colocar e reabrir com o direito. Fabricar picareta, machado e espada na mesma janela, minerar segurando o esquerdo, melhorar em pedra, erguer abrigo, encontrar animais e comida, montar e operar a fornalha. Explorar montanha, salão subterrâneo e estrutura naturalmente. Registrar onde o percurso parou.
+- Separar os ensaios preparados. Cobrir lotes manuais e automáticos, pilha 64 e excedente, divisão, transferências, equipamentos, olhar, cliques isolados, golpes com objetos variados, posicionamento, colisões, persistência, dez seeds, distância das vilas, câmera, ausência de visão através de paredes e desempenho. Registrar evidências e limitações conforme 11.9.

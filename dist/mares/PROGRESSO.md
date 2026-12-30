@@ -1,3 +1,39 @@
+# Maré de Cacau · Mãos livres
+
+Rodada sobre `fd207ee` em `chatgpt/rpg-mares`. Jogo em `38ca234`. Exclusivamente em `dist/mares`. O outro checkout com alterações locais foi mantido intacto. Não houve merge, publicação ou mudança na campanha oficial.
+
+## Para testar
+
+Extraia o pacote e abra `Mare-de-Cacau.html` no navegador com teclado e mouse. Em Esc, use **Abrir mundo da semente** com 18100 se estiver livre. Seeds já usadas retomam a partida. O progresso local depende do navegador e do caminho do arquivo. Mundos novos usam geração 7. A geração 6 recebe os novos controles e conserva o terreno anterior. Até a 5, as interfaces e comandos históricos continuam por compatibilidade.
+
+Comece sem recursos, com a capa vestida. Aproxime-se do tronco até ver o contorno e segure o esquerdo. Passe sobre o saque. E abre e fecha a grade portátil. Arraste os troncos, retire as tábuas e use os ícones à esquerda para montar o próximo desenho. Shift no ícone preenche em lote, Shift na saída recolhe os resultados. O clique direito divide ou distribui unidades. Q larga uma unidade, Ctrl + Q larga a pilha. Uma ferramenta gasta com uma pedra na grade recupera o desgaste ao retirar a peça.
+
+Use a roda ou 1–9 e clique com o direito no chão para instalar a bancada. O direito na bancada abre a grade maior. Shift prioriza colocar sobre uma estação construída se houver apoio. Ctrl corre e Shift agacha e evita bordas. Para dar impulso ou rolar, toque duas vezes em Ctrl ou Shift, respectivamente. Espaço salta ou sobe uma borda. M abre o mapa. O guia da pausa explica os gestos.
+
+## O que mudou
+
+- O mouse desloca levemente o enquadramento e projeta um raio na vizinhança. A seleção considera face, distância e obstrução desde o corpo. O esquerdo golpeia com o objeto empunhado e repete a extração. A categoria e o nível continuam determinando a coleta. Corrigido o primeiro soco interrompido por uma coleta que preenchia a mão vazia.
+- Inventário, bancada e estações compartilham manipulação de pilhas, grade e livro por ícones. O resultado só gasta a receita ao ser recolhido. Fechar devolve o cursor e a grade, com sobra física. O baú guarda as pilhas e a fornalha recebe insumo e combustível, processa sozinha e mantém carga e progresso. Desgaste acompanha ferramentas soltas. Personagem com seis partes e olhar dirigido, arte de materiais e ferramentas revisada e ícones em cache.
+- Novas sementes procuram solo seco fora dos assentamentos, com espaço e árvores por perto. Reforçadas cristas, clareiras e vegetação de margem, largura e altura das galerias. O enquadramento e a dissolução acompanham a área conectada. Corrigido bloqueio ao deixar o degrau anterior em descidas sem permitir que o mesmo desnível seja vencido a pé na subida.
+
+## Verificação
+
+- Empacotamento com `python3 tools/empacotar-mares.py`, integridade do arquivo com `unzip -t`, sintaxe com `node --check`. Playwright e Chromium em HTML offline. Rodar `CHROMIUM=/usr/bin/chromium node dist/mares/verificar-controles.cjs /caminho/Mare-de-Cacau.html`. Para gravar telas, usar `CAPTURAS=1` numa pasta temporária.
+- Seed 18100 com relógio fixo, mouse e teclado automatizados. O teste consulta células para escolher passos e projeta alvos na tela. Não concede recursos nem muda a posição diretamente no percurso de sobrevivência. Duas árvores renderam seis troncos e 24 tábuas. Foram feitos gravetos, bancada, picareta, machado e espada de madeira sem reabrir a bancada. A mineração rendeu material para uma espada de pedra e a fornalha. Quatro colocações de tábuas em dois pontos, caça de galinha e frango assado pelo forno com combustível da partida.
+- Ensaios separados com estados preparados cobriram 64 + 6, divisão, depósitos unitários, Shift, equipamento do colete, olhar nos dois eixos, cliques isolados, salvar com pilha na mão e ingredientes na grade, Q com desgaste, forno retomado após carregar, reparo sem subir nível, impulso e rolamento. Na boca da galeria de Porto, descida com WA até cota −3,06, bloqueio com DS e saída saltando. Esse ensaio posicionou o herói na entrada.
+- Dez sementes 912300 a 912309 deram dez chegadas e dez portos distintos, quatro biomas iniciais e cinquenta objetivos verificados. Os centros estavam entre 84 e cerca de 1.333 blocos das respectivas chegadas. A recomputação preservou os locais. Não foi percorrida a campanha em cada uma.
+
+- A rota adicional chegou ao Pouso dos tropeiros em 30 passos de navegação, 19 blocos em X e −12 em Z relativos ao início. O teste confirmou o registro pelo mapa do jogo. A busca automática escolheu o trajeto. Faltam um abrigo fechado e uma subida completa de montanha no mesmo percurso.
+- `verificar.cjs` aprovou a Jornada 3D, incluindo dez ensaios, 300 minas e 41 ícones. A execução ampla começou antes de concluir os ajustes de reparo. O percurso de controles rodou após esses ajustes.
+
+## Revisão 11.9 e limites
+
+Em 18100, Da Roça de capa golpeou o tronco a um bloco para leste e dois para sul da chegada, após aproximação. Em duas sequências de socos, conferi braço, inclinação, recuperação e obstáculos no quadro. A copa e o tronco ainda encobrem parte do corpo. Vi a alteração da resistência e lascas no segundo contato. Corrigida depois a perda de contato durante a coleta. O gesto de dor e o humor breve foram preservados. A distância limita a leitura facial. As capturas mostram o olhar na mochila e o recorte na galeria, inclusive o contraste da luz no piso. O jogo usa os sons de material, encaixe e brasa. Faltam escuta da sincronização, fluidez num aparelho físico e revisão em telas táteis. O relógio controlado não mede FPS.
+
+A câmera mantém a orientação elevada. A mira usa caixas próximas. A construção ainda trabalha com colunas apoiadas e a galeria tem um vão por coluna. Faltam sobreposições de vários pavimentos, teste de ocultação em todas as construções, revisão de objetos narrativos legados e cobertura completa de ações secundárias de ferramentas. O colete é a peça de armadura do modelo atual. Não se validou cada item como arma. Preservar estes limites ao retomar.
+
+---
+
 # Maré de Cacau · Margens
 
 Continuação de `19276cc` na branch `chatgpt/rpg-mares`. Mantido o gerador 6, sem mudar coordenadas, inventários, chaves de armazenamento ou finais. O outro checkout apresentava alterações locais, que ficaram intactas. O registro desta rodada fica em `dist/mares` para respeitar o escopo autorizado.
