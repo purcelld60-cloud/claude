@@ -220,7 +220,7 @@ console.log('recanto',trilha.nome,trilha.x,trilha.z,trilha.passos.length)
 // Nova partida sem itens no gerador atual. A primeira árvore depende do entorno.
 const arvore=await run(()=>{
  carregar(731060);hud();window.X=s.x;window.Z=s.z;
- if(s.geracao!==9||s.slots.slice(0,36).some(Boolean))throw Error('geração atual');
+ if(s.geracao!==10||s.slots.slice(0,36).some(Boolean))throw Error('geração atual');
  const candidatas=[];
  for(let x=-7;x<=7;x++)for(let z=-7;z<=7;z++){
   const a=cel(X+x,Z+z);
@@ -303,7 +303,7 @@ console.log(await run(()=>{
  let menor=Infinity,maior=0;
  for(let seed=912300;seed<912310;seed++){
   carregar(seed);
-  if(s.geracao!==9||ocupado(s.x,s.z)||cel(s.x,s.z).agua||s.slots.slice(0,36).some(Boolean)||s.portos.length)throw Error('início '+seed);
+  if(s.geracao!==10||ocupado(s.x,s.z)||cel(s.x,s.z).agua||s.slots.slice(0,36).some(Boolean)||s.portos.length)throw Error('início '+seed);
   if(JSON.stringify(distribuirVilas())!==JSON.stringify(s.cidades)||dist(pontoDeChegada(),s)>.01)throw Error('repetição '+seed);
   starts.add([s.x,s.z].join());vilas.add([centro(0).x,centro(0).z].join());biomas.add(cel(s.x,s.z).bioma);
   for(const c of s.cidades){
@@ -352,7 +352,7 @@ console.log('reparo sem melhoria indevida e dois toques para dash e rolamento')
 // normal. A posição é preparada na boca, fora do percurso de sobrevivência.
 console.log(await run(()=>{
  let bocas=0,pontosComAgua=0,maior=0;
- const tipos=new Set(),mantos=[0,0,0];
+ const tipos=new Set(),mantos=[0,0,0],pedreiras={};
  for(let seed=912300;seed<912310;seed++){
   carregar(seed);
   for(const c of s.cidades){
@@ -366,19 +366,21 @@ console.log(await run(()=>{
   const amostra=[];
   for(let x=-129;x<128;x+=8)for(let z=-129;z<128;z+=8)for(const dx of [0,1]){
    const a=terreno(x+dx,z);
-   amostra.push([x+dx,z,a.y,a.bioma,a.obj,a.grota?.y,a.material,a.grota?.geodo,JSON.stringify(a.manto)]);
+   amostra.push([x+dx,z,a.y,a.bioma,a.obj,a.grota?.y,a.material,a.grota?.geodo,JSON.stringify(a.manto),a.rochedo]);
+   if(a.rochedo)pedreiras[a.rochedo]=(pedreiras[a.rochedo]||0)+1;
    if(a.manto)mantos[a.manto.neve]++;
    maior=max(maior,a.y);tipos.add(a.bioma);
    if(a.bioma===22)pontosComAgua++
   }
   cache.clear();distritos.clear();
-  for(const [x,z,y,b,obj,piso,material,geodo,manto] of amostra.reverse()){
+  for(const [x,z,y,b,obj,piso,material,geodo,manto,rochedo] of amostra.reverse()){
    const a=terreno(x,z);
-   if(a.y!==y||a.bioma!==b||a.obj!==obj||a.grota?.y!==piso||a.material!==material||a.grota?.geodo!==geodo||JSON.stringify(a.manto)!==manto)throw Error('ordem de geração '+[seed,x,z])
+   if(a.rochedo!==rochedo||a.y!==y||a.bioma!==b||a.obj!==obj||a.grota?.y!==piso||a.material!==material||a.grota?.geodo!==geodo||JSON.stringify(a.manto)!==manto)throw Error('ordem de geração '+[seed,x,z])
   }
  }
  if(mantos.includes(0)||!pontosComAgua||maior<30||tipos.size<15)throw Error('diversidade do relevo');
- return {bocas,mantos,biomas:tipos.size,maior,riosOuLagos:pontosComAgua}
+ if(!pedreiras.ardosia||!pedreiras.rubro||!pedreiras.arenito)throw Error('faltam rochas');
+ return {bocas,mantos,pedreiras,biomas:tipos.size,maior,riosOuLagos:pontosComAgua}
 }))
 // Partida nova na várzea. Entrar no rio, salvar durante o nado e sair do outro lado.
 await run(()=>{carregar(912310);hud()})
@@ -549,7 +551,7 @@ console.log('grade manual, devolução, encaixes e quatro peças de ferro')
 await run(()=>{
  carregar(70813);soltar();zoom=false;cam.zoom=1;dimensionar();hud();window.X=s.x;window.Z=s.z;
 })
-assert.ok(await run(()=>s.geracao===9&&!s.slots.slice(0,36).some(Boolean)))
+assert.ok(await run(()=>s.geracao===10&&!s.slots.slice(0,36).some(Boolean)))
 const colher=async(x,z,duracao)=>{
  await irAte(x,z,1.15)
  await bater(x,z,duracao)
@@ -696,6 +698,93 @@ await key('e');
 assert.ok(await run(()=>!!$('mesaDireta')&&$('painel').open));
 await key('e');
 console.log('Teclas, cancelamento, troca de funções, mochila, roda nos nove itens, perfis e restauração');
+
+// Gerador 9 salvo não recebe uma chapada ao reabrir com a versão atual.
+assert.ok(await run(()=>{
+ carregar(71881,9);
+ const antes=JSON.stringify([s.chegada,s.cidades,geografia(-67,83)]);
+ salvar();carregar(71881);
+ return s.geracao===9&&!formulas.some(f=>f.chapada&&conheco(f))&&antes===JSON.stringify([s.chegada,s.cidades,geografia(-67,83)])
+}))
+console.log(await run(()=>{
+ carregar(70813);
+ let eixos=0;
+ for(let i=-5;i<=5;i++)for(let j=-5;j<=5;j++){
+  const p=distrito(i,j);
+  if(!p?.eixo)continue;
+  eixos++;
+  const {dx,dz}=p.eixo;
+  let anterior=p.y;
+  for(let u=0;u<=16;u++){
+   const a=terreno(p.x+dx*(3+u),p.z+dz*(3+u));
+   if(!a.grota||abs(a.grota.y-anterior)>1.08)throw Error('eixo cortado '+[a.x,a.z,u,anterior,a.grota?.y]);
+   anterior=a.grota.y
+  }
+ }
+ if(!eixos)throw Error('sem galerias secundárias');
+ return {eixos}
+}))
+// Gerador 10. Ensaio de integração em rocha natural. Somente a posição,
+// as ferramentas e os ingredientes da prova de bancada são preparados.
+console.log(await run(()=>{
+ carregar(1234);hud();
+ window.av=t=>{for(let i=0;i<Math.round(t*40);i++)atualizar(.025)};
+ const orig={x:s.x,z:s.z},livre=a=>!a.obj&&!a.agua&&!a.grota&&!a.riacho&&!a.coleta;
+ for(let r=2;r<=80;r++)for(let dx=-r;dx<=r;dx++)for(let dz=-r;dz<=r;dz++){
+  if(max(abs(dx),abs(dz))!==r)continue;
+  const x=orig.x+dx,z=orig.z+dz,a=cel(x,z);
+  if(a.rochedo!=='arenito'||!livre(a))continue;
+  const perto=viz4.map(([u,v])=>cel(x+u,z+v));
+  if(perto.some(b=>!livre(b)||!b.rochedo||abs(a.y-b.y)>.25))continue;
+  if(a.tipo!=='rochedo')throw Error('Afloramento confundido com solo cultivável');
+  soltar();s.x=window.X=x;s.z=window.Z=z;s.y=altura();renovarRegiao();atualizarInicio();
+  receber('picareta1',1);receber('machado10',1);escolher(0);dimensionar();hud();
+  return [s.seed,x,z,a.y,a.rochedo]
+ }
+ throw Error('Afloramento não encontrado')
+}))
+for(const [dx,dz,correta] of [[1,0,true],[0,1,false]]){
+ const [k,y,hp]=await run(([x,z,ok])=>{
+  escolher(ok?0:1);const a=cel(X+x,Z+z);return [a.rochedo,a.y,s.slots[s.slot].hp]
+ },[dx,dz,correta])
+ await mira(dx,dz,0);await p.mouse.down()
+ await run(()=>{
+  for(let i=0;i<500;i++){
+   if(Object.keys(s.pocos).length>(s.slot===0?0:1))break;
+   atualizar(.025)
+  }
+ })
+ await p.mouse.up()
+ assert.deepEqual(await run(([x,z,k])=>[cel(X+x,Z+z).y,s.solo.filter(b=>b.k===k).length,s.slots[s.slot].hp], [dx,dz,k]),[y-.5,correta?1:0,hp-(correta?2:12)])
+ await passo(1.8);
+ if(correta){
+  await passo(.1,'sd');await passo(.8);await passo(.1,'wa');
+  assert.equal(await run(k=>s.bolsa[k],k),1)
+ }
+}
+const pedras=await run(()=>{
+ for(const [k] of pedrasDaChapada.slice(0,3))receber(k,12);
+ return pedrasDaChapada.slice(3).map(([k,,,,a,b])=>[k,a,b])
+})
+await key('e')
+for(const [k,a,b] of pedras){
+ const antes=await run(([a,b])=>[s.bolsa[a],s.bolsa[b]], [a,b||a])
+ await fazer(k);
+ assert.deepEqual(await run(([a,b,k])=>[s.bolsa[a],s.bolsa[b],s.bolsa[k]],[a,b||a,k]),[antes[0]-(b?2:4),antes[1]-(b?2:4),4])
+}
+if(process.env.CAPTURAS)await foto('pedras')
+await key('e')
+await run(()=>{escolher(s.slots.findIndex(o=>o?.k==='cantaria'));hud()})
+await direito(0,-1,0)
+assert.deepEqual(await run(()=>[cel(X,Z-1).construcao,s.bolsa.cantaria]),['cantaria',3])
+await run(()=>{salvar();carregar(1234);hud()})
+assert.deepEqual(await run(()=>[s.geracao,cel(X,Z-1).construcao,s.bolsa.cantaria,Object.keys(s.pocos).length]),[10,'cantaria',3,2])
+await run(()=>{escolher(0);hud()})
+await mira(0,-1,0);await p.mouse.down()
+await run(()=>{for(let i=0;i<80&&cel(X,Z-1).construcao;i++)atualizar(.025)})
+await p.mouse.up()
+assert.deepEqual(await run(()=>[!!cel(X,Z-1).construcao,s.bolsa.cantaria,s.solo.filter(o=>o.k==='cantaria').map(o=>o.n)]),[false,3,[1]])
+console.log('Estratos, ferramenta inadequada, cinco receitas, construção, persistência e desmontagem')
 assert.deepEqual(erros,[])
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})
