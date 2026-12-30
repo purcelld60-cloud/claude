@@ -220,7 +220,7 @@ console.log('recanto',trilha.nome,trilha.x,trilha.z,trilha.passos.length)
 // Nova partida sem itens no gerador atual. A primeira árvore depende do entorno.
 const arvore=await run(()=>{
  carregar(731060);hud();window.X=s.x;window.Z=s.z;
- if(s.geracao!==8||s.slots.slice(0,36).some(Boolean))throw Error('geração atual');
+ if(s.geracao!==9||s.slots.slice(0,36).some(Boolean))throw Error('geração atual');
  const candidatas=[];
  for(let x=-7;x<=7;x++)for(let z=-7;z<=7;z++){
   const a=cel(X+x,Z+z);
@@ -293,7 +293,7 @@ console.log(await run(()=>{
  let menor=Infinity,maior=0;
  for(let seed=912300;seed<912310;seed++){
   carregar(seed);
-  if(s.geracao!==8||ocupado(s.x,s.z)||cel(s.x,s.z).agua||s.slots.slice(0,36).some(Boolean)||s.portos.length)throw Error('início '+seed);
+  if(s.geracao!==9||ocupado(s.x,s.z)||cel(s.x,s.z).agua||s.slots.slice(0,36).some(Boolean)||s.portos.length)throw Error('início '+seed);
   if(JSON.stringify(distribuirVilas())!==JSON.stringify(s.cidades)||dist(pontoDeChegada(),s)>.01)throw Error('repetição '+seed);
   starts.add([s.x,s.z].join());vilas.add([centro(0).x,centro(0).z].join());biomas.add(cel(s.x,s.z).bioma);
   for(const c of s.cidades){
@@ -356,14 +356,14 @@ console.log(await run(()=>{
   const amostra=[];
   for(let x=-129;x<128;x+=8)for(let z=-129;z<128;z+=8)for(const dx of [0,1]){
    const a=terreno(x+dx,z);
-   amostra.push([x+dx,z,a.y,a.bioma,a.obj,a.grota?.y]);
+   amostra.push([x+dx,z,a.y,a.bioma,a.obj,a.grota?.y,a.material,a.grota?.geodo]);
    maior=max(maior,a.y);tipos.add(a.bioma);
    if(a.bioma===22)pontosComAgua++
   }
   cache.clear();distritos.clear();
-  for(const [x,z,y,b,obj,piso] of amostra.reverse()){
+  for(const [x,z,y,b,obj,piso,material,geodo] of amostra.reverse()){
    const a=terreno(x,z);
-   if(a.y!==y||a.bioma!==b||a.obj!==obj||a.grota?.y!==piso)throw Error('ordem de geração '+[seed,x,z])
+   if(a.y!==y||a.bioma!==b||a.obj!==obj||a.grota?.y!==piso||a.material!==material||a.grota?.geodo!==geodo)throw Error('ordem de geração '+[seed,x,z])
   }
  }
  if(!pontosComAgua||maior<30||tipos.size<15)throw Error('diversidade do relevo');
@@ -382,6 +382,181 @@ await passo(1.7,'wd')
 const margem=await run(()=>[s.x,s.z,molhado(),gestos.nado,cel(s.x,s.z).bioma])
 console.log('travessia da várzea após recarregar',margem)
 assert.ok(!margem[2]&&margem[1]<-325.5&&margem[3]<.3)
+
+// Jazidas. Posição e ferramentas preparadas, sem editar as rochas do mundo.
+console.log(await run(()=>{
+ carregar(912310);
+ const modelos=new Set();
+ for(const f of formulas.filter(f=>f.metal)){
+  const g=Array(9).fill('');
+  f.itens.forEach((l,y)=>l.forEach((k,x)=>g[y*3+x]=k));
+  if(conferirGrade(g,3,0)!==f||limitePilha(f.k)!==1)throw Error(f.k);
+  modelos.add(iconeItem(f.k))
+ }
+ if(modelos.size!==54)throw Error('ícones repetidos '+modelos.size);
+ const extrair=(x,z,dx,dz,k,pic,sub,n)=>{
+  s.dentro=sub;s.x=x;s.z=z;s.y=altura();s.ang=atan2(dx,dz);
+  renovarRegiao();atualizarInicio();
+  const a=sub?faceGaleria():cel(x+dx,z+dz);
+  if(a?.material!==k)throw Error('material '+JSON.stringify(a));
+  for(const ferramenta of ['machado10','picareta1',pic]){
+   if(!s.slots.some(o=>o?.k===ferramenta))receber(ferramenta,1);
+   empunhar(ferramenta);recarga=0;atacar(a,true);
+   if(!ataque||ataque.colher!==(ferramenta===pic))throw Error('nível '+ferramenta);
+   avancarGolpe(1)
+  }
+  for(let i=0;i<6&&!s.solo.some(o=>o.k===k);i++){recarga=0;atacar(a,true);avancarGolpe(1)}
+  if(s.solo.find(o=>o.k===k)?.n!==n||s.bolsa[k])throw Error('drop '+k);
+  s.x=a.x;s.z=a.z;s.y=altura();
+  for(let i=0;i<100;i++){s.tempo+=.025;objetosSoltos(.025)}
+  if(s.bolsa[k]!==n||s.solo.some(o=>o.k===k))throw Error('coleta '+k)
+ };
+ extrair(-184,85,1,0,'cobaltoBruto','picareta3',false,2);
+ extrair(652,525,1,0,'maresioBruto','picareta4',true,1);
+ s.dentro=false;
+ const c=centro(0);s.x=c.x+4;s.z=c.z-1;s.y=altura();renovarRegiao();atualizarInicio();
+ receber('carvao',1);agir(cel(c.x+4,c.z-2));
+ return ['ícones e receitas',modelos.size,'cobalto e marésio coletados']
+}))
+await clicar(slot(await achar('carvao')),true)
+for(const [k,n] of [['cobalto',2],['maresio',1]]){
+ await clicar(slot(await achar(k+'Bruto')),true)
+ await run(n=>{for(let j=0;j<41*n;j++)passoDaMesa(.1,j*100)},n)
+ assert.deepEqual(await run(()=>mesaAtiva.f.slots[2]),{k,n})
+ await clicar('[data-l=c][data-posicao="2"]',true)
+}
+await key('e')
+await run(()=>{
+ const c=centro(0);s.x=c.x+2;s.z=c.z-1;s.y=altura();
+ // Completar o lote para testar as quatro peças sem repetir a coleta.
+ receber('cobalto',22);receber('maresio',2);receber('graveto',2);agir(cel(c.x+2,c.z-2))
+})
+await fazer('picareta_maresio')
+await clicar('[data-filtro="3"]')
+const conjunto=['elmo_cobalto','peitoral_cobalto','calcas_cobalto','botas_cobalto']
+for(const k of conjunto)await fazer(k)
+assert.deepEqual(await run(()=>[s.bolsa.cobalto,s.bolsa.maresio,s.bolsa.graveto]),[0,0,0])
+await key('e');await key('e')
+for(const k of conjunto)await clicar(slot(await achar(k)),true)
+assert.equal(await run(()=>defesaMetais()),48)
+await key('e')
+assert.deepEqual(await run(()=>{
+ const vida=s.pv;
+ imune=esquiva=0;dano(40);const perda=vida-s.pv;
+ salvar();carregar(912310);
+ return [perda,defesaMetais(),formasDeArmadura.every(([,,i])=>s.slots[i].hp===resistencia[s.slots[i].k]-1),
+  terreno(-183,85).obj,!!terreno(653,525).grota]
+}),[21,48,true,'',true])
+await run(()=>{receber('cobalto',1);mochila()})
+await arrastar(slot(39),grade(0))
+await arrastar(slot(await achar('cobalto')),grade(1))
+await clicar('#resultado',true)
+assert.ok(await run(()=>s.slots.some(o=>o?.k==='elmo_cobalto'&&o.hp===resistencia[o.k])))
+await key('e')
+assert.deepEqual(await run(()=>{
+ carregar(901827,8);
+ delete s.portaArmadura;s.slots.splice(39,3);s.slots.push({k:'ferro',n:39},...Array(8).fill(null));
+ salvar();carregar(901827);salvar();carregar(901827);
+ return [s.geracao,s.slots.length,s.slots[42],s.bolsa.ferro,defesaMetais()]
+}),[8,51,{k:'ferro',n:39},39,0])
+console.log('fundição, bancada, defesa, reparo e migração da mochila')
+
+// Alcance pelas colunas conectadas, segundo os mesmos limites de visibilidade
+// da galeria. Não confundir esta busca com uma travessia pelos controles.
+console.log(await run(()=>{
+ const totais={galerias:0,geodos:0,cobaltoBruto:0,maresioBruto:0};
+ for(let seed=912300;seed<912310;seed++){
+  carregar(seed);
+  const paredes=new Map();
+  for(const c of s.cidades){
+   const fila=[terreno(c.x-10,c.z).grota],vistos=new Set();
+   let geodo=false;
+   for(const a of fila){
+    if(a.geodo&&abs(a.z-c.z)>=7)geodo=true;
+    for(const [dx,dz] of viz4){
+     const x=a.x+dx,z=a.z+dz,id=chave(x,z);
+     if(vistos.has(id)||abs(x-c.x)>46||abs(z-c.z)>15)continue;
+     const t=terreno(x,z),g=t.grota;
+     if(g){
+      if(abs(g.y-a.y)>1.1||g.teto-g.y<2.25)continue;
+      vistos.add(id);fila.push(g)
+     }else if(!a.aberta&&!t.local&&!t.agua&&t.y-a.y>=2.64){
+      const k=paredeMineral(x,z,a.y,a.tema);
+      if(paredes.has(id)&&paredes.get(id)[4]!==k)throw Error('duas faces '+id);
+      paredes.set(id,[x,z,a.y,a.tema,k])
+     }
+    }
+   }
+   totais.galerias++;if(geodo)totais.geodos++
+  }
+  cache.clear();
+  for(const [x,z,y,tema,k] of [...paredes.values()].reverse()){
+   if(paredeMineral(x,z,y,tema)!==k)throw Error('parede instável '+[seed,x,z]);
+   if(k==='cobaltoBruto'||k==='maresioBruto')totais[k]++
+  }
+ }
+ if(!totais.cobaltoBruto||!totais.maresioBruto||totais.geodos!==50)throw Error(JSON.stringify(totais));
+ return totais
+}))
+// Montagem pelo mouse, sem o livro. Simular também a devolução de uma
+// receita pronta que o jogador deixou na grade ao fechar a bancada.
+await run(()=>{
+ carregar(137460);
+ const c=centro(0);s.x=c.x+2;s.z=c.z-1;s.y=altura();receber('ferro',24);
+ agir(cel(c.x+2,c.z-2))
+})
+for(const [parte,casas] of [['elmo',[3,4,5,6,8]],['peitoral',[0,2,3,4,5,6,7,8]],['calcas',[0,1,2,3,5,6,8]],['botas',[0,2,3,5]]]){
+ const i=await achar('ferro')
+ await clicar(slot(i))
+ for(const j of casas)await clicar(grade(j),false,'right')
+ if(await run(()=>!!s.bandeja.mao))await clicar(slot(i))
+ assert.equal(await run(()=>document.querySelector('#resultado img')?.alt),await run(k=>nomes[k],parte+'_ferro'))
+ assert.equal(await run(()=>s.bandeja.grade.filter(Boolean).length),casas.length)
+ if(parte==='botas'){
+  await key('e');assert.equal(await run(()=>s.bolsa.ferro),4)
+  await run(()=>{const c=centro(0);agir(cel(c.x+2,c.z-2))})
+  await clicar('[data-produto="botas_ferro"]')
+ }
+ await clicar('#resultado',true)
+ assert.ok(await achar(parte+'_ferro')>=0)
+}
+await key('e');await key('e')
+await arrastar(slot(await achar('botas_ferro')),slot(39))
+assert.ok(await run(()=>!s.slots[39]))
+if(await run(()=>!!s.bandeja.mao))await clicar(slot(41))
+for(const [k,,i] of await run(()=>formasDeArmadura)){
+ const j=await achar(k+'_ferro')
+ if(j!==i)await arrastar(slot(j),slot(i))
+}
+assert.deepEqual(await run(()=>[s.bolsa.ferro,defesaMetais(),s.slots.filter(o=>o?.k.endsWith('_ferro')).length]),[0,39,4])
+await key('e')
+console.log('grade manual, devolução, encaixes e quatro peças de ferro')
+
+// Duas faces projetadas quase no mesmo pixel. O balanço da câmera não
+// pode dividir o dano entre as duas quando a mão do jogador está parada.
+await p.setViewportSize({width:740,height:480})
+const encontro=await run(()=>{
+ carregar(912310);soltar();zoom=true;cam.zoom=1;ponteiro.px=ponteiro.py=0;
+ s.dentro=false;s.x=-149;s.z=143;s.y=altura();s.distancia=22;
+ renovarRegiao();atualizarInicio();dimensionar();empunhar('picareta3');hud();desenhar(s.tempo);
+ const a=cel(-148,143),v=new T.Vector3(a.x,a.y+.59,a.z).project(cam);
+ return [(1+v.x)*innerWidth/2,(1-v.y)*innerHeight/2]
+})
+await p.mouse.move(...encontro)
+assert.deepEqual(await run(()=>{const a=apontado()?.a;return [a?.x,a?.z,a?.material]}),[-148,144,'cobaltoBruto'])
+await p.mouse.down()
+for(const [i,n] of [4,6,13,6,18].entries()){
+ const alvo=await run(n=>{
+  for(let j=0;j<n;j++)atualizar(.025);
+  desenhar(s.tempo);
+  return [ataque?.recurso?.x,ataque?.recurso?.z,render.getContext().getError()]
+ },n)
+ assert.deepEqual(alvo,[-148,144,0])
+ if(process.env.CAPTURAS)await foto('filao'+i)
+}
+await p.mouse.up()
+assert.deepEqual(await run(()=>[cel(-148,144).obj,cel(-148,143).material,s.solo.find(o=>o.k==='cobaltoBruto')?.n]),['','cobaltoBruto',2])
+console.log('mira firme nos três golpes e duas unidades de cobalto no chão')
 assert.deepEqual(erros,[])
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})
