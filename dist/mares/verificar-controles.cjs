@@ -57,9 +57,9 @@ const arrastar=async(de,para)=>{
  await p.mouse.move(...await pos(de));await p.mouse.down();await p.mouse.move(...await pos(para),{steps:4});await p.mouse.up()
 }
 
-// Semente nova. O relógio avança em passos fixos e a projeção traduz a mira para a tela.
+// Regressão do percurso do gerador 7. O relógio avança em passos fixos e a projeção traduz a mira para a tela.
 // Nenhum material é concedido e o personagem só muda de lugar com as teclas.
-await run(()=>{carregar(18100);hud();window.X=s.x;window.Z=s.z;window.av=t=>{for(let i=0;i<Math.round(t*40);i++)atualizar(.025)};})
+await run(()=>{carregar(18100,7);hud();window.X=s.x;window.Z=s.z;window.av=t=>{for(let i=0;i<Math.round(t*40);i++)atualizar(.025)};})
 assert.ok(await run(()=>s.geracao===7&&!s.slots.slice(0,36).some(Boolean)&&dist(s,centro(0))>58))
 await passo(.24,'wa')
 await bater(-2,0,4.6)
@@ -217,6 +217,32 @@ for(const [x,z] of trilha.passos)await irAte(x,z)
 assert.ok(await run(nome=>Object.values(s.vistos).some(v=>v.nome===nome),trilha.nome))
 console.log('recanto',trilha.nome,trilha.x,trilha.z,trilha.passos.length)
 
+// Nova partida sem itens no gerador atual. A primeira árvore depende do entorno.
+const arvore=await run(()=>{
+ carregar(731060);hud();window.X=s.x;window.Z=s.z;
+ if(s.geracao!==8||s.slots.slice(0,36).some(Boolean))throw Error('geração atual');
+ const candidatas=[];
+ for(let x=-7;x<=7;x++)for(let z=-7;z<=7;z++){
+  const a=cel(X+x,Z+z);
+  if(a.obj==='arvore'&&abs(s.y-a.y)<.6)candidatas.push([x,z,dist(s,a)])
+ }
+ return candidatas.sort((a,b)=>a[2]-b[2])[0]
+})
+assert.ok(arvore)
+const [ax,az]=arvore;
+await irAte(ax,az,1.36)
+await bater(ax,az,5.2)
+await irAte(ax,az)
+await passo(1.25)
+const madeira=await run(()=>s.slots.findIndex(o=>o?.k.startsWith('tronco')))
+assert.ok(madeira>=0)
+await key('e')
+await arrastar(slot(madeira),grade(0))
+await clicar('#resultado',true)
+await key('e')
+assert.ok(await run(()=>s.slots.some(o=>o?.k.startsWith('tabua')&&o.n>=4)))
+console.log('novo mundo 731060, árvore da região e fabricação manual',ax,az)
+
 // Os próximos casos usam estados montados, fora do ciclo de sobrevivência.
 await run(()=>{carregar(731057);receber('terra',70);receber('picareta1',1);s.slots[2].hp=7;receber('colete',1);hud()})
 await key('e')
@@ -267,7 +293,7 @@ console.log(await run(()=>{
  let menor=Infinity,maior=0;
  for(let seed=912300;seed<912310;seed++){
   carregar(seed);
-  if(ocupado(s.x,s.z)||cel(s.x,s.z).agua||s.slots.slice(0,36).some(Boolean)||s.portos.length)throw Error('início '+seed);
+  if(s.geracao!==8||ocupado(s.x,s.z)||cel(s.x,s.z).agua||s.slots.slice(0,36).some(Boolean)||s.portos.length)throw Error('início '+seed);
   if(JSON.stringify(distribuirVilas())!==JSON.stringify(s.cidades)||dist(pontoDeChegada(),s)>.01)throw Error('repetição '+seed);
   starts.add([s.x,s.z].join());vilas.add([centro(0).x,centro(0).z].join());biomas.add(cel(s.x,s.z).bioma);
   for(const c of s.cidades){
@@ -286,7 +312,7 @@ await run(()=>{
 })
 await passo(2.4,'wa')
 const fundo=await run(()=>[s.dentro,s.y,mov.sala.length])
-assert.ok(fundo[0]&&fundo[1]<-2&&fundo[2]>20)
+assert.ok(fundo[0]&&fundo[2]>20&&await run(()=>centro(0).y-s.y>4.7),'entrar sob o teto da galeria')
 await passo(.43,'ds')
 assert.equal(await run(()=>s.y),fundo[1],'não deve subir a pé')
 for(let i=0;i<7;i++){
@@ -294,7 +320,7 @@ for(let i=0;i<7;i++){
  await passo(.64);await p.keyboard.up('d');await p.keyboard.up('s');await passo(.15)
  if(!i)assert.ok(await run(()=>s.y)>fundo[1],'o salto deve vencer o degrau')
 }
-assert.ok(await run(()=>!s.dentro&&s.y>.4))
+assert.ok(await run(()=>!s.dentro&&s.y>=centro(0).y-1.2))
 console.log('descida, bloqueio ao subir andando, saltos e saída da galeria')
 // Reparar peças gastas sem botão, sem perder a pilha e sem conceder níveis.
 await run(()=>{carregar(731059);receber('picareta',1);s.slots[0].hp=0;receber('pedra',2);hud()})
@@ -312,6 +338,50 @@ await passo(.65)
 await key('Shift');await key('Shift')
 assert.equal(await run(()=>mov.acao?.tipo),'rolar')
 console.log('reparo sem melhoria indevida e dois toques para dash e rolamento')
+// Em dez mundos, atravessar o primeiro vão de cada vila com a física
+// normal. A posição é preparada na boca, fora do percurso de sobrevivência.
+console.log(await run(()=>{
+ let bocas=0,pontosComAgua=0,maior=0;
+ const tipos=new Set();
+ for(let seed=912300;seed<912310;seed++){
+  carregar(seed);
+  for(const c of s.cidades){
+   s.dentro=false;soltar();s.x=c.x-10;s.z=c.z;s.y=altura();
+   iniciarMovimento();renovarRegiao();atualizarInicio();
+   tecla.w=tecla.a=true;av(2.4);soltar();
+   if(!s.dentro||s.x>c.x-18||cel(s.x,s.z).aberta)throw Error('vão obstruído '+[seed,c.x,c.z,c.y,s.x,s.y,s.dentro]);
+   bocas++
+  }
+  // Gerar uma faixa em duas ordens e comparar colunas vizinhas na divisa de setores.
+  const amostra=[];
+  for(let x=-129;x<128;x+=8)for(let z=-129;z<128;z+=8)for(const dx of [0,1]){
+   const a=terreno(x+dx,z);
+   amostra.push([x+dx,z,a.y,a.bioma,a.obj,a.grota?.y]);
+   maior=max(maior,a.y);tipos.add(a.bioma);
+   if(a.bioma===22)pontosComAgua++
+  }
+  cache.clear();distritos.clear();
+  for(const [x,z,y,b,obj,piso] of amostra.reverse()){
+   const a=terreno(x,z);
+   if(a.y!==y||a.bioma!==b||a.obj!==obj||a.grota?.y!==piso)throw Error('ordem de geração '+[seed,x,z])
+  }
+ }
+ if(!pontosComAgua||maior<30||tipos.size<15)throw Error('diversidade do relevo');
+ return {bocas,biomas:tipos.size,maior,riosOuLagos:pontosComAgua}
+}))
+// Partida nova na várzea. Entrar no rio, salvar durante o nado e sair do outro lado.
+await run(()=>{carregar(912310);hud()})
+await passo(2.55,'wd')
+assert.ok(await run(()=>{
+ if(!molhado()||gestos.nado<.9||gestos.capa.length!==7)return false;
+ const estado=()=>JSON.stringify([s.geracao,s.x,s.z,s.nevoa,s.cidades]);
+ const antes=estado();salvar();carregar(912310);
+ return molhado()&&estado()===antes
+}))
+await passo(1.7,'wd')
+const margem=await run(()=>[s.x,s.z,molhado(),gestos.nado,cel(s.x,s.z).bioma])
+console.log('travessia da várzea após recarregar',margem)
+assert.ok(!margem[2]&&margem[1]<-325.5&&margem[3]<.3)
 assert.deepEqual(erros,[])
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})
