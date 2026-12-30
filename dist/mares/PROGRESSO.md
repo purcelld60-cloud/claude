@@ -1,3 +1,40 @@
+# Maré de Cacau · Fornada
+
+Revisão da base `670ce29` em `chatgpt/rpg-mares`, somente em `dist/mares`. Sem troca de versão do gerador ou do formato das partidas. A campanha e os finais permanecem como estavam.
+
+## Como conferir
+
+Use **Esc → Abrir mundo da semente** com **70813** em um perfil com essa semente livre. O início fica em (64, 21). Duas árvores em (67, 23) e (65, 18) dão seis troncos. Segure o clique esquerdo e se aproxime dos drops. Com **E**, passe os troncos para a grade e retire as tábuas. Faça gravetos e bancada. Coloque a bancada com o botão direito e clique nela com o mesmo botão. Prepare a picareta de madeira. Transforme pedregulho em pedra na grade para fazer a picareta de pedra e a fornalha.
+
+Procure as inclusões prateadas nas rochas, por exemplo em (67, 18) e (64, 10). Ponha ferro bruto acima da chama e tábuas abaixo. Passe o cursor sobre o peitoral no livro da bancada para consultar o estoque. Uma armadura de ferro completa consome 24 lingotes. Use o filtro do capacete, retire as quatro peças e equipe cada uma com **Shift + clique** na mochila.
+
+## Alterações e resultados
+
+- A prévia da fornalha usa o ícone do produto. A seta acompanha cada unidade de quatro segundos. A previsão do lote considera a entrada, o calor disponível e o espaço na saída. Corrigida a chama que continuava acesa com energia reservada e sem trabalho. A fornalha de pedra ganhou boca, respiros, chaminé e o mesmo efeito de brasa nas vilas e em construções próprias.
+- A grade e a mão do cursor agora contam para o livro de receitas. Pedregulho e minérios brutos indicam o processamento na descrição. Treze recursos de coleta receberam desenhos de 16 × 16 com contorno e luz. Testados os 13 ícones distintos em cache e as 54 receitas e representações de equipamentos de metal e gemas. O ferro das rochas isoladas do gerador 9 passou a compartilhar o brilho prateado e a dica de picareta do ferro em veios.
+- Em Chromium com Playwright e tempo de simulação controlado, o percurso de 70813 usou comandos de movimento e mouse com leitura das colunas para planejar a caminhada e projetar a mira. Sem concessão de itens ou teleporte. Seis rochas comuns, doze fontes de ferro, 24 minérios brutos e 15 tábuas carregadas na fornalha. A interface permaneceu aberta durante a fundição. Saíram 24 lingotes em 96 segundos de simulação. Sobraram sete tábuas. Após salvar e reabrir, defesa de 39%, zero lingotes ou minério na mochila e as sete tábuas na estação.
+- Testes separados com entradas preparadas confirmaram a pausa em 64 na saída, o bloqueio com produto diferente e a retomada sem perder o saldo de calor. Ao assar duas carnes com uma tábua, restou uma unidade de energia com a chama apagada.
+- Nas sementes 912300 a 912309, 21.780 amostras de colunas nas divisas foram repetidas em ordem inversa. Mesmas alturas, coberturas, minérios e galerias. Registrados 23 biomas, cota máxima de 80, 2.285 lajes expostas, 471 coberturas finas e 665 espessas. O teste de acesso parte das entradas de 50 galerias. Não mede o caminho até elas saindo do início.
+- Em uma sondagem adicional das mesmas dez sementes e de 70813, contei os afloramentos secos, fora de aberturas, em raio de 32 blocos do início. A 12ª fonte de ferro ficou entre 11 e 25 blocos em linha reta, com arredondamento para cima. Em 912306 não apareceu carvão superficial nesse raio. Tábuas funcionam diretamente como combustível. Vale testar a raridade em viagens mais longas antes de mudar a distribuição.
+
+## Revisão da seção 11.9
+
+1. **Peso e alcance.** Em 912310, o tronco avança sobre a rocha ao baixar a picareta. Na praça de 731058, o corpo pode cobrir a boca do forno quando fica exatamente à frente dela.
+2. **Intenção e retorno.** Cinco amostras da mineração mostraram a ferramenta levantada, a descida e o retorno antes de outro golpe. A animação da chama na interface respeita a opção de reduzir movimento. Ainda falta observar a transição entre fechar a bancada e voltar a correr em tempo real.
+3. **Contato.** A mira reteve o mesmo bloco nos três impactos. O depósito ao lado ficou íntegro e duas unidades de cobalto caíram no chão. Na inspeção de 70813, as duas rochas isoladas indicaram picareta de pedra ou melhor.
+4. **Efeitos.** A faísca marca o impacto. Na praça, quatro quadros mostraram a fumaça subindo e a luz local desaparecendo ao fim do processo. No acampamento improvisado de 70813 parte da fornalha ficou encoberta pela copa. Manter a árvore intacta nessa oclusão parcial.
+5. **Som.** O início do consumo chama o som de brasa e a entrega de cada unidade chama o de encaixe com a estação aberta. Falta ouvir o volume e a repetição durante um lote longo.
+6. **Expressão.** A aba do chapéu e o ângulo elevado limitam a leitura dos olhos durante os golpes. O provador mostra o rosto sob o capacete de ferro.
+7. **Ambiente.** Conferência do pico antes e depois em (−149, 143), às 10h08 na semente 912310. A cota de 71,5 foi mantida. A antiga faixa de terra sob a neve deu lugar à rocha mais fria. A outra crista ficou visível no mesmo alcance. A névoa de clima continua se somando à de altitude.
+8. **Personalidade.** O “CRACK!” apareceu na quebra. A operação longa usa o movimento da chama e a mudança da luz, sem falas repetidas.
+9. **Desempenho.** O material das serras é calculado por coluna durante geração. São os mesmos cubos e o mesmo corte de distância. O livro soma os materiais uma vez por atualização. Avaliação em Chromium com renderização por software e amostras de tempo controladas. Capturas de 700 × 440 a 928 × 590. Não houve medição de FPS em hardware nativo, validação auditiva, teste físico de toque ou sessão prolongada em tempo real. A revisão visual permanece aberta.
+
+## Verificação e continuidade
+
+- Código em `8a65833` e percurso em `ffa7648`. Para reproduzir, empacote com `python3 tools/empacotar-mares.py /tmp/mares.zip` na raiz, extraia o HTML e execute a partir de `dist/mares` com Playwright instalado. A suíte `CHROMIUM=/usr/bin/chromium node verificar-controles.cjs /tmp/Mare-de-Cacau.html` passou com `CAPTURAS=1`. Em ensaio separado com cinco minérios e uma tábua preparados, toques simulados em 844 × 390 e 390 × 844 transferiram insumos e retiraram três lingotes. Os dois minérios restantes ficaram na entrada com aviso de falta de combustível. Conferidos os limites dos slots e o texto nos dois formatos. O pacote offline passou em `unzip -t` e a cópia do HTML foi comparada byte a byte com a testada.
+- A versão final passou em `AMOSTRA_RAPIDA=1 CHROMIUM=/usr/bin/chromium node verificar.cjs /tmp/Mare-de-Cacau.html`. A suíte conferiu 300 minas, a campanha, a guilda, combate, salto, corrida, dash, rolamento, nado, capa e dez ensaios sem alterar o armazenamento. A amostragem rápida desenha menos quadros. Nos 240 passos de simulação sem renderização foram medidos 130,4 ms nesta execução compartilhada. Esse valor não representa FPS.
+- Próximas verificações. Comparar o esforço real de transporte em encostas e planícies. Repetir a fundição à noite com o protagonista fora do painel e observar se o abrigo permite alcançar a bancada sob ataque. Em uma tentativa anterior, uma criatura noturna interceptou a interação. Conferir os gestos e o som em aparelho real antes de dar o acabamento por concluído.
+
 # Maré de Cacau · Jazidas
 
 Base `f476478`, implementação `0014dfd` no ramo de testes `chatgpt/rpg-mares`. Alterações restritas a `dist/mares`. O gerador 9 vale para partidas novas. Ao reabrir uma semente existente, o jogo continua usando o gerador original. As peças novas funcionam nas partidas com controles diretos (gerador 6 em diante). O colete da campanha continua valendo no encaixe do peitoral.
