@@ -138,6 +138,7 @@ function terreno(x,z){
   a.obj=mudanca;
   if(mudanca==='ponte'){a.y=.11;a.agua=false}
  }
+ if(a.material&&(mudanca!==undefined||l||a.obj!=='pedra'))delete a.material;
  if(a.obj==='bloco'){a.camadas=s.pilhas[idCasa(x,z)]||1;a.y+=.72*a.camadas}
  if(livreCampo())campoLocal(a);
  cache.set(k,a);return a
@@ -285,6 +286,7 @@ function marco(a){
   if(o!=='cristal'){
    b(-.14,.61,-.092,.472,.19,.513,0x808c9d,4);
    b(.21,.18,.16,.493,.368,.633,0x87929d,4);
+   if(a.material)afloramento(a);
    if(o==='ferro')for(let j=0;j<3;j++){
     b(.393,.29+j*.113,-.219+j*.091,.041,.105,.164,0xe69055,9);
     b(-.201+.112*j,.711,-.14+.07*(j%2),.109,.031,.128,0xf6ae70,9)
@@ -418,7 +420,12 @@ function desenharCelula(a){
  }
  if(obj==='canteiro')return;
  if(obj==='recanto')local(x,y,z,0,0,0,()=>desenharRecanto(a.local));
- else if(obj)local(x,y,z,0,0,0,()=>marco(a));
+ else if(obj){
+  const filao=a.material&&obj==='pedra';
+  const giro=filao?floor(ruido(x,z,s.seed+982)*4)*PI/2:0;
+  const escala=filao?.81+.23*ruido(x,z,s.seed+981):1;
+  local(x,y,z,0,giro,0,()=>marco(a),escala)
+ }
  else if(a.bioma!=null&&vegetacao(a,n))return;
  else if(tipo==='grama'&&n<.24+.17*sin(x*.69+z*.52))relva(a,n);
  else if(tipo==='trilha')caminho(a,n);
@@ -676,7 +683,9 @@ function continente(a){
   let arv=tronco<perfil[3]*limiteMata;
   for(let i=-1;arv&&i<=1;i++)for(let j=-1;j<=1;j++)if(ruido(x+i,z+j,s.seed+802)<tronco)arv=false;
   if(a.riacho)return;
-  if(arv)a.obj='arvore';
+  const veio=s.geracao>=9&&!arv&&(!s.chegada||dist(a,s.chegada)>2.2)&&veioDaSerra(x,z,b,a.y);
+  if(veio){a.obj='pedra';a.material=veio}
+  else if(arv)a.obj='arvore';
   else if(n(6)<([7,15,16,19].includes(b)?.16:.025)){
    a.obj=b===16||b===13?'cristal':n(12)<.23?'ferro':'pedra';a.veio=perfil[5]
   }

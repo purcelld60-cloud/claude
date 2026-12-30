@@ -166,14 +166,14 @@ function regar(){
 
 // Um único conjunto de pilhas. A campanha consulta seus totais por s.bolsa.
 const equipamento=['colete','capa','escudo'],resistencia={espada:160,picareta:112,machado:96,arco:80,martelo:96};
-const vestido=i=>i>=36&&i<=38;
+const vestido=i=>i>=36&&i<=(direto()?41:38);
 const nomes={bolsao:'Mochila +9',runa:'Runa de maré',...rotulo,espada:'Espada',picareta:'Picareta',machado:'Machado',arco:'Arco',martelo:'Martelo',
  garrafa:'Água com gás',balde:'Balde',escudo:'Escudo',colete:'Colete',capa:'Capa'};
 const coresItem={carne:0xd84c45,assado:0xcf7136,leite:0xf5eee0,ovo:0xf8d990,la:0xf2edd9,pele:0x915235,pena:0xc5ebeb,bolsao:0xaf6934,runa:0x52efcb,fibra:0xefd888,resina:0xf59526,erva:0x74d654,cobre:0xd87349,eter:0xef80fc,basalto:0x655272,lingote:0xff9a52,aco:0xbaceff,fragmento:0xffce63,chave:0xfdae1b,elixir:0xbf64ff,cabo:0xb17a42,espada:0x8ce7ff,picareta:0xbde5ed,machado:0xb5c7df,arco:0xebac50,martelo:0x86adbe,
  madeira:0xca7f37,pedra:0x9eafbb,ferro:0xcceaff,cacau:0xd87737,cristal:0x43f9cf,bolo:0xffc38e,peixe:0x36ccd9,
  tocha:0xffb334,moeda:0xffcd38,escudo:0x53bed4,colete:0x8dbfe8,capa:0xe8584d,garrafa:0x54defd,balde:0x87a2ad};
 const limitePilha=k=>resistencia[k]||equipamento.includes(k)?1:k==='garrafa'?16:catalogo[k]?.bloco||rotulo[k]?64:1;
-const protecao=()=>!s.slots||s.slots[36]?s.colete:0;
+const protecao=()=>!s.slots||s.slots[36]?.k==='colete'?s.colete:0;
 function iniciarBolsa(){
  if(!s.slots){
   const antes=s.bolsa;
@@ -185,6 +185,8 @@ function iniciarBolsa(){
   receber('garrafa',1);
   s.slot=max(0,s.slots.slice(0,9).findIndex(o=>o?.k===s.item))
  }
+ // A primeira expansão da mochila antiga começava em 39.
+ if(direto()&&!s.portaArmadura){s.slots.splice(39,0,null,null,null);s.portaArmadura=true}
  const bolsa={};
  for(const k in rotulo)Object.defineProperty(bolsa,k,{enumerable:true,
   get(){return s.slots.reduce((n,o)=>o?.k===k?n+o.n:n,0)},
@@ -248,7 +250,7 @@ function escolher(i){
 }
 function desgastar(k){
  const o=s.item===k?s.slots[s.slot]:s.slots.find(o=>o?.k===k);if(!o?.hp)return;
- if(!--o.hp)aviso(nomes[k]+(direto()?' · junte a uma pedra na grade':' desgastado · repare na mochila'))
+ if(!--o.hp)aviso(nomes[k]+(direto()?' · Reparo na grade + '+nomes[insumoReparo(k)]:' desgastado · repare na mochila'))
 }
 function gasto(k){return s.slots.some(o=>o?.k===k&&o.hp===0)}
 function soltarNoChao(a,k,n){
@@ -366,6 +368,7 @@ function retratoDoBloco(k){
 const imagens=new Map();
 function iconeItem(k){
  if(imagens.has(k))return imagens.get(k);
+ const gravura=gravuraDoItem(k);if(gravura){imagens.set(k,gravura);return gravura}
  if(catalogo[k]?.bloco||k==='madeira'||k==='pedra'||resistencia[k]){
   const url=retratoDoBloco(k);
   if(url){imagens.set(k,url);return url}
@@ -458,7 +461,7 @@ function barra(){
 
 function transferir(i,j,metade=false){
  const a=s.slots[i],b=s.slots[j];
- if(!a||i===j||vestido(j)&&equipamento[j-36]!==a.k||vestido(i)&&b&&equipamento[i-36]!==b.k)return false;
+ if(!a||i===j||vestido(j)&&encaixe(a.k)!==j||vestido(i)&&b&&encaixe(b.k)!==i)return false;
  if(metade&&(a.n<2||b&&a.k!==b.k))return false;
  if(b?.k===a.k&&limitePilha(a.k)>1||metade){
   const n=min(metade?floor(a.n/2):a.n,limitePilha(a.k)-(b?.n||0));
@@ -592,6 +595,7 @@ const formulas=[
  return {k,posto,itens,custo,n,livre,id}
 });
 function conheco(f){
+ if(f.metal)return direto();
  if(f.campo){
   if(!serrano()&&(catalogo[f.k]?.prato||['leito','fogueira','porteira'].includes(f.k)))return false;
   if(!sobrevivencia())return false;
@@ -611,7 +615,7 @@ function conferirGrade(g,tam,posto){
  if(!usados.length)return;
  const x=min(...g.map((v,i)=>v?i%tam:tam)),y=floor(g.findIndex(Boolean)/tam);
  return formulas.find(f=>{
-  if((f.campo&&!sobrevivencia()||sobrevivencia()&&[0,14].includes(f.id))||f.posto!==posto||f.itens.flat().filter(Boolean).length!==usados.length)return false;
+  if(f.metal&&!direto()||(f.campo&&!sobrevivencia()||sobrevivencia()&&[0,14].includes(f.id))||f.posto!==posto||f.itens.flat().filter(Boolean).length!==usados.length)return false;
   if(f.livre)return f.itens.flat().filter(Boolean).sort().join()===usados.slice().sort().join();
   return f.itens.every((l,j)=>l.every((k,i)=>!k||x+i<tam&&(g[(j+y)*tam+i+x]===k||sobrevivencia()&&k==='madeira'&&g[(j+y)*tam+i+x]?.startsWith('tabua'))))
  })
@@ -733,7 +737,7 @@ function ordenar(){
  }
  for(const [k,n] of Object.entries(contagem))for(let j=0;j<n;j+=limitePilha(k))itens.push({k,n:min(n-j,limitePilha(k))});
  itens.sort((a,b)=>nomes[a.k].localeCompare(nomes[b.k],'pt-BR'));
- let i=9;for(const o of itens){if(i===36)i=39;s.slots[i++]=o}
+ let i=9;for(const o of itens){if(i===36)i=direto()?42:39;s.slots[i++]=o}
  somCurto('encaixe');salvar()
 }
 
@@ -830,6 +834,7 @@ function cabePilha(lista,k){
 }
 const combustivel=k=>k==='carvao'?6:k==='madeira'||/^(tronco|tabua)/.test(k)?3:0;
 function assar(k){
+ if(fundicaoSerra[k])return fundicaoSerra[k];
  if(/^tronco/.test(k))return 'carvao';
  return {cobre:'lingote',carne:'assado',peixe:'assado',bovina:'assado',suina:'assado',frango:'assado',cordeiro:'assado',ferroBruto:'ferro',madeira:'carvao',areia:'vidro',argila:'barro'}[k]
 }
@@ -897,25 +902,31 @@ function mesaDireta(a){
  const casas=(l,i,n)=>Array.from({length:n},(_,j)=>'<div class="casa" data-l="'+l+'" data-posicao="'+(i+j)+'" '+(l==='g'?'data-pos="'+j+'"':'')+'></div>').join('');
  const corpo=bau?'<div class="fileiras">'+casas('c',0,27)+'</div>':fornalha?
   '<div class="caldeira"><div>'+casas('c',0,1)+'<div id="chama">♨</div>'+casas('c',1,1)+'</div><progress id="calor" max="4"></progress>'+casas('c',2,1)+'</div>':
-  '<div class="montagem">'+(a?'':'<div>'+casas('i',36,3)+'</div><canvas id="modelo" width="220" height="250"></canvas>')+
+  '<div class="montagem">'+(a?'':'<div>'+casas('i',39,1)+casas('i',36,1)+casas('i',40,2)+'</div>'+
+   '<div><canvas id="modelo" width="220" height="250"></canvas><div id="defesa"></div></div><div>'+casas('i',37,2)+'</div>')+
   '<div class="molde" style="--lado:'+tam+'">'+casas('g',0,tam*tam)+'</div><span>➜</span><div id="resultado" class="casa"></div></div>';
  painel(a?postos[posto]:'Mochila','<div id="mesaDireta">'+(oficina?'<aside><h3>Receitas</h3><div id="tipos"></div><div id="receituario"></div></aside>':'')+
   '<section id="'+raiz+'"><h3>'+(a?postos[posto]:'Mochila')+'</h3>'+corpo+'<div class="fileiras reserva">'+casas('i',9,27)+'<div id="extras"></div></div><div class="fileiras maoRapida">'+casas('i',0,9)+'</div></section><div id="naMao" class="casa"></div></div>');
  const r=$('mesaDireta'),cursor=$('naMao');
  let filtro=0,arrasto,guia=[];
- const categorias=['cabo','bancada','picareta1','escudo'];
- const grupo=k=>catalogo[k]?.bloco?1:resistencia[k]?2:3;
+ const categorias=[['bauCampo','Tudo'],['bancada','Construção'],['picareta1','Ferramentas'],
+  ['elmo_ferro','Armaduras'],['graveto','Materiais e equipamento']];
+ const grupo=k=>catalogo[k]?.bloco?1:catalogo[k]?.parte?3:resistencia[k]?2:4;
  const opcoes=formulas.filter(q=>q.posto===posto&&q.itens.length<=tam&&q.itens.every(l=>l.length<=tam)&&conheco(q));
  if(oficina){
-  $('tipos').innerHTML=categorias.map((k,i)=>'<div class="casa" data-filtro="'+i+'" title="'+['Tudo','Construção','Ferramentas','Materiais e equipamento'][i]+'">'+mini(k)+'</div>').join('');
+  $('tipos').innerHTML=categorias.map(([k,titulo],i)=>{
+   if(i&&!opcoes.some(q=>grupo(q.k)===i))return '';
+   return '<div class="casa" data-filtro="'+i+'" title="'+titulo+'">'+mini(k)+'</div>'
+  }).join('');
  }
  // Receita sem formato. Preservar o custo do antigo reparo da mochila.
  const reparo={n:1,reparo:true};
+ const guias=['peitoral_ferro','capa','escudo','elmo_ferro','calcas_ferro','botas_ferro'];
  function resultado(){
   if(guia.some((k,i)=>k&&!b.grade[i]))return null;
   if(!posto){
    const usados=b.grade.filter(Boolean),peca=usados.find(o=>o.hp<resistencia[o.k]);
-   if(peca&&usados.length===2&&usados.some(o=>o.k==='pedra')){
+   if(peca&&usados.length===2&&usados.some(o=>o.k===insumoReparo(peca.k))){
     reparo.k=peca.k;reparo.hp=resistencia[peca.k];return reparo
    }
   }
@@ -926,15 +937,16 @@ function mesaDireta(a){
  function pintar(el,o,dica=''){
   const assinatura=JSON.stringify([o,dica]);
   if(el.dataset.pilha===assinatura)return;
-  el.dataset.pilha=assinatura;el.title=o?nomes[o.k]+(o.hp!=null?' · '+o.hp+'/'+resistencia[o.k]+(o.hp<resistencia[o.k]?' · repare com uma pedra na grade':''):''):dica?nomes[dica]:'';
+  el.dataset.pilha=assinatura;el.title=o?nomes[o.k]+(catalogo[o.k]?.parte?' · Defesa '+catalogo[o.k].defesa+'%':'')+(o.hp!=null?' · '+o.hp+'/'+resistencia[o.k]+(o.hp<resistencia[o.k]?' · Reparo na grade + '+nomes[insumoReparo(o.k)]:''):''):dica?nomes[dica]:'';
   el.classList.toggle('fantasma',!o&&!!dica);
   el.innerHTML=o?mini(o.k,o.n>1?o.n:'')+(o.hp!=null?'<i style="width:'+90*o.hp/resistencia[o.k]+'%"></i>':''):dica?mini(dica):''
  }
  function atualizar(){
   sincronizar();s.pv=min(s.pv,maxPV());barra();
-  if($('extras').childElementCount!==s.slots.length-39)$('extras').innerHTML=casas('i',39,s.slots.length-39);
+  if($('defesa'))$('defesa').textContent='Defesa '+defesaMetais()+'%';
+  if($('extras').childElementCount!==s.slots.length-42)$('extras').innerHTML=casas('i',42,s.slots.length-42);
   for(const el of r.querySelectorAll('[data-l]')){
-   const [l,i]=espaco(el);pintar(el,l[i],l===b.grade?guia[i]:l===s.slots&&vestido(i)?equipamento[i-36]:'');
+   const [l,i]=espaco(el);pintar(el,l[i],l===b.grade?guia[i]:l===s.slots&&vestido(i)?guias[i-36]:'');
    el.classList.toggle('atual',l===s.slots&&i===s.slot)
   }
   pintar(cursor,b.mao);cursor.hidden=!b.mao;
@@ -953,7 +965,7 @@ function mesaDireta(a){
   if(!q)return;
   // Simular a devolução antes de mexer nas pilhas. Nada cai ao trocar de receita.
   const copia=s.slots.map(o=>o&&{...o});
-  for(let j=36;j<=38;j++)copia[j]={k:'',n:1};
+  for(let j=36;j<=41;j++)copia[j]={k:'',n:1};
   for(const o of [b.mao,...b.grade])if(o&&guardarPilha(o.k,o.n,copia,o))return;
   for(const o of [b.mao,...b.grade])if(o)guardarPilha(o.k,o.n,s.slots,o);
   b.mao=null;
@@ -996,7 +1008,7 @@ function mesaDireta(a){
   if(fez){guia=[];somCurto(q.reparo?'metal':'encaixe');gesto('receber',.34,a);salvar()}
  }
  function aceita(l,i,k){
-  if(l===s.slots&&vestido(i))return equipamento[i-36]===k;
+  if(l===s.slots&&vestido(i))return encaixe(k)===i;
   return !f||l!==f.slots||(i===0?!!assar(k):i===1&&!!combustivel(k))
  }
  function rapido(l,i){
@@ -1010,7 +1022,7 @@ function mesaDireta(a){
    const n=min(o.n,limitePilha(o.k)-(p?.n||0));
    f.slots[j]={k:o.k,n:n+(p?.n||0)};o.n-=n
   }else{
-   const j=36+equipamento.indexOf(o.k);
+   const j=encaixe(o.k);
    if(!a&&j>=36&&!l[j])return transferir(i,j);
    const indices=l.map((_,j)=>j).filter(j=>i<9?j>=9&&!vestido(j):j<9);
    const destino=indices.map(j=>l[j]);

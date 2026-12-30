@@ -17,7 +17,7 @@ function salvar(){
  try{escreverPartida()}
  catch{if(!erroSave)aviso('Não foi possível salvar neste navegador');erroSave=true}
 }
-function carregar(seed,versao=emEnsaio?2:8){
+function carregar(seed,versao=emEnsaio?2:9){
  let dados,recado='';
  if(!emEnsaio)try{
   seed=seed||Number(localStorage.getItem(prefixo+'ativo'))||1+floor(Math.random()*99999998);
@@ -422,7 +422,7 @@ function dano(n,origem=null){
  }
  gestos.ferido=n>=17?.6:.28;gestos.carga=0;
  if(!gestos.guarda){gestos.abalo=n>=17?.145:.07;somCurto('golpe')}
- imune=.9;s.pv-=max(2,n-3*protecao());
+ imune=.9;s.pv-=absorverImpacto(max(2,n-3*protecao()));
  if(!gestos.guarda)salpico(s,'brasa',10,.86);
  if(s.pv<=0){s.pv=maxPV();s.pm=100;if(resgatar())return;viajar(localAtual());aviso('Resgatado pela guilda  ·  Mochila intacta')}
 }

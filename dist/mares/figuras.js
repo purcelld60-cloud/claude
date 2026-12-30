@@ -24,6 +24,7 @@ function flecha(){
 function ferramenta(tipo,t,acao,pose){
  if(typeof registrarPonta==='function')registrarPonta(tipo,t);
  const b=cubo;
+ if(metalBruto[tipo]||ligasDaSerra[tipo]&&tipo!=='diamante')return metalNaMao(tipo);
  if(catalogo[tipo])return miniaturaCampo(tipo);
  if(coresItem[tipo]&&!resistencia[tipo]&&!['balde','tocha','madeira','pedra','bolo'].includes(tipo))return pecaDeBolsa(tipo);
  if(tipo==='arco'){
@@ -216,6 +217,8 @@ function bracoDaForja(o,corpo,pele,level){
  }
 }
 function pessoa(id,x,y,z,rumo,t,passo=0,vel=0,golpe=0,item='',tam=1,rolar=0,level=0,nado=false,ataque=null,g=null){
+ const elmo=g&&protecaoVestida(39),peito=g&&protecaoVestida(36);
+ const calcas=g&&protecaoVestida(40),botas=g&&protecaoVestida(41);
  const b=cubo,rat=id===1,pai=id===3,corpo=tintas[id],pele=rat?0xa8a0ae:id===2?0xe6ab69:id===5?0x9e5436:0xc37a50;
  const cabelo=pai?0x48342b:id===2?0xb85e2f:id===6?0xc7793b:id===7?0x482133:0x35222b;
  const corrida=rampa(.67,1,vel),agua=g?g.nado:nado?1:0;
@@ -281,7 +284,8 @@ function pessoa(id,x,y,z,rumo,t,passo=0,vel=0,golpe=0,item='',tam=1,rolar=0,leve
     b(0,-.657,0,.28,.28,.284,couro,5);
     b(0,-.524,0,.285,.07,.293,level?aco:0xab6038,6);
     b(.074*d,-.567,.145,.075,.065,.03,ouro,9);
-    b(0,-.785,.012,.282,.061,.31,escuro)
+    b(0,-.785,.012,.282,.061,.31,escuro);
+    if(calcas||botas)grevas(calcas,botas,d)
    })
   }
   local(.052*transferir*(1-miraArco),-.022+resp,0,(tronco*(1-miraArco)+golpe*.25+inclinar+guarda*.09+inspecao*.1)*(1-agua),
@@ -310,7 +314,8 @@ function pessoa(id,x,y,z,rumo,t,passo=0,vel=0,golpe=0,item='',tam=1,rolar=0,leve
      if(emMao<.22)b(0,.12,0,.079,.246,.081,ouro,9)
     })
    }
-   if(!g||s.slots[36]){
+   if(peito)couraca(peito);
+   else if(!g||s.slots[36]?.k==='colete'){
     b(0,.047,.162,.43,.38,.13,level?0x538698:0x34495c,9);
     for(let i=0;i<3;i++)b(0,.12-i*.11,.228,.43-i*.03,.076,.03,level?aco:0x536673,9)
    }
@@ -358,6 +363,11 @@ function pessoa(id,x,y,z,rumo,t,passo=0,vel=0,golpe=0,item='',tam=1,rolar=0,leve
      b(0,-.275,0,.277,.824,.277,corpo,8);
      b(0,.049,0,.295,.184,.327,level?aco:0x44526e,9);
      b(0,-.037,0,.288,.046,.323,ouro,9);
+     if(peito){
+      const m=ligasDaSerra[peito.material];
+      b(.016*d,-.026,0,.302,.246,.365,m.cor,9);
+      b(.016*d,-.127,0,.31,.064,.37,m.sombra,9)
+     }
      local(0,-.325,0,0,0,0,()=>{
       b(0,-.126,0,.28,.292,.28,couro,5);b(0,-.106,0,.284,.045,.284,ouro,9);
       b(0,-.325,0,.28,.175,.28,pele);
@@ -411,7 +421,8 @@ function pessoa(id,x,y,z,rumo,t,passo=0,vel=0,golpe=0,item='',tam=1,rolar=0,leve
     const abrirBoca=.06*beber+.055*dor+.037*esforco+.064*inspirar+.044*cansaco*(.5+.5*folego)+.048*alimenta*abs(sin(t*11));
     b(0,-.218,.321,.112+.085*alegria,.026+abrirBoca,.035,0x732d28);
     if(cansaco>.58||carga>.81)b(.296,.019-.18*((t*2)%1),.33,.062,.101,.052,0x7cdafa,12);
-    if(id===0||pai){
+    if(elmo)capaceteDeMetal(elmo);
+    else if(id===0||pai){
      local(0,.287+.021*ritmo*sin(passo*2-.75),-.025,-.146+.06*bal+.16*espirro,.04,-.058+virar*.06+.052*transferir,()=>{
       const palha=pai?0xbd884a:0xffc762;
       b(0,-.043,0,1.09,.091,.97,0xb36a2b,13);b(0,.01,0,1.16,.066,1.02,palha,13);

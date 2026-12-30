@@ -30,6 +30,14 @@ function cordilheira(g,x,z,rio,costa,natural,curso){
   h+=(duna+escarpa*(5+10*(1-abs(n(68,5)*2-1))))*rampa(.16,.05,costa)*leito;
   if(curso)h+=rampa(0,6,curso.margem)*(.22+.55*g.umidade)*(1-leito)
  }
+ if(s.geracao>=9&&h>7){
+  // A camada dura acompanha as dobras. A erosão cava um patamar no
+  // lado abrigado da serra, conservando as bordas dos rios e baixadas.
+  const rocha=rampa(.31,.75,n(84,971))*rampa(7,19,h);
+  const estrato=h+7*(campo(u,v,46,972)-.5);
+  h+=rocha*(4.8*rampa(13,16,estrato)-2.8*rampa(17,26,estrato)
+   +6*rampa(28,31,estrato)-3*rampa(32,43,estrato))
+ }
  if(!natural&&s.cidades){
   const c=centro(regiaoDe(x,z)),d=hypot(x-c.x,z-c.z);
   // Proteger acessos sem nivelar o trajeto entre vilas.
@@ -283,7 +291,7 @@ function recolherCampo(dt){
 function desenharDrop(a,t,luz){
  const q=cel(a.x,a.z),chao=q.agua?-.2:q.y,altura=max(a.y??chao,chao);
  const f=t*1.91+(a.ang||0),h=altura+.31+.048*sin(f*1.42);
- const raro=['diamante','gema','reliquia','chave','fragmento'].includes(a.k);
+ const raro=['diamante','gema','reliquia','chave','fragmento','maresioBruto','maresio'].includes(a.k);
  const tam=resistencia[a.k]?.69:1;
  if(!q.agua)cubo(a.x,chao+.014,a.z,.33,.012,.27,0x54453c,0,0,.35);
  local(a.x,h,a.z,.17,f,-.19,()=>ferramenta(a.k,t,0,gestoArco(0)),tam);

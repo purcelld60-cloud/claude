@@ -159,13 +159,32 @@ function desenhar(t){
  }
  cam.updateProjectionMatrix();
  if(gestos.impulso)cam.translateY((s.ajustes?.tremor??1)*.064*gestos.impulso);
- if(gestos.abalo)cam.translateX((s.ajustes?.tremor??1)*.56*sin(138*t)*gestos.abalo);
+ // Durante o golpe, o tremor do metal e o atraso da câmera não devem
+ // deslocar o raio para o bloco ao lado. A mira ainda segue o mouse.
+ const mirando=direto()&&pressionado;
+ if(gestos.abalo&&!(mirando&&ataque?.recurso))cam.translateX((s.ajustes?.tremor??1)*.56*sin(138*t)*gestos.abalo);
  if(direto()&&!interlocutor){
-  ponteiro.px=mix(ponteiro.px,ponteiro.ativo?ponteiro.x:0,.12);
-  ponteiro.py=mix(ponteiro.py,ponteiro.ativo?ponteiro.y:0,.12);
+  if(!mirando){
+   ponteiro.px=mix(ponteiro.px,ponteiro.ativo?ponteiro.x:0,.12);
+   ponteiro.py=mix(ponteiro.py,ponteiro.ativo?ponteiro.y:0,.12)
+  }
   cam.translateX(.5*ponteiro.px);cam.translateY(.32*ponteiro.py)
  }
- cam.updateMatrixWorld();apontado();
+ cam.updateMatrixWorld();
+ const mira=apontado();
+ mov.mineral=undefined;
+ if(s.geracao>=9&&mira&&!mira.criatura){
+  const a=mira.a;
+  if(a.obj==='pedra')mov.mineral=a.material;
+  // Não identificar pela mira uma parede distante ou atrás de outra.
+  if(s.dentro&&a.parede&&dist(s,a)<1.6){
+   const g=camada(s.x,s.z);
+   if(abs(g.x-a.x)+abs(g.z-a.z)===1&&!g.aberta&&!g.parede){
+    const t=terreno(a.x,a.z);
+    if(!t.agua&&!t.local&&t.y-g.y>=2.64)mov.mineral=paredeMineral(a.x,a.z,g.y,g.tema)
+   }
+  }
+ }
  vizinhanca(alcance);
  function luz(x,y,z,cor,raio=1.8){
   luzes.push({x,y,z,cor,d:hypot(s.x-x,s.z-z)});brilhar(x,y,z,raio,cor,.63)
@@ -370,7 +389,8 @@ function hud(){
  }
  if(mov.destino&&dist(s,mov.destino)<1.9){mov.destino=null;aviso('Você chegou ao destino')}
  radar(mov.destino||dest);
- $('nome').textContent=herois[s.hero];$('nivel').textContent=['Palha','Ferro','Aço','Cristal','Maré'][min(protecao(),4)];$('vida').style.width=100*s.pv/maxPV()+'%';
+ const defesa=defesaMetais();
+ $('nome').textContent=herois[s.hero];$('nivel').textContent=defesa?'Def. '+defesa+'%':['Palha','Ferro','Aço','Cristal','Maré'][min(protecao(),4)];$('vida').style.width=100*s.pv/maxPV()+'%';
  $('pv').textContent=Math.ceil(s.pv)+' / '+maxPV();$('mana').style.width=s.pm+'%';
  const horaLocal=horaDaCena();
  $('hora').textContent=(horaLocal<6||horaLocal>18?'☾  ':'☀  ')+[floor(horaLocal),floor(horaLocal*60)%60].map(v=>String(v).padStart(2,'0')).join(':');
@@ -416,7 +436,10 @@ function hud(){
   $('saciedade').title='Saciedade · '+round(s.fome)+'%';
  }
  if(direto()&&!tarefa){
-  if(!s.slots.slice(0,36).some(Boolean)&&!s.sub&&!s.dentro&&!s.feito[0]&&dist(s,centro(0))>18)$('objetivo').textContent='Segure o clique esquerdo no tronco';
+  if(mov.mineral&&mov.mineral!=='pedra'&&estratos[mov.mineral]){
+   const n=estratos[mov.mineral].nivel;
+   $('objetivo').textContent=nomes[mov.mineral]+' · '+nomes['picareta'+(n===9?10:n)]+' ou melhor'
+  }else if(!s.slots.slice(0,36).some(Boolean)&&!s.sub&&!s.dentro&&!s.feito[0]&&dist(s,centro(0))>18)$('objetivo').textContent='Segure o clique esquerdo no tronco';
   else $('objetivo').textContent=$('objetivo').textContent.replace('I ·','E ·').replace('J ·','Clique esquerdo ·').replace('U · escolher','Sementes · clique direito')
  }
  const a=proximo=tarefa||direto()?null:contexto();$('acao').hidden=!a;
@@ -911,7 +934,7 @@ if(emEnsaio)menuEnsaios();
 function novoMundo(){
  salvar();if(erroSave)return;
  let n;do n=1+floor(Math.random()*99999998);while(localStorage.getItem(prefixo+n));
- fechar();carregar(n,8);hud()
+ fechar();carregar(n,9);hud()
 }
 function proximaVila(){return [1,2,3,4].find(i=>!s.selos.includes(i))||4}
 function direcao(p){
@@ -975,7 +998,7 @@ function escolherMundo(){
   for(const k of Object.keys(localStorage).filter(k=>k.startsWith(prefixo)&&Number.isInteger(+k.slice(prefixo.length)))){
    const n=+k.slice(prefixo.length);if(!n)continue;
    const p=lerPartida(localStorage[k],n)||lerPartida(localStorage[k+'.anterior'],n);
-   if(p?.seed===n)op.push([(n===s.seed?'◆ ':'')+(p.geracao>=6?'Interior':p.geracao===5?'Cordilheiras':p.geracao===4?'Sobrevivência':p.geracao===3?'Continentes':'Clássico')+' · '+n+' · Dia '+(1+floor(p.tempo/360)),()=>{fechar();carregar(n);hud()}])
+   if(p?.seed===n)op.push([(n===s.seed?'◆ ':'')+(p.geracao>=9?'Jazidas':p.geracao===8?'Vales':p.geracao>=6?'Interior':p.geracao===5?'Cordilheiras':p.geracao===4?'Sobrevivência':p.geracao===3?'Continentes':'Clássico')+' · '+n+' · Dia '+(1+floor(p.tempo/360)),()=>{fechar();carregar(n);hud()}])
   }
  }catch{aviso('Armazenamento indisponível')}
  painel('Minhas partidas','<p>Cada mundo guarda sua mochila, construções e jornada neste navegador.</p>',[['Novo mundo aberto',novoMundo],...op,['Voltar',pausa]])

@@ -87,12 +87,13 @@ receitaCampo('reliquia',2,['liga fragmento','fragmento diamante'],2);
 const classe=k=>catalogo[k]?.uso||k;
 function ferramentaAtual(){
  const o=s.slots[s.slot];
- if(!o?.hp)return null;
+ if(!o?.hp||catalogo[o.k]?.parte)return null;
  return catalogo[o.k]||{uso:o.k,nivel:4,velocidade:2,dano:20+7*s.espada}
 }
 function miniaturaCampo(k){
  if(catalogo[k].prato||catalogo[k].hortalica)return safraNaMao(k);
  const {uso,cor:c,t,nivel:i,bloco}=catalogo[k],b=cubo;
+ if(catalogo[k].parte)return pecaNaMao(catalogo[k]);
  if(bloco)return local(0,-.14,.09,0,.28,0,()=>pecaCampo(k),.42);
  if(['bovina','suina','cordeiro','frango'].includes(k))return pecaDeBolsa(k);
  if(k==='tesoura'){
@@ -110,7 +111,7 @@ function miniaturaCampo(k){
  if(uso){
   registrarPonta(uso,s.tempo);
   b(0,.12,0,.087,.67,.084,couro,5);
-  const liga=i>2?ouro:0x775243;
+  const liga=ligasDaSerra[catalogo[k].material]?.detalhe??(i>2?ouro:0x775243);
   if(i>=2){
    b(0,-.108,0,.098,.225,.098,0x613730,5);
    for(let j=0;j<3;j++)b(0,-.2+.084*j,0,.106,.018,.106,liga)
@@ -392,7 +393,7 @@ function galeria(a){
   if(!p||![4,6,3].includes(p.tipo))u=-1;
   else {sentido=p.x%48>0&&p.x%48<24||p.x%48< -24?1:-1;u=(x-p.x)*sentido-3;v=z-p.z;l=16;sal=p.x+p.z}
  }
- let piso,aberta=false,altura=3,profundidade;
+ let piso,aberta=false,altura=3,profundidade,geodo=false;
  if(u>=0&&u<=l&&abs(v)<=13){
   const d=min(u,l-u),giro=campo(x,z,9,214+sal),eje=round(sin(PI*u/l)*3*sin(.34*u+sal)),r=abs(v-eje);
   const ramal=abs(u-round(l*.48)-round(sin(v*.49)))<=1&&abs(v)<=10;
@@ -400,10 +401,18 @@ function galeria(a){
   const grande=s.geracao>=7;
   const bojo=grande?rampa(.11,.76,campo(x,z,21,552+sal)):0;
   const largura=1+floor(3*giro*min(1,d/9)+bojo*(d<6?3:5)*rampa(0,3,d+1));
-  if(r<=largura||ramal||s.geracao>=8&&l===32&&abs(v)<=1){
+  if(s.geracao>=9&&l===32&&d>=9){
+   // O eixo, a margem e o tamanho pertencem à galeria, não ao chunk.
+   const eixo=12+floor(ruido(c.x,c.z,s.seed+973)*9);
+   const margem=ruido(c.x,c.z,s.seed+974)>.5?1:-1;
+   const lateral=v*margem;
+   const raio=2.6+1.7*campo(x,z,7,975);
+   geodo=hypot((u-eixo)*.83,lateral-9)<raio||abs(u-eixo)<=1&&lateral>=0&&lateral<=9
+  }
+  if(geodo||r<=largura||ramal||s.geracao>=8&&l===32&&abs(v)<=1){
    const passo=min(12,d)+max(0,abs(v)-(grande?6:4))*.75;
    piso=(sentido===-1&&l===32?(c.y??.43):.43)-.59*passo;
-   altura=2.85+1.4*giro+bojo*4.2;aberta=d<7;
+   altura=(geodo?5:2.85)+1.4*giro+bojo*4.2;aberta=d<7;
    if(grande&&s.geracao>=8){
     profundidade=d;
     if(l===16)piso+=p.y-.43;
@@ -418,9 +427,9 @@ function galeria(a){
  if(piso==null||aberta&&a.local)return;
  const tema=obra?.tema??((s.seed+abs(sal)+floor((x+z*.3)/12)+floor(-piso/4))%8+8)%8;
  if(aberta){
-  a.agua=false;a.y=piso;a.tipo='piso';a.obj=''
+  a.agua=false;a.y=piso;a.tipo='piso';a.obj='';delete a.material
  }
- const g=a.grota={x,z,i,y:piso,profundidade,teto:aberta?Infinity:min(a.y-.14,piso+altura),aberta,interna:true,tema,obj:'',bioma:a.bioma};
+ const g=a.grota={x,z,i,y:piso,profundidade,teto:aberta?Infinity:min(a.y-.14,piso+altura),aberta,interna:true,geodo,tema:geodo?1:tema,obj:'',bioma:a.bioma};
  obraFisica(g,true)
 }
 function campoLocal(a){
@@ -441,6 +450,9 @@ function atualizarCamada(){
  }
 }
 function paredeMineral(x,z,y,tema){
+ return s.geracao>=9?veioProfundo(x,z,y,tema):mineralDaGaleria(x,z,y,tema)
+}
+function mineralDaGaleria(x,z,y,tema){
  // Várias faces vizinhas amostram o mesmo depósito, com deslocamento por estrato.
  const h=floor(-y),v=campo(x+h*.57,z-h*.31,3,926+tema);
  if(serrano()&&h>=5&&v>.89)return 'diamante';
@@ -483,7 +495,13 @@ function desenharGaleria(t,luz){
   if(!g.aberta){
    const base=g.piso??y;
    cubo(x,base-.67,z,1,1.34,1,cor,4);
-   if(!g.construcao&&n>.73){
+   if(g.geodo&&!g.construcao&&n>.85){
+    for(const d of [-1,0,1]){
+     const h=(n-.61)*(d===0?2.5:1.5);
+     cubo(x+d*.146,base+h*.46,z+.1*d,.138,h,.139,d===0?0x67f6cc:0x4094cb,12,.13,.62,-.32*d)
+    }
+    if(n>.965)luz(x,base+.64,z,0x50dfcc,1.2)
+   }else if(!g.construcao&&n>.73){
     if(tema===6||tema===0){
      cubo(x,base+.18,z,.09,.38,.08,0xe0d0ab);
      cubo(x,base+.4,z,.32,.14,.32,tom,14);
@@ -501,6 +519,10 @@ function desenharGaleria(t,luz){
    const frente=dx+dz>0,h=frente?.62:2.58+n;
    cubo(u,y+h/2-.42,v,1,h+.82,1,cor,11);
    const m=paredeMineral(u,v,y,tema);
+   if(s.geracao>=9&&metalBruto[m]&&!g.aberta){
+    cristaisNaParede(u,v,y,dx,dz,m);
+    continue
+   }
    if(m!=='pedra'&&!g.aberta)for(let j=-1;j<=1;j++)cubo(u-dx*.493+j*dz*.21,y+.34+n*.22-j*.12,v-dz*.493+j*dx*.21,.18,.17,.18,coresItem[m],12,0,.4,.45)
   }
  }

@@ -421,3 +421,6 @@ body:has(#painel[open] .legendaFala) #hud{visibility:hidden}
 #mesaDireta .montagem{float:none;flex-direction:row;width:100%;gap:0;margin:0;padding:calc(.1 * var(--u))}
 #painel:has(#mesaDireta){--u:min(5.65vw,9.8dvh,57px)}
 @media(max-aspect-ratio:1/1){#painel:has(#mesaDireta){--u:min(9vw,6.7dvh)}}
+#mesaDireta #defesa{font-size:calc(.32 * var(--u));color:#ffe5ac;text-align:center;padding:.25em 0;background:#192d3b}
+#mesaDireta #tipos{gap:calc(.045 * var(--u))}
+@media(min-aspect-ratio:1/1){#painel:has(#mesaDireta #modelo){--u:min(5.65vw,8.75dvh,57px)}}
