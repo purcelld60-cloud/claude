@@ -515,7 +515,7 @@ function atualizar(dt){
   s.portos.push(localAtual());aviso(ilhas[localAtual()],'area');salvar()
  }
 
- gestos.agachar=mix(gestos.agachar||0,direto()&&tecla.shift&&!mov.ar&&!mov.acao?1:0,min(1,dt*15));atualizarGestos(dt,dist(s,partida));avancarGolpe(dt);
+ gestos.agachar=mix(gestos.agachar||0,agachado()&&!mov.ar&&!mov.acao?1:0,min(1,dt*15));atualizarGestos(dt,dist(s,partida));avancarGolpe(dt);
  if(acaoPad?.bloco)minerarPad();
  else if(pressionado&&direto())baterNaMira();
  else if(pressionado||tecla.j)atacar();
@@ -558,7 +558,10 @@ function iniciarMovimento(){
 function intencao(){
  const dir=(a,b)=>tecla[a]||tecla[b]?1:0;
  const x=joy.x+dir('d','arrowright')-dir('a','arrowleft'),z=joy.y+dir('s','arrowdown')-dir('w','arrowup');
- if(x||z)return {ang:atan2(x+z,z-x),ritmo:direto()&&tecla.shift?.31:(direto()?tecla.control:tecla.shift)||hypot(joy.x,joy.y)>.87?1:.67};
+ if(x||z){
+  const correr=(direto()?tecla.control:tecla.shift)||correndoNoPad();
+  return {ang:atan2(x+z,z-x),ritmo:agachado()?.31:correr?1:.67}
+ }
  if(alvoToque&&dist(s,alvoToque)>.15)return {ang:atan2(alvoToque.x-s.x,alvoToque.z-s.z),ritmo:.67};
  return {ang:s.ang,ritmo:0}
 }
@@ -600,7 +603,7 @@ function deslocar(dx,dz,impulso){
   if((!continental()||s.sub)&&(abs(x-2*passoIlha)>=2*passoIlha+43||abs(z)>=45)||s.barco&&!cel(x,z).agua)return false;
   if(livreCampo()){
    const a=cel(x,z),b=cel(s.x,s.z);
-   if(direto()&&tecla.shift&&!mov.ar&&!impulso&&(b.y-a.y>.36||!b.agua&&a.agua))return false;
+   if(agachado()&&!mov.ar&&!impulso&&(b.y-a.y>.36||!b.agua&&a.agua))return false;
    if(serrano()&&!passagem(x,z))return false;
    if(s.dentro&&(a.parede||abs(a.y-b.y)>1.08||a.teto-a.y<2.25))return false;
    if(!s.dentro&&(a.grota?.aberta||b.grota?.aberta)&&abs(a.y-b.y)>1.08)return false;

@@ -444,7 +444,13 @@ function hud(){
  $('magia').disabled=magia>0||s.pm<24;for(const k of ['rolar','dash']){
   $(k).disabled=mov[k]>.18||molhado();$(k).style.setProperty('--carga',100*mov[k]/manobras[k].espera+'%')
  }
- $('pular').disabled=molhado();barra();$('obra').classList.toggle('ativo',!!plano);
+ $('pular').disabled=molhado();
+ if(direto()&&porToque.matches){
+  $('puloToque').disabled=$('pular').disabled;
+  $('dashToque').disabled=$('dash').disabled;
+  $('dashToque').style.setProperty('--carga',$('dash').style.getPropertyValue('--carga'))
+ }
+ barra();$('obra').classList.toggle('ativo',!!plano);
  $('balde').hidden=!s.balde;
  $('etiqueta').style.display='none'
 }
@@ -461,7 +467,8 @@ function diario(){
 }
 function ajuda(){
  if(direto()&&porToque.matches)return painel('Controles de toque',
-  '<p><strong>Movimento</strong>　Arraste o direcional. Perto do centro você anda. Na borda, o losango fica verde e você corre.</p>'+
+  '<p><strong>Movimento</strong>　Arraste para andar. Para correr, toque duas vezes e arraste no segundo toque ou leve até a borda. Solte para parar.</p>'+
+  '<p><strong>Manobras</strong>　A seta para cima pula ou escala. As setas duplas dão um dash. Toque na seta para baixo para agachar e toque de novo para levantar.</p>'+
   '<p><strong>Exploração</strong>　Toque na espada para atacar. Segure a espada para quebrar o bloco à frente ou segure o próprio bloco. Toque no cenário para colocar um bloco, usar ou interagir.</p>'+
   '<p><strong>Mochila</strong>　Toque no último botão da barra, depois dos nove itens. Na mochila, arraste ingredientes para a grade e toque no resultado.</p>');
  if(direto())return painel('Guia de campo',
@@ -687,12 +694,12 @@ function iniciarClique(e){
  if(e.pointerType==='touch'){
   dedoMundo=e.pointerId;esperaToque=setTimeout(()=>{esperaToque=null;pressionado=true;baterNaMira()},270)
  }else if(e.button===0){pressionado=true;baterNaMira()}
- else if(e.button===2)usarNaMira(tecla.shift||nomeFisico('shift')==='shift'&&e.shiftKey)
+ else if(e.button===2)usarNaMira(agachado()||nomeFisico('shift')==='shift'&&e.shiftKey)
 }
 tela.onpointerup=e=>{
  if(e.pointerType==='touch'&&e.pointerId!==dedoMundo)return;
  dedoMundo=null;
- if(esperaToque){clearTimeout(esperaToque);esperaToque=null;usarNaMira(false)}
+ if(esperaToque){clearTimeout(esperaToque);esperaToque=null;usarNaMira(agachado())}
  pressionado=false
 };
 tela.onpointercancel=tela.onlostpointercapture=e=>{
@@ -702,7 +709,7 @@ tela.onpointercancel=tela.onlostpointercapture=e=>{
 tela.onpointerleave=()=>{if(!pressionado)ponteiro.ativo=false};
 
 function soltar(){
- soltarAcao();
+ soltarAcao();agacharPad(false);
  dedoMundo=null;clearTimeout(esperaToque);esperaToque=null;ponteiro.ativo=false;delete toques.shift;delete toques.control;
  if(mov){mov.fila=null;mov.vx=mov.vz=0}
  gestos.carga=gestos.guarda=0;tecla={};recolherDirecional();pressionado=false;alvoToque=null
@@ -765,25 +772,45 @@ for(const [id,k,n] of [['mapa','m'],['bolsa','i'],['lupa','z'],['pausa','escape'
  }else if(k==='r'){a.onpointerdown=e=>{a.setPointerCapture(e.pointerId);carregarGolpe()};a.onpointerup=soltarGolpe;a.onpointercancel=()=>gestos.carga=0}else a.onclick=comandos[k]
 }
 const pad=$('direcional'),manopla=pad.querySelector('span'),porToque=matchMedia('(pointer:coarse)');
-let dedoPad=null,basePad;
+let dedoPad=null,basePad,ultimoToquePad=null,corridaPad=false,agachadoPad=false;
+const agachado=()=>direto()&&(tecla.shift||agachadoPad);
+const correndoNoPad=()=>corridaPad&&!!(joy.x||joy.y)||hypot(joy.x,joy.y)>.87;
+function indicarRitmo(){
+ pad.classList.toggle('cautela',agachadoPad);
+ pad.classList.toggle('correndo',!agachadoPad&&(corridaPad||correndoNoPad()))
+}
+function agacharPad(sim){
+ agachadoPad=sim;
+ if(sim){corridaPad=false;ultimoToquePad=null}
+ $('baixoToque').setAttribute('aria-pressed',sim);indicarRitmo()
+}
 function recolherDirecional(e){
  if(e&&e.pointerId!==dedoPad)return;
  const id=dedoPad;
+ // Só um toque curto, sem arraste, pode iniciar a sequência dupla.
+ const breve=e?.type==='pointerup'&&!basePad.comando&&!basePad.arrastou&&e.timeStamp-basePad.inicio<=230;
+ ultimoToquePad=breve&&!corridaPad?e.timeStamp:null;
+ // Aceitar também dois toques no centro seguidos de um arraste.
+ corridaPad=!!(breve&&basePad.duplo&&!joy.x&&!joy.y);
  dedoPad=null;joy={x:0,y:0};
  if(id!==null&&pad.hasPointerCapture(id))pad.releasePointerCapture(id);
  manopla.style.transform='';
  delete pad.dataset.rumo;
- pad.classList.remove('movendo','correndo')
+ pad.classList.remove('movendo');indicarRitmo()
 }
 pad.onpointerdown=e=>{
  if(dedoPad!==null||e.button!==0||$('painel').open)return;
  e.preventDefault();dedoPad=e.pointerId;
  const r=pad.getBoundingClientRect();
- basePad={x:r.left+r.width/2,y:r.top+r.height/2,curso:(pad.clientWidth-manopla.offsetWidth)/2-4};
+ const duplo=ultimoToquePad!==null&&e.timeStamp-ultimoToquePad<=300;
+ ultimoToquePad=null;
+ if(duplo){agacharPad(false);corridaPad=true}
+ basePad={duplo,inicio:e.timeStamp,x0:e.clientX,y0:e.clientY,x:r.left+r.width/2,y:r.top+r.height/2,curso:(pad.clientWidth-manopla.offsetWidth)/2-4};
  pad.setPointerCapture(dedoPad);pad.classList.add('movendo');pad.onpointermove(e)
 };
 pad.onpointermove=e=>{
  if(e.pointerId!==dedoPad)return;
+ if(hypot(e.clientX-basePad.x0,e.clientY-basePad.y0)>12)basePad.arrastou=true;
  const x=e.clientX-basePad.x,y=e.clientY-basePad.y;
  // Curso quadrado para o polegar. Normalizar a direção separadamente
  // mantém a velocidade diagonal igual à dos quatro eixos.
@@ -796,7 +823,7 @@ pad.onpointermove=e=>{
  const vertical=abs(y)>maior*.41?(y<0?'cima':'baixo'):'';
  const rumo=forca?horizontal+' '+vertical:'';
  if(pad.dataset.rumo!==rumo)pad.dataset.rumo=rumo;
- pad.classList.toggle('correndo',forca>.87)
+ indicarRitmo()
 };
 pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=recolherDirecional;
 addEventListener('resize',()=>recolherDirecional());

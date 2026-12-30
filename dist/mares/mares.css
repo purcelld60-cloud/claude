@@ -464,7 +464,13 @@ body:has(#painel[open] .legendaFala) #hud{visibility:hidden}
   left:auto;top:auto;right:var(--margem);bottom:var(--pe-pad);
   display:grid;grid-template-columns:repeat(2,1fr);gap:10px
  }
- .direto #hud #mapa{grid-column:2}
+ .direto #hud nav{--atalho:clamp(44px,10vmin,52px)}
+ .direto #hud nav :is(#mapa,#lupa,#pausa){
+  position:absolute;bottom:calc(100% + 12px);width:var(--atalho);height:var(--atalho);padding:6px
+ }
+ .direto #hud #mapa{right:calc(2 * var(--atalho) + 16px)}
+ .direto #hud #lupa{right:calc(var(--atalho) + 8px)}
+ .direto #hud #pausa{right:0}
  .direto #hud nav button{width:calc((var(--lado-pad) - 10px)/2);height:auto;aspect-ratio:1;padding:15%}
 }
 @media(pointer:coarse) and (max-width:559px){
@@ -575,11 +581,20 @@ body:has(#painel[open] .legendaFala) #hud{visibility:hidden}
 #hud .movel.emArraste{outline:3px solid #70ffdb;filter:brightness(1.3);z-index:12}
 
 /* A mesma peça indica o gesto, sem alternar para um modo de construção. */
-#acaoToque,#acaoToque .picareta,#acaoToque.extraindo .lamina{display:none}
+.manobra,#acaoToque,#acaoToque .picareta,#acaoToque.extraindo .lamina{display:none}
 @media(pointer:coarse){
+ .direto #hud nav .manobra{display:block;touch-action:none;-webkit-touch-callout:none;padding:14%}
+ #hud nav #dashToque{background:linear-gradient(to top,#151726bb var(--carga,0%),transparent var(--carga,0%)),var(--tabua)}
+ #hud #baixoToque[aria-pressed=true]{outline:2px solid #7cf5dc;background:linear-gradient(#0b48548c,#0e5257bc),var(--tabua)}
+ #direcional.cautela span::after{background:#ffac52;transform:scale(.9,.5)}
  .direto #hud #acaoToque{display:block;touch-action:none;-webkit-touch-callout:none;padding:10%;border-color:#73361d}
  #acaoToque.extraindo .picareta{display:block}
  #hud #acaoToque.extraindo{outline:2px solid #77f3dc}
  #hud #acaoToque.extraindo::after{content:"";position:absolute;left:5%;bottom:3px;height:4px;width:90%;background:linear-gradient(to right,#79f6d9 var(--fratura,0%),#401f1b var(--fratura,0%));box-shadow:0 0 0 1px #3e201a}
  #hud nav svg{pointer-events:none}
+}
+
+@media(pointer:coarse) and (max-width:559px) and (max-height:365px){
+ .direto #hud{--pe-pad:calc(var(--base) + 12px)}
+ .direto #hud #barra{max-width:calc(100vw - 2 * (var(--lado-pad) + var(--margem) + 10px))}
 }

@@ -110,6 +110,39 @@ function moverControle(el,x,y,b=el.getBoundingClientRect()){
  el.style.translate=centro+dx+'px) '+dy+'px';
  if(el.id==='bussola')$('hora').style.translate=el.style.translate
 }
+function retanguloControle(a){
+ const r=a.getBoundingClientRect();
+ if(a.id==='bussola')r.height=$('hora').getBoundingClientRect().bottom-r.top;
+ return r
+}
+function sobrepoe(a,b){
+ return a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom
+}
+// Um perfil anterior pode ocupar a área das novas teclas. Desviar apenas
+// os atalhos sem posição própria, sem regravar as preferências do jogador.
+function acomodarAtalhos(lista,pos){
+ const ocupados=[],automaticos=[];
+ for(const a of lista){
+  if(!a.offsetWidth)continue;
+  if(a.closest('nav')&&!pos[a.id])automaticos.push(a);
+  else ocupados.push(retanguloControle(a))
+ }
+ for(const a of automaticos){
+  const r=retanguloControle(a);
+  if(ocupados.some(b=>sobrepoe(r,b))){
+   let melhor,distancia=Infinity;
+   for(let y=innerHeight-r.height-10;y>=7;y-=r.height+9)
+    for(let x=innerWidth-r.width-8;x>=7;x-=r.width+9){
+     const d=(x-r.left)**2+(y-r.top)**2;
+     if(d>=distancia)continue;
+     if(ocupados.some(b=>sobrepoe({left:x-5,right:x+r.width+5,top:y-5,bottom:y+r.height+5},b)))continue;
+     melhor=[(x+r.width/2)/innerWidth,(y+r.height/2)/innerHeight];distancia=d
+    }
+   if(melhor)moverControle(a,...melhor,r)
+  }
+  ocupados.push(retanguloControle(a))
+ }
+}
 function aplicarPosicoes(){
  const lista=pecasMoveis();
  for(const el of [...lista,$('hora')])el.style.removeProperty('translate');
@@ -119,6 +152,7 @@ function aplicarPosicoes(){
   const alvo=pos[a.id];
   if(a.offsetWidth&&Array.isArray(alvo)&&alvo.length===2&&alvo.every(Number.isFinite))moverControle(a,...alvo)
  }
+ if(direto()&&Object.keys(pos).length)acomodarAtalhos(lista,pos)
 }
 function cancelarAjustes(){
  captura=null;
@@ -138,15 +172,10 @@ function editarPosicoes(){
  for(const a of lista)a.classList.add('movel');
  for(const b of tela.querySelectorAll('button'))toqueUnico(b);
  let arrasto=null;
- const retangulo=a=>{
-  const r=a.getBoundingClientRect();
-  if(a.id==='bussola')r.height=$('hora').getBoundingClientRect().bottom-r.top;
-  return r
- };
  tela.onpointerdown=e=>{
   if(arrasto||e.target!==tela)return;
   const x=e.clientX,y=e.clientY,a=lista.find(el=>{
-   const r=retangulo(el);return r.left<=x&&x<=r.right&&r.top<=y&&y<=r.bottom
+   const r=retanguloControle(el);return r.left<=x&&x<=r.right&&r.top<=y&&y<=r.bottom
   });
   if(!a)return;
   const r=a.getBoundingClientRect();
@@ -164,14 +193,14 @@ function editarPosicoes(){
  tela.onlostpointercapture=tela.onpointercancel=tela.onpointerup=e=>{
   if(e.pointerId!==arrasto?.id)return;
   const {a}=arrasto;arrasto=null;
-  const r=retangulo(a);
+  const r=retanguloControle(a);
   const colisao=lista.some(el=>{
    if(el===a)return false;
-   const b=retangulo(el);
-   return r.left<b.right&&b.left<r.right&&r.top<b.bottom&&b.top<r.bottom
+   const b=retanguloControle(el);
+   return sobrepoe(r,b)
   });
   if(e.type==='pointerup'&&!colisao){
-   mapa[a.id]=[(r.x+r.width/2)/innerWidth,(r.y+a.offsetHeight/2)/innerHeight]
+   mapa[a.id]=[(r.x+r.width/2)/innerWidth,(r.y+a.getBoundingClientRect().height/2)/innerHeight]
   }
   $('rumoEdicao').textContent=colisao?'Escolha um espaço livre':'Arraste os controles';
   a.classList.remove('emArraste');tela.classList.remove('arrastando');aplicarPosicoes()
@@ -193,8 +222,22 @@ function toqueUnico(b){
  },{passive:false})
 }
 function iniciarPreferencias(){
- for(const b of document.querySelectorAll('#hud nav button:not(#acaoToque),#bolsa'))toqueUnico(b);
+ for(const b of document.querySelectorAll('#hud nav button:not(#acaoToque,.manobra),#bolsa'))toqueUnico(b);
  iniciarAcaoPad();
+ // Responder no contato mesmo com o outro polegar no joystick.
+ for(const [id,acao] of [['puloToque','pular'],['dashToque','dash'],['baixoToque','agachar']]){
+  const b=$(id);
+  const executar=()=>{
+   if(!direto()||$('painel').open||b.disabled)return;
+   if(dedoPad!==null)basePad.comando=true;
+   ultimoToquePad=null;
+   if(acao==='agachar')agacharPad(!agachadoPad);
+   else pedir(acao)
+  };
+  b.onpointerdown=e=>{if(e.button===0){e.preventDefault();executar()}};
+  b.onclick=e=>{if(!e.detail)executar()};
+  b.oncontextmenu=e=>e.preventDefault()
+ }
  addEventListener('keydown',ouvirTecla,true);
  $('painel').addEventListener('close',()=>captura=null);
  const redimensionar=()=>{

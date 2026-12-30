@@ -109,6 +109,68 @@ const assert=require('node:assert/strict');
    const r=await p.locator('#'+id).boundingBox();
    return {x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2),id:1}
   };
+  // O mesmo deslocamento curto deve produzir caminhada, corrida ou cautela.
+  const registrar=async nome=>{
+   if(!process.env.CAPTURAS)return;
+   await run(()=>{dimensionar();desenhar(s.tempo);hud()});
+   await foto(nome)
+  };
+  const curto=ponto(18,0);
+  const toqueCentro=async()=>{await tocar('touchStart',ponto(0,0));await tocar('touchEnd')};
+  const avancar=n=>run(n=>{for(let i=0;i<n;i++)atualizar(.025);hud()},n);
+  const outroDedo=async id=>tocar('touchStart',curto,{...await centro(id),id:2});
+  await toqueCentro();
+  await tocar('touchStart',curto);
+  assert.equal(await ritmo(),1);
+  assert.ok(await run(()=>pad.classList.contains('correndo')));
+  await avancar(4);
+  assert.ok(await run(()=>hypot(mov.vx,mov.vz)>5));
+  await registrar('corrida');
+  const piso=await run(()=>s.y);
+  await outroDedo('puloToque');
+  assert.ok(await run(()=>mov.ar&&mov.vy>0&&!ataque));
+  await avancar(5);
+  assert.ok(await run(piso=>s.y>piso+.4,piso));
+  await registrar('pulo');
+  assert.equal(await ritmo(),1);
+  await tocar('touchEnd');
+  assert.equal(await ritmo(),0);
+  await avancar(36);
+  assert.ok(await run(()=>!mov.ar&&!corridaPad));
+  await toqueCentro();await toqueCentro();
+  assert.equal(await ritmo(),0);
+  await tocar('touchStart',curto);
+  assert.equal(await ritmo(),1);
+  await outroDedo('dashToque');
+  assert.ok(await run(()=>mov.acao?.tipo==='dash'&&abs(mov.acao.ang-intencao().ang)<.01));
+  await avancar(3);
+  await registrar('dash');
+  assert.ok(await run(()=>$('dashToque').disabled&&mov.rastro.length>0));
+  await tocar('touchEnd');
+  await avancar(9);
+  assert.ok(await run(()=>!mov.acao&&mov.dash>0));
+  await avancar(64);
+  assert.ok(await run(()=>!$('dashToque').disabled));
+  await toqueCentro();
+  await p.waitForTimeout(360);
+  await tocar('touchStart',curto);
+  assert.equal(await ritmo(),.67);
+  await outroDedo('baixoToque');
+  await tocar('touchEnd');
+  await tocar('touchStart',ponto(46,0));
+  assert.equal(await ritmo(),.31);
+  await avancar(8);
+  await registrar('cautela');
+  assert.ok(await run(()=>gestos.agachar>.9&&!pad.classList.contains('correndo')&&$('baixoToque').getAttribute('aria-pressed')==='true'));
+  await tocar('touchCancel');
+  await p.locator('#baixoToque').tap();
+  assert.ok(await run(()=>!agachado()));
+  await toqueCentro();await tocar('touchStart',curto);
+  assert.equal(await ritmo(),1);
+  await run(()=>window.dispatchEvent(new Event('blur')));
+  await tocar('touchEnd');
+  assert.ok(await run(()=>!corridaPad&&!ultimoToquePad&&!intencao().ritmo));
+  console.log('Dois toques e arraste, salto e dash com dois dedos, recarga, agachamento e cancelamento');
   const arrastar=async(id,ponto)=>{
    await tocar('touchStart',await centro(id));
    await tocar('touchMove',ponto);
@@ -122,6 +184,9 @@ const assert=require('node:assert/strict');
   assert.deepEqual(await centro('mapa'),normal);
   await arrastar('mapa',destino);
   assert.deepEqual(await centro('mapa'),destino);
+  const destDash={x:670,y:155,id:1};
+  await arrastar('dashToque',destDash);
+  assert.deepEqual(await centro('dashToque'),destDash);
   await arrastar('direcional',{x:261,y:298,id:1});
   assert.deepEqual(await centro('direcional'),centroInicial);
   await p.locator('#salvarPad').tap();
@@ -131,6 +196,7 @@ const assert=require('node:assert/strict');
   await p.reload({timeout:180000});
   await run(()=>{carregar(70813);hud()});
   assert.deepEqual(await centro('mapa'),destino);
+  assert.deepEqual(await centro('dashToque'),destDash);
   await p.locator('#mapa').tap();
   assert.ok(await run(()=>!!$('carta')));
   await p.locator('.fechar').tap();
@@ -159,6 +225,19 @@ const assert=require('node:assert/strict');
   await p.locator('#salvarPad').tap();
   await p.locator('#painel').waitFor({state:'hidden'});
   assert.deepEqual(await centro('mapa'),normal);
+  // Perfil criado antes das manobras. O mapa ocupa o futuro lugar do pulo.
+  const antes=await centro('puloToque');
+  await run(({x,y})=>{
+   salvarPreferencia(perfilToque(),{mapa:[x/innerWidth,y/innerHeight]});aplicarPosicoes()
+  },antes);
+  assert.deepEqual(await centro('mapa'),antes);
+  assert.ok(await run(()=>{
+   const botoes=pecasMoveis().filter(a=>a.offsetWidth).map(retanguloControle);
+   return botoes.every((a,i)=>botoes.slice(i+1).every(b=>!sobrepoe(a,b)))&&
+    Object.keys(lerPreferencia(perfilToque())).length===1
+  }));
+  await run(()=>{salvarPreferencia(perfilToque(),{});aplicarPosicoes()});
+  assert.deepEqual(await centro('puloToque'),antes);
   console.log('Arraste, sobreposição recusada, recarga, rotação, posição do direcional, cancelar e restaurar');
   // Sem presentes. Aproximar da primeira árvore com o direcional.
   await run(()=>{
@@ -219,6 +298,30 @@ const assert=require('node:assert/strict');
    return hp<alvoPad.max&&alvoPad.hp===hp&&s.bolsa.tronco0===2
   }));
   console.log('Espada por toque, cancelamento, mineração contínua, coleta e construção por toque no cenário');
+  // Ensaio isolado em um degrau de dois blocos e a mesma borda na volta.
+  await run(()=>{
+   soltar();iniciarMovimento();
+   s.x=origemPad.x;s.z=origemPad.z;s.y=altura();
+   const a=cel(s.x+1,s.z);
+   a.y=s.y+2;a.camadas=2;a.obj='';a.agua=false;
+   hud()
+  });
+  const frente=ponto(18,18),volta=ponto(-18,-18);
+  await tocar('touchStart',frente);
+  await tocar('touchStart',frente,{...await centro('puloToque'),id:2});
+  assert.ok(await run(()=>!!mov.borda&&!mov.ar));
+  await tocar('touchEnd');
+  await avancar(26);
+  assert.ok(await run(()=>!mov.borda&&s.x>origemPad.x+.5&&s.y===altura()));
+  await p.locator('#baixoToque').tap();
+  await tocar('touchStart',volta);
+  await avancar(24);
+  assert.ok(await run(()=>agachado()&&s.x>origemPad.x+.5&&s.x<origemPad.x+.65));
+  await tocar('touchStart',volta,{...await centro('baixoToque'),id:2});
+  await avancar(14);
+  assert.ok(await run(()=>!agachado()&&s.x<origemPad.x+.5));
+  await tocar('touchEnd');
+  console.log('Escalada pelo salto, parada na borda e descida ao levantar');
   assert.equal(await run(()=>{carregar(18109,5);hud();return s.geracao}),5);
   for(const [width,height] of tamanhos){
    await p.setViewportSize({width,height});

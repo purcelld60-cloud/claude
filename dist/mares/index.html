@@ -25,10 +25,32 @@
    <path fill="#fff4bf" d="M2 2H4V1H9V2H11V4H13V6H15V12H14V14H13V10H12V8H10V6H8V4H5V3H2Z"/>
    <path fill="#8ad5cf" d="M5 3H9V4H11V6H13V8H14V12H13V10H12V8H10V6H8V4H5Z"/></g>
  </svg>
-</button><button id="mapa" title="Mapa (M)"></button><button id="lupa" title="Aproximar (Z)"></button><button id="pausa" title="Pausa e mundos (Esc)"></button></nav>
+</button>
+<button id="puloToque" class="manobra" aria-label="Pular ou escalar">
+ <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+  <path fill="#fff3bd" d="M1 7H3V5H5V3H7V1H9V3H11V5H13V7H15V9H10V12H6V9H1Z"/>
+  <path fill="#ffbc58" d="M1 8H6V9H1ZM10 8H15V9H10ZM8 9H10V12H8Z"/>
+  <path fill="#80f2d7" d="M3 13H13V15H3Z"/>
+ </svg>
+</button>
+<button id="baixoToque" class="manobra" aria-label="Agachar ou levantar" aria-pressed="false">
+ <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+  <path fill="#80f2d7" d="M1 1H15V3H1Z"/>
+  <path fill="#fff3bd" d="M6 4H10V8H15V10H13V12H11V14H9V16H7V14H5V12H3V10H1V8H6Z"/>
+  <path fill="#ffbc58" d="M8 10H13V12H11V14H9V16H8Z"/>
+ </svg>
+</button>
+<button id="dashToque" class="manobra" aria-label="Dash">
+ <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+  <path fill="#80f2d7" d="M0 4H5V6H0ZM2 7H7V9H2ZM0 10H5V12H0Z"/>
+  <path fill="#fff3bd" d="M4 2H8V4H10V6H12V10H10V12H8V14H4V12H6V10H8V6H6V4H4Z"/>
+  <path fill="#ffbc58" d="M10 2H12V4H14V6H16V10H14V12H12V14H10V12H12V10H14V6H12V4H10Z"/>
+ </svg>
+</button>
+<button id="mapa" title="Mapa (M)"></button><button id="lupa" title="Aproximar (Z)"></button><button id="pausa" title="Pausa e mundos (Esc)"></button></nav>
 <div id="quadrinhos" aria-hidden="true"></div><div id="etiqueta"></div><div id="aviso"></div><div id="area"></div>
 <div id="chefe" hidden><b></b><span class="trilho"><span></span></span></div>
-<div id="direcional" role="group" aria-label="Movimento. Arraste até a borda para correr.">
+<div id="direcional" role="group" aria-label="Movimento. Para correr, dê dois toques e arraste ou leve até a borda.">
  <i class="cima"></i><i class="direita"></i><i class="baixo"></i><i class="esquerda"></i>
  <span></span>
 </div>
