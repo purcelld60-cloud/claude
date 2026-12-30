@@ -1,3 +1,32 @@
+# Maré de Cacau · Vales
+
+O gerador 8 de `c581512` vale para sementes inéditas. Os mundos já gravados mantêm o número de geração e a geografia anterior. A versão 7 e o percurso anterior continuam cobertos por testes. Trabalho sobre `9bd9224` na branch `chatgpt/rpg-mares`, somente em `dist/mares`.
+
+## Onde conferir
+
+Em **Esc → Abrir mundo da semente**, use um número ainda livre neste navegador.
+
+- **912310** começa em (61, −317), às 10h08, com Da Roça de capa, barra vazia e um rio a três blocos. Segure W + D em direção à areia para nadar até a mata tropical. Nesta seed a primeira margem fica em Z −319 e a outra em −326.
+- **912321** começa em (287, 252), perto da água no bosque de carvalhos. **912328** tem um campo de flores com água nos arredores. **731060** permite testar o primeiro tronco a dois blocos em X e Z do início.
+- **18100** em geração 8 tem um cume nevado em (31, −209), um riacho na montanha em (−113, −384) e um trecho de rio em (−358, −348). As capturas de inspeção posicionaram a câmera nesses pontos. O percurso anotado abaixo em “Mãos livres” se refere à geração 7 da mesma semente.
+
+## Terreno
+
+- O leito segue um campo deformado em duas escalas. A estimativa de distância usa a inclinação local. Largura, profundidade, bancos entre braços e abertura dos vales variam conforme umidade, erosão e proximidade da costa. Os riachos nas encostas ganharam faixas de reflexo animadas e espuma nas quedas. Removidos plantas e achados que atravessavam a água rasa.
+- O litoral alterna dunas baixas e falésias, com fundo mais profundo em mar aberto. A vegetação acompanha a umidade do leito e rareia nos cumes. A base dos recantos usa transição radial em lugar de um patamar quadrado. Há verificações adicionais de inclinação e água antes de aceitar locais.
+- A primeira versão desta rodada travava o corpo na junção da rampa com o teto. A altura livre agora considera o salto de volta e o acesso depende da profundidade em relação à encosta. A passagem central das minas de vila fica livre mesmo quando a câmara curva para o lado.
+
+## Evidências e limites
+
+- Jornada 3D aprovada em `AMOSTRA_RAPIDA=1 CHROMIUM=/usr/bin/chromium node verificar.cjs /tmp/mao/vale.html` com os dez ensaios sem gravar e 300 minas. Essa opção amostra menos quadros de desenho. O ensaio de controles também terminou com código zero no mesmo HTML. Pacote íntegro em `unzip -t`. Sintaxe e espaços conferidos. Para repetir, substitua o caminho temporário pelo HTML extraído.
+
+- `verificar-controles.cjs`, Chromium offline com relógio controlado. Em 912300 a 912309, dez chegadas e dez portos distintos, três biomas iniciais e distâncias de 169 a 1.694 blocos entre chegadas e os cinquenta centros. Com o personagem posicionado em cada entrada, a física permitiu atravessar os cinquenta primeiros vãos cobertos usando WA. A inspeção de células nas divisas em ordem direta e inversa comparou altura, tipo de bioma, objeto e piso de galeria. Em 20.480 posições houve 23 biomas, 1.368 pontos de rio ou lago e cota máxima de 75 blocos.
+- Em 731060, caminhada, socos, coleta e fabricação na grade com os materiais da árvore local. Em 912310, travessia com W + D, salvamento e retomada durante o nado e saída na mata tropical. Em geração 7, repetido o percurso a pé da seed 18100 até o frango assado e o Pouso dos tropeiros. Nenhum recurso concedido nesses percursos. O teste de equipamento, baú, pilhas e forno persistente inclui casos separados com materiais preparados.
+- Revisão 11.9 na travessia. As capturas mostram a aproximação à margem, a redução da parte exposta do corpo e a mudança de postura ao entrar na água. O nado e os sete segmentos da capa continuaram ativos. A volta à caminhada foi conferida no estado do jogo. Em (−113, −384), a sequência de três quadros mostrou o deslocamento dos reflexos sem reconstruir blocos. O renderizador registrou 37 chamadas de desenho nas duas amostras em movimento do riacho em 700 × 440. A câmera distante limita a leitura facial. Os sons de água e a personalidade do herói foram preservados, sem inserir humor na travessia. Faltam escuta de sincronismo, teste de FPS em dispositivo físico e revisão das poses em tempo real.
+- A drenagem usa campos geométricos. Não há simulação hidráulica nem garantia de que todo curso termine no oceano. Aberturas naturais distantes, atalhos escavados, travessia da montanha inteira e progressão completa em dez mundos continuam pendentes. O acesso validado é local. O recorte de câmera continua limitado a um vão por coluna. Próxima revisão deve procurar cortes de rio nos limites das áreas protegidas e testar escalada nas encostas mais abruptas.
+
+---
+
 # Maré de Cacau · Mãos livres
 
 Rodada sobre `fd207ee` em `chatgpt/rpg-mares`. Jogo em `38ca234`. Exclusivamente em `dist/mares`. O outro checkout com alterações locais foi mantido intacto. Não houve merge, publicação ou mudança na campanha oficial.
