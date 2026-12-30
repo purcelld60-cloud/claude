@@ -284,9 +284,19 @@ if(process.env.CAPTURAS)await foto('forno')
 await key('e')
 await run(()=>{carregar(731058);const c=centro(0);agir(cel(c.x+4,c.z-2));for(let i=0;i<62;i++)passoDaMesa(.1,i*100)})
 assert.deepEqual(await run(()=>mesaAtiva.f.slots),[null,null,{k:'assado',n:2}])
+assert.ok(await run(()=>mesaAtiva.f.carga===1&&!mesaAtiva.f.fim&&!$('chama').classList.contains('acesa')))
 await clicar(fornoSlot(2),true)
 assert.ok(await run(()=>s.bolsa.assado===2&&$('painel').open))
 await key('e')
+// Uma saída cheia ou incompatível bloqueia a entrada e preserva combustível.
+assert.deepEqual(await run(()=>{
+ const f={slots:[{k:'ferroBruto',n:2},{k:'carvao',n:1},{k:'ferro',n:63}],progresso:0,carga:0};
+ const estado=()=>[f.slots[0]?.n,f.slots[1]?.n,f.slots[2]?.n,f.carga,!!f.fim];
+ const simular=()=>{for(let i=0;i<85;i++)aquecer(f,.1);return estado()};
+ const cheio=simular();f.slots[2]={k:'assado',n:1};
+ const outro=simular();f.slots[2]=null;
+ return [cheio,outro,simular()]
+}),[[1,undefined,64,5,false],[1,undefined,1,5,false],[undefined,undefined,1,4,false]])
 console.log('64 + 6, divisão, transferência, armadura, descarte, forno e persistência')
 console.log(await run(()=>{
  const starts=new Set(),vilas=new Set(),biomas=new Set();
@@ -342,7 +352,7 @@ console.log('reparo sem melhoria indevida e dois toques para dash e rolamento')
 // normal. A posição é preparada na boca, fora do percurso de sobrevivência.
 console.log(await run(()=>{
  let bocas=0,pontosComAgua=0,maior=0;
- const tipos=new Set();
+ const tipos=new Set(),mantos=[0,0,0];
  for(let seed=912300;seed<912310;seed++){
   carregar(seed);
   for(const c of s.cidades){
@@ -356,18 +366,19 @@ console.log(await run(()=>{
   const amostra=[];
   for(let x=-129;x<128;x+=8)for(let z=-129;z<128;z+=8)for(const dx of [0,1]){
    const a=terreno(x+dx,z);
-   amostra.push([x+dx,z,a.y,a.bioma,a.obj,a.grota?.y,a.material,a.grota?.geodo]);
+   amostra.push([x+dx,z,a.y,a.bioma,a.obj,a.grota?.y,a.material,a.grota?.geodo,JSON.stringify(a.manto)]);
+   if(a.manto)mantos[a.manto.neve]++;
    maior=max(maior,a.y);tipos.add(a.bioma);
    if(a.bioma===22)pontosComAgua++
   }
   cache.clear();distritos.clear();
-  for(const [x,z,y,b,obj,piso,material,geodo] of amostra.reverse()){
+  for(const [x,z,y,b,obj,piso,material,geodo,manto] of amostra.reverse()){
    const a=terreno(x,z);
-   if(a.y!==y||a.bioma!==b||a.obj!==obj||a.grota?.y!==piso||a.material!==material||a.grota?.geodo!==geodo)throw Error('ordem de geração '+[seed,x,z])
+   if(a.y!==y||a.bioma!==b||a.obj!==obj||a.grota?.y!==piso||a.material!==material||a.grota?.geodo!==geodo||JSON.stringify(a.manto)!==manto)throw Error('ordem de geração '+[seed,x,z])
   }
  }
- if(!pontosComAgua||maior<30||tipos.size<15)throw Error('diversidade do relevo');
- return {bocas,biomas:tipos.size,maior,riosOuLagos:pontosComAgua}
+ if(mantos.includes(0)||!pontosComAgua||maior<30||tipos.size<15)throw Error('diversidade do relevo');
+ return {bocas,mantos,biomas:tipos.size,maior,riosOuLagos:pontosComAgua}
 }))
 // Partida nova na várzea. Entrar no rio, salvar durante o nado e sair do outro lado.
 await run(()=>{carregar(912310);hud()})
@@ -386,6 +397,8 @@ assert.ok(!margem[2]&&margem[1]<-325.5&&margem[3]<.3)
 // Jazidas. Posição e ferramentas preparadas, sem editar as rochas do mundo.
 console.log(await run(()=>{
  carregar(912310);
+ const achados=Object.keys(achadosIlustrados);
+ if(new Set(achados.map(k=>iconeItem(k))).size!==13||achados.some(k=>!nomes[k]||iconeItem(k)!==imagens.get(k)))throw Error('ícones de coleta');
  const modelos=new Set();
  for(const f of formulas.filter(f=>f.metal)){
   const g=Array(9).fill('');
@@ -531,6 +544,73 @@ for(const [k,,i] of await run(()=>formasDeArmadura)){
 assert.deepEqual(await run(()=>[s.bolsa.ferro,defesaMetais(),s.slots.filter(o=>o?.k.endsWith('_ferro')).length]),[0,39,4])
 await key('e')
 console.log('grade manual, devolução, encaixes e quatro peças de ferro')
+
+// Do primeiro tronco ao traje de ferro, sem conceder itens ou reposicionar.
+await run(()=>{
+ carregar(70813);soltar();zoom=false;cam.zoom=1;dimensionar();hud();window.X=s.x;window.Z=s.z;
+})
+assert.ok(await run(()=>s.geracao===9&&!s.slots.slice(0,36).some(Boolean)))
+const colher=async(x,z,duracao)=>{
+ await irAte(x,z,1.15)
+ await bater(x,z,duracao)
+ await irAte(x,z);await passo(1)
+}
+await colher(3,2,4.52)
+await colher(1,-3,4.52)
+await irAte(0,0)
+await key('e')
+assert.equal(await run(()=>s.bolsa.tronco0),6)
+{
+ const j=await run(()=>s.slots.findIndex(o=>o?.k.startsWith('tronco')))
+ await arrastar(slot(j),grade(0))
+ const q='[data-produto=tabua0]'
+ assert.ok(await p.locator(q+'.pronta').count())
+ await clicar('#resultado',true)
+}
+await fazer('graveto');await fazer('bancada');await key('e')
+await naBarra('bancada',0)
+await direito(0,1,0);await passo(.55);await direito(0,1,.62)
+await fazer('picareta1')
+await key('e')
+await naBarra('picareta1',1)
+for(const [x,z] of [[1,-2],[-4,-3],[-5,1],[-11,4],[3,-9],[4,-10]])await colher(x,z,1.42)
+await irAte(0,0)
+await direito(0,1,.62)
+await fazer('pedra',true)
+await fazer('picareta2');await fazer('fornalha');await key('e')
+await naBarra('fornalha',0);await direito(1,0,0);await passo(.6)
+await naBarra('picareta2',1)
+for(const [x,z] of [[3,-3],[-1,-6],[-1,-8],[-1,-10],[0,-11],[1,-10],[1,-8],[9,1],[7,5],[6,6],[5,6],[3,10]])await colher(x,z,1.23)
+await irAte(0,0)
+assert.equal(await run(()=>s.bolsa.ferroBruto),24)
+await direito(1,0,.55)
+await arrastar(slot(await achar('ferroBruto')),fornoSlot(0))
+const lenha=await run(()=>s.slots.findIndex(o=>o?.k.startsWith('tabua')&&o.n>=8))
+assert.ok(lenha>=0)
+await arrastar(slot(lenha),fornoSlot(1))
+await run(()=>{for(let i=0;i<15;i++)passoDaMesa(.1,100*i)})
+assert.deepEqual(await run(()=>[$('chama').classList.contains('acesa'),$('operacao').textContent,mesaAtiva.f.slots[1].n,$('previsao').textContent]),[true,'Lingote de ferro',14,'24 × em 95 s'])
+if(process.env.CAPTURAS)await foto('fornada')
+await run(()=>{for(let i=0;i<950;i++)passoDaMesa(.1,1500+i*100)})
+assert.deepEqual(await run(()=>[mesaAtiva.f.slots[2]?.n,mesaAtiva.f.slots[1]?.n,!!mesaAtiva.f.fim,$('chama').classList.contains('acesa')]),[24,7,false,false])
+await clicar(fornoSlot(2),true)
+await key('e')
+assert.equal(await run(()=>s.bolsa.ferro),24)
+await direito(0,1,.62)
+await clicar('[data-filtro="3"]')
+assert.ok(await run(()=>document.querySelector('[data-produto=peitoral_ferro]').title.includes('24/8')))
+for(const k of ['elmo','peitoral','calcas','botas'])await fazer(k+'_ferro')
+await key('e');await key('e')
+for(const k of ['elmo','peitoral','calcas','botas'])await clicar(slot(await achar(k+'_ferro')),true)
+assert.deepEqual(await run(()=>[defesaMetais(),s.bolsa.ferro]),[39,0])
+if(process.env.CAPTURAS){await run(()=>verRoupa());await foto('vestido')}
+await key('e')
+assert.deepEqual(await run(()=>{
+ carregar(70813);hud();
+ const f=s.fornos[idPosto(cel(X+1,Z))];
+ return [defesaMetais(),s.bolsa.ferro,s.bolsa.ferroBruto,f.slots[1]?.n,f.slots[2]]
+}),[39,0,0,7,null])
+console.log('Do zero à armadura de ferro na semente 70813')
 
 // Duas faces projetadas quase no mesmo pixel. O balanço da câmera não
 // pode dividir o dano entre as duas quando a mão do jogador está parada.
