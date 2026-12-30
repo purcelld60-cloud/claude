@@ -286,8 +286,8 @@ function marco(a){
   if(o!=='cristal'){
    b(-.14,.61,-.092,.472,.19,.513,0x808c9d,4);
    b(.21,.18,.16,.493,.368,.633,0x87929d,4);
-   if(a.material)afloramento(a);
-   if(o==='ferro')for(let j=0;j<3;j++){
+   if(a.material||s.geracao>=9&&o==='ferro')afloramento(a);
+   else if(o==='ferro')for(let j=0;j<3;j++){
     b(.393,.29+j*.113,-.219+j*.091,.041,.105,.164,0xe69055,9);
     b(-.201+.112*j,.711,-.14+.07*(j%2),.109,.031,.128,0xf6ae70,9)
    }
@@ -344,6 +344,19 @@ function caminho(a,n){
   for(let k=0;k<3;k++)cubo(x+.24*cos(k*2.3+x),y+.015,z+.31*sin(k*2.3+z),.1+.052*k,.023,.099,k===2?0xf6ce8c:0xb77f49,3,0,k*.2)
  }
 }
+// A neve se acumula em línguas no lado úmido e deixa lajes à mostra
+// nas cristas secas. Usar dados da geografia original, sem consultar
+// os vizinhos construídos nem alterar a altura física dos degraus.
+function mantoDaSerra(x,z,g){
+ const faixa=campo(x+g.y*.21,z,11,986),vento=campo(x,z,4,987);
+ const frio=g.y-19-12*g.calor;
+ const carga=.57*faixa+.43*vento+.22*(g.umidade-.5)-.14*(g.erosao-.5);
+ const neve=g.b===8?carga<.29?0:carga<.48?1:2:frio>-5&&carga>.65?1:0;
+ const laje=faixa>.52?0x8794a6:0x797e91;
+ return {neve,topo:neve===2?0xe3f4fc:neve===1?0xb3cde1:laje,
+  base:neve===2?0x91abc5:neve===1?0x768ba9:0x606a7f,
+  fundo:faixa>.52?0x6c7790:0x756f80}
+}
 function desenharCelula(a){
  const {x,z,y,i,tipo,obj}=a;
  if(a.parede&&!a.borda)return;
@@ -380,7 +393,8 @@ function desenharCelula(a){
   return
  }
  const tom=tipo==='piso'?s.expedicao?tonsGruta[s.expedicao.tema]:0x524a66:tipo==='trilha'?0xd7a566:a.bioma!=null?natureza[a.bioma][1]:tipo==='areia'?0xffdc9e:paleta[i];
- const variacao=cor.set(tom).multiplyScalar(.91+n*.15).getHex();
+ const capa=a.manto;
+ const variacao=cor.set(capa?.topo??tom).multiplyScalar(.91+n*.15).getHex();
  if(a.parede){
   b(x,y*.5-.18,z,1,y+.36,1,n<.5?0x514764:0x403957,11);
   if(n<.14)b(x,y,z,.8,.26,.81,0x624b70,4);
@@ -398,10 +412,10 @@ function desenharCelula(a){
   }
   return
  }
- b(x,baseY-.12,z,1.001,.24,1.001,variacao,tipo==='piso'?15:serrano()&&a.bioma===7?4:tipo==='grama'?1:3);
+ b(x,baseY-.12,z,1.001,.24,1.001,variacao,tipo==='piso'?15:capa?capa.neve?3:4:serrano()&&a.bioma===7?4:tipo==='grama'?1:3);
  if(!s.sub){
-  b(x,baseY*.5-.66,z,1,baseY+.86,1,i===2?0x943e36:0x98573b,2);
-  if(baseY>.82)b(x,(baseY-1.84)/2,z,1.004,baseY+.58,1.004,serrano()&&baseY>6?(baseY>19?0x788096:0x857878):encostas[i],4)
+  b(x,baseY*.5-.66,z,1,baseY+.86,1,capa?.base??(i===2?0x943e36:0x98573b),capa?4:2);
+  if(baseY>.82)b(x,(baseY-1.84)/2,z,1.004,baseY+.58,1.004,capa?.fundo??(serrano()&&baseY>6?(baseY>19?0x788096:0x857878):encostas[i]),4)
  }
  if(a.fluxo&&!obj){
   b(x,y,z,1,.055,1,[0,0xff7631,0x299eae,0x5d58ab][a.fluxo],14);
@@ -663,6 +677,7 @@ function continente(a){
   if(g.b===11||g.b===22||g.b===10)g.b=0;
   g.y=perto?p.y:praca||marco?(c.y??.43):max(.22,min(2.58,g.y))
  }
+ if(s.geracao>=9&&!aberto&&g.y>10&&(g.b===7||g.b===8))a.manto=mantoDaSerra(x,z,g);
  if(g.varzea&&!aberto)a.varzea=g.varzea;
  if(serrano()&&g.riacho&&!aberto)a.riacho=true;
  const b=g.b,perfil=natureza[b],n=j=>ruido(x,z,s.seed+j*401);
@@ -845,9 +860,23 @@ function modeloPosto(id){
  const b=cubo;
  if(id===9)return;
  if(id===1){
-  b(0,.61,0,1.12,1.22,.96,0x68647a,11);b(0,.49,.484,.72,.63,.04,0x201628);
-  b(0,.54,.51,.59,.34,.04,0x44211a);b(0,1.37,-.22,.51,.54,.46,0x743c2d,11);
-  b(0,1.63,-.22,.63,.12,.61,0x483752,4);return
+  // A boca fica sob a soleira de pedra, com cinta e respiros de ferro.
+  b(0,.536,0,1.02,1.05,.96,0x68677a,11);
+  b(0,.085,0,1.1,.17,1.02,0x454359,4);
+  b(0,.49,.484,.72,.61,.04,0x201628);
+  b(0,.52,.51,.57,.31,.04,0x42242a);
+  for(const d of [-1,1]){
+   b(.383*d,.59,.505,.125,.65,.104,0xa79792,4);
+   b(.511*d,.49,0,.028,.27,.49,0x3d3546);
+   for(let j=-1;j<=1;j++)b(.534*d,.49,j*.15,.036,.25,.062,0x828092,9)
+  }
+  b(0,.874,.505,.6,.135,.118,0xb9a491,4);
+  b(0,.267,.535,.653,.077,.135,0x907c7b,4);
+  b(0,1.01,0,1.07,.095,1.025,0x434051,9);
+  b(0,1.133,0,1.11,.17,1.063,0x99919a,4);
+  b(0,1.394,-.175,.5,.352,.482,0x9c5940,11);
+  b(0,1.62,-.175,.62,.13,.6,0x493d53,4);
+  b(0,1.695,-.175,.394,.028,.375,0x241e2a);return
  }
  const c=[0,0,0x8796a9,0x7eeeae,0xa678de,0xf0a05b,0xd14835,0xee678a,0x39cadd][id];
  for(const d of [-1,1])b(.45*d,.4,0,.17,.8,.75,couro,5);

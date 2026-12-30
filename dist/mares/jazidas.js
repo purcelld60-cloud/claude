@@ -164,8 +164,9 @@ function metalNaMao(k){
   cubo(0,.118,.083,.367,.019,.05,m.luz,9)
  }
 }
+function minerioExposto(a){return a.obj==='ferro'?'ferroBruto':a.material}
 function afloramento(a){
- const m=pigmento(a.material);
+ const m=pigmento(minerioExposto(a));
  for(const d of [-1,1]){
   cubo(.399,.38+d*.096,-.116+.088*d,.038,.129,.178,m.cor,9);
   cubo(-.175+.091*d,.36+.071*d,.421,.191,.109,.033,m.cor,9);
@@ -188,6 +189,41 @@ function cristaisNaParede(u,v,y,dx,dz,k){
 
 // Matrizes próprias. Recortar um contorno de um pixel depois de pintar a luz
 // de cima à esquerda. O cache de iconeItem guarda o resultado final.
+// Pequenos achados da mata. Mesma escala e contorno das peças da bancada.
+const achadosIlustrados={
+ seixo:[0xa9aec1,0xf3edf2,0x60627a,0x838aa2,[
+  '....hhhhc...','..hhlllccc..','.hllhcccccs.','hhcccccccaas','hccccccaasss','ccccaassssss','.aassssssss.','...ssssss...']],
+ silex:[0x777d9c,0xd9e3ec,0x38334c,0x9288bf,[
+  '........hh.','.......hhcs','.....hhcccs','....hlcccsc','....hccass.','..hhccasss.',
+  '.hlcccsss..','hhcccssss..','hccasss....','ccssss.....','.sss.......']],
+ carvao:[0x494558,0x9fa2be,0x242336,0x6c6981,[
+  '....hhhcc...','..hhaccacc..','.hhacccscsc.','.accccsscscs','hcccssscscss','acschaccsscs','ccshcccsssss','.sscccsssss.','..sssssss...']],
+ semente:[0xc39845,0xffe481,0x825037,0x89cd4f,[
+  '...aaa......','....aa...ahh','.hh..a..ahhc','hhc....ahccs','ccs.hhh..ss.','.s.hhlcs....','...hccs..hh.','....ss..hhcs','.hh.....ccs.','hccs..hh.s..','css..hccs...','....ccss....']],
+ fibra:[0xeacf86,0xfff4b2,0x946047,0xce7546,[
+  '......h..hc.','.....hc.hhcc','.....hchcscs','...hchhccsh.','....chcschhs','...hcaaahcs.','..hhcaaass..','.hhcscaacs..','.hccschs....','hhcschs.....','hcsshs......','cs..s.......']],
+ erva:[0x7abb4b,0xc7ec65,0x276256,0xffdb71,[
+  '........hcc.','.......hccs.','..hh...hcs..','..hcc..cs...','...ccshs....','....ssh..hcc',
+  '.....chhhccs','hhc..chccss.','hccschsss...','.sscch......','...aa.......','..aa........','..s.........']],
+ cacau:[0xe36b2a,0xffca4e,0x90372b,0x8bc64a,[
+  '....aa.....s','...aaaa..ss.','......aas...','.....hhccc..','...hhcchhcs.','..hlcchccss.','.hhcchccscs.',
+  '.hcchccscs..','hcchccsccs..','schccsccs...','shccsccs....','cscssss.....','.sss........']],
+ fruta:[0xf96031,0xffca49,0xa12b34,0x9ed247,[
+  '...aaa.s....','....aaasaaa.','......sa....','....hhcc....','...hlhccc...','..hlhccccc..','..hhccccccs.',
+  '.hhcccccccs.','.hcccccccss.','.cccssssss..','..sssh......','....hcs.....','.....ss.....']],
+ fungo:[0xd84441,0xfbe5b9,0x833343,0xcf9262,[
+  '....cccc....','..cchhcccc..','.ccchhcccsc.','.hhcccccchh.','chhcccshchhs','ccccshhsshss','sscsssssssss',
+  '....ahha....','....lhha....','....lhha....','...lhhaaa...','...aaaaaa...']],
+ graveto:[0xb67842,0xffc674,0x673343,0xe4994a,[
+  '..........hh','.........hcs','........hcs.','.......hcs..','......hcs...','.....hcs....','....acs.....','...hcs......','..hcs.......','.hcs........','hcs.........','ss..........']],
+ galho:[0x9a6142,0xe8ae63,0x543343,0x87b64d,[
+  '..........aa','......h..aa.','......c.hc..','......chcs..','......hcs...','.....hcssccc','....hcs.....','...hcs......','..hcs.......','.hcs........','hcs.........','ss..........']],
+ osso:[0xe7dab5,0xfff9de,0x9d7964,0xffe5ac,[
+  '.......hh...','.......hcc..','.......cccch','.......hcccs','......hccss.','.....hccs...','....hccs....','hh.hccs.....','hchccs......','ccccs.......','.sccc.......','...ss.......']],
+ concha:[0xf6a579,0xffedc8,0xab5860,0xe5806b,[
+  '....hhhhh...','..hhchchchh.','.hhchchchchh','hhchchchchch','chchchchchcc','cachchchchca',
+  '.cachchchca.','..caahchcs..','...cachcs...','....scss....','...caaaac...','...ssssss...']]
+};
 const gravuras={
  elmo:[
   '..hhhhhhcc..','.hhlccccccs.','hlccccccccss','hcccccacccss','ccssshahsscs','cs........ss','cs........ss','cs........ss','.s........s.'
@@ -214,8 +250,10 @@ const gravuras={
 function gravuraDoItem(k){
  const p=catalogo[k],nome=p?.parte||(metalBruto[k]?'bruto':k==='diamante'?'gema':ligasDaSerra[k]?'barra':null);
  if(p?.uso&&p.uso!=='tesoura')return gravuraFerramenta(p);
- if(!nome)return;
- const m=pigmento(p?.material||k),desenho=gravuras[nome];
+ const achado=achadosIlustrados[k];
+ if(!nome&&!achado)return;
+ const m=achado?{cor:achado[0],luz:achado[1],sombra:achado[2],detalhe:achado[3]}:pigmento(p?.material||k);
+ const desenho=achado?.[4]||gravuras[nome];
  const cores={l:0xffffff,h:m.luz,c:m.cor,s:m.sombra,a:m.detalhe,d:0x514556};
  const tela=document.createElement('canvas');tela.width=tela.height=16;
  const ctx=tela.getContext('2d'),x0=floor((16-desenho[0].length)/2),y0=floor((16-desenho.length)/2);

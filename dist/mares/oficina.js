@@ -394,8 +394,6 @@ function iconeItem(k){
    r(7-j,1+j,2+2*j,14-2*j);r(8+j,2+j,1,12-2*j,'#18286a66');r(7-j,1+j,2,1,luz)
   }
   r(4,7,4,2,'#fff8');r(6,4,2,5,luz);r(9,10,2,2,'#15396888')
- }else if(k==='cacau'){
-  r(3,5,9,8);r(6,3,7,7);r(4,7,5,7);r(5,5,2,6,'#f7a445');r(8,4,2,5,'#ffda6b');r(8,10,2,3,sombra);r(11,2,2,3,'#608438');r(6,1,5,2,'#9ab84a')
  }else if(['carne','bovina','frango','suina','cordeiro','assado'].includes(k)){
   r(2,7,10,6,sombra);r(5,4,9,7,sombra);r(3,6,8,6);r(6,3,7,7);
   r(8,5,3,3,luz);r(9,6,1,1,sombra);r(4,9,3,2,'#ffb485');r(3,11,6,1,luz);
@@ -403,13 +401,10 @@ function iconeItem(k){
  }else if(k==='escudo'){
   r(2,2,12,9,metal);r(4,10,8,3,metal);r(6,12,4,3,metal);
   r(4,3,8,7,'#205169');r(6,9,4,3,'#205169');r(7,3,2,9,luz);r(5,6,6,2,'#ebac43')
- }else if(k==='graveto'||k==='galho'||k==='osso'){
-  for(let j=2;j<14;j++){r(j,14-j,2,2);r(j,14-j,1,1,'#fff6bf77')}
  }else if(k==='chave'||k==='fragmento'||k==='runa'){
   r(4,1,8,8);r(6,3,4,4,sombra);r(7,9,2,6);r(9,12,3,2);r(4,1,6,1,luz)
- }else if(k==='cabo'||k==='fibra'||k==='erva'){
-  for(let j=1;j<13;j++)r(j,14-j,2,k==='cabo'?3:4);
-  if(k!=='cabo'){r(4,5,3,6);r(8,7,6,3)}
+ }else if(k==='cabo'){
+  for(let j=1;j<13;j++)r(j,14-j,2,3);
  }else if(resistencia[k]&&k!=='arco'){
   for(let i=1;i<12;i++){
    r(i,13-i,3,3,sombra);r(i,13-i,2,2,classe(k)==='espada'&&i>4?cor:'#e89948')
@@ -841,19 +836,50 @@ function assar(k){
 function retirarUma(lista,i){
  if(!--lista[i].n)lista[i]=null
 }
+// Uma unidade leva quatro segundos. Carga mede o combustível já consumido
+// e ainda disponível. A chama só acende durante a transformação.
+function saidaLivre(r,k){return !r||r.k===k&&r.n<limitePilha(k)}
 function aquecer(f,dt){
  const l=f.slots,[m,c,r]=l,k=assar(m?.k);
  if(m?.k!==f.material){f.material=m?.k;f.progresso=0}
- if(!k||r&&(r.k!==k||r.n>=limitePilha(k))){f.fim=0;return}
+ if(!k||!saidaLivre(r,k)){f.fim=0;return}
  if(!f.carga){
   f.carga=combustivel(c?.k);if(!f.carga){f.fim=0;return}
   retirarUma(l,1);if(mesaAtiva?.f===f)somCurto('brasa')
  }
- f.progresso+=dt;f.fim=s.tempo+4-f.progresso;
+ f.progresso+=dt;
  if(f.progresso>=4){
   retirarUma(l,0);f.progresso-=4;f.carga--;
   l[2]={k,n:(r?.n||0)+1};if(mesaAtiva?.f===f)somCurto('encaixe')
  }
+ if(!l[0]||!saidaLivre(l[2],k)||!f.carga&&!l[1])f.fim=0;
+ else f.fim=s.tempo+4-f.progresso
+}
+function corpoFornalha(casas){
+ return '<div class="caldeira"><div class="cuba">'+casas('c',0,1)+
+  '<svg id="chama" viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges">'+
+  '<path fill="currentColor" d="M1 12V7H3V9H4V5H6V3H8V0H10V4H12V8H13V6H15V13H13V15H11V16H5V15H3V13H1Z"/>'+
+  '<path fill="#ffc745" d="M3 12V10H5V7H7V5H9V8H11V11H13V13H11V15H5V13H3Z"/>'+
+  '<path fill="#fff0a1" d="M6 15V12H7V10H9V12H10V15Z"/></svg>'+casas('c',1,1)+'</div>'+
+  '<div class="fornada"><strong id="operacao"></strong><progress id="calor" max="4" aria-label="Progresso da unidade"></progress>'+
+  '<span id="previsao"></span></div>'+casas('c',2,1)+'</div>'
+}
+function mostrarFornalha(f){
+ const [a,c,r]=f.slots,k=assar(a?.k),livre=saidaLivre(r,k);
+ const vagas=livre?limitePilha(k)-(r?.n||0):0;
+ const energia=f.carga+(c?combustivel(c.k)*c.n:0);
+ const lote=min(a?.n||0,vagas,energia),ativa=!!(lote&&k&&f.fim);
+ const falta=max(0,min(vagas,a?.n||0)-energia);
+ const etapa=f.material===a?.k?f.progresso:0;
+ const linha=!a?r?'Pronto':'Fornalha':!livre?'Retire a saída':!energia?'Falta combustível':nomes[k];
+ const prazo=Math.ceil(lote*4-etapa);
+ const info=!a?(r?nomes[r.k]:energia?'Calor para '+energia:'Material acima · combustível abaixo'):
+  !livre?nomes[r.k]:!energia?'Use tábuas ou carvão':
+  lote+' × em '+prazo+' s'+(falta?' · falta calor para '+falta:'');
+ if($('operacao').textContent!==linha)$('operacao').textContent=linha;
+ if($('previsao').textContent!==info)$('previsao').textContent=info;
+ $('calor').value=etapa;
+ $('chama').classList.toggle('acesa',ativa)
 }
 function passoDaMesa(dt,t){
  if(!direto())return;
@@ -862,8 +888,7 @@ function passoDaMesa(dt,t){
  if(m.f){
   const estado=JSON.stringify(m.f.slots);
   if(estado!==m.estado){m.estado=estado;m.atualizar()}
-  $('calor').value=m.f.progresso||0;
-  $('chama').classList.toggle('acesa',!!m.f.carga)
+  else mostrarFornalha(m.f)
  }
  if($('modelo')&&t-m.ultimo>65){
   m.ultimo=t;m.x=mix(m.x,m.dx,.4);m.y=mix(m.y,m.dy,.4);
@@ -901,7 +926,7 @@ function mesaDireta(a){
  const raiz=bau?'armazem':'artesao';
  const casas=(l,i,n)=>Array.from({length:n},(_,j)=>'<div class="casa" data-l="'+l+'" data-posicao="'+(i+j)+'" '+(l==='g'?'data-pos="'+j+'"':'')+'></div>').join('');
  const corpo=bau?'<div class="fileiras">'+casas('c',0,27)+'</div>':fornalha?
-  '<div class="caldeira"><div>'+casas('c',0,1)+'<div id="chama">♨</div>'+casas('c',1,1)+'</div><progress id="calor" max="4"></progress>'+casas('c',2,1)+'</div>':
+  corpoFornalha(casas):
   '<div class="montagem">'+(a?'':'<div>'+casas('i',39,1)+casas('i',36,1)+casas('i',40,2)+'</div>'+
    '<div><canvas id="modelo" width="220" height="250"></canvas><div id="defesa"></div></div><div>'+casas('i',37,2)+'</div>')+
   '<div class="molde" style="--lado:'+tam+'">'+casas('g',0,tam*tam)+'</div><span>➜</span><div id="resultado" class="casa"></div></div>';
@@ -938,6 +963,8 @@ function mesaDireta(a){
   const assinatura=JSON.stringify([o,dica]);
   if(el.dataset.pilha===assinatura)return;
   el.dataset.pilha=assinatura;el.title=o?nomes[o.k]+(catalogo[o.k]?.parte?' · Defesa '+catalogo[o.k].defesa+'%':'')+(o.hp!=null?' · '+o.hp+'/'+resistencia[o.k]+(o.hp<resistencia[o.k]?' · Reparo na grade + '+nomes[insumoReparo(o.k)]:''):''):dica?nomes[dica]:'';
+  if(o?.k==='rocha')el.title+=' · Transforme em pedra na grade';
+  if(o&&metalBruto[o.k])el.title+=' · Fornalha → '+nomes[metalBruto[o.k]];
   el.classList.toggle('fantasma',!o&&!!dica);
   el.innerHTML=o?mini(o.k,o.n>1?o.n:'')+(o.hp!=null?'<i style="width:'+90*o.hp/resistencia[o.k]+'%"></i>':''):dica?mini(dica):''
  }
@@ -950,13 +977,30 @@ function mesaDireta(a){
    el.classList.toggle('atual',l===s.slots&&i===s.slot)
   }
   pintar(cursor,b.mao);cursor.hidden=!b.mao;
+  if(f){
+   const [mat,comb,saida]=r.querySelectorAll('[data-l=c]');
+   mat.setAttribute('aria-label','Material');comb.setAttribute('aria-label','Combustível');saida.setAttribute('aria-label','Resultado');
+   if(!f.slots[0])mat.title='Material para processar';
+   if(!f.slots[1])comb.title='Combustível · carvão ou tábuas';
+   if(!f.slots[2])pintar(saida,null,assar(f.slots[0]?.k));
+   mostrarFornalha(f)
+  }
   if(!oficina)return;
   pintar($('resultado'),resultado());
   for(const el of $('tipos').children)el.classList.toggle('atual',+el.dataset.filtro===filtro);
   const livro=$('receituario'),antes=livro.scrollTop;
+  // A grade e a mão também voltam ao estoque ao trocar de receita.
+  // Somar uma vez por atualização, sem varrer a bolsa para cada molde.
+  const totais={};
+  for(const [i,o] of [...s.slots,...b.grade,b.mao].entries()){
+   if(!o||vestido(i))continue;
+   totais[o.k]=(totais[o.k]||0)+o.n;
+   if(o.k.startsWith('tabua'))totais.madeira=(totais.madeira||0)+o.n
+  }
   livro.innerHTML=opcoes.filter(q=>disponivel(q)&&(!filtro||grupo(q.k)===filtro)).map(q=>{
-   const pronto=tem(custoReal(q));
-   const titulo=nomes[q.k]+' · '+Object.entries(q.custo).map(([k,n])=>n+' '+nomes[k]).join(', ');
+   const custos=Object.entries(q.custo);
+   const pronto=custos.every(([k,n])=>totais[k]>=n);
+   const titulo=nomes[q.k]+' · '+custos.map(([k,n])=>nomes[k]+' '+(totais[k]||0)+'/'+n).join(' · ');
    return '<div class="casa '+(pronto?'pronta':'falta')+'" data-receita="'+q.id+'" data-produto="'+q.k+'" title="'+titulo+'">'+mini(q.k,q.n>1?q.n:'')+'</div>'
   }).join('');
   livro.scrollTop=antes

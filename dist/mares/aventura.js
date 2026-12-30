@@ -175,7 +175,7 @@ function desenhar(t){
  mov.mineral=undefined;
  if(s.geracao>=9&&mira&&!mira.criatura){
   const a=mira.a;
-  if(a.obj==='pedra')mov.mineral=a.material;
+  if(a.obj==='pedra'||a.obj==='ferro')mov.mineral=minerioExposto(a);
   // Não identificar pela mira uma parede distante ou atrás de outra.
   if(s.dentro&&a.parede&&dist(s,a)<1.6){
    const g=camada(s.x,s.z);
@@ -207,13 +207,7 @@ function desenhar(t){
    }
    if(tipo==='estacao'&&l.id===1){
     const fogo=s.fornos[chave(x,z)];
-    if(fogo&&fogo.fim>s.tempo){
-     chama(x,y+.41,z+.47,t);luz(x,y+.64,z+.6,0xff7124,2.31);
-     for(let j=0;j<4;j++){
-      const q=(t+j*.38)%1.5;
-      cubo(x+.21*q,y+1.4+q,z-.28,.17,.15,.16,0x93959a,8,0,t)
-     }
-    }
+    if(fogo&&fogo.fim>s.tempo)brasasDaFornalha(x,y,z,t,luz)
    }
    if(tipo==='estacao'&&l.id===9){
     const f=anguloTampa(chave(x,z));

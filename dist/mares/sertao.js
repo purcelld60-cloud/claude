@@ -649,6 +649,19 @@ function radarCampo(){
  c.rotate(-s.ang);c.fillStyle='#fffbe2';c.strokeStyle='#17243b';c.lineWidth=.43;
  c.beginPath();c.moveTo(0,1.55);c.lineTo(-1.03,-1.2);c.lineTo(0,-.63);c.lineTo(1.03,-1.2);c.closePath();c.fill();c.stroke();c.restore()
 }
+function brasasDaFornalha(x,y,z,t,luz,teto){
+ cubo(x,y+.49,z+.534,.56,.24,.028,0xc7401c,14);
+ for(let j=-2;j<=2;j++){
+  const h=.09+.13*abs(sin(t*6+j*3.6));
+  cubo(x+j*.105,y+.37+h/2,z+.562,.089,h,.03,0xffb538,14)
+ }
+ luz(x,y+.58,z+.65,0xff782b);
+ const altura=s.dentro?min(1.38,(teto??y+3.2)-y-1.84):1.38;
+ for(let i=0;altura>.2&&i<4;i++){
+  const q=(t*.76+i*.25)%1,tam=.08+.13*q;
+  cubo(x+.19*q+.05*sin(t+q),y+1.72+altura*q,z-.175,tam,tam*.84,tam,q<.16?0xffab3d:0x9690a1,q<.16?14:8,0,q)
+ }
+}
 function desenharCampo(t,luz){
  if(s.dentro)desenharGaleria(t,luz);
  const x=round(s.x),z=round(s.z);
@@ -659,9 +672,7 @@ function desenharCampo(t,luz){
    chama(a.x,a.y+.27,a.z,t);luz(a.x,a.y+.68,a.z,0xff9336,2.78);
    if(dist(s,a)<3.5&&(mov.fogo||0)<t){somCurto('brasa');mov.fogo=t+1.63;salpico(a,'vapor',3,.42)}
   }
-  if(a.construcao==='fornalha'&&s.fornos[idPosto(a)]?.fim>t){
-   chama(a.x,a.y+.45,a.z+.47,t);luz(a.x,a.y+.63,a.z+.57,0xff782b)
-  }
+  if(a.construcao==='fornalha'&&s.fornos[idPosto(a)]?.fim>t)brasasDaFornalha(a.x,a.y,a.z,t,luz,a.teto)
  }
  if(plano&&plano!=='escavar'||ataque&&!ataque.recurso||molhado())return;
  const a=ataque?.recurso||alvoNatural();if(!a)return;

@@ -408,9 +408,18 @@ body:has(#painel[open] .legendaFala) #hud{visibility:hidden}
 #mesaDireta #resultado,.caldeira>[data-posicao]{outline:2px solid #ffca72}
 #mesaDireta #naMao{position:fixed;top:8px;left:7px;pointer-events:none;z-index:9;background:none;box-shadow:none;border:0}
 #mesaDireta #naMao[hidden]{display:none}
-#mesaDireta #calor{width:calc(3 * var(--u));height:18px}
-#chama{text-align:center;color:#73959f}
-#chama.acesa{color:#ffce57;text-shadow:0 0 8px #ff6927}
+#mesaDireta .caldeira{justify-content:space-evenly;box-shadow:inset 2px 2px #091926,inset -2px -2px #638491;background:repeating-linear-gradient(0deg,#ffffff03 0 3px,transparent 3px 8px),#162939;padding:calc(.24 * var(--u))}
+#mesaDireta .cuba{display:grid;justify-items:center;gap:calc(.08 * var(--u))}
+#mesaDireta .fornada{width:calc(4.65 * var(--u));display:grid;justify-items:center;gap:calc(.24 * var(--u));text-align:center;font:600 clamp(10px,calc(.32 * var(--u)),17px)/1.2 monospace;color:#ffe4a6}
+#mesaDireta #previsao{font-size:.83em;color:#c1e4df;min-height:2.4em}
+#mesaDireta #calor{appearance:none;border:none;border-radius:0;width:calc(3.4 * var(--u));height:calc(.8 * var(--u));background-color:#445762;clip-path:polygon(0 28%,74% 28%,74% 0,82% 0,82% 13%,88% 13%,88% 25%,94% 25%,94% 37%,100% 37%,100% 63%,94% 63%,94% 75%,88% 75%,88% 87%,82% 87%,82% 100%,74% 100%,74% 72%,0 72%)}
+#calor::-webkit-progress-bar{background:#445762;box-shadow:inset 0 0 0 3px #223242}
+#calor::-webkit-progress-value{background:linear-gradient(90deg,#ff7235,#ffcb55 90%,#fff6ae 90%)}
+#calor::-moz-progress-bar{background:#ffbd42}
+#chama{color:#ff702e;width:calc(.68 * var(--u));height:calc(.68 * var(--u));filter:grayscale(1);opacity:.32;transform-origin:center bottom}
+#chama.acesa{filter:drop-shadow(0 0 5px #ff702e88);opacity:1;animation:brasas .52s steps(3) infinite alternate}
+@keyframes brasas{0%{transform:scale(.9,1)}50%{transform:scale(1,.86)}100%{transform:scale(.92,1.08)}}
+@media(prefers-reduced-motion:reduce){#chama.acesa{animation:none}}
 @media(max-aspect-ratio:1/1){
  #painel:has(#mesaDireta){--u:min(9vw,6.7dvh)}
  #mesaDireta{flex-direction:column}

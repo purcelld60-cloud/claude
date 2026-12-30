@@ -394,6 +394,13 @@ function ambiente(t,dia,sub,alvo,claroe,horaLocal=t/15%24){
  sol.target.position.set(x,serrano()&&!sub?alvo.y:0,z);
  cena.fog.color.set(sub?0x1b2941:0x233862).lerp(cor.set(0xb0dad2),k).lerp(cor.set(0xffad6e),poente);
  cena.fog.near=(sub?35:40)+sin(t*.4)*1.3;cena.fog.far=sub?56:66;
+ // Compensar parte da profundidade extra ao olhar do cume para
+ // o vale. A distância máxima em planta e o clima continuam valendo.
+ if(!sub&&s.geracao>=9){
+  const cume=rampa(14,56,alvo.y);
+  cena.fog.near+=cume*3;cena.fog.far+=cume*16;
+  cena.fog.color.lerp(cor.set(0xbad8f4),cume*k*.79)
+ }
  umidadeSolo.value=0;
  if(serrano()&&!sub)luzDoTempo();
  claroe.sort((a,b)=>a.d-b.d);
