@@ -17,7 +17,7 @@ function painel(titulo,texto,op=[]){
  });
  if(!d.open)d.showModal();d.scrollTop=0
 }
-function fechar(){recolherBandeja();$('painel').close();salvar()}
+function fechar(){cancelarAjustes();recolherBandeja();$('painel').close();salvar()}
 function recuperar(){
  if(continental()&&s.bolsa.bolo)return alimentar('bolo');
  if(s.pv>=maxPV())return aviso('Vida cheia');
@@ -438,7 +438,7 @@ function iconeItem(k){
 function casa(i,ativo){
  const o=s.slots[i],nome=o?nomes[o.k]:vestido(i)?nomes[equipamento[i-36]]:'Vazio';
  return '<button data-casa="'+i+'" title="'+nome+'" class="casa'+(ativo?' atual':'')+'">'+
- (i<9?'<small>'+(i+1)+'</small>':'')+
+ (i<9?'<small>'+nomeTecla(String(i+1))+'</small>':'')+
  (o?'<img draggable="false" alt="'+nome+'" src="'+iconeItem(o.k)+'">'+
  (o.hp!=null?'<i style="width:'+round(90*o.hp/resistencia[o.k])+'%"></i>':'<b>'+o.n+'</b>'):'<span>·</span>')+'</button>'
 }
@@ -447,7 +447,7 @@ function barra(){
  const chave=s.slot+JSON.stringify(s.slots.slice(0,9));
  if(chave===chaveBarra)return;
  chaveBarra=chave;
- $('barra').innerHTML=s.slots.slice(0,9).map((o,i)=>casa(i,i===s.slot)).join('');
+ $('itensBarra').innerHTML=s.slots.slice(0,9).map((o,i)=>casa(i,i===s.slot)).join('');
  $('barra').onclick=e=>{
   const b=e.target.closest('[data-casa]');if(!b)return;
   const i=+b.dataset.casa;if(i===s.slot&&!direto())usar();else escolher(i)

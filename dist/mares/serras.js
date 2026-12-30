@@ -356,7 +356,7 @@ function dicaBorda(){
  const a=cel(s.x+.8*sin(s.ang),s.z+.8*cos(s.ang)),h=a.y-altura();
  if(a.agua||a.parede||h<=degrauLivre||ocupado(a.x,a.z))return '';
  if(h>estatura||a.teto-a.y<estatura)return 'Procure apoio ou outra rota';
- return (direto()?'Espaço':nomeTecla('l'))+(h>saltoLivre?' · escalar a borda':' · saltar')
+ return nomeTecla(direto()?' ':'l')+(h>saltoLivre?' · escalar a borda':' · saltar')
 }
 
 // Animais vinculados têm identidade estável. A fauna local usa as próprias

@@ -355,6 +355,7 @@ function contatoCampo(g){
  if(!g.mao)desgastar(g.item);
  a.abalado=s.tempo;a.total=g.regra?.resistencia??(arv?7:solo?3:5+exigir(a));
  a.hp=s.fraturas[id]=(s.fraturas[id]??a.total)-g.forca;
+ if(acaoPad?.bloco===a)$('acaoToque').style.setProperty('--fratura',limita(100*(1-a.hp/a.total),0,100)+'%');
  const tipo=g.regra?.som||(arv?'madeira':solo?'pedra':exigir(a)>1?'metal':'pedra');
  const inicio=partes.length;
  impacto(a,tipo,a.hp<=0?'CRACK!':g.mao&&gestos.minerar%4===0?'TUM!':'',arv?1:.47);
@@ -365,6 +366,7 @@ function contatoCampo(g){
  }
  if(arv&&g.mao&&gestos.minerar%5===0){gestos.ferido=.14;balao(s,'Ai!','#ffdf8c',2.5)}
  if(a.hp>0)return;
+ if(acaoPad?.bloco===a)soltarAcao();
  delete s.fraturas[id];
  if(g.regra)return quebrarRecurso(a,g);
  if(solo||parede)return cavar(a);

@@ -56,10 +56,9 @@ function carregar(seed,versao=emEnsaio?2:9){
 function carregarCena(){
  soltar();ataque=null;ultimoCorte=-3;plano='';alvoToque=null;proximo=null;partes=[];riscos=[];
  recarga=golpe=magia=forja=esquiva=folego=vel=0;imune=.85;ultimaGravacao=tempoHUD=0;
- document.body.classList.toggle('direto',direto());$('bolsa').title=direto()?'Mochila (E)':'Mochila (I)';
- $('bolsa').setAttribute('aria-label',$('bolsa').title);
+ document.body.classList.toggle('direto',direto());rotular();
  resetarGestos();iniciarMovimento();iniciarBolsa();gato=null;gerar();recolherBandeja();gestos.proxima=0;gestos.submerso=molhado();moverGato(0);s.y=altura();atualizarInicio();aviso(s.sub?'Galerias  •  '+ilhas[localAtual()]:s.geracao>=6&&dist(s,centro(localAtual()))>17?natureza[cel(s.x,s.z).bioma][0]:ilhas[localAtual()],'area');
- dimensionar();retrato()
+ dimensionar();retrato();barra();aplicarPosicoes()
 }
 function viajar(i,sub=false,saida=false){
  s.dentro=false;const retorno=s.expedicao;
@@ -516,7 +515,10 @@ function atualizar(dt){
   s.portos.push(localAtual());aviso(ilhas[localAtual()],'area');salvar()
  }
 
- gestos.agachar=mix(gestos.agachar||0,direto()&&tecla.shift&&!mov.ar&&!mov.acao?1:0,min(1,dt*15));atualizarGestos(dt,dist(s,partida));avancarGolpe(dt);if(pressionado&&direto())baterNaMira();else if(pressionado||tecla.j)atacar();
+ gestos.agachar=mix(gestos.agachar||0,direto()&&tecla.shift&&!mov.ar&&!mov.acao?1:0,min(1,dt*15));atualizarGestos(dt,dist(s,partida));avancarGolpe(dt);
+ if(acaoPad?.bloco)minerarPad();
+ else if(pressionado&&direto())baterNaMira();
+ else if(pressionado||tecla.j)atacar();
  moverGato(dt);
  if(s.sub)combater(dt);
  else{

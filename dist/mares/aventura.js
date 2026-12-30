@@ -172,7 +172,7 @@ function desenhar(t){
   cam.translateX(.5*ponteiro.px);cam.translateY(.32*ponteiro.py)
  }
  cam.updateMatrixWorld();
- const mira=apontado();
+ const mira=acaoPad?.bloco?mostrarAlvoPad(acaoPad.bloco):apontado();
  mov.mineral=undefined;
  if(s.geracao>=9&&mira&&!mira.criatura){
   const a=mira.a;
@@ -435,10 +435,10 @@ function hud(){
    const n=estratos[mov.mineral].nivel;
    $('objetivo').textContent=nomes[mov.mineral]+' · '+nomes['picareta'+(n===9?10:n)]+' ou melhor'
   }else if(!s.slots.slice(0,36).some(Boolean)&&!s.sub&&!s.dentro&&!s.feito[0]&&dist(s,centro(0))>18)$('objetivo').textContent=porToque.matches?'Mantenha o dedo no tronco':'Segure o clique esquerdo no tronco';
-  else $('objetivo').textContent=$('objetivo').textContent.replace('I ·',porToque.matches?'Mochila ·':'E ·').replace('J ·',porToque.matches?'Segure ·':'Clique esquerdo ·').replace('U · escolher',porToque.matches?'Sementes · toque':'Sementes · clique direito')
+  else $('objetivo').textContent=$('objetivo').textContent.replace('I ·',porToque.matches?'Mochila ·':nomeTecla('e')+' ·').replace('J ·',porToque.matches?'Segure ·':'Clique esquerdo ·').replace('U · escolher',porToque.matches?'Sementes · toque':'Sementes · clique direito')
  }
  const a=proximo=tarefa||direto()?null:contexto();$('acao').hidden=!a;
- if(a){$('acao').innerHTML='<span class="e">E　</span>';$('acao').append(legenda(a))}
+ if(a){$('acao').innerHTML='<span class="e">'+nomeTecla('e')+'　</span>';$('acao').append(legenda(a))}
  $('chefe').hidden=!chefao;document.body.classList.toggle('duelo',!!chefao);
  if(chefao){$('chefe').firstChild.textContent=chefes[localAtual()]+(innerWidth<541?'  ·  Você '+Math.ceil(s.pv)+' PV':'');$('chefe').querySelector('span span').style.width=100*chefao.hp/chefao.max+'%'}
  $('magia').disabled=magia>0||s.pm<24;for(const k of ['rolar','dash']){
@@ -462,9 +462,13 @@ function diario(){
 function ajuda(){
  if(direto()&&porToque.matches)return painel('Controles de toque',
   '<p><strong>Movimento</strong>　Arraste o direcional. Perto do centro você anda. Na borda, o losango fica verde e você corre.</p>'+
-  '<p><strong>Exploração</strong>　Mantenha o dedo no alvo para golpear ou minerar. Toque rápido para interagir, usar um item ou colocar o bloco selecionado.</p>'+
-  '<p><strong>À direita</strong>　Mapa e mochila ficam acima da lupa e da pausa. Na mochila, arraste ingredientes para a grade e toque no resultado.</p>');
- if(direto())return painel('Guia de campo','<p>WASD · andar　 Ctrl · correr　 Shift · agachar　 Espaço · pular ou escalar. Dois toques rápidos em Ctrl dão impulso e em Shift fazem rolar.</p><p>Segure o clique esquerdo no alvo para golpear. Use o direito para interagir, comer ou colocar na face indicada. Shift prioriza o bloco. Roda ou 1–9 para selecionar. Q solta uma unidade e Ctrl + Q solta a pilha.</p><p>E abre e fecha a mochila. Arraste para a grade ou clique numa receita. Retire o resultado com um clique. Clique direito divide ou deposita uma unidade. Shift transfere ou fabrica em lote.</p><p>M · mapa　 Z · câmera　 Esc · pausa</p>');
+  '<p><strong>Exploração</strong>　Toque na espada para atacar. Segure a espada para quebrar o bloco à frente ou segure o próprio bloco. Toque no cenário para colocar um bloco, usar ou interagir.</p>'+
+  '<p><strong>Mochila</strong>　Toque no último botão da barra, depois dos nove itens. Na mochila, arraste ingredientes para a grade e toque no resultado.</p>');
+ if(direto())return painel('Guia de campo',
+  '<p>'+['w','a','s','d'].map(nomeTecla).join(' ')+' · andar　 '+nomeTecla('control')+' · correr　 '+nomeTecla('shift')+' · agachar　 '+nomeTecla(' ')+' · pular ou escalar. Dois toques na tecla de corrida dão impulso e dois na de agachar fazem rolar.</p>'+
+  '<p>Segure o clique esquerdo no alvo para golpear. Use o direito para interagir, comer ou colocar na face indicada. Agache para priorizar o bloco. Use a roda para selecionar. '+nomeTecla('q')+' solta uma unidade. Combine com a tecla de corrida para soltar a pilha.</p>'+
+  '<p>'+nomeTecla('e')+' abre e fecha a mochila. Arraste para a grade e clique no resultado. Clique direito divide ou deposita uma unidade. Shift transfere ou fabrica em lote.</p>'+
+  '<p>'+nomeTecla('m')+' · mapa　 '+nomeTecla('z')+' · câmera　 '+nomeTecla('escape')+' · pausa</p>');
  const guia=serrano()?'<p><strong>Cordilheiras</strong>　Aproxime-se dos recursos para recolher. Corra em direção à borda e pressione '+nomeTecla('l')+' para pular ou escalar. Acima de dois blocos, construa um apoio ou procure outra rota. Se faltar espaço para a cabeça, a escalada é bloqueada.</p><p><strong>Ferramentas</strong>　Só picaretas do nível certo dão minério. Converta pedregulho em pedra na grade. Use a tesoura nas ovelhas com J.</p><p><strong>Lavoura</strong>　Com sementes na mochila e a enxada na mão, escolha a cultura com U e plante na grama com J. Use V perto da água para encher o balde. Vire para a planta e use E para regar ou colher. A chuva também rega. Use a fogueira para cozinhar.</p><p><strong>Criação</strong>　Ofereça alimento a dois adultos da mesma espécie com E. Consulte a dieta no bestiário. Guarde o alimento e use E para escolher um nome ou pedir companhia.</p><p><strong>Viagem</strong>　Marque o retorno num saco de dormir. A pausa dá acesso ao caderno de campo e às opções de som e clima visual.</p>':'';
  painel('Guia da guilda',guia+(sobrevivencia()?'<p><strong>Primeiros passos</strong>　E recolhe o que estiver no chão. Segure J perto de uma árvore. Em I → Grade 2 × 2 faça tábuas, gravetos e bancada. Quatro tábuas formam uma bancada. Use U para preparar o bloco e E para colocar. Use B para desmontar ou escavar o chão. A oeste da vila há uma descida natural. Leve picareta, comida e luz.</p>':'')+'<p><strong>Andar</strong>　WASD, setas ou analógico. Segure Shift ou empurre até a borda para correr. Entre no mar para nadar. Toque no chão para caminhar.</p><p><strong>Interagir</strong>　E ou botão central. A placa junto à casa azul recebe pedidos da guilda. Use a bancada de madeira para forjar.</p><p><strong>Atacar</strong>　Segure J ou a espada para lutar, derrubar árvores, minerar ou pescar perto dos cardumes. K ativa a magia, '+nomeTecla(' ')+' rola e H come bolo.</p><p><strong>Guarda</strong>　F bloqueia. Ao aparar no instante certo, use J para contra-atacar. Segure e solte R para um ataque pesado. X saca ou guarda a espada e C examina a lâmina.</p><p><strong>Construir</strong>　B ou martelo. Aponte o herói e confirme com E ou toque num bloco próximo. B encerra. Use V com o balde na praia e de novo perto da grama.</p><p><strong>Explorar</strong>　M abre o mapa, '+nomeTecla('i')+' abre a mochila, Z muda a câmera. Use o retrato para trocar de herói. Selecione com 1–9 ou a roda. U usa o item. '+nomeTecla(' ')+' rola, '+nomeTecla('q')+' dá um impulso e '+nomeTecla('l')+' salta. Personalize as teclas na pausa.</p>',[['Voltar ao jogo',fechar]])
 }
@@ -530,7 +534,8 @@ function pausa(){
  if(emEnsaio)return menuEnsaios();
  salvar();
  painel('Maré de Cacau','<em>Itabuna  ·  Mundo '+s.seed+'</em><p>'+(erroSave?'Armazenamento indisponível neste navegador.':'O progresso fica neste navegador. Cada semente tem seu próprio salvamento. Digite o número de um mundo anterior para voltar.')+'</p><input id="semente" type="number" aria-label="Semente do mundo" min="1" max="99999999" value="'+s.seed+'">',
- [['Continuar',fechar],['Novo mundo aberto · manter este salvo',novoMundo],['Minhas partidas',escolherMundo],...(serrano()?[['Caderno de campo',caderno],['Ambiente e conforto',conforto]]:[]),['Alcance · '+(s.distancia||34)+' blocos',()=>{s.distancia=({34:18,18:24,24:34})[s.distancia||34];dimensionar();pausa()}],[direto()?'Controles':'Teclas e atalhos',direto()?ajuda:preferencias],...(direto()?[]:[['Como jogar',ajuda]]),['Sala de ensaios',()=>{
+ [['Continuar',fechar],...(porToque.matches?[['Posição dos botões',editarPosicoes]]:[]),['Teclas e atalhos',preferencias],['Como jogar',ajuda],
+ ['Novo mundo aberto · manter este salvo',novoMundo],['Minhas partidas',escolherMundo],...(serrano()?[['Caderno de campo',caderno],['Ambiente e conforto',conforto]]:[]),['Alcance · '+(s.distancia||34)+' blocos',()=>{s.distancia=({34:18,18:24,24:34})[s.distancia||34];dimensionar();pausa()}],['Sala de ensaios',()=>{
   if(erroSave)return aviso('Salve a partida antes de sair');
   const url=new URL(location.href);url.searchParams.set('ensaio','1');location.assign(url.href)
  }],[s.mudo?'Ativar efeitos sonoros':'Silenciar efeitos',()=>{s.mudo=!s.mudo;salvar();pausa()}],['Sortear semente',()=>{$('semente').value=1+floor(Math.random()*99999998)}],['Abrir mundo da semente',()=>{
@@ -650,46 +655,55 @@ function descartar(i,tudo){
  sincronizar();barra();salvar()
 }
 function teclaDireta(e){
- const k=e.key.toLowerCase();
- if(e.altKey||e.metaKey||captura)return;
+ const k=teclaReal(e);
+ if(!k||e.altKey||e.metaKey||captura)return;
  if($('painel').open){
   if($('mesaDireta')&&(k==='e'||k==='q'))e.preventDefault();
+  if($('mesaDireta')&&k==='control')tecla.control=true;
   if(!e.repeat&&k==='e'&&$('mesaDireta'))fechar();
-  else if(!e.repeat&&k==='q'&&$('mesaDireta'))mesaTecla(e.ctrlKey);
+  else if(!e.repeat&&k==='q'&&$('mesaDireta'))mesaTecla(modificadorPilha(e));
   else if(!e.repeat&&k==='m'&&$('carta'))fechar();
   return
  }
- if(/^([1-9]|[wasdeq ]|control|shift|arrow\w+)$/.test(k))e.preventDefault();
+ e.preventDefault();
  if(e.repeat)return;
  tecla[k]=true;
  if(k==='control'||k==='shift'){
   if(e.timeStamp-toques[k]<265){pedir(k==='control'?'dash':'rolar');delete toques[k]}else toques[k]=e.timeStamp
  }else if(k===' ')pedir('pular');
  else if(k==='e')mochila();
- else if(k==='q')descartar(s.slot,e.ctrlKey);
+ else if(k==='q')descartar(s.slot,modificadorPilha(e));
  else if(/^[1-9]$/.test(k))escolher(+k-1);
  else if(['escape','m','z','r','f','x','c','k'].includes(k))comandos[k]()
 }
-let esperaToque;
-tela.addEventListener('pointermove',e=>{if(direto()&&!$('painel').open)apontar(e)});
+let esperaToque,dedoMundo=null;
+tela.addEventListener('pointermove',e=>{
+ if(direto()&&!acaoPad&&!$('painel').open&&(e.pointerType!=='touch'||dedoMundo===e.pointerId))apontar(e)
+});
 tela.oncontextmenu=e=>e.preventDefault();
 function iniciarClique(e){
- e.preventDefault();if($('painel').open)return;
+ e.preventDefault();if($('painel').open||acaoPad||dedoMundo!==null)return;
  apontar(e);tela.setPointerCapture(e.pointerId);
  if(e.pointerType==='touch'){
-  esperaToque=setTimeout(()=>{esperaToque=null;pressionado=true;baterNaMira()},270)
+  dedoMundo=e.pointerId;esperaToque=setTimeout(()=>{esperaToque=null;pressionado=true;baterNaMira()},270)
  }else if(e.button===0){pressionado=true;baterNaMira()}
- else if(e.button===2)usarNaMira(e.shiftKey||tecla.shift)
+ else if(e.button===2)usarNaMira(tecla.shift||nomeFisico('shift')==='shift'&&e.shiftKey)
 }
 tela.onpointerup=e=>{
+ if(e.pointerType==='touch'&&e.pointerId!==dedoMundo)return;
+ dedoMundo=null;
  if(esperaToque){clearTimeout(esperaToque);esperaToque=null;usarNaMira(false)}
  pressionado=false
 };
-tela.onlostpointercapture=()=>{clearTimeout(esperaToque);esperaToque=null;pressionado=false};
+tela.onpointercancel=tela.onlostpointercapture=e=>{
+ if(e.pointerType==='touch'&&e.pointerId!==dedoMundo)return;
+ dedoMundo=null;clearTimeout(esperaToque);esperaToque=null;pressionado=false
+};
 tela.onpointerleave=()=>{if(!pressionado)ponteiro.ativo=false};
 
 function soltar(){
- clearTimeout(esperaToque);esperaToque=null;ponteiro.ativo=false;delete toques.shift;delete toques.control;
+ soltarAcao();
+ dedoMundo=null;clearTimeout(esperaToque);esperaToque=null;ponteiro.ativo=false;delete toques.shift;delete toques.control;
  if(mov){mov.fila=null;mov.vx=mov.vz=0}
  gestos.carga=gestos.guarda=0;tecla={};recolherDirecional();pressionado=false;alvoToque=null
 }
@@ -697,13 +711,14 @@ const comandos={r:carregarGolpe,f:proteger,c:examinar,x:guardar,e:()=>agir(),k:f
 addEventListener('keydown',e=>{
  if(e.target.tagName==='INPUT')return;
  if(direto())return teclaDireta(e);
- if($('painel').open&&!e.repeat&&!captura&&((teclaReal(e)==='i'&&$('inventario'))||(e.key.toLowerCase()==='m'&&$('carta')))){fechar();return}
- if($('painel').open||e.ctrlKey||e.metaKey||e.altKey)return;
- if(/^[1-9]$/.test(e.key)){if(!e.repeat)escolher(+e.key-1);return}
- const k=teclaReal(e);if(k===' '||k==='escape'||k.startsWith('arrow'))e.preventDefault();
+ if($('painel').open&&!e.repeat&&!captura&&((teclaReal(e)==='i'&&$('inventario'))||(teclaReal(e)==='m'&&$('carta')))){fechar();return}
+ if($('painel').open||e.ctrlKey&&!inverso.control||e.metaKey||e.altKey)return;
+ const k=teclaReal(e);if(!k)return;
+ if(/^[1-9]$/.test(k)){if(!e.repeat)escolher(+k-1);return}
+ e.preventDefault();
  tecla[k]=true;if(!e.repeat){if(k==='j')pedir('golpe');else comandos[k]?.()}
 });
-addEventListener('keyup',e=>{const k=teclaReal(e);delete tecla[k];delete tecla[e.key.toLowerCase()];if(k==='r')soltarGolpe()});
+addEventListener('keyup',e=>{const k=teclaReal(e);delete tecla[k];if(k==='r')soltarGolpe()});
 addEventListener('resize',dimensionar);addEventListener('pagehide',salvar);addEventListener('blur',soltar);
 $('painel').oncancel=e=>{e.preventDefault();fechar()};
 $('acao').onclick=()=>agir();$('missao').onclick=diario;$('bussola').onclick=mapa;$('perfil').onclick=turma;
@@ -833,44 +848,9 @@ function frame(agora){
 }
 
 
-const padrao={' ':' ',q:'q',l:'l',i:'i'};
-let atalhos={...padrao},botoesPad=[],captura=null;
-function teclaReal(e){
- const k=e.key.toLowerCase();
- return Object.keys(atalhos).find(t=>atalhos[t]===k)??(k in padrao?'':k)
-}
-function nomeTecla(k){return atalhos[k]===' '?'Espaço':atalhos[k].toUpperCase()}
-function rotular(){
- for(const [id,k] of [['rolar',' '],['dash','q'],['pular','l']])$(id).querySelector('kbd').textContent=nomeTecla(k);
- $('bolsa').title='Mochila ('+nomeTecla('i')+')'
-}
-function preferencias(){
- const op=Object.entries({' ':'Rolar',q:'Dash',l:'Saltar',i:'Mochila'}).map(([k,nome])=>[nome+'   ·   '+nomeTecla(k),()=>{
-  captura=k;$('instrucao').textContent='Pressione uma tecla livre para '+nome.toLowerCase()
- }]);
- painel('Teclas e atalhos','<p id="instrucao">Escolha uma ação e pressione a nova tecla. 1–9 selecionam, U usa e o retrato troca de herói.</p>',[...op,['Restaurar padrão',()=>{atalhos={...padrao};memorizarTeclas()}],['Voltar',pausa]])
-}
-function memorizarTeclas(){
- captura=null;rotular();preferencias();
- if(!emEnsaio)try{localStorage.setItem(prefixo+'teclas',JSON.stringify(atalhos))}catch{}
-}
+let botoesPad=[];
 function configurarEntradas(){
- try{Object.assign(atalhos,JSON.parse(localStorage.getItem(prefixo+'teclas')))}catch{}
- rotular();addEventListener('keydown',e=>{
-  if(!$('painel').open)return;
-  const k=e.key.toLowerCase();
-  if(!captura||!$('instrucao')){
-
-   return
-  }
-  if(k==='escape'){captura=null;return}
-  e.preventDefault();
-  if(!/^[a-z ]$/.test(k)||/[wasdj]/.test(k)||k in comandos&&!(k in padrao)||Object.values(atalhos).includes(k)){
-   $('instrucao').textContent='Tecla reservada. Escolha outra letra.';return
-  }
-  atalhos[captura]=k;memorizarTeclas()
- });
- $('painel').addEventListener('close',()=>captura=null);
+ iniciarPreferencias();
  tela.addEventListener('wheel',e=>{
   if(!$('painel').open&&e.deltaY){e.preventDefault();escolher((s.slot+9+Math.sign(e.deltaY))%9)}
  },{passive:false})

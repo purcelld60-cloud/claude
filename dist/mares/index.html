@@ -15,14 +15,24 @@
 <button id="missao" title="Diário de campanha"><span id="rosa">✦</span><span><b id="capitulo"></b><span id="objetivo"></span></span></button>
 <button id="bussola" aria-label="Carta do mundo"><canvas id="radar" width="250" height="250"></canvas><b>N</b></button>
 <div id="hora"></div>
-<nav><button id="mapa" title="Mapa (M)"></button><button id="bolsa" title="Mochila (I)"></button><button id="lupa" title="Aproximar (Z)"></button><button id="pausa" title="Pausa e mundos (Esc)"></button></nav>
+<nav><button id="acaoToque" aria-label="Toque para atacar. Segure para quebrar o bloco à frente.">
+ <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+  <g class="lamina"><path fill="#fff2b7" d="M5 9V7H7V5H9V3H11V1H15V5H13V7H11V9H9V11H7Z"/>
+   <path fill="#83dacc" d="M7 9H9V7H11V5H13V3H15V5H13V7H11V9H9V11H7Z"/>
+   <path fill="#f29949" d="M1 13H3V11H5V9H7V11H5V13H3V15H1Z"/>
+   <path fill="#ffda63" d="M2 7H5V9H7V11H9V14H7V13H5V11H3V9H2Z"/><path fill="#70f5dc" d="M1 13H3V15H1Z"/></g>
+  <g class="picareta"><path fill="#ffc066" d="M1 13H3V11H5V9H7V7H9V5H11V3H13V5H11V7H9V9H7V11H5V13H3V15H1Z"/>
+   <path fill="#fff4bf" d="M2 2H4V1H9V2H11V4H13V6H15V12H14V14H13V10H12V8H10V6H8V4H5V3H2Z"/>
+   <path fill="#8ad5cf" d="M5 3H9V4H11V6H13V8H14V12H13V10H12V8H10V6H8V4H5Z"/></g>
+ </svg>
+</button><button id="mapa" title="Mapa (M)"></button><button id="lupa" title="Aproximar (Z)"></button><button id="pausa" title="Pausa e mundos (Esc)"></button></nav>
 <div id="quadrinhos" aria-hidden="true"></div><div id="etiqueta"></div><div id="aviso"></div><div id="area"></div>
 <div id="chefe" hidden><b></b><span class="trilho"><span></span></span></div>
 <div id="direcional" role="group" aria-label="Movimento. Arraste até a borda para correr.">
  <i class="cima"></i><i class="direita"></i><i class="baixo"></i><i class="esquerda"></i>
  <span></span>
 </div>
-<div id="barra" aria-label="Barra rápida"></div><div id="atalhos"></div><div id="luta"></div>
+<div id="barra" aria-label="Barra rápida"><div id="itensBarra"></div><button id="bolsa" title="Mochila (I)"></button></div><div id="atalhos"></div><div id="luta"></div>
 <button id="acao" hidden></button>
 <div id="ajuda">WASD  ·  Andar　　 Shift  ·  Correr　　 E  ·  Interagir　　 J  ·  Atacar　　 Espaço  ·  Esquivar</div>
 </div>
@@ -41,6 +51,7 @@
 <script src="trilhas.js"></script>
 <script src="ciclos.js"></script>
 <script src="jazidas.js"></script>
+<script src="controles.js"></script>
 <script src="aventura.js"></script>
 </body>
 </html>

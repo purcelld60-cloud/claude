@@ -191,7 +191,8 @@ body.ocupado #direcional,body.ocupado #atalhos,body.ocupado #luta{opacity:.25;po
 /* Cinto e mochila usam o mesmo componente de pilha. */
 #ajuda{display:none}
 #barra,.pilhas{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;padding:4px;background:#101f2deb;border:2px solid #729997;box-shadow:0 0 0 2px #142337,0 4px #102131a6}
-#barra{bottom:calc(var(--base) + 12px);width:min(42vw,492px);left:50%;translate:-50%;transition:opacity .2s}
+#itensBarra{display:contents}
+#barra{grid-template-columns:repeat(10,minmax(0,1fr));bottom:calc(var(--base) + 12px);width:min(46vw,548px);left:50%;translate:-50%;transition:opacity .2s}
 .casa{display:grid;place-items:center;width:100%;aspect-ratio:1;position:relative;min-width:0;background:linear-gradient(145deg,#152a3d,#294253);border:1px solid #476070;box-shadow:inset 2px 3px #07192888,inset -1px -2px #83c6c635;padding:0;border-radius:1px;touch-action:none}
 .casa img{position:absolute;width:81%;height:81%;image-rendering:pixelated;filter:drop-shadow(1px 2px #071728);pointer-events:none}
 .casa span{color:#6b8989}
@@ -219,7 +220,7 @@ dialog:has(#inventario){width:810px}
 .opcoes button{font-size:13px;padding:9px;background:#20505b}
 #dica{flex:1 1 150px;color:#fcde9a}
 @media(max-width:1050px),(max-height:610px){
- #barra{width:min(49vw,390px);bottom:calc(var(--base) + 7px)}
+ #barra{width:min(53vw,430px);bottom:calc(var(--base) + 7px)}
  #atalhos{display:flex;gap:6px;bottom:calc(var(--base) + min(5.3vw,42px) + 23px)}
  #atalhos button{width:39px;height:39px;padding:7px}
  #acao{bottom:calc(var(--base) + min(5.3vw,42px) + 69px)}
@@ -388,21 +389,23 @@ body:has(#painel[open] .legendaFala) #hud{visibility:hidden}
  --lado-pad:clamp(104px,30vmin,144px);
  --pe-pad:calc(var(--base) + 14px);
 }
-#hud :is(nav,#luta,#atalhos) button,#direcional span{
+#hud :is(nav,#luta,#atalhos) button,#hud #bolsa,#direcional span{
  border:2px solid #68321f;border-radius:0;background:var(--tabua);box-shadow:var(--bisel)
 }
-#hud :is(nav,#luta,#atalhos) button::before,#direcional span::before{
+#hud :is(nav,#luta,#atalhos) button::before,#hud #bolsa::before,#direcional span::before{
  content:"";position:absolute;inset:4px;pointer-events:none;
  background:linear-gradient(#ffe091 0 50%,#814120 50%) top left/3px 4px no-repeat,
  linear-gradient(#ffe091 0 50%,#814120 50%) bottom right/3px 4px no-repeat
 }
 #hud nav button{padding:7px}
-#hud nav svg{filter:drop-shadow(0 2px #431e19) drop-shadow(1px 0 #522820) drop-shadow(-1px -1px #542724)}
+#hud #bolsa{position:relative;min-width:0;aspect-ratio:1;width:100%;padding:0}
+#hud #bolsa svg{position:absolute;inset:10%;width:80%;height:80%;pointer-events:none}
+#hud nav svg,#hud #bolsa svg{filter:drop-shadow(0 2px #431e19) drop-shadow(1px 0 #522820) drop-shadow(-1px -1px #542724)}
 #hud #lupa[aria-pressed=true] .mais{display:none}
 #hud #luta #golpe{height:auto;aspect-ratio:1}
 #hud #luta :is(#dash,#rolar){background:linear-gradient(to top,#151726ac var(--carga),transparent var(--carga)),var(--tabua)}
 #hud #atalhos button.ativo,#hud nav #lupa[aria-pressed=true]{outline:2px solid #7cf5dc;outline-offset:0}
-#hud :is(nav,#luta,#atalhos) button:active:enabled{
+#hud :is(nav,#luta,#atalhos) button:active:enabled,#hud #bolsa:active:enabled{
  transform:translateY(3px);box-shadow:inset 3px 3px #62301f,inset -2px -2px #de8844,0 0 0 2px #271c23;filter:brightness(1.16)
 }
 #hud :is(#bussola,#hora,#missao,#perfil){border-radius:0;border-color:#5a3225;background:var(--tabua);box-shadow:var(--bisel)}
@@ -461,6 +464,7 @@ body:has(#painel[open] .legendaFala) #hud{visibility:hidden}
   left:auto;top:auto;right:var(--margem);bottom:var(--pe-pad);
   display:grid;grid-template-columns:repeat(2,1fr);gap:10px
  }
+ .direto #hud #mapa{grid-column:2}
  .direto #hud nav button{width:calc((var(--lado-pad) - 10px)/2);height:auto;aspect-ratio:1;padding:15%}
 }
 @media(pointer:coarse) and (max-width:559px){
@@ -525,3 +529,57 @@ body:has(#painel[open] .legendaFala) #hud{visibility:hidden}
 #mesaDireta #defesa{font-size:calc(.32 * var(--u));color:#ffe5ac;text-align:center;padding:.25em 0;background:#192d3b}
 #mesaDireta #tipos{gap:calc(.045 * var(--u))}
 @media(min-aspect-ratio:1/1){#painel:has(#mesaDireta #modelo){--u:min(5.65vw,8.75dvh,57px)}}
+
+/* Atalhos físicos e disposição dos comandos de toque. */
+#painel:has(#teclasCampo){width:746px;padding:16px;scroll-padding-top:65px}
+#teclasCampo{font-size:14px}
+#teclasCampo .listaTeclas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#teclasCampo [data-atalho]{
+ display:flex;align-items:center;text-align:left;justify-content:space-between;gap:4px;
+ padding:5px 7px;min-height:44px;border:1px solid #49747a;background:#13293a;box-shadow:inset 1px 2px #091b28,0 2px #092035
+}
+#teclasCampo [data-atalho] b{
+ text-align:center;line-height:25px;min-width:34px;padding:0 6px;background:#ffdb8e;color:#402625;
+ border:2px solid #77452c;box-shadow:inset 2px 2px #ffeeae,inset -2px -3px #e9a252,0 2px #231921
+}
+#teclasCampo .listaTeclas .ouvindo{background:#245151;border-color:#8af6da}
+#teclasCampo .ouvindo b{background:#8af6da;box-shadow:inset 2px 2px #c5fff2,inset -2px -3px #35b99a}
+#teclasCampo h3{color:var(--ouro);margin:16px 0 8px}
+#teclasCampo #instrucao{position:sticky;top:-16px;background:#152e40;color:#bef5e4;padding:8px 10px;z-index:2;border-left:3px solid #69dbbc}
+#teclasCampo footer,#reposicionar footer{display:flex;justify-content:space-between;gap:8px;margin-top:16px}
+@media(max-width:650px){
+ #teclasCampo{font-size:12px}
+ #teclasCampo .listaTeclas{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #teclasCampo [data-atalho]{padding:4px;flex-wrap:wrap}
+ #teclasCampo footer button{padding:9px}
+}
+#painel:has(#reposicionar){
+ position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;
+ background:none;box-shadow:none;border:0;padding:0;animation:none;overflow:hidden;touch-action:none
+}
+#painel:has(#reposicionar)::backdrop{background:#04162738;backdrop-filter:none}
+#folha:has(#reposicionar)>:is(.fechar,h2){display:none}
+#reposicionar{position:absolute;inset:0;touch-action:none}
+#reposicionar section{
+ position:absolute;left:50%;top:50%;translate:-50% -50%;width:min(305px,92vw);
+ background:var(--vidro);box-shadow:var(--sombra);border:2px solid #dbb371;padding:12px
+}
+#reposicionar.acima section{top:24%}
+#reposicionar.arrastando section{opacity:0;pointer-events:none}
+#reposicionar strong{color:var(--ouro);line-height:34px}
+#reposicionar button{font-size:14px;padding:8px;min-height:42px}
+#reposicionar footer{margin-top:10px}
+#reposicionar #trocarFaixa{position:absolute;top:7px;right:9px;font-size:21px;padding:0;width:42px}
+#reposicionar #salvarPad{background:#ffda88;color:#351e26}
+#hud .movel{outline:2px dashed #ffeda9;outline-offset:2px}
+#hud .movel.emArraste{outline:3px solid #70ffdb;filter:brightness(1.3);z-index:12}
+
+/* A mesma peça indica o gesto, sem alternar para um modo de construção. */
+#acaoToque,#acaoToque .picareta,#acaoToque.extraindo .lamina{display:none}
+@media(pointer:coarse){
+ .direto #hud #acaoToque{display:block;touch-action:none;-webkit-touch-callout:none;padding:10%;border-color:#73361d}
+ #acaoToque.extraindo .picareta{display:block}
+ #hud #acaoToque.extraindo{outline:2px solid #77f3dc}
+ #hud #acaoToque.extraindo::after{content:"";position:absolute;left:5%;bottom:3px;height:4px;width:90%;background:linear-gradient(to right,#79f6d9 var(--fratura,0%),#401f1b var(--fratura,0%));box-shadow:0 0 0 1px #3e201a}
+ #hud nav svg{pointer-events:none}
+}
