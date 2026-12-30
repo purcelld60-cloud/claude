@@ -325,7 +325,7 @@ function materialDeMostruario(){
   shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`
    #include <color_fragment>
    if(dadosV.x==5.&&abs(inverseTransformDirection(normalize(vNormal),viewMatrix).y)>.95){
-    vec2 anel=floor(fract(vMapUv*4.)*16.)-7.5;
+    vec2 anel=floor(fract(vMapUv*vec2(4.,8.))*16.)-7.5;
     float raio=max(abs(anel.x),abs(anel.y));
     diffuseColor.rgb=vColor.rgb*(raio>7.?.58:mod(raio,3.)<1.?1.12:1.66)+vec3(.091,.051,.012);
    }
@@ -590,6 +590,7 @@ const formulas=[
  return {k,posto,itens,custo,n,livre,id}
 });
 function conheco(f){
+ if(f.chapada)return s.geracao>=10;
  if(f.metal)return direto();
  if(f.campo){
   if(!serrano()&&(catalogo[f.k]?.prato||['leito','fogueira','porteira'].includes(f.k)))return false;
@@ -610,7 +611,7 @@ function conferirGrade(g,tam,posto){
  if(!usados.length)return;
  const x=min(...g.map((v,i)=>v?i%tam:tam)),y=floor(g.findIndex(Boolean)/tam);
  return formulas.find(f=>{
-  if(f.metal&&!direto()||(f.campo&&!sobrevivencia()||sobrevivencia()&&[0,14].includes(f.id))||f.posto!==posto||f.itens.flat().filter(Boolean).length!==usados.length)return false;
+  if(f.chapada&&!(s.geracao>=10)||f.metal&&!direto()||(f.campo&&!sobrevivencia()||sobrevivencia()&&[0,14].includes(f.id))||f.posto!==posto||f.itens.flat().filter(Boolean).length!==usados.length)return false;
   if(f.livre)return f.itens.flat().filter(Boolean).sort().join()===usados.slice().sort().join();
   return f.itens.every((l,j)=>l.every((k,i)=>!k||x+i<tam&&(g[(j+y)*tam+i+x]===k||sobrevivencia()&&k==='madeira'&&g[(j+y)*tam+i+x]?.startsWith('tabua'))))
  })

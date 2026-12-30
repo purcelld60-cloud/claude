@@ -1,6 +1,31 @@
 'use strict';
 // Gerador 5. A chave do mundo determina tanto as dobras quanto as espécies.
 const serrano=()=>s?.geracao>=5;
+// Gerador 10. Uma camada resistente se conserva no alto das chapadas.
+// Os cortes sinuosos dividem o tampo em mesas e morros-testemunho.
+// Todos os campos são mundiais, inclusive o divisor de águas.
+function chapadas(g,x,z,h,forca){
+ const seco=rampa(.47,.71,g.calor)*rampa(.57,.31,g.umidade);
+ if(!seco||!forca||h>21)return h;
+ const u=x+13*(campo(x,z,31,1001)-.5),v=z+15*(campo(x,z,28,1002)-.5);
+ const deposito=seco*forca*rampa(21,9,h)*rampa(.84,.35,g.erosao);
+ const banco=.74*campo(u,v,32,1003)+.26*campo(u,v,11,1004);
+ const corte=abs(campo(u,v,41,1005)-.49);
+ const sulco=rampa(.013,.094,corte);
+ const bordo=banco-.11*(1-sulco);
+ const talude=rampa(.29,.54,bordo),parede=rampa(.505,.592,bordo);
+ const mesa=deposito*talude*sulco;
+ if(mesa>.10)g.arenito=mesa;
+ return h+mesa*(3.4+parede*(6+6*campo(x,z,87,1006)))
+}
+// Uma mesma dobra atravessa as colunas e reaparece ao escavar.
+function pedraDoChao(a,g){
+ if(g.arenito&&a.y>1.5&&a.bioma!==8){
+  const dobra=campo(a.x,a.z,24,1007)*3;
+  return (a.y+dobra)%5.5<2.05?'arenito':'rubro'
+ }
+ if(a.bioma===7&&!a.manto?.neve&&a.y>3&&campo(a.x,a.z,16,1008)>.46)return 'ardosia'
+}
 function cordilheira(g,x,z,rio,costa,natural,curso){
  if([10,11,22].includes(g.b))return;
  const n=(e,k)=>campo(x,z,e,k),u=x+43*(n(91,310)-.5),v=z+37*(n(77,311)-.5);
@@ -38,6 +63,7 @@ function cordilheira(g,x,z,rio,costa,natural,curso){
   h+=rocha*(4.8*rampa(13,16,estrato)-2.8*rampa(17,26,estrato)
    +6*rampa(28,31,estrato)-3*rampa(32,43,estrato))
  }
+ if(s.geracao>=10)h=chapadas(g,x,z,h,interior*leito*baixo*ravina);
  if(!natural&&s.cidades){
   const c=centro(regiaoDe(x,z)),d=hypot(x-c.x,z-c.z);
   // Proteger acessos sem nivelar o trajeto entre vilas.
@@ -613,7 +639,7 @@ function pontoDeChegada(){
    for(let i=-7;aberto&&i<=7&&!lenha;i++)for(let j=-7;j<=7;j++){
     if(hypot(i,j)<2||hypot(i,j)>7)continue;
     const q=geografia(x+i,z+j,true),h=ruido(x+i,z+j,s.seed+802);
-    if(q.riacho||abs(q.y-g.y)>1||[11,22].includes(q.b)||h>=natureza[q.b][3])continue;
+    if(q.riacho||q.arenito&&q.y>1.5||abs(q.y-g.y)>1||[11,22].includes(q.b)||h>=natureza[q.b][3])continue;
     let arvore=true;
     for(let u=-1;u<=1;u++)for(let v=-1;v<=1;v++)if(ruido(x+i+u,z+j+v,s.seed+802)<h)arvore=false;
     if(arvore){lenha=true;break}

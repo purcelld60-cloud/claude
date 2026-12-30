@@ -318,3 +318,22 @@ function gravuraFerramenta(p){
  for(const [n,cor] of pixels){ctx.fillStyle='#'+cor.toString(16).padStart(6,'0');ctx.fillRect(n%20,floor(n/20),1,1)}
  return tela.toDataURL()
 }
+
+// Acrescentar ao fim para manter os números de receitas já aprendidas.
+const pedrasDaChapada=[
+ ['arenito','Arenito de mel',0xf4bc70,18],
+ ['rubro','Arenito rubro',0xd76a41,19],
+ ['ardosia','Ardósia',0x647797,20],
+ ['cantaria','Cantaria de mel',0xf4c784,21,'arenito'],
+ ['tijoloRubro','Tijolos de arenito rubro',0xd96746,22,'rubro'],
+ ['placasAzuis','Placas de ardósia',0x778cb1,23,'ardosia'],
+ ['rosaVentos','Rosácea do cais',0xffffff,24,'arenito','ardosia'],
+ ['faixaCacau','Trama de cacau',0xffffff,25,'rubro','arenito']
+];
+for(const [k,nome,cor,t,a,b] of pedrasDaChapada){
+ registrar(k,nome,cor,{bloco:true,t,litico:true});
+ definirEstrato(k,'picareta',k==='ardosia'?7:5,1,'pedra');
+ if(!a)continue;
+ receitaCampo(k,4,[a+' '+(b||a),(b||a)+' '+a]);
+ formulas.at(-1).chapada=true
+}

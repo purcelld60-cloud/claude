@@ -22,8 +22,58 @@ function ruido(x,z,k=0){
 }
 const relogio={value:0},vento={value:1},foco={value:new T.Vector3()};
 const materia=['liso','grama','terra','areia','rocha','casca','tabua','folha','tecido','metal','telha','tijolo','cristal','palha','luz','piso'];
+// Texturas originais em 16 × 16. Os cortes da paisagem e os blocos
+// carregados compartilham as mesmas matrizes, inclusive nas miniaturas.
+function gravarPedras(a){
+ for(let t=18;t<=27;t++){
+  a.save();a.translate(t%4*64,floor(t/4)*64);
+  const cinza=k=>'rgb('+k+','+k+','+k+')';
+  for(let y=0;y<16;y++)for(let x=0;x<16;x++){
+   const n=ruido(x,y,t),u=min(x,15-x),v=min(y,15-y);
+   let k=232+floor(15*n);
+   if(t===24||t===25){
+    // Rosa dos ventos e semente de cacau sobre trama de barro.
+    const rosa=t===24;
+    const paleta=rosa?['#293b55','#536681','#e58b3d','#ffdb88','#fff4c1']:
+     ['#713632','#ac4732','#df7745','#f7b45f','#ffe194'];
+    const d=u+v;
+    let i=min(u,v)===0?0:min(u,v)===1?3:1;
+    if(rosa){
+     if(d===8||u===v&&u>2)i=2;
+     if(max(u,v)===7&&min(u,v)>1)i=x+y<15?4:3;
+     if(d>=11)i=d===11?0:d===12?2:4
+    }else{
+     if(d===5||d===6)i=d===5?0:3;
+     if(v>=2&&u>=4&&d>=8)i=u===4||d===8?0:u===5?3:u===6?2:0;
+     if(d===7&&min(u,v)<3)i=4
+    }
+    a.fillStyle=paleta[i]
+   }else{
+    if(t<=20||t>=26){
+     const fria=t===20||t===27;
+     const linha=(y+floor((x+3)/7)+(fria?floor(x/6):0))%8;
+     if(linha===0||linha===5&&n>.34)k-=fria?55:34;
+     if(linha===1)k=252;
+     if(n<.08)k-=26;
+     if(t===19&&linha===6)k-=20
+    }else{
+     const h=t===23?4:8,w=t===22?8:16;
+     const r=y%h,c=(x+floor(y/h)*w/2)%w;
+     if(!r||!c)k=126;
+     else if(r===h-1||c===w-1)k=184;
+     else if(r===1||c===1)k=255;
+     else if(n<.17)k-=23;
+     if(t===21&&r===4&&c>3&&c<12)k=210
+    }
+    a.fillStyle=cinza(k)
+   }
+   a.fillRect(x*4,y*4,4,4)
+  }
+  a.restore()
+ }
+}
 function texturas(){
- const cv=document.createElement('canvas');cv.width=cv.height=256;
+ const cv=document.createElement('canvas');cv.width=256;cv.height=512;
  const a=cv.getContext('2d');
  for(let j=0;j<16;j++){
   a.save();a.translate(j%4*64,floor(j/4)*64);
@@ -84,6 +134,7 @@ function texturas(){
   }
   a.restore()
  }
+ gravarPedras(a);
  const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.magFilter=T.NearestFilter;tex.minFilter=T.NearestMipmapLinearFilter;tex.generateMipmaps=true;return tex
 }
 // A textura local codifica altura, oclusão junto a objetos e a lâmina de água.
@@ -152,8 +203,8 @@ function moverFolhas(shader,visivel){
  shader.vertexShader=shader.vertexShader.replace('#include <uv_vertex>',`
  #include <uv_vertex>
  // Os riachos usam o texel neutro, inclusive no passe das sombras.
- float tile=dados.x>=16.?0.:dados.x;
- vMapUv=(vec2(mod(tile,4.),3.-floor(tile/4.))+uv*.984+.008)/4.;
+ float tile=(dados.x==16.||dados.x==17.)?0.:dados.x;
+ vMapUv=(vec2(mod(tile,4.),7.-floor(tile/4.))+uv*.984+.008)/vec2(4.,8.);
  `)
 }
 const atlasVoxel=texturas();
@@ -169,13 +220,24 @@ base.onBeforeCompile=s=>{
  if(dadosV.x==4.&&dadosV.y>=0.&&ponto.y>3.&&abs(inverseTransformDirection(normalize(vNormal),viewMatrix).y)<.1){
   float faixa=floor(ponto.y+.32);
   vec2 rocha=vec2(fract(vMapUv.x*4.+faixa*.37),fract(ponto.y+.32));
-  vec4 texel=texture2D(map,(vec2(0.,2.)+rocha*.98+.01)/4.);
+  vec4 texel=texture2D(map,(vec2(0.,6.)+rocha*.98+.01)/vec2(4.,8.));
   float sedimento=sin(faixa*.85+floor((ponto.x+ponto.z)*.23)*.39);
   diffuseColor.rgb=texel.rgb*vColor.rgb*(.95+.085*sedimento);
   if(rocha.y<.055)diffuseColor.rgb*=.86;
  }
+ // A altura e a inclinação das faixas independem da origem do setor.
+ if(dadosV.x==26.||dadosV.x==27.){
+  float h=ponto.y+.44*sin(.21*ponto.x+.08*ponto.z)+.25*cos(.32*ponto.z);
+  vec2 uvCorte=vec2(fract(vMapUv.x*4.+floor(h)*.29),fract(h));
+  vec2 celula=vec2(mod(dadosV.x,4.),1.);
+  vec3 grao=texture2D(map,(celula+uvCorte*.98+.01)/vec2(4.,8.)).rgb;
+  float faixa=mod(floor(h*2.),11.);
+  vec3 tinta=dadosV.x==26.?(faixa<3.?vec3(1.29,2.03,1.62):faixa<5.?vec3(.82,.56,.58):vec3(1.07,1.,.93)):
+   vec3(faixa<2.?.72:faixa<4.?1.24:1.);
+  diffuseColor.rgb=vColor.rgb*grao*tinta;
+ }
  if(dadosV.x==5.&&abs(inverseTransformDirection(normalize(vNormal),viewMatrix).y)>.95){
-  vec2 anel=floor(fract(vMapUv*4.)*16.)-7.5;
+  vec2 anel=floor(fract(vMapUv*vec2(4.,8.))*16.)-7.5;
   float raio=max(abs(anel.x),abs(anel.y));
   float anelLuz=raio>7.? .58 : mod(raio,3.)<1.?1.12:1.66;
   diffuseColor.rgb=vColor.rgb*anelLuz+vec3(.091,.051,.012);
@@ -185,7 +247,7 @@ base.onBeforeCompile=s=>{
   float mancha=sin(g.x*1.4+sin(g.y*1.7))*.5+cos(g.y*1.3+g.x*.6)*.5;
   diffuseColor.rgb*=vec3(1.+.22*mancha,1.+.08*mancha,1.-.16*mancha);
  }
- if(dadosV.x>=16.){
+ if(dadosV.x==16.||dadosV.x==17.){
   // Pulsos curtos em coordenadas mundiais, sem emenda no limite do setor.
   vec3 p=floor(ponto*9.)/9.;
   bool queda=dadosV.x==17.;
@@ -241,7 +303,7 @@ base.onBeforeCompile=s=>{
  }
  if(dadosV.x==7.)outgoingLight+=diffuseColor.rgb*topo*luzDia*vec3(.33,.19,.035)*solto;
  if(dadosV.y<0.)outgoingLight+=diffuseColor.rgb*(.12+.17*(1.-dia));
- if(umidadeSolo>.01&&dadosV.y>=0.&&dadosV.x<7.){
+ if(umidadeSolo>.01&&dadosV.y>=0.&&(dadosV.x<7.||dadosV.x>=18.)){
   float brilho=pow(max(.0,sin(g.x*2.+g.y*3.)),6.);
   outgoingLight*=1.-.26*umidadeSolo;
   outgoingLight+=vec3(.065,.105,.14)*brilho*topo*umidadeSolo*(.3+dia);
@@ -455,19 +517,22 @@ function criarVisor(){
   render.render(cena,cam);
   if(!oculto)return;
   segunda=true;
-  const fundo=cena.background,sombra=render.shadowMap.autoUpdate;
+  const fundo=cena.background,sombra=render.shadowMap.autoUpdate,alpha=render.getClearAlpha();
   try{
    cena.background=null;render.shadowMap.autoUpdate=false;
    lupa.position.copy(cam.position);lupa.quaternion.copy(cam.quaternion);
    // O enquadramento de diálogo desloca o herói para fora do centro.
    const pos=vetorTela.set(s.x,s.y+1.06,s.z).project(cam);
    lupa.translateX(pos.x*cam.right/cam.zoom);lupa.translateY(pos.y*cam.top/cam.zoom);
-   render.setRenderTarget(alvo);render.render(cena,lupa);render.setRenderTarget(null);
+   // A tela principal é opaca. No retrato o espaço ao redor do corpo
+   // precisa de alfa zero para o disco preservar o cenário atrás dele.
+   render.setRenderTarget(alvo);render.setClearAlpha(0);
+   render.render(cena,lupa);render.setRenderTarget(null);
    disco.scale.set(1.85*cam.zoom/cam.right,1.85*cam.zoom/cam.top,1);
    disco.position.set(pos.x,pos.y,-1);
    render.autoClear=false;render.render(camada,frente)
   }finally{
-   render.setRenderTarget(null);cena.background=fundo;render.shadowMap.autoUpdate=sombra;
+   render.setRenderTarget(null);render.setClearAlpha(alpha);cena.background=fundo;render.shadowMap.autoUpdate=sombra;
    render.autoClear=true;segunda=false
   }
  }

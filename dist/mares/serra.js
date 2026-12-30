@@ -393,8 +393,8 @@ function desenharCelula(a){
   return
  }
  const tom=tipo==='piso'?s.expedicao?tonsGruta[s.expedicao.tema]:0x524a66:tipo==='trilha'?0xd7a566:a.bioma!=null?natureza[a.bioma][1]:tipo==='areia'?0xffdc9e:paleta[i];
- const capa=a.manto;
- const variacao=cor.set(capa?.topo??tom).multiplyScalar(.91+n*.15).getHex();
+ const pedra=catalogo[a.rochedo],capa=a.manto;
+ const variacao=cor.set(pedra?.cor??capa?.topo??tom).multiplyScalar(.91+n*.15).getHex();
  if(a.parede){
   b(x,y*.5-.18,z,1,y+.36,1,n<.5?0x514764:0x403957,11);
   if(n<.14)b(x,y,z,.8,.26,.81,0x624b70,4);
@@ -405,17 +405,29 @@ function desenharCelula(a){
  }
  const baseY=a.piso??(y-(a.camadas||0)*.72);
  if(a.grota?.aberta){
-  b(x,y-.46,z,1,.92,1,0x857b73,4);
+  // Fechar o lado de baixo da boca até o menor piso vizinho, inclusive
+  // quando o jogador escava uma coluna ao pé de uma falésia.
+  let espessura=.92;
   for(const [u,v] of viz4){
    const q=terreno(x+u,z+v),h=q.y-y;
-   if(h>.72&&!q.grota)b(q.x,y+h/2-.11,q.z,1,h,1,0x766770,11)
+   espessura=max(espessura,-h+.08);
+   if(h>.72&&!q.grota&&!q.rochedo)b(q.x,y+h/2-.11,q.z,1,h,1,0x766770,11)
   }
+  b(x,y-espessura/2,z,1,espessura,1,pedra?.cor??0x857b73,pedra?.t??4)
   return
  }
- b(x,baseY-.12,z,1.001,.24,1.001,variacao,tipo==='piso'?15:capa?capa.neve?3:4:serrano()&&a.bioma===7?4:tipo==='grama'?1:3);
- if(!s.sub){
-  b(x,baseY*.5-.66,z,1,baseY+.86,1,capa?.base??(i===2?0x943e36:0x98573b),capa?4:2);
-  if(baseY>.82)b(x,(baseY-1.84)/2,z,1.004,baseY+.58,1.004,capa?.fundo??(serrano()&&baseY>6?(baseY>19?0x788096:0x857878):encostas[i]),4)
+ if(pedra){
+  // A mesma coluna preenche o talude. Uma textura de corte por altura
+  // evita empilhar cubos em toda a profundidade da montanha.
+  b(x,baseY-.25,z,1.001,.5,1.001,variacao,pedra.t);
+  const h=baseY+.8;
+  b(x,baseY-.5-h/2,z,1,h,1,a.rochedo==='ardosia'?0x566786:0xd9754b,a.rochedo==='ardosia'?27:26)
+ }else{
+  b(x,baseY-.12,z,1.001,.24,1.001,variacao,tipo==='piso'?15:capa?capa.neve?3:4:serrano()&&a.bioma===7?4:tipo==='grama'?1:3);
+  if(!s.sub){
+   b(x,baseY*.5-.66,z,1,baseY+.86,1,capa?.base??(i===2?0x943e36:0x98573b),capa?4:2);
+   if(baseY>.82)b(x,(baseY-1.84)/2,z,1.004,baseY+.58,1.004,capa?.fundo??(serrano()&&baseY>6?(baseY>19?0x788096:0x857878):encostas[i]),4)
+  }
  }
  if(a.fluxo&&!obj){
   b(x,y,z,1,.055,1,[0,0xff7631,0x299eae,0x5d58ab][a.fluxo],14);
@@ -439,6 +451,12 @@ function desenharCelula(a){
   const giro=filao?floor(ruido(x,z,s.seed+982)*4)*PI/2:0;
   const escala=filao?.81+.23*ruido(x,z,s.seed+981):1;
   local(x,y,z,0,giro,0,()=>marco(a),escala)
+ }
+ else if(pedra){
+  if(n<.09){
+   b(x-.18,y+.043,z,.28,.086,.25,pedra.cor,pedra.t,0,n*23);
+   b(x+.08,y+.025,z+.15,.15,.05,.12,pedra.cor,pedra.t)
+  }
  }
  else if(a.bioma!=null&&vegetacao(a,n))return;
  else if(tipo==='grama'&&n<.24+.17*sin(x*.69+z*.52))relva(a,n);
@@ -654,6 +672,7 @@ function distrito(u,v){
   const tipo=g.b===7||g.b===16?4:g.b===13||g.b===14?5:g.b===5||g.b===17?7:floor(n(20)*recantos.length);
   p={x,z,k,tipo,nome:recantos[tipo],b:g.b,y:max(.43,g.y),variante:floor(n(26)*3)}
  }
+ if(s.geracao>=10&&p&&[4,6,3].includes(p.tipo))p.eixo=eixoDaGaleria(p);
  distritos.set(k,p);return p
 }
 function continente(a){
@@ -693,9 +712,13 @@ function continente(a){
    a.obj='recanto';a.local={...p,indice:p.tipo,tipo:'recanto'}
   }else if(p.tipo===2&&abs(dx)===3&&abs(dz)===2)a.obj='arvore'
  }else if(!aberto&&!a.agua){
+  if(s.geracao>=10&&!a.riacho){
+   a.rochedo=pedraDoChao(a,g);
+   if(a.rochedo)a.tipo='rochedo'
+  }
   const tronco=n(2);
   const limiteMata=s.geracao>=8?rampa(56,24,g.y):1;
-  let arv=tronco<perfil[3]*limiteMata;
+  let arv=!a.rochedo&&tronco<perfil[3]*limiteMata;
   for(let i=-1;arv&&i<=1;i++)for(let j=-1;j<=1;j++)if(ruido(x+i,z+j,s.seed+802)<tronco)arv=false;
   if(a.riacho)return;
   const veio=s.geracao>=9&&!arv&&(!s.chegada||dist(a,s.chegada)>2.2)&&veioDaSerra(x,z,b,a.y);

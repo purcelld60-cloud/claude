@@ -177,6 +177,7 @@ function desenhar(t){
  if(s.geracao>=9&&mira&&!mira.criatura){
   const a=mira.a;
   if(a.obj==='pedra'||a.obj==='ferro')mov.mineral=minerioExposto(a);
+  else if(a.rochedo&&!a.construcao&&(!a.obj||a.obj==='solo')&&(!a.grota||a.grota.aberta))mov.mineral=a.rochedo;
   // Não identificar pela mira uma parede distante ou atrás de outra.
   if(s.dentro&&a.parede&&dist(s,a)<1.6){
    const g=camada(s.x,s.z);
@@ -985,7 +986,7 @@ if(emEnsaio)menuEnsaios();
 function novoMundo(){
  salvar();if(erroSave)return;
  let n;do n=1+floor(Math.random()*99999998);while(localStorage.getItem(prefixo+n));
- fechar();carregar(n,9);hud()
+ fechar();carregar(n);hud()
 }
 function proximaVila(){return [1,2,3,4].find(i=>!s.selos.includes(i))||4}
 function direcao(p){
@@ -1049,7 +1050,7 @@ function escolherMundo(){
   for(const k of Object.keys(localStorage).filter(k=>k.startsWith(prefixo)&&Number.isInteger(+k.slice(prefixo.length)))){
    const n=+k.slice(prefixo.length);if(!n)continue;
    const p=lerPartida(localStorage[k],n)||lerPartida(localStorage[k+'.anterior'],n);
-   if(p?.seed===n)op.push([(n===s.seed?'◆ ':'')+(p.geracao>=9?'Jazidas':p.geracao===8?'Vales':p.geracao>=6?'Interior':p.geracao===5?'Cordilheiras':p.geracao===4?'Sobrevivência':p.geracao===3?'Continentes':'Clássico')+' · '+n+' · Dia '+(1+floor(p.tempo/360)),()=>{fechar();carregar(n);hud()}])
+   if(p?.seed===n)op.push([(n===s.seed?'◆ ':'')+(p.geracao>=10?'Chapadas':p.geracao===9?'Jazidas':p.geracao===8?'Vales':p.geracao>=6?'Interior':p.geracao===5?'Cordilheiras':p.geracao===4?'Sobrevivência':p.geracao===3?'Continentes':'Clássico')+' · '+n+' · Dia '+(1+floor(p.tempo/360)),()=>{fechar();carregar(n);hud()}])
   }
  }catch{aviso('Armazenamento indisponível')}
  painel('Minhas partidas','<p>Cada mundo guarda sua mochila, construções e jornada neste navegador.</p>',[['Novo mundo aberto',novoMundo],...op,['Voltar',pausa]])

@@ -17,7 +17,7 @@ function salvar(){
  try{escreverPartida()}
  catch{if(!erroSave)aviso('Não foi possível salvar neste navegador');erroSave=true}
 }
-function carregar(seed,versao=emEnsaio?2:9){
+function carregar(seed,versao=emEnsaio?2:10){
  let dados,recado='';
  if(!emEnsaio)try{
   seed=seed||Number(localStorage.getItem(prefixo+'ativo'))||1+floor(Math.random()*99999998);

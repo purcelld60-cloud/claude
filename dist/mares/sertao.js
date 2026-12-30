@@ -152,7 +152,7 @@ function miniaturaCampo(k){
 
 // A coleta de superfície é uma função do habitat e da vizinhança. O save guarda só as remoções.
 function achado(a){
- if(a.agua||s.geracao>=8&&a.riacho||a.obj||a.local||a.construcao||a.grota?.aberta||s.colhidos[chave(a.x,a.z)])return;
+ if(a.agua||a.rochedo||s.geracao>=8&&a.riacho||a.obj||a.local||a.construcao||a.grota?.aberta||s.colhidos[chave(a.x,a.z)])return;
  const {x,z,bioma:b}=a,c=centro(a.i);
  if(x===c.x-4&&z===c.z+1)return 'graveto';
  if(x===c.x+3&&z===c.z+3)return 'seixo';
@@ -272,7 +272,10 @@ function desmontarCampo(a,colher=true){
  if(serrano()&&cercaEm(a.x,a.z,s.dentro))atualizarCercas(a);
  if(a.obj==='abrir')delete s.colhidos[id];
  lista.pop();if(!lista.length)delete s.obras[id];
- if(colher)soltarNoChao(a,k,1);gesto('obra',.48,a);somCurto('madeira');invalidar(a);salvar()
+ if(colher)soltarNoChao(a,k,1);
+ gesto('obra',.48,a);
+ if(!catalogo[k]?.litico)somCurto('madeira');
+ invalidar(a);salvar()
 }
 function obraFisica(a,d=false){
  if(serrano()&&s.horta[chaveObra(a,d)]){a.obj='canteiro';return}
@@ -313,7 +316,7 @@ function trabalhoDeCampo(a){
 function soloAlvo(a=naFrente()){
  if(a.obj||a.local||a.agua||a.construcao||a.tipo==='trilha'||a.grota&&!s.pocos[chave(a.x,a.z)]||dist(s,a)<.8||dist(s,a)>2.4)return;
  const id=chave(a.x,a.z),nivel=s.pocos[id]?.nivel||0;
- const k=a.tipo==='areia'?'areia':a.bioma===5?'argila':a.bioma===7?'cascalho':nivel?'terra':'grama';
+ const k=a.rochedo||(a.tipo==='areia'?'areia':a.bioma===5?'argila':a.bioma===7?'cascalho':nivel?'terra':'grama');
  return {...a,obj:'solo',material:k,id}
 }
 function alvoNatural(){
@@ -385,6 +388,27 @@ const fundos=[
  ['Bosque de esporos',0x664b76,0xff80b4],['Raízes da pausa',0x372741,0xc67bfe]
 ];
 const viz4=[[1,0],[-1,0],[0,1],[0,-1]];
+// As galerias secundárias procuram um eixo dentro do distrito. Medir as
+// duas bocas e a cobertura no terreno original, sem consultar outras células
+// do cache durante a geração. As minas da campanha têm traçado próprio.
+function eixoDaGaleria(p){
+ const inicio=floor(ruido(p.x,p.z,s.seed+1009)*4);
+ for(let i=0;i<4;i++){
+  const [dx,dz]=viz4[(inicio+i)%4];
+  const x=p.x+19*dx,z=p.z+19*dz;
+  if(floor(x/48)!==floor(p.x/48)||floor(z/48)!==floor(p.z/48))continue;
+  const saida=geografia(x,z);
+  if(abs(p.y-saida.y)>3||saida.b===11||saida.b===22)continue;
+  let firme=true;
+  for(let j=1;j<=15;j++){
+   const q=geografia(p.x+(3+j)*dx,p.z+(3+j)*dz);
+   const d=min(j,16-j),piso=mix(p.y,saida.y,j/16)-.59*d;
+   if(q.b===11||q.b===22||q.y<piso+(d>=7?3.8:-.25)){firme=false;break}
+  }
+  if(firme)return {dx,dz,delta:saida.y-p.y}
+ }
+ return null
+}
 function galeria(a){
  if(s.chegada&&dist(a,s.chegada)<1.5&&!s.pocos[chave(a.x,a.z)])return;
  const {x,z,i}=a,id=chave(x,z),obra=s.pocos[id],c=centro(i);
@@ -393,6 +417,14 @@ function galeria(a){
  let u=c.x-x-(s.geracao>=6?10:9),v=z-c.z,l=32,sal=i*23,sentido=-1;
  if(u<0||u>l||abs(v)>13){
   if(!p||![4,6,3].includes(p.tipo))u=-1;
+  else if(s.geracao>=10){
+   if(!p.eixo)u=-1;
+   else{
+    const {dx,dz}=p.eixo;
+    u=(x-p.x)*dx+(z-p.z)*dz-3;v=(z-p.z)*dx-(x-p.x)*dz;
+    l=16;sal=p.x+p.z
+   }
+  }
   else {sentido=p.x%48>0&&p.x%48<24||p.x%48< -24?1:-1;u=(x-p.x)*sentido-3;v=z-p.z;l=16;sal=p.x+p.z}
  }
  let piso,aberta=false,altura=3,profundidade,geodo=false;
@@ -411,13 +443,20 @@ function galeria(a){
    const raio=2.6+1.7*campo(x,z,7,975);
    geodo=hypot((u-eixo)*.83,lateral-9)<raio||abs(u-eixo)<=1&&lateral>=0&&lateral<=9
   }
-  if(geodo||r<=largura||ramal||s.geracao>=8&&l===32&&abs(v)<=1){
+  if(geodo||r<=largura||ramal||s.geracao>=8&&l===32&&abs(v)<=1||s.geracao>=10&&l===16&&!v){
    const passo=min(12,d)+max(0,abs(v)-(grande?6:4))*.75;
    piso=(sentido===-1&&l===32?(c.y??.43):.43)-.59*passo;
    altura=(geodo?5:2.85)+1.4*giro+bojo*4.2;aberta=d<7;
    if(grande&&s.geracao>=8){
     profundidade=d;
-    if(l===16)piso+=p.y-.43;
+    if(l===16){
+     piso+=p.y-.43;
+     if(s.geracao>=10){
+      piso+=p.eixo.delta*u/l;
+      // Não estender a borda de uma boca por cima de uma queda lateral.
+      if(aberta&&v&&(a.agua||piso>a.y+.3))piso=null
+     }
+    }
     // Reservar altura para o salto de volta e para ambos os pés
     // ao passar da rampa descoberta para o primeiro trecho coberto.
     altura=max(3.66,altura);
@@ -427,6 +466,10 @@ function galeria(a){
  }
  if(obra){piso=obra.y;aberta=obra.aberta}
  if(piso==null||aberta&&a.local)return;
+ if(aberta&&a.rochedo){
+  if(!obra)delete a.rochedo;
+  else if(a.rochedo!=='ardosia')a.rochedo=pedraDoChao({...a,y:piso},{arenito:true})
+ }
  const tema=obra?.tema??((s.seed+abs(sal)+floor((x+z*.3)/12)+floor(-piso/4))%8+8)%8;
  if(aberta){
   a.agua=false;a.y=piso;a.tipo='piso';a.obj='';delete a.material
