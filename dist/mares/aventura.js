@@ -2,6 +2,7 @@
 const atores=iniciarLote(6500),alvoCam=new T.Vector3(),vetorTela=new T.Vector3();
 let alcance=15;
 function dimensionar(){
+ $('lupa').setAttribute('aria-pressed',zoom);
  const proporcao=innerWidth/innerHeight;
  const h=emEnsaio&&cenaAtiva===9&&zoom?max(3.7,5.4/proporcao):emEnsaio&&cenaAtiva===8&&zoom?max(2.95,3.7/proporcao):emEnsaio&&cenaAtiva===7&&zoom?max(2.2,2.06/proporcao):max(8.25,7.5/proporcao)*(zoom?.64:1),w=h*proporcao;
  alcance=min(s?.distancia||34,Math.ceil((w+h*1.58)*.71+3.4));
@@ -433,8 +434,8 @@ function hud(){
   if(mov.mineral&&mov.mineral!=='pedra'&&estratos[mov.mineral]){
    const n=estratos[mov.mineral].nivel;
    $('objetivo').textContent=nomes[mov.mineral]+' · '+nomes['picareta'+(n===9?10:n)]+' ou melhor'
-  }else if(!s.slots.slice(0,36).some(Boolean)&&!s.sub&&!s.dentro&&!s.feito[0]&&dist(s,centro(0))>18)$('objetivo').textContent='Segure o clique esquerdo no tronco';
-  else $('objetivo').textContent=$('objetivo').textContent.replace('I ·','E ·').replace('J ·','Clique esquerdo ·').replace('U · escolher','Sementes · clique direito')
+  }else if(!s.slots.slice(0,36).some(Boolean)&&!s.sub&&!s.dentro&&!s.feito[0]&&dist(s,centro(0))>18)$('objetivo').textContent=porToque.matches?'Mantenha o dedo no tronco':'Segure o clique esquerdo no tronco';
+  else $('objetivo').textContent=$('objetivo').textContent.replace('I ·',porToque.matches?'Mochila ·':'E ·').replace('J ·',porToque.matches?'Segure ·':'Clique esquerdo ·').replace('U · escolher',porToque.matches?'Sementes · toque':'Sementes · clique direito')
  }
  const a=proximo=tarefa||direto()?null:contexto();$('acao').hidden=!a;
  if(a){$('acao').innerHTML='<span class="e">E　</span>';$('acao').append(legenda(a))}
@@ -459,6 +460,10 @@ function diario(){
  (s.fim?'<em>'+s.fim+'</em>':''),[...(serrano()?[['Caderno de campo',caderno]]:[]),['Abrir mapa',mapa],['Turma de Itabuna',turma],['Como jogar',ajuda]])
 }
 function ajuda(){
+ if(direto()&&porToque.matches)return painel('Controles de toque',
+  '<p><strong>Movimento</strong>　Arraste o direcional. Perto do centro você anda. Na borda, o losango fica verde e você corre.</p>'+
+  '<p><strong>Exploração</strong>　Mantenha o dedo no alvo para golpear ou minerar. Toque rápido para interagir, usar um item ou colocar o bloco selecionado.</p>'+
+  '<p><strong>À direita</strong>　Mapa e mochila ficam acima da lupa e da pausa. Na mochila, arraste ingredientes para a grade e toque no resultado.</p>');
  if(direto())return painel('Guia de campo','<p>WASD · andar　 Ctrl · correr　 Shift · agachar　 Espaço · pular ou escalar. Dois toques rápidos em Ctrl dão impulso e em Shift fazem rolar.</p><p>Segure o clique esquerdo no alvo para golpear. Use o direito para interagir, comer ou colocar na face indicada. Shift prioriza o bloco. Roda ou 1–9 para selecionar. Q solta uma unidade e Ctrl + Q solta a pilha.</p><p>E abre e fecha a mochila. Arraste para a grade ou clique numa receita. Retire o resultado com um clique. Clique direito divide ou deposita uma unidade. Shift transfere ou fabrica em lote.</p><p>M · mapa　 Z · câmera　 Esc · pausa</p>');
  const guia=serrano()?'<p><strong>Cordilheiras</strong>　Aproxime-se dos recursos para recolher. Corra em direção à borda e pressione '+nomeTecla('l')+' para pular ou escalar. Acima de dois blocos, construa um apoio ou procure outra rota. Se faltar espaço para a cabeça, a escalada é bloqueada.</p><p><strong>Ferramentas</strong>　Só picaretas do nível certo dão minério. Converta pedregulho em pedra na grade. Use a tesoura nas ovelhas com J.</p><p><strong>Lavoura</strong>　Com sementes na mochila e a enxada na mão, escolha a cultura com U e plante na grama com J. Use V perto da água para encher o balde. Vire para a planta e use E para regar ou colher. A chuva também rega. Use a fogueira para cozinhar.</p><p><strong>Criação</strong>　Ofereça alimento a dois adultos da mesma espécie com E. Consulte a dieta no bestiário. Guarde o alimento e use E para escolher um nome ou pedir companhia.</p><p><strong>Viagem</strong>　Marque o retorno num saco de dormir. A pausa dá acesso ao caderno de campo e às opções de som e clima visual.</p>':'';
  painel('Guia da guilda',guia+(sobrevivencia()?'<p><strong>Primeiros passos</strong>　E recolhe o que estiver no chão. Segure J perto de uma árvore. Em I → Grade 2 × 2 faça tábuas, gravetos e bancada. Quatro tábuas formam uma bancada. Use U para preparar o bloco e E para colocar. Use B para desmontar ou escavar o chão. A oeste da vila há uma descida natural. Leve picareta, comida e luz.</p>':'')+'<p><strong>Andar</strong>　WASD, setas ou analógico. Segure Shift ou empurre até a borda para correr. Entre no mar para nadar. Toque no chão para caminhar.</p><p><strong>Interagir</strong>　E ou botão central. A placa junto à casa azul recebe pedidos da guilda. Use a bancada de madeira para forjar.</p><p><strong>Atacar</strong>　Segure J ou a espada para lutar, derrubar árvores, minerar ou pescar perto dos cardumes. K ativa a magia, '+nomeTecla(' ')+' rola e H come bolo.</p><p><strong>Guarda</strong>　F bloqueia. Ao aparar no instante certo, use J para contra-atacar. Segure e solte R para um ataque pesado. X saca ou guarda a espada e C examina a lâmina.</p><p><strong>Construir</strong>　B ou martelo. Aponte o herói e confirme com E ou toque num bloco próximo. B encerra. Use V com o balde na praia e de novo perto da grama.</p><p><strong>Explorar</strong>　M abre o mapa, '+nomeTecla('i')+' abre a mochila, Z muda a câmera. Use o retrato para trocar de herói. Selecione com 1–9 ou a roda. U usa o item. '+nomeTecla(' ')+' rola, '+nomeTecla('q')+' dá um impulso e '+nomeTecla('l')+' salta. Personalize as teclas na pausa.</p>',[['Voltar ao jogo',fechar]])
@@ -686,7 +691,7 @@ tela.onpointerleave=()=>{if(!pressionado)ponteiro.ativo=false};
 function soltar(){
  clearTimeout(esperaToque);esperaToque=null;ponteiro.ativo=false;delete toques.shift;delete toques.control;
  if(mov){mov.fila=null;mov.vx=mov.vz=0}
- gestos.carga=gestos.guarda=0;tecla={};joy={x:0,y:0};pressionado=false;alvoToque=null;$('direcional').firstChild.style.transform=''
+ gestos.carga=gestos.guarda=0;tecla={};recolherDirecional();pressionado=false;alvoToque=null
 }
 const comandos={r:carregarGolpe,f:proteger,c:examinar,x:guardar,e:()=>agir(),k:feitico,' ':rolar,h:recuperar,m:mapa,i:mochila,b:construir,v:regar,z:aproximar,q:()=>pedir('dash'),l:()=>pedir('pular'),u:usar,escape:pausa};
 addEventListener('keydown',e=>{
@@ -702,13 +707,29 @@ addEventListener('keyup',e=>{const k=teclaReal(e);delete tecla[k];delete tecla[e
 addEventListener('resize',dimensionar);addEventListener('pagehide',salvar);addEventListener('blur',soltar);
 $('painel').oncancel=e=>{e.preventDefault();fechar()};
 $('acao').onclick=()=>agir();$('missao').onclick=diario;$('bussola').onclick=mapa;$('perfil').onclick=turma;
+// Gravações em 16 × 16 dos quatro comandos de navegação.
+const gravados={
+ mapa:`<path fill="#ffdc8d" d="M1 4H3V3H5V2H7V3H9V4H11V3H13V2H15V13H13V14H11V15H9V14H7V13H5V14H3V15H1Z"/>
+ <path fill="#fff2bc" d="M2 5H4V4H6V12H4V13H2ZM11 5H13V4H14V12H13V13H11Z"/>
+ <path fill="#70af64" d="M2 6H5V7H6V9H4V11H2ZM11 10H14V12H11Z"/>
+ <path fill="#3c90a1" d="M6 4H7V6H9V9H8V12H10V14H9V13H7V9H8V7H6Z"/>
+ <path fill="#be4126" d="M10 5H11V6H12V5H13V6H12V7H13V8H12V7H11V8H10V7H11V6H10Z"/>`,
+ bolsa:`<path fill="#ffdf88" d="M5 1H11V4H13V6H15V14H13V15H3V14H1V6H3V4H5ZM7 3V4H9V3Z" fill-rule="evenodd"/>
+ <path fill="#7a3825" d="M3 5H13V8H14V13H12V14H4V13H2V8H3Z"/>
+ <path fill="#de7434" d="M4 5H12V8H4ZM4 10H12V13H4Z"/>
+ <path fill="#f9ac4f" d="M4 5H12V6H4ZM4 10H12V11H4Z"/>
+ <path fill="#fff4ae" d="M7 8H9V11H7Z"/>`,
+ lupa:`<path fill="#fff0b5" d="M4 1H10V2H12V4H13V10H12V11H13V12H14V13H15V15H13V14H12V13H11V12H10V13H4V12H2V10H1V4H2V2H4Z"/>
+ <path fill="#1f566b" d="M4 3H10V4H11V10H10V11H4V10H3V4H4Z"/>
+ <path fill="#36a6ae" d="M4 4H10V5H9V7H7V9H5V10H4Z"/>
+ <path fill="#fffae5" d="M4 6H10V8H4Z"/><path class="mais" fill="#fffae5" d="M6 4H8V10H6Z"/>`,
+ pausa:`<path fill="#e7a851" d="M3 3H7V14H3ZM10 3H14V14H10Z"/>
+ <path fill="#fff0bd" d="M2 2H6V13H2ZM9 2H13V13H9Z"/>
+ <path fill="#fffcdf" d="M2 2H6V4H2ZM9 2H13V4H9Z"/>`
+};
 const icones={
  guarda:'M12 2L21 6V12Q21 18 12 22Q3 18 3 12V6ZM12 3V21M4 9H20',
  forte:'M13 2L5 13H11L8 22L20 9H14L17 2Z',
- mapa:'M3 6L9 3L15 6L21 3V18L15 21L9 18L3 21Z M9 3V18M15 6V21',
- bolsa:'M8 7V5Q8 1 12 2Q16 1 16 5V7M4 19V11Q4 6 9 6H15Q20 6 20 11V19Q20 22 17 22H7Q4 22 4 19ZM4 13H20M10 13V16H14V13',
- lupa:'M16 16L22 22M18 10A8 8 0 1 0 2 10A8 8 0 1 0 18 10M6 10H14M10 6V14',
- pausa:'M6 4H9V20H6ZM15 4H18V20H15Z',
  obra:'M3 20L12 10L15 13L6 22ZM7 5Q13 0 19 7L17 9L21 12L18 15L11 8L7 9Z',
  balde:'M4 9H20L18 21H6ZM6 9V7A6 6 0 1 1 18 7V9M5 15H19',
  bolo:'M4 10L11 5L21 10V20H4ZM4 10H21M4 15H21M12 5V2',
@@ -722,20 +743,49 @@ for(const [id,k,n] of [['mapa','m'],['bolsa','i'],['lupa','z'],['pausa','escape'
  const a=$(id)||document.createElement('button');
  if(n){a.id=id;a.title=n;$(['rolar','magia','golpe','dash','pular'].includes(id)?'luta':'atalhos').append(a)}
  a.setAttribute('aria-label',a.title);
- a.innerHTML='<svg viewBox="0 0 24 24" stroke="'+(id==='magia'?'#72f5ff':'#ffde99')+'" stroke-width="1.7" fill="#ffdc981c" stroke-linecap="round" stroke-linejoin="round"><path d="'+icones[id]+'"/></svg>'+(n?'<kbd>'+(k===' '?'Espaço':k.toUpperCase())+'</kbd>':'');
+ a.innerHTML=gravados[id]?'<svg aria-hidden="true" viewBox="0 0 16 16" shape-rendering="crispEdges">'+gravados[id]+'</svg>':'<svg viewBox="0 0 24 24" stroke="'+(id==='magia'?'#72f5ff':'#ffde99')+'" stroke-width="1.7" fill="#ffdc981c" stroke-linecap="round" stroke-linejoin="round"><path d="'+icones[id]+'"/></svg>'+(n?'<kbd>'+(k===' '?'Espaço':k.toUpperCase())+'</kbd>':'');
  if(k==='j'){
   a.onpointerdown=e=>{a.setPointerCapture(e.pointerId);pressionado=true;pedir('golpe')};
   a.onlostpointercapture=()=>pressionado=false;a.onclick=e=>{if(!e.detail)pedir('golpe')}
  }else if(k==='r'){a.onpointerdown=e=>{a.setPointerCapture(e.pointerId);carregarGolpe()};a.onpointerup=soltarGolpe;a.onpointercancel=()=>gestos.carga=0}else a.onclick=comandos[k]
 }
-const pad=$('direcional');
-pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);pad.onpointermove(e)};
-pad.onpointermove=e=>{
- if(!pad.hasPointerCapture(e.pointerId))return;
- const r=pad.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,d=max(36,hypot(x,y));
- joy={x:x/d,y:y/d};pad.firstChild.style.transform='translate('+joy.x*33+'px,'+joy.y*33+'px)'
+const pad=$('direcional'),manopla=pad.querySelector('span'),porToque=matchMedia('(pointer:coarse)');
+let dedoPad=null,basePad;
+function recolherDirecional(e){
+ if(e&&e.pointerId!==dedoPad)return;
+ const id=dedoPad;
+ dedoPad=null;joy={x:0,y:0};
+ if(id!==null&&pad.hasPointerCapture(id))pad.releasePointerCapture(id);
+ manopla.style.transform='';
+ delete pad.dataset.rumo;
+ pad.classList.remove('movendo','correndo')
+}
+pad.onpointerdown=e=>{
+ if(dedoPad!==null||e.button!==0||$('painel').open)return;
+ e.preventDefault();dedoPad=e.pointerId;
+ const r=pad.getBoundingClientRect();
+ basePad={x:r.left+r.width/2,y:r.top+r.height/2,curso:(pad.clientWidth-manopla.offsetWidth)/2-4};
+ pad.setPointerCapture(dedoPad);pad.classList.add('movendo');pad.onpointermove(e)
 };
-pad.onlostpointercapture=()=>{joy={x:0,y:0};pad.firstChild.style.transform=''};
+pad.onpointermove=e=>{
+ if(e.pointerId!==dedoPad)return;
+ const x=e.clientX-basePad.x,y=e.clientY-basePad.y;
+ // Curso quadrado para o polegar. Normalizar a direção separadamente
+ // mantém a velocidade diagonal igual à dos quatro eixos.
+ const maior=max(abs(x),abs(y)),curso=basePad.curso;
+ const forca=limita((maior/curso-.16)/.84,0,1);
+ const escala=forca/max(1,hypot(x,y)),desvio=forca*curso/max(1,maior);
+ joy={x:x*escala,y:y*escala};
+ manopla.style.transform='translate('+round(x*desvio)+'px,'+round(y*desvio)+'px)';
+ const horizontal=abs(x)>maior*.41?(x<0?'esquerda':'direita'):'';
+ const vertical=abs(y)>maior*.41?(y<0?'cima':'baixo'):'';
+ const rumo=forca?horizontal+' '+vertical:'';
+ if(pad.dataset.rumo!==rumo)pad.dataset.rumo=rumo;
+ pad.classList.toggle('correndo',forca>.87)
+};
+pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=recolherDirecional;
+addEventListener('resize',()=>recolherDirecional());
+pad.oncontextmenu=e=>e.preventDefault();
 tela.onpointerdown=e=>{
  if(direto())return iniciarClique(e);
  if(mov.borda)return;

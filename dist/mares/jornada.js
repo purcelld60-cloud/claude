@@ -57,6 +57,7 @@ function carregarCena(){
  soltar();ataque=null;ultimoCorte=-3;plano='';alvoToque=null;proximo=null;partes=[];riscos=[];
  recarga=golpe=magia=forja=esquiva=folego=vel=0;imune=.85;ultimaGravacao=tempoHUD=0;
  document.body.classList.toggle('direto',direto());$('bolsa').title=direto()?'Mochila (E)':'Mochila (I)';
+ $('bolsa').setAttribute('aria-label',$('bolsa').title);
  resetarGestos();iniciarMovimento();iniciarBolsa();gato=null;gerar();recolherBandeja();gestos.proxima=0;gestos.submerso=molhado();moverGato(0);s.y=altura();atualizarInicio();aviso(s.sub?'Galerias  •  '+ilhas[localAtual()]:s.geracao>=6&&dist(s,centro(localAtual()))>17?natureza[cel(s.x,s.z).bioma][0]:ilhas[localAtual()],'area');
  dimensionar();retrato()
 }

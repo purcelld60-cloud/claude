@@ -115,9 +115,7 @@ h2::after{content:"";display:block;height:3px;margin-top:8px;background:linear-g
  #acao{bottom:calc(var(--base) + 77px);font-size:13px;padding:7px 12px;max-width:48vw}
  #area{font-size:15px;bottom:calc(var(--base) + 134px)}
  #aviso{font-size:12px;top:calc(var(--topo) + 119px);padding:6px 9px}
- #direcional{left:var(--margem);bottom:calc(var(--base) + 12px);display:block;width:112px;height:112px;border:2px solid #ffe29aa6;border-radius:50%;background:#08223766;box-shadow:inset 0 0 0 5px #17354c7a;touch-action:none}
- #direcional span{position:absolute;left:29px;top:29px;width:50px;height:50px;background:var(--vidro);border-radius:50%;border:2px solid #ffda87;box-shadow:var(--sombra)}
- #direcional span::after{content:"";position:absolute;inset:18px;transform:rotate(45deg);background:var(--ouro)}
+ #direcional{display:block}
  #chefe{top:calc(var(--topo) + 66px);font-size:11px;padding:6px 8px}
  body.duelo #missao{display:none}
  body.duelo #chefe{top:var(--topo);left:auto;right:calc(var(--margem) + 86px);translate:none;width:min(38vw,265px)}
@@ -236,7 +234,7 @@ dialog:has(#inventario){width:810px}
 }
 @media(max-width:660px){
  #barra{width:min(92vw,402px)}
- #direcional,#luta{bottom:calc(var(--base) + 65px)}
+ #luta{bottom:calc(var(--base) + 65px)}
  #luta{grid-template-columns:42px 47px}
  #luta button:last-child{grid-column:2;grid-row:2/4;width:47px;height:72px}
  #atalhos{display:grid;grid-template-columns:repeat(3,38px);bottom:calc(var(--base) + 66px)}
@@ -248,7 +246,7 @@ dialog:has(#inventario){width:810px}
  .casa small{font-size:8px}
 }
 @media(max-width:660px) and (max-height:510px){
- #barra{width:54vw}#direcional,#luta{bottom:calc(var(--base) + 10px)}
+ #barra{width:54vw}#luta{bottom:calc(var(--base) + 10px)}
  #atalhos{display:flex;bottom:calc(var(--base) + 54px)}
  #acao{bottom:calc(var(--base) + 103px)}
 }
@@ -270,7 +268,6 @@ dialog:has(#carta){width:724px}
  #atalhos{grid-template-columns:repeat(2,36px);gap:5px}
  #atalhos button{width:36px;height:36px}
  #acao{bottom:calc(var(--base) + 198px);max-width:70vw}
- #direcional{width:90px;height:90px}
 }
 @media(max-height:382px){
  #inventario .pilhas{max-width:388px}
@@ -376,6 +373,101 @@ body:has(#painel[open] .legendaFala) #hud{visibility:hidden}
 .casa small,.casa b{z-index:1}
 .casa b{font-size:clamp(11px,1.1vw,15px);text-shadow:1px 1px #111927,-1px -1px #111927,-1px 1px #111927,1px -1px #111927}
 .casa.atual{outline:3px solid #ffde87;box-shadow:inset 0 0 0 2px #873b1e,0 3px #301823}
+
+/* Entalhes da casa de farinha. O veio, as cavilhas e o bisel são
+   compartilhados pelo direcional e pelos botões, sem imagens externas. */
+#hud{
+ --tabua:
+  linear-gradient(90deg,#ffcf7540 24%,transparent 24% 69%,#5e211e36 69%) 2px 18%/72% 2px no-repeat,
+  linear-gradient(90deg,#64281f54 22%,transparent 22% 53%,#ffcd7154 53%) right 38%/82% 2px no-repeat,
+  linear-gradient(90deg,transparent 13%,#60241d5c 13% 47%,transparent 47%) 0 79%/100% 2px no-repeat,
+  repeating-linear-gradient(#ffd58c12 0 2px,transparent 2px 6px,#4e171419 6px 8px,transparent 8px 12px),
+  linear-gradient(#bd7238,#92502c 49%,#703723 49% 53%,#ae6132 53%,#884124);
+ --bisel:inset 0 3px #ffcc78,inset 3px 0 #e99b50,inset -3px -4px #5b2c22,inset 0 -6px #7f391f,
+  0 0 0 2px #261c24,0 5px #261c24,0 7px 0 #12202a63;
+ --lado-pad:clamp(104px,30vmin,144px);
+ --pe-pad:calc(var(--base) + 14px);
+}
+#hud :is(nav,#luta,#atalhos) button,#direcional span{
+ border:2px solid #68321f;border-radius:0;background:var(--tabua);box-shadow:var(--bisel)
+}
+#hud :is(nav,#luta,#atalhos) button::before,#direcional span::before{
+ content:"";position:absolute;inset:4px;pointer-events:none;
+ background:linear-gradient(#ffe091 0 50%,#814120 50%) top left/3px 4px no-repeat,
+ linear-gradient(#ffe091 0 50%,#814120 50%) bottom right/3px 4px no-repeat
+}
+#hud nav button{padding:7px}
+#hud nav svg{filter:drop-shadow(0 2px #431e19) drop-shadow(1px 0 #522820) drop-shadow(-1px -1px #542724)}
+#hud #lupa[aria-pressed=true] .mais{display:none}
+#hud #luta #golpe{height:auto;aspect-ratio:1}
+#hud #luta :is(#dash,#rolar){background:linear-gradient(to top,#151726ac var(--carga),transparent var(--carga)),var(--tabua)}
+#hud #atalhos button.ativo,#hud nav #lupa[aria-pressed=true]{outline:2px solid #7cf5dc;outline-offset:0}
+#hud :is(nav,#luta,#atalhos) button:active:enabled{
+ transform:translateY(3px);box-shadow:inset 3px 3px #62301f,inset -2px -2px #de8844,0 0 0 2px #271c23;filter:brightness(1.16)
+}
+#hud :is(#bussola,#hora,#missao,#perfil){border-radius:0;border-color:#5a3225;background:var(--tabua);box-shadow:var(--bisel)}
+#hud :is(#hora,#missao,#perfil){
+ background:linear-gradient(#2c1b1cb8,#211926cf),var(--tabua);
+ box-shadow:inset 0 2px #eaaa5a,inset 2px 0 #a76738,inset -2px -2px #804626,0 0 0 2px #261c24,0 4px #251c26cf
+}
+#hud #bussola canvas{border:2px solid #411f1b;box-shadow:0 1px #fcbd68}
+#hud #bussola b{top:7px;left:7px}
+#direcional{
+ width:var(--lado-pad);height:var(--lado-pad);touch-action:none;left:var(--margem);bottom:var(--pe-pad);
+ background:linear-gradient(#122430de,#1a3340ca) padding-box,var(--tabua) border-box;
+ border:5px solid transparent;box-shadow:var(--bisel);-webkit-touch-callout:none
+}
+#direcional::before{
+ content:"";position:absolute;inset:0;border:2px solid #34222a;
+ box-shadow:inset 0 3px #08151d66,inset 0 -2px #ffffff31;
+ background:linear-gradient(90deg,transparent 32%,#0a121840 32% 68%,transparent 68%),
+ linear-gradient(transparent 32%,#0a121840 32% 68%,transparent 68%)
+}
+#direcional i{
+ position:absolute;top:8%;left:40%;width:20%;height:13%;background:#ffdfa3;
+ clip-path:polygon(0 68%,16% 68%,16% 46%,32% 46%,32% 23%,42% 23%,42% 0,58% 0,58% 23%,68% 23%,68% 46%,84% 46%,84% 68%,100% 68%,100% 100%,68% 100%,68% 77%,57% 77%,57% 55%,43% 55%,43% 77%,32% 77%,32% 100%,0 100%)
+}
+#direcional .direita{left:75.5%;top:43.5%;rotate:90deg}
+#direcional .baixo{top:79%;rotate:180deg}
+#direcional .esquerda{left:4.5%;top:43.5%;rotate:-90deg}
+#direcional[data-rumo~=cima] .cima,#direcional[data-rumo~=baixo] .baixo,
+#direcional[data-rumo~=esquerda] .esquerda,#direcional[data-rumo~=direita] .direita{background:#6cffde}
+#direcional span{
+ position:absolute;inset:31%;display:grid;place-items:center;transition:transform .12s ease-out
+}
+#direcional span::after{
+ content:"";width:40%;aspect-ratio:1;background:linear-gradient(135deg,#fff1ac 50%,#eea23d 50%);
+ box-shadow:0 0 0 2px #542725,2px 2px 0 2px #542725;transform:rotate(45deg) scale(.81)
+}
+#direcional.movendo span{transition:none}
+#direcional.correndo span::after{background:linear-gradient(135deg,#a3fff4 50%,#18bda2 50%)}
+#direcional.correndo::before{border-color:#87f8cd}
+#direcional>*{pointer-events:none}
+@media(prefers-reduced-motion:reduce){#direcional span{transition:none}}
+@media(max-width:660px){
+ #hud{--pe-pad:calc(var(--base) + 70px)}
+ #hud #atalhos{display:grid;grid-template-columns:repeat(2,auto);gap:8px}
+}
+@media(max-width:660px) and (max-height:510px){
+ #hud{--pe-pad:calc(var(--base) + 12px)}
+ #hud #atalhos{display:flex}
+ #hud #barra{max-width:calc(100vw - 2 * (var(--lado-pad) + var(--margem) + 10px))}
+}
+@media(min-width:661px) and (pointer:coarse){
+ #hud #barra{max-width:calc(100vw - 2 * (max(150px,var(--lado-pad)) + var(--margem) + 8px))}
+}
+@media(pointer:coarse){
+ .direto #hud nav{
+  left:auto;top:auto;right:var(--margem);bottom:var(--pe-pad);
+  display:grid;grid-template-columns:repeat(2,1fr);gap:10px
+ }
+ .direto #hud nav button{width:calc((var(--lado-pad) - 10px)/2);height:auto;aspect-ratio:1;padding:15%}
+}
+@media(pointer:coarse) and (max-width:559px){
+ .direto #hud{--pe-pad:calc(var(--base) + 70px)}
+ .direto #hud #barra{width:min(92vw,402px);max-width:none}
+ .direto #hud #missao{top:calc(var(--topo) + 67px);max-width:calc(100vw - 2 * var(--margem) - 86px);left:var(--margem);right:auto}
+}
 
 /* Campo livre para apontar. O direcional só é necessário no toque. */
 .direto :is(#acao,#luta,#atalhos,#ajuda){display:none!important}
