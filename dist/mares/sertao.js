@@ -151,7 +151,7 @@ function miniaturaCampo(k){
 
 // A coleta de superfície é uma função do habitat e da vizinhança. O save guarda só as remoções.
 function achado(a){
- if(a.agua||a.obj||a.local||a.construcao||a.grota?.aberta||s.colhidos[chave(a.x,a.z)])return;
+ if(a.agua||s.geracao>=8&&a.riacho||a.obj||a.local||a.construcao||a.grota?.aberta||s.colhidos[chave(a.x,a.z)])return;
  const {x,z,bioma:b}=a,c=centro(a.i);
  if(x===c.x-4&&z===c.z+1)return 'graveto';
  if(x===c.x+3&&z===c.z+3)return 'seixo';
@@ -392,7 +392,7 @@ function galeria(a){
   if(!p||![4,6,3].includes(p.tipo))u=-1;
   else {sentido=p.x%48>0&&p.x%48<24||p.x%48< -24?1:-1;u=(x-p.x)*sentido-3;v=z-p.z;l=16;sal=p.x+p.z}
  }
- let piso,aberta=false,altura=3;
+ let piso,aberta=false,altura=3,profundidade;
  if(u>=0&&u<=l&&abs(v)<=13){
   const d=min(u,l-u),giro=campo(x,z,9,214+sal),eje=round(sin(PI*u/l)*3*sin(.34*u+sal)),r=abs(v-eje);
   const ramal=abs(u-round(l*.48)-round(sin(v*.49)))<=1&&abs(v)<=10;
@@ -400,11 +400,18 @@ function galeria(a){
   const grande=s.geracao>=7;
   const bojo=grande?rampa(.11,.76,campo(x,z,21,552+sal)):0;
   const largura=1+floor(3*giro*min(1,d/9)+bojo*(d<6?3:5)*rampa(0,3,d+1));
-  if(r<=largura||ramal){
+  if(r<=largura||ramal||s.geracao>=8&&l===32&&abs(v)<=1){
    const passo=min(12,d)+max(0,abs(v)-(grande?6:4))*.75;
    piso=(sentido===-1&&l===32?(c.y??.43):.43)-.59*passo;
    altura=2.85+1.4*giro+bojo*4.2;aberta=d<7;
-   if(!aberta&&a.y-piso<2.66)piso=a.y-2.8;
+   if(grande&&s.geracao>=8){
+    profundidade=d;
+    if(l===16)piso+=p.y-.43;
+    // Reservar altura para o salto de volta e para ambos os pés
+    // ao passar da rampa descoberta para o primeiro trecho coberto.
+    altura=max(3.66,altura);
+    if(!aberta)piso=min(piso,a.y-3.8)
+   }else if(!aberta&&a.y-piso<2.66)piso=a.y-2.8;
   }
  }
  if(obra){piso=obra.y;aberta=obra.aberta}
@@ -413,7 +420,7 @@ function galeria(a){
  if(aberta){
   a.agua=false;a.y=piso;a.tipo='piso';a.obj=''
  }
- const g=a.grota={x,z,i,y:piso,teto:aberta?Infinity:min(a.y-.14,piso+altura),aberta,interna:true,tema,obj:'',bioma:a.bioma};
+ const g=a.grota={x,z,i,y:piso,profundidade,teto:aberta?Infinity:min(a.y-.14,piso+altura),aberta,interna:true,tema,obj:'',bioma:a.bioma};
  obraFisica(g,true)
 }
 function campoLocal(a){
@@ -430,7 +437,7 @@ function atualizarCamada(){
  if(!g){s.dentro=false;return}
  if(g.aberta){
   const escavado=s.pocos[chave(a.x,a.z)];
-  s.dentro=escavado?escavado.nivel>=3:g.y<.3
+  s.dentro=escavado?escavado.nivel>=3:g.profundidade!=null?g.profundidade>=3:g.y<.3
  }
 }
 function paredeMineral(x,z,y,tema){

@@ -151,7 +151,9 @@ function moverFolhas(shader,visivel){
  `);
  shader.vertexShader=shader.vertexShader.replace('#include <uv_vertex>',`
  #include <uv_vertex>
- vMapUv=(vec2(mod(dados.x,4.),3.-floor(dados.x/4.))+uv*.984+.008)/4.;
+ // Os riachos usam o texel neutro, inclusive no passe das sombras.
+ float tile=dados.x>=16.?0.:dados.x;
+ vMapUv=(vec2(mod(tile,4.),3.-floor(tile/4.))+uv*.984+.008)/4.;
  `)
 }
 const atlasVoxel=texturas();
@@ -182,6 +184,15 @@ base.onBeforeCompile=s=>{
   vec2 g=floor(ponto.xz*6.)/6.;
   float mancha=sin(g.x*1.4+sin(g.y*1.7))*.5+cos(g.y*1.3+g.x*.6)*.5;
   diffuseColor.rgb*=vec3(1.+.22*mancha,1.+.08*mancha,1.-.16*mancha);
+ }
+ if(dadosV.x>=16.){
+  // Pulsos curtos em coordenadas mundiais, sem emenda no limite do setor.
+  vec3 p=floor(ponto*9.)/9.;
+  bool queda=dadosV.x==17.;
+  float veio=sin((p.x+p.z)*8.+sin(p.z*2.));
+  float onda=queda?sin(p.y*5.+instante*7.+veio*3.):sin(p.x*2.+p.z*4.-instante*2.+veio*.76);
+  float espuma=smoothstep(.86,.99,onda)*smoothstep(.3,.8,veio);
+  diffuseColor.rgb=vColor.rgb*(.92+.11*onda)+vec3(.36,.48,.49)*espuma;
  }
  if(dadosV.x==14.)totalEmissiveRadiance=diffuseColor.rgb*1.8;
  `).replace('#include <opaque_fragment>',`

@@ -911,7 +911,7 @@ if(emEnsaio)menuEnsaios();
 function novoMundo(){
  salvar();if(erroSave)return;
  let n;do n=1+floor(Math.random()*99999998);while(localStorage.getItem(prefixo+n));
- fechar();carregar(n,7);hud()
+ fechar();carregar(n,8);hud()
 }
 function proximaVila(){return [1,2,3,4].find(i=>!s.selos.includes(i))||4}
 function direcao(p){

@@ -1,7 +1,7 @@
 'use strict';
 // Gerador 5. A chave do mundo determina tanto as dobras quanto as espécies.
 const serrano=()=>s?.geracao>=5;
-function cordilheira(g,x,z,rio,costa,natural){
+function cordilheira(g,x,z,rio,costa,natural,curso){
  if([10,11,22].includes(g.b))return;
  const n=(e,k)=>campo(x,z,e,k),u=x+43*(n(91,310)-.5),v=z+37*(n(77,311)-.5);
  const crista=1-abs(campo(u,v,139,312)*2-1);
@@ -12,7 +12,7 @@ function cordilheira(g,x,z,rio,costa,natural){
  const chapada=rampa(.48,.59,n(42,317))*rampa(.28,.78,forte);
  const falha=abs(campo(u,v,57,318)-.52);
  const ravina=rampa(.012,.073,falha)*.76+.24;
- const interior=rampa(.02,.16,costa),leito=mix(1,rampa(.02,.147,rio),rampa(.26,.49,g.erosao)*rampa(.71,.60,g.terra));
+ const interior=rampa(.02,.16,costa),leito=s.geracao>=8?(curso?.vale??1):mix(1,rampa(.02,.147,rio),rampa(.26,.49,g.erosao)*rampa(.71,.60,g.terra));
  // Bacia local com margem rasa. A lâmina do lago coincide com o nível do mar.
  const lago=n(36,319)+.075*colinas;
  if(lago<.085&&forte<.18){g.y=-.52;g.b=22;return}
@@ -21,6 +21,14 @@ function cordilheira(g,x,z,rio,costa,natural){
  if(s.geracao>=7){
   const agulhas=rampa(.46,.89,contraforte)*rampa(.26,.88,dobra);
   h+=agulhas*(8+19*campo(u,v,23,326))*interior*leito*ravina*baixo
+ }
+ if(s.geracao>=8){
+  // Patamares rochosos no litoral e ombros baixos do vale. O fundo
+  // plano acompanha as curvas do rio, o desfiladeiro segue a rocha dura.
+  const escarpa=rampa(.49,.78,n(72,848))*rampa(.67,.29,g.erosao);
+  const duna=.38+1.55*n(19,849)*n(8,850);
+  h+=(duna+escarpa*(5+10*(1-abs(n(68,5)*2-1))))*rampa(.16,.05,costa)*leito;
+  if(curso)h+=rampa(0,6,curso.margem)*(.22+.55*g.umidade)*(1-leito)
  }
  if(!natural&&s.cidades){
   const c=centro(regiaoDe(x,z)),d=hypot(x-c.x,z-c.z);
@@ -32,16 +40,20 @@ function cordilheira(g,x,z,rio,costa,natural){
  else if(h>10&&dobra>.58||h>15)g.b=7;
  else if(h>6&&g.umidade>.46)g.b=6;
  else if(h<3&&g.erosao>.55&&g.umidade<.64&&g.calor>.3)g.b=g.mata>.72?12:0;
- g.riacho=h>1&&g.umidade>.4&&abs(campo(u,v,58,322)-.5)<.015
+ if(s.geracao>=8&&curso?.umida>.54&&h<2.25){
+  g.b=g.umidade>.68?5:g.calor>.63?9:0
+ }
+ g.riacho=h>1&&g.umidade>.4&&abs(campo(u,v,58,322)-.5)<(s.geracao>=8?.023:.015)
 }
 function quedaDagua(a){
  const {x,y,z}=a;
- cubo(x,y+.034,z,1,.06,1,0x3eafc9,12);
+ const cascata=s.geracao>=8;
+ cubo(x,y+.034,z,1,.06,1,cascata?0x2996af:0x3eafc9,cascata?16:12);
  for(const [u,v] of viz4){
-  const q=terreno(x+u,z+v),h=y-q.y;
+  const q=terreno(x+u,z+v),base=cascata&&q.agua?-.22:q.y,h=y-base;
   if(h<.24||(!q.riacho&&!q.agua))continue;
-  cubo(x+.52*u,y-h/2+.03,z+.52*v,u?.09:.96,h+.08,v?.09:.96,0x57c6df,12);
-  cubo(x+.62*u,q.y+.09,z+.62*v,u?.28:.88,.12,v?.28:.88,0xb2ffff,14)
+  cubo(x+.52*u,y-h/2+.03,z+.52*v,u?.09:.96,h+.08,v?.09:.96,0x57c6df,cascata?17:12);
+  if(!cascata||h>=.5)cubo(x+.62*u,base+.09,z+.62*v,u?.28:.88,.12,v?.28:.88,0xb2ffff,cascata?0:14);
  }
 }
 
@@ -537,6 +549,15 @@ function vilasDoInterior(){
     inclinacao=max(inclinacao,abs(a.y-g.y))
    }
    if(!espaco||inclinacao>max(3,g.y*.68))continue;
+   if(s.geracao>=8){
+    // Recusar fundos de rio no miolo da vila e no eixo das duas bocas.
+    // A busca prossegue em outras regiões, sem criar uma ilha de aterro.
+    for(let dx=-43;dx<=11&&espaco;dx+=3){
+     const h=geografia(x+dx,z,true);
+     if(agua(h.b)||abs(h.y-g.y)>max(3,g.y*.48))espaco=false
+    }
+    if(!espaco)continue
+   }
    for(const [dx,dz] of viz4)if(agua(geografia(x+32*dx,z+32*dz,true).b))margem++;
    candidatas.push({x,z,b:g.b,y:max(.43,g.y),margem,inclinacao})
   }

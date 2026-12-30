@@ -405,7 +405,10 @@ function desenharCelula(a){
   b(x,y,z,1,.055,1,[0,0xff7631,0x299eae,0x5d58ab][a.fluxo],14);
   if(n<.35)b(x,y+.05,z,.51,.07,.12,0xffeeaa,14)
  }
- if(a.riacho&&!a.construcao)quedaDagua(a);
+ if(a.riacho&&!a.construcao){
+  quedaDagua(a);
+  if(s.geracao>=8&&!obj)return
+ }
  if(a.construcao)return mostrarObra(a);
  if(a.coleta)local(x,baseY+.122,z,1.38,n*PI,.1,()=>ferramenta(a.coleta,0,0),.93);
  if(obj==='ponte')b(x,y-.07,z,1,.21,1,0xc98046,6);
@@ -454,6 +457,31 @@ function campo(x,z,escala,sal){
  const i=floor(x),j=floor(z),u=rampa(0,1,x-i),v=rampa(0,1,z-j),k=s.seed+sal*947;
  return mix(mix(ruido(i,j,k),ruido(i+1,j,k),u),mix(ruido(i,j+1,k),ruido(i+1,j+1,k),u),v)
 }
+// Gerador 8. Distância aproximada em blocos à linha de drenagem.
+// A curva atravessa os limites dos setores. O gradiente impede que toda
+// uma planície de pouco declive seja convertida em água.
+function bacia(x,z,terra,umidade,erosao){
+ const u=x+17*(campo(x,z,46,841)-.5)+4*(campo(x,z,15,842)-.5);
+ const v=z+19*(campo(x,z,51,843)-.5)+5*(campo(x,z,18,844)-.5);
+ const nivel=campo(u,v,73,12)-.5;
+ if(abs(nivel)>.37)return;
+ const gx=campo(u+2,v,73,12)-campo(u-2,v,73,12);
+ const gz=campo(u,v+2,73,12)-campo(u,v-2,73,12);
+ const d=abs(nivel)/max(.0055,hypot(gx,gz)*.25);
+ if(d>38)return;
+ const foz=rampa(.47,.34,terra),cheia=campo(u,v,32,845);
+ const nascente=rampa(.66,.87,terra)*(1-.64*umidade);
+ const largura=1.22+1.86*cheia+1.07*foz+.77*umidade-2.34*nascente;
+
+ // Bancos vegetados entre dois braços apenas onde o leito se alarga.
+ const banco=largura>2.7?rampa(2.7,3.68,largura)*rampa(.54,.81,campo(u,v,17,846)):0;
+ const margem=d-largura-banco*1.4;
+ const ilha=banco>.27?.65+banco*largura*.56-d:-10;
+ const seco=max(margem,ilha);
+ const fundo=limita(-seco/max(1,largura*.8),0,1);
+ const vale=rampa(0,7+18*erosao+5*cheia,max(0,margem));
+ return {agua:seco<0,fundo,ilha:ilha>0,margem,vale,umida:rampa(6,0,max(0,margem))}
+}
 function geografia(x,z,natural=false){
  const n=(e,k)=>campo(x,z,e,k);
  const terra=.64*n(173,1)+.26*n(61,2)+.10*n(19,3);
@@ -461,13 +489,17 @@ function geografia(x,z,natural=false){
  const calor=.69*n(109,6)+.31*n(37,7),umidade=.75*n(77,8)+.25*n(21,9);
  const magia=n(53,10),mata=n(17,11),rio=abs(n(65,12)-.5);
  const costa=terra-.346;
- const vale=rio<.019&&erosao>.43&&terra<.63;
+ const novo=s.geracao>=8;
+ const curso=novo&&costa>=0?bacia(x,z,terra,umidade,erosao):null;
+ const vale=novo?curso?.agua:rio<.019&&erosao>.43&&terra<.63;
  const pico=serra**3*(1-erosao)*rampa(.02,.2,costa);
  let b=0;
  const largura=.018+.04*n(18,21);
  if(costa<0)b=11;
  else if(vale)b=22;
- else if(costa<largura||rio<.035&&erosao>.43&&terra<.63)b=10;
+ else if(novo&&curso?.ilha)b=umidade>.62?5:0;
+ else if(novo&&curso?.margem<1.3)b=umidade>.59?5:10;
+ else if(costa<largura||!novo&&rio<.035&&erosao>.43&&terra<.63)b=10;
  else if(magia>.81)b=calor>.56?15:umidade>.55?13:16;
  else if(magia<.16)b=umidade>.58?17:calor>.48?19:14;
  else if(calor<.254||pico>.52&&calor<.47)b=8;
@@ -485,7 +517,24 @@ function geografia(x,z,natural=false){
  const relevo=.43*floor(1+max(0,costa)*4+pico*15+n(18,13)*1.2+n(9,14)*.53);
  const y=b===11?-.47-1.7*rampa(0,.13,-costa):b===22?-.49-.46*rampa(.019,0,rio):b===10?.08+.43*floor(n(8,15)*2.3)*rampa(.01,.055,costa):b===5||b===17?.24:relevo*rampa(0,.09,costa)*mix(.35,1,rampa(.02,.084,rio)+0);
  const geo={b,y,calor,umidade,erosao,terra,mata};
- if(serrano())cordilheira(geo,x,z,rio,costa,natural);
+ if(novo){
+  if(curso){
+   geo.varzea=curso.umida;
+   if(vale)geo.y=-.48-1.14*curso.fundo;
+   else if(curso.ilha||curso.margem<1.3){geo.y=curso.ilha?.25:.08;return geo}
+  }
+  if(b===11){
+   geo.y-=3.6*rampa(.055,.27,-costa)*(.45+.55*n(43,847))
+  }else if(b===10){
+   // Enseadas de dunas baixas alternam com falésias de pedra exposta.
+   const paredao=rampa(.49,.78,n(72,848))*rampa(.67,.29,erosao);
+   const areia=rampa(.002,.045,costa)*(.38+1.55*n(19,849)*n(8,850));
+   geo.y=.08+.25*round(4*(areia+paredao*(5+10*serra)*rampa(0,.017,costa))*(curso?.vale??1));
+   if(geo.y>2)geo.b=7;
+   return geo
+  }
+ }
+ if(serrano())cordilheira(geo,x,z,rio,costa,natural,curso);
  return geo
 }
 function distribuirVilas(){
@@ -573,6 +622,14 @@ function distrito(u,v){
   let perto=false;
   for(let a=-5;a<=5&&!perto;a++)for(let b=-5;b<=5;b++)if(estradas.has(chave(x+a,z+b))){perto=true;break}
   if(perto)continue;
+  if(s.geracao>=8){
+   if(s.cidades.some(c=>abs(x-c.x+26)<25&&abs(z-c.z)<17))continue;
+   // Não recortar plataformas quadradas na encosta ou sobre a água.
+   if(viz4.some(([dx,dz])=>{
+    const q=geografia(x+dx*4,z+dz*4);
+    return q.b===11||q.b===22||abs(q.y-g.y)>2
+   }))continue
+  }
   const tipo=g.b===7||g.b===16?4:g.b===13||g.b===14?5:g.b===5||g.b===17?7:floor(n(20)*recantos.length);
   p={x,z,k,tipo,nome:recantos[tipo],b:g.b,y:max(.43,g.y),variante:floor(n(26)*3)}
  }
@@ -580,16 +637,26 @@ function distrito(u,v){
 }
 function continente(a){
  const {x,z}=a,c=centro(a.i),u=x-c.x,v=z-c.z,r=hypot(u,v),g=geografia(x,z);
+ if(s.geracao>=8&&u<-6&&u>-50&&abs(v)<14&&g.b!==11&&g.b!==22){
+  // Ombro da encosta contínuo nas duas entradas, inclusive nas praias.
+  const peso=rampa(-50,-42,u)*rampa(14,5,abs(v));
+  g.y=.25*round(4*mix(g.y,c.y,peso))
+ }
  const trilha=estradas.get(chave(x,z)),p=distrito(floor(x/48),floor(z/48));
  const praca=abs(u)<=(s.geracao>=6?9:8)&&abs(v)<=7||abs(u-10)<=4&&abs(v)<=3;
  const marco=r<24&&locais.some(l=>l.tipo==='memoria'&&abs(l.x-x)<4&&abs(l.z-z)<4);
- const perto=p&&max(abs(x-p.x),abs(z-p.z))<=4;
+ const raio=p?hypot(x-p.x,z-p.z):Infinity;
+ const perto=p&&(s.geracao>=8?raio<=3.65:max(abs(x-p.x),abs(z-p.z))<=4);
+ if(s.geracao>=8&&raio<8&&!perto&&![11,22].includes(g.b)){
+  g.y=round(4*mix(p.y,g.y,rampa(3.65,7.7,raio)))*.25
+ }
  const estrada=trilha&&trilha.d<=2;
  const aberto=praca||marco||trilha||perto;
  if(praca||marco||perto||trilha){
   if(g.b===11||g.b===22||g.b===10)g.b=0;
   g.y=perto?p.y:praca||marco?(c.y??.43):max(.22,min(2.58,g.y))
  }
+ if(g.varzea&&!aberto)a.varzea=g.varzea;
  if(serrano()&&g.riacho&&!aberto)a.riacho=true;
  const b=g.b,perfil=natureza[b],n=j=>ruido(x,z,s.seed+j*401);
  a.bioma=b;a.y=b===11?g.y:max(.08,g.y);a.agua=b===11||b===22;a.familia=perfil[2];
@@ -605,7 +672,8 @@ function continente(a){
   }else if(p.tipo===2&&abs(dx)===3&&abs(dz)===2)a.obj='arvore'
  }else if(!aberto&&!a.agua){
   const tronco=n(2);
-  let arv=tronco<perfil[3];
+  const limiteMata=s.geracao>=8?rampa(56,24,g.y):1;
+  let arv=tronco<perfil[3]*limiteMata;
   for(let i=-1;arv&&i<=1;i++)for(let j=-1;j<=1;j++)if(ruido(x+i,z+j,s.seed+802)<tronco)arv=false;
   if(a.riacho)return;
   if(arv)a.obj='arvore';
@@ -1202,11 +1270,11 @@ function floraDoInterior(a,n){
  const umidade=campo(x,z,77,8)*.75+campo(x,z,21,9)*.25;
  const campoFlores=campo(x,z,8,880),mancha=campo(x,z,5,881)*.67+campo(x,z,17,882)*.33;
  // Clareiras com bordas irregulares e vegetação mais alta junto aos cursos d'água.
- const margem=s.geracao>=7?rampa(.06,.018,abs(campo(x,z,65,12)-.5))*umidade:0;
+ const margem=s.geracao>=8?(a.varzea||0)*(.58+.42*umidade):s.geracao>=7?rampa(.06,.018,abs(campo(x,z,65,12)-.5))*umidade:0;
  const clareira=s.geracao>=7?rampa(.26,.46,mancha):1;
  const densidade=margem*.4+clareira*(b===12?.96:serra?.28:seco||praia?.4:mata?.78:.61)*(mancha*1.7+umidade*.39-.32);
  const f=ruido(x,z,s.seed+5229);
- if(n>densidade||b===4&&f<.66)return false;
+ if(n>densidade||b===4&&f<.66||s.geracao>=8&&y>34)return false;
  const h=.19+.29*f+margem*.24+(seco||alagado?.18:0),giro=f*PI;
  const verde=seco?0xb9a246:alagado?0x5a9655:mata?0x32884b:praia?0x87a04c:serra?0x678e67:0x69a339;
  const ponta=seco?0xf1c25e:serra?0xadc28d:mata?0x8cc84d:0xb8d954;
