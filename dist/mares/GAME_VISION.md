@@ -501,4 +501,12 @@ Integrar volumes 3D, salões e túneis, travessias de montanha, bocas múltiplas
 
 ### Controles de madeira no toque
 
-Manter base e manopla quadradas, setas legíveis, zona central de repouso e indicação da corrida na borda. O primeiro dedo mantém o controle até a soltura ou interrupção. Nos mundos com interação direta, agrupar os quatro atalhos de navegação à direita no toque. Usar botões quadrados de madeira em pixel art, inclusive nos comandos de combate das partidas anteriores. Preservar espaço para a mira e os nove slots nas duas orientações. Testar em tela compacta, com dois dedos e após perda de foco.
+Manter base e manopla quadradas, setas legíveis, zona central de repouso e indicação da corrida na borda. O primeiro dedo mantém o controle até a soltura ou interrupção. Nos mundos com interação direta, agrupar ataque, mapa, lupa e pausa à direita no toque. Usar botões quadrados de madeira em pixel art, inclusive nos comandos de combate das partidas anteriores. Preservar espaço para a mira e os nove slots nas duas orientações. Testar em tela compacta, com dois dedos e após perda de foco.
+
+### Barra, atalhos e gestos de campo
+
+- O décimo quadrado da barra rápida é sempre o botão de madeira com o desenho da mochila. Mantê-lo junto à barra ao reposicioná-la. Preservar as nove pilhas de itens, a seleção atual ao abrir a mochila, o ciclo da roda e a quantidade de espaços salvos.
+- Em telas de toque, usar um único botão de espada para os dois gestos. Um toque dá um golpe. Segurar mostra a picareta e o progresso da quebra do bloco à frente. Conservar o contato físico, o alcance, a categoria da ferramenta, a durabilidade e os drops. Encerrar a sequência ao destruir o alvo. Segurar diretamente no cenário continua permitindo mirar em um bloco específico.
+- Com um bloco selecionado, tocar em uma face livre para construir. Priorizar a função do objeto ao tocar em uma estação ou personagem. Nenhum botão extra de construção ou confirmação. Cancelar gestos pendentes ao interromper o toque, perder foco ou abrir o menu.
+- No menu de pausa, permitir reposicionar os comandos no próprio campo pausado com prévia, cancelamento, restauração e salvamento local por orientação. Preservar os perfis dos mundos antigos. No teclado, permitir trocar as teclas e as posições numeradas da barra, resolver conflitos por troca explícita e manter Esc para sair. Conferir com dois dedos, em telas pequenas e após recarregar a partida.
+- Manter o pacote iOS de testes isolado da campanha oficial. Conferir nome, identificador, estrutura, ausência de assinatura e igualdade do jogo offline antes de entregar. Registrar separadamente qualquer teste em aparelho real.

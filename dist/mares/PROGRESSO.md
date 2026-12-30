@@ -1,3 +1,29 @@
+# Maré de Cacau · Mochila na barra, atalhos e espada de toque
+
+Revisão sobre `df9426d`, em `dist/mares`. O gerador, a campanha, a guilda e o formato das partidas foram preservados.
+
+- A mochila com o desenho anterior fica no décimo quadrado da barra. Os nove demais continuam sendo os mesmos itens do inventário. A roda passa do 9 ao 1. A mochila abre sem trocar o item selecionado.
+- Em Pausa → Posição dos botões, arraste o direcional, a barra inteira, os atalhos ou os indicadores. A seta dupla desloca o painel se ele cobrir um comando. Soltar em cima de outro comando desfaz o movimento. Salvar grava a orientação atual no navegador. Cancelar preserva a última disposição salva. Padrão seguido de Salvar restaura o arranjo original.
+- Em Pausa → Teclas e atalhos, escolha uma ação ou espaço e pressione uma letra, número, seta, Espaço, Shift ou Ctrl. Teclas ocupadas fazem os dois comandos trocarem entre si. Esc cancela uma captura e permanece disponível para a pausa. Corrigido o cancelamento imediato da pausa pelo navegador. Os mundos clássicos mantêm o perfil anterior separado. A tecla da corrida dá o dash com um toque duplo e a do agachamento aciona o rolamento nos mundos recentes.
+- Em mundos de interação direta, toque na espada de madeira para golpear. O jogo dá preferência a uma ameaça visível à frente. Segure por 260 ms para extrair um recurso ou quebrar um bloco à frente. A peça muda para uma picareta. O indicador avança com o dano real do bloco. A pressão longa se encerra ao quebrar esse bloco, mesmo antes de levantar o dedo. Para escolher outra face, ainda é possível segurar diretamente no mundo. Um toque curto na face livre com o bloco equipado instala uma unidade. Pausar ou cancelar não inicia outro golpe.
+
+## Verificação do toque e seção 11.9
+
+- No HTML offline, semente 18100, gerador 7, Da Roça com as mãos vazias pela manhã. Caminhar na diagonal superior esquerda até a árvore dois blocos a oeste da chegada. Tocar na espada, cancelar uma pressão, depois segurar até derrubar a árvore. Conferir o contorno, a fratura parcial e o fim da sequência sem escavar o chão. Recolher três troncos, escolher a pilha e tocar no topo livre um bloco a leste e um ao sul do início. Dois troncos devem restar. No primeiro ensaio outra face não devolveu alvo válido. O teste usa uma face visível e preserva a verificação de alcance e obstrução.
+- Em um ensaio separado, criar um inimigo à frente, tocar com o tronco na mão e conferir vida antes do contato, depois dele e ao terminar a recuperação. A rotina usa o golpe e o deslocamento de peso existentes. O dano só ocorre no contato. A interface acompanha o material e a força calculados pela extração. O cenário reage com os fragmentos e drops existentes. Os sons de impacto, as expressões, a capa e a reação de esforço ao socar madeira seguem a atuação anterior. Evitar humor repetido ao tocar no menu. O arraste mede as peças no início do gesto e na soltura, sem consultar a geometria a cada movimento.
+- Validação com Chromium, WebGL por software, gestos de toque e simulação em passos fixos. Capturas em repouso, em corrida, no editor e durante a extração. Revisão em tempo real, áudio, expressões de perto, conforto, desempenho sustentado e margens em aparelhos físicos permanecem pendentes. Sem aferição de FPS.
+
+## Pacote de teste iOS
+
+- O executável ARM64 e os recursos nativos vêm do contêiner WKWebView de Da Roça, versão `ios-dev-b208`. O arquivo `native/ios/App/App.swift` dessa versão é idêntico ao do ramo. Só foram aproveitados os seis arquivos nativos fora de `dist`. O conteúdo web é exclusivamente o HTML de Maré de Cacau e a licença da fonte. O identificador `com.daroca.mares.teste` separa o progresso da campanha oficial e do navegador.
+- Para reproduzir, gerar o ZIP com `python3 ../../tools/empacotar-mares.py jogo.zip` e executar `python3 empacotar-ios.py DaRoca.ipa jogo.zip Mare-de-Cacau.ipa` com o contêiner indicado e Python 3.11 ou posterior. Conferidos CRC, caminho inicial, permissão do binário, arquitetura, ausência de assinatura e igualdade byte a byte do HTML. O app usa iOS 16 ou posterior na horizontal. Exige assinatura antes de instalar normalmente. Faltam validação no WebKit do iOS, instalação, áudio, recorte de tela e persistência após encerrar o app. Nenhuma publicação oficial.
+
+## Ensaios de regressão
+
+- `verificar-toque.cjs` passou em dez dimensões de 320 × 568 a 1024 × 768. Conferidos os nove itens e a mochila, joystick com dois dedos e cancelamento, mapa, zoom, pausa, bloqueio de sobreposição, salvamento e retorno ao padrão em duas orientações. A sequência de extração e construção acima passou, assim como o golpe único segurando um tronco. A primeira versão do teste tentava reabrir a semente 18100 como geração 5 depois de salvá-la como geração 7. O carregamento respeitou o mundo já salvo. Os ensaios antigos agora usam a semente independente 18109 e verificam a geração carregada.
+- `verificar-controles.cjs` passou com a rota da árvore à armadura de ferro na semente 70813, mira estável na jazida de cobalto, teclas remapeadas de mochila, caminhada, corrida e barra, troca de mapa com zoom, cancelamento com Esc, restauração do padrão, perfis isolados e roda de 9 para 1 e de 1 para 9.
+- `AMOSTRA_RAPIDA=1` com `verificar.cjs` aprovou a jornada 3D e os dez ensaios sem alterar o armazenamento das partidas. Todos os testes usaram `CHROMIUM=/usr/bin/chromium node nome-do-teste.cjs caminho-do-html`. Os pacotes ZIP e IPA contêm o mesmo HTML validado. Nada foi alterado na versão estável.
+
 # Maré de Cacau · Controles de madeira
 
 Revisão de toque sobre `70e2239` no ramo de testes. Preservados os mundos, o gerador, as teclas, a hotbar, os golpes e a interação direta com o terreno.

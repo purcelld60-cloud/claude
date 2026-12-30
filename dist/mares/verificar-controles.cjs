@@ -637,6 +637,65 @@ for(const [i,n] of [4,6,13,6,18].entries()){
 await p.mouse.up()
 assert.deepEqual(await run(()=>[cel(-148,144).obj,cel(-148,143).material,s.solo.find(o=>o.k==='cobaltoBruto')?.n]),['','cobaltoBruto',2])
 console.log('mira firme nos três golpes e duas unidades de cobalto no chão')
+await p.setViewportSize({width:1120,height:780});
+await run(()=>{carregar(70813);hud()});
+const teclas=async()=>{
+ await key('Escape');
+ assert.equal(await p.getByRole('button',{name:'Posição dos botões'}).count(),0);
+ await p.getByRole('button',{name:'Teclas e atalhos'}).click()
+};
+const alterar=async(k,t)=>{
+ await p.locator('[data-atalho="'+k+'"]').click();
+ await key(t)
+};
+await teclas();
+await alterar('e','i');
+await alterar('w','t');
+await alterar('control','g');
+await alterar('m','z');
+await alterar('2','b');
+await alterar('a','Escape');
+assert.deepEqual(await run(()=>['e','w','control','m','z','2','a'].map(nomeTecla)),['I','T','G','Z','M','B','A']);
+if(process.env.CAPTURAS)await foto('atalhos');
+await p.locator('.fechar').click();
+await key('e');
+assert.ok(await run(()=>!$('painel').open));
+await key('i');
+assert.ok(await run(()=>!!$('mesaDireta')&&$('painel').open));
+await key('i');
+await p.keyboard.down('t');
+assert.equal(await run(()=>intencao().ritmo),.67);
+await p.keyboard.down('g');
+assert.equal(await run(()=>intencao().ritmo),1);
+await p.keyboard.up('g');
+await p.keyboard.up('t');
+assert.equal(await run(()=>intencao().ritmo),0);
+await key('z');
+assert.ok(await run(()=>!!$('carta')&&$('painel').open));
+await key('z');
+await key('b');
+assert.deepEqual(await run(()=>[s.slot,$('barra').querySelector('.atual small').textContent]),[1,'B']);
+await p.locator('#bolsa').click();
+assert.ok(await run(()=>!!$('mesaDireta')&&$('painel').open&&s.slot===1));
+await key('i');
+await key('9');
+await p.mouse.move(530,340);
+await p.mouse.wheel(0,100);
+await p.waitForFunction(()=>s.slot===0,null,{polling:30});
+await p.mouse.wheel(0,-100);
+await p.waitForFunction(()=>s.slot===8,null,{polling:30});
+assert.equal(await run(()=>{carregar(18109,5);hud();return s.geracao}),5);
+assert.equal(await run(()=>nomeTecla('e')),'E');
+await run(()=>{carregar(70813);hud()});
+assert.equal(await run(()=>nomeTecla('e')),'I');
+await teclas();
+await p.locator('#padraoTeclas').click();
+await p.locator('#voltarTeclas').click();
+await p.locator('.fechar').click();
+await key('e');
+assert.ok(await run(()=>!!$('mesaDireta')&&$('painel').open));
+await key('e');
+console.log('Teclas, cancelamento, troca de funções, mochila, roda nos nove itens, perfis e restauração');
 assert.deepEqual(erros,[])
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

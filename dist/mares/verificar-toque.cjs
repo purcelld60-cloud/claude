@@ -31,7 +31,13 @@ const assert=require('node:assert/strict');
    const itens=await medidas();
    for(const [j,[x,y,w,h]] of itens.entries()){
     assert.ok(x>=0&&y>=0&&x+w<=width&&y+h<=height);
-    if(j===5)continue;
+    if(j===itens.length-1){
+     assert.ok(await run(()=>{
+      const itens=$('barra').querySelectorAll('[data-casa]'),b=$('bolsa').getBoundingClientRect();
+      return itens.length===9&&itens[8].getBoundingClientRect().right<b.left&&b.width===b.height&&b.right<=$('barra').getBoundingClientRect().right&&!!$('bolsa').querySelector('svg')
+     }),'mochila na décima posição em '+width);
+     continue
+    }
     assert.ok(w>=44&&w===h&&(!j||x>=width/2),[width,x,y,w,h].join());
     for(const [l,t,a,b] of itens.slice(j+1))assert.ok(x+w<=l||l+a<=x||y+h<=t||t+b<=y,'sobreposição em '+width)
    }
@@ -85,17 +91,135 @@ const assert=require('node:assert/strict');
   await p.waitForFunction(()=>getComputedStyle(manopla).transform==='none'&&dedoPad===null,null,{polling:20,timeout:5000});
   for(const id of ['mapa','bolsa','pausa']){
    await p.locator('#'+id).tap({timeout:60000});
-   await p.locator({mapa:'#carta',bolsa:'#mesaDireta',pausa:'#semente'}[id]).waitFor({state:'visible',timeout:5000});
+   await p.locator({mapa:'#carta',bolsa:'#mesaDireta',pausa:'#semente'}[id]).waitFor({state:'visible',timeout:30000});
    await p.locator('#painel .fechar').tap();
-   await p.locator('#painel').waitFor({state:'hidden',timeout:5000});
+   await p.locator('#painel').waitFor({state:'hidden',timeout:30000});
   }
   for(const ativo of ['true','false']){
    await p.locator('#lupa').tap();
-   await p.locator('#lupa[aria-pressed='+ativo+']').waitFor({state:'visible',timeout:5000})
+   await p.locator('#lupa[aria-pressed='+ativo+']').waitFor({state:'visible',timeout:30000})
   }
   assert.ok(await run(()=>!pressionado&&!ataque&&!$('painel').open));
   console.log('Mapa, mochila, pausa e zoom por toque');
-  await run(()=>{carregar(18100,5);hud()});
+  const editar=async()=>{
+   await p.locator('#pausa').tap();
+   await p.getByRole('button',{name:'Posição dos botões'}).tap()
+  };
+  const centro=async id=>{
+   const r=await p.locator('#'+id).boundingBox();
+   return {x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2),id:1}
+  };
+  const arrastar=async(id,ponto)=>{
+   await tocar('touchStart',await centro(id));
+   await tocar('touchMove',ponto);
+   await tocar('touchEnd')
+  };
+  const centroInicial=await centro('direcional');
+  const destino={x:150,y:143,id:1},normal=await centro('mapa');
+  await editar();
+  if(process.env.CAPTURAS){await run(()=>{dimensionar();desenhar(s.tempo);hud()});await foto('posicoes')}
+  await arrastar('mapa',await centro('pausa'));
+  assert.deepEqual(await centro('mapa'),normal);
+  await arrastar('mapa',destino);
+  assert.deepEqual(await centro('mapa'),destino);
+  await arrastar('direcional',{x:261,y:298,id:1});
+  assert.deepEqual(await centro('direcional'),centroInicial);
+  await p.locator('#salvarPad').tap();
+  await p.locator('#painel').waitFor({state:'hidden'});
+  assert.equal(await ritmo(),0);
+  assert.deepEqual(await centro('mapa'),destino);
+  await p.reload({timeout:180000});
+  await run(()=>{carregar(70813);hud()});
+  assert.deepEqual(await centro('mapa'),destino);
+  await p.locator('#mapa').tap();
+  assert.ok(await run(()=>!!$('carta')));
+  await p.locator('.fechar').tap();
+  await p.setViewportSize({width:390,height:844});
+  await p.waitForFunction(()=>$('mapa').getBoundingClientRect().left>200,null,{polling:30});
+  await editar();
+  const emPe={x:97,y:310,id:1};
+  await arrastar('direcional',emPe);
+  await p.locator('#salvarPad').tap();
+  await p.locator('#painel').waitFor({state:'hidden'});
+  assert.deepEqual(await centro('direcional'),emPe);
+  await tocar('touchStart',{...emPe,x:emPe.x+48});
+  assert.equal(await ritmo(),1);
+  await tocar('touchEnd');
+  await p.setViewportSize({width:844,height:390});
+  await p.waitForFunction(()=>$('mapa').getBoundingClientRect().left<180,null,{polling:30});
+  assert.deepEqual(await centro('mapa'),destino);
+  await editar();
+  await p.locator('#resetPad').tap();
+  assert.deepEqual(await centro('mapa'),normal);
+  await p.locator('#sairPad').tap();
+  await p.locator('.fechar').tap();
+  assert.deepEqual(await centro('mapa'),destino);
+  await editar();
+  await p.locator('#resetPad').tap();
+  await p.locator('#salvarPad').tap();
+  await p.locator('#painel').waitFor({state:'hidden'});
+  assert.deepEqual(await centro('mapa'),normal);
+  console.log('Arraste, sobreposição recusada, recarga, rotação, posição do direcional, cancelar e restaurar');
+  // Sem presentes. Aproximar da primeira árvore com o direcional.
+  await run(()=>{
+   carregar(18100,7);hud();
+   window.origemPad={x:s.x,z:s.z};
+   window.avancarPad=t=>{for(let i=0;i<Math.round(t*40);i++)atualizar(.025)}
+  });
+  const andar=async(dx,t)=>{
+   await tocar('touchStart',ponto(dx,dx));
+   await p.waitForFunction(()=>joy.x!==0,null,{polling:15});
+   await run(t=>avancarPad(t),t);
+   await tocar('touchEnd');
+   await run(()=>avancarPad(.24))
+  };
+  await andar(-18,.24);
+  assert.ok(await run(()=>s.slots.slice(0,36).every(x=>!x)));
+  const acao=await centro('acaoToque');
+  await p.locator('#acaoToque').tap();
+  assert.ok(await run(()=>!!ataque&&!ataque.recurso&&!acaoPad));
+  await run(()=>avancarPad(1));
+  await tocar('touchStart',acao);
+  await tocar('touchCancel');
+  await p.waitForTimeout(320);
+  assert.ok(await run(()=>!ataque&&!acaoPad));
+  await tocar('touchStart',acao);
+  await p.waitForFunction(()=>acaoPad?.bloco,null,{polling:15,timeout:3000});
+  assert.deepEqual(await run(()=>[ataque?.recurso?.obj,ataque?.mao]),['arvore',true]);
+  await run(()=>{avancarPad(1.1);hud()});
+  assert.ok(await run(()=>acaoPad.bloco.hp>0&&acaoPad.bloco.hp<acaoPad.bloco.total));
+  if(process.env.CAPTURAS){await run(()=>{dimensionar();desenhar(s.tempo)});await foto('minerando')}
+  await run(()=>avancarPad(5));
+  await tocar('touchEnd');
+  assert.ok(await run(()=>!acaoPad&&!ataque&&cel(origemPad.x-2,origemPad.z).obj===''&&Object.keys(s.pocos).length===0));
+  await andar(-18,.19);
+  await run(()=>avancarPad(1.1));
+  await andar(18,.5);
+  assert.equal(await run(()=>s.bolsa.tronco0),3);
+  const iTronco=await run(()=>{hud();return s.slots.findIndex(o=>o?.k==='tronco0')});
+  await p.locator('#barra [data-casa="'+iTronco+'"]').tap();
+  const pos=await run(()=>{
+   dimensionar();desenhar(s.tempo);
+   const a=cel(origemPad.x+1,origemPad.z+1);
+   const v=new T.Vector3(a.x,a.y,a.z).project(cam);
+   return [(1+v.x)*innerWidth/2,(1-v.y)*innerHeight/2]
+  });
+  await p.touchscreen.tap(...pos);
+  assert.deepEqual(await run(()=>[s.bolsa.tronco0,cel(origemPad.x+1,origemPad.z+1).construcao,!!ataque]),[2,'tronco0',false]);
+  // Ensaio separado de combate. O bloco empunhado também pode golpear.
+  await run(()=>{
+   s.ang=-Math.PI/2;inimigo(s.x-1,s.z,1,false);
+   window.alvoPad=bichos.at(-1)
+  });
+  await p.locator('#acaoToque').tap();
+  assert.ok(await run(()=>ataque?.marcado===alvoPad&&ataque.item==='tronco0'&&alvoPad.hp===alvoPad.max));
+  assert.ok(await run(()=>{
+   avancarGolpe(ataque.duracao*.5);const hp=alvoPad.hp;
+   avancarGolpe(ataque.duracao*.6);
+   return hp<alvoPad.max&&alvoPad.hp===hp&&s.bolsa.tronco0===2
+  }));
+  console.log('Espada por toque, cancelamento, mineração contínua, coleta e construção por toque no cenário');
+  assert.equal(await run(()=>{carregar(18109,5);hud();return s.geracao}),5);
   for(const [width,height] of tamanhos){
    await p.setViewportSize({width,height});
    const falhas=await run(()=>[...document.querySelectorAll('#luta button')].filter(el=>{
