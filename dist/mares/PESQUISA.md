@@ -123,3 +123,9 @@ A comparação mais importante surgiu na própria semente 917006. A vista do rio
 ## Vales · observação no jogo
 
 Retomei as observações já registradas de Caves & Cliffs II. Nesta revisão a comparação visual foi feita no próprio Maré de Cacau. Na semente 18100, em (31, −209), a linha de árvores encobria o perfil do cume. Em (−113, −384), a textura de cristal repetia reflexos em cada bloco de riacho e havia plantas atravessando a água. Comparei as capturas antes e depois do ajuste de altitude da vegetação e três instantes do material animado em coordenadas globais. Em 912310 e 912321, comparei os inícios na planície e no bosque, com margens de areia, passagem entre as árvores e a névoa restrita ao mapa descoberto. Nenhum vídeo externo novo foi usado nesta rodada.
+
+## Jazidas · armaduras e leitura da mira
+
+Revisei as imagens já reunidas de [How to craft](https://www.minecraft.net/en-us/article/how-craft) e a prancha anterior das quatro interfaces de Maré de Cacau. A coluna de peças ao lado do corpo permite conferir a combinação sem sair da mochila. Mantive a grade pessoal 2 × 2, as receitas no lado esquerdo e a bancada 3 × 3. O formato das peças usa a gola, o espaço entre as pernas e a altura das botas para facilitar a leitura da receita. As matrizes de pixels são desenhos próprios. Não houve nova análise de vídeo externo nesta rodada.
+
+Nas capturas do jogo, a antiga projeção do modelo de picareta escondia o gume atrás do cabo. A nova gravura mostra o perfil da ferramenta. Na semente 912310, a sequência com dois veios encostados também mostrou o contorno saltando para a rocha vizinha quando a câmera acompanhava a mira. Repeti com o movimento lateral da câmera suspenso durante a pressão. A mira permaneceu na rocha em (−148, 144) nos três contatos. O minério caiu no último. A simulação usou passos de 25 ms e a posição e o equipamento foram preparados para inspeção.

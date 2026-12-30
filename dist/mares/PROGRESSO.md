@@ -1,3 +1,36 @@
+# Maré de Cacau · Jazidas
+
+Base `f476478`, implementação `0014dfd` no ramo de testes `chatgpt/rpg-mares`. Alterações restritas a `dist/mares`. O gerador 9 vale para partidas novas. Ao reabrir uma semente existente, o jogo continua usando o gerador original. As peças novas funcionam nas partidas com controles diretos (gerador 6 em diante). O colete da campanha continua valendo no encaixe do peitoral.
+
+## Onde testar
+
+1. Abra **Esc → Abrir mundo da semente** e use **912310** se estiver livre. O início fica junto à várzea. Há cobalto na neve em (−148, 144) e outra exposição em (−183, 85). O ponto inicial fica distante da serra. São coordenadas de conferência, sem seta de missão.
+2. Comece com madeira e pedra. Fundir cobre dá acesso à picareta de cobre, suficiente para cobalto. O ferro dá acesso ao marésio. Na galeria de (652, 525), a parede em (653, 525) contém marésio. Aponte para o veio e segure o botão esquerdo. Leve o minério bruto e combustível à fornalha. Para diamante, use a gema diretamente.
+3. Use o botão direito na bancada, depois o filtro do capacete ou a montagem manual. Os quatro moldes abaixo aceitam cobre, ferro, ouro refinado, cobalto, diamante ou marésio. Cada `#` significa uma unidade. Retire a peça pelo slot de saída. Use **E** e arraste a peça ou use **Shift + clique**. A defesa considera apenas peças vestidas com durabilidade positiva.
+
+```
+Capacete   Peitoral   Calças   Botas
+  ###        #.#        ###      #.#
+  #.#        ###        #.#      #.#
+  ...        ###        #.#      ...
+   5          8          7        4
+```
+
+O conjunto de cobre reduz o dano em 24%, ouro em 29%, ferro em 39%, cobalto em 48%, diamante em 55% e marésio em 60%. Misturas somam as parcelas, com arredondamento do dano final. Cada impacto que passa pelo bloqueio consome um ponto por peça ativa. Repare a peça com uma unidade do material na grade. A forja anterior continua disponível. As novas receitas da bancada cobrem 24 peças e 30 combinações de ferramentas ou espadas, incluindo materiais já conhecidos na forja.
+
+## Evidências e limites
+
+- Chromium com Playwright e WebGL por software, HTML empacotado offline. `CHROMIUM=/usr/bin/chromium node verificar-controles.cjs /tmp/mina/mina.html` usa passos fixos. Na semente 731060, a partida nova começou sem itens coletáveis, o personagem derrubou uma árvore e fabricou tábuas manualmente. O percurso longo de sobrevivência permanece na semente 18100 do gerador 7.
+- Sementes 912300 a 912309. O personagem entrou nas 50 galerias a partir das bocas preparadas. A amostra de bordas de setores teve 23 biomas e altitude máxima de 80. Regerar em ordem inversa preservou os dados amostrados. Busca por colunas conectadas alcançou os 50 salões laterais e encontrou 497 paredes com cobalto e 318 com marésio, contadas uma vez por posição em cada semente. A busca confere continuidade geométrica. Não comprova que todos os saltos são fáceis de fazer.
+- Preparação de ensaio separada da sobrevivência. Posicionamos o personagem e fornecemos ferramentas, combustível e parte dos ingredientes. Um machado de diamante e uma picareta de madeira não atendem ao requisito dos dois minérios. Confirmamos drops físicos, coleta, fundição, picareta de marésio e conjunto de cobalto. Golpe de 40 causou 21 de dano. Conferimos os 54 moldes e ícones diferentes, proteção, desgaste, reparo, escavação após recarga e migração de uma mochila expandida da geração 8 com 39 lingotes de ferro depois de duas recargas.
+- Na bancada da semente 137460, o ensaio com 24 lingotes de ferro fornecidos montou manualmente os quatro moldes, inclusive um capacete deslocado uma linha para baixo. Fechar com as botas ainda na grade devolveu os quatro lingotes. O encaixe da cabeça recusou as botas. As quatro peças equipadas mostraram 39% de defesa.
+- Reprodução da revisão visual em 912310, às 10h08. Da Roça em (−149, 143), picareta de cobre, armadura de marésio, zoom aproximado, clique esquerdo mantido na junção das duas pedras nevadas. A sequência capturada mostra preparação, dois contatos, retomada do braço e quebra no terceiro contato. A mira ficava entre duas rochas. Agora o deslocamento da câmera pelo cursor e o abalo do metal ficam suspensos durante o golpe. A rocha vizinha permanece intacta.
+- Revisão 11.9. A inclinação do corpo precede o impacto e a capa acompanha o retorno. O capacete mantém os olhos livres. A leitura do esforço facial ainda é limitada na câmera distante. O contorno, as rachaduras, as faíscas e o CRACK! ajudam a localizar o contato sem uma nova piada a cada golpe. O brilho dos cristais e o corte local do teto foram inspecionados em quadros, com granulação visível na borda. O áudio de metal e encaixe continua ligado aos eventos existentes. Não houve escuta crítica, validação em aparelho móvel ou medição de FPS em hardware de jogador. A animação e o equilíbrio seguem em revisão.
+- Validação final no HTML offline. A suíte de controles de `a384165` passou, incluindo a mira em três golpes com dois minérios no chão, a devolução da grade e o encaixe das peças de ferro. `AMOSTRA_RAPIDA=1 CHROMIUM=/usr/bin/chromium node verificar.cjs /tmp/mina/mina.html` terminou com “Dez ensaios sem gravar” e “Jornada 3D aprovada”. Também passaram a sintaxe JavaScript, a integridade do ZIP e a comparação byte a byte com o HTML testado.
+- Próximas prioridades. Acompanhar a progressão inteira até uma armadura sem suprimentos de teste, aferir raridade de metais e tempo de retorno, verificar leitura do subsolo sob copas densas e ajustar o alcance em faces parcialmente ocultas. Há um único vão subterrâneo por coluna. Faltam cavernas naturalmente sobrepostas e testes de duração prolongada.
+
+---
+
 # Maré de Cacau · Vales
 
 O gerador 8 de `c581512` vale para sementes inéditas. Os mundos já gravados mantêm o número de geração e a geografia anterior. A versão 7 e o percurso anterior continuam cobertos por testes. Trabalho sobre `9bd9224` na branch `chatgpt/rpg-mares`, somente em `dist/mares`.
