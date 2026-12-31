@@ -456,12 +456,43 @@ function barquinho(x,y,z,ang,t){
   cubo(.284,2.48,-.8,.6,.27,.035,0xf43f35,8,0,.24*sin(t*4));
  })
 }
-function peixe3d(x,y,z,a,t){
- local(x,y,z,0,a,.12*sin(t*7),()=>{
-  cubo(0,0,0,.23,.25,.53,0xff9532,12);cubo(0,0,.073,.24,.255,.08,0xfff2af);
-  cubo(.07*sin(t*13),0,-.327,.07,.27,.18,0xf04e14,0,0,.7*sin(t*13));
-  for(const d of [-1,1])cubo(.12*d,.05,.164,.04,.06,.045,escuro)
- })
+// Lombo, faixa e nadadeiras. A captura conserva as cores do peixe
+// que estava na água, inclusive durante o giro na ponta da linha.
+const escamas=[
+ [0xf28a27,0xffefc6,0xd34f28],[0x318a9b,0xaff9e0,0xefab42],[0x9456a7,0xffda85,0xdf5e60]
+];
+function peixe3d(x,y,z,a,t,p){
+ const [tom,faixa,barbatana]=escamas[p?.cor??0];
+ const fase=(p?.fase||0)+t*10,perto=p?.x==null||dist(p,s)<9,agito=(p?.susto||0);
+ const cauda=sin(fase)*(.48+.36*agito),b=cubo;
+ local(x,y,z,.06*cos(fase*.5),a,.09*sin(fase*.5),()=>{
+  b(0,0,.02,.205,.177,.417,tom,8);
+  b(0,.003,-.153,.146,.125,.17,barbatana);
+  local(0,0,-.212,0,cauda,0,()=>{
+   b(0,0,-.07,.054,.154,.155,barbatana);
+   if(perto)for(const lado of [-1,1])
+    b(0,.077*lado,-.126,.049,.082,.121,faixa,8,lado*.41)
+  });
+  b(0,.002,.065,.217,.184,.056,faixa);
+  if(!perto)return;
+  b(0,.095,-.027,.045,.071,.143,barbatana,8,.24);
+  b(0,-.078,.039,.172,.048,.258,faixa);
+  b(0,-.031,.23,.109,.042,.041,barbatana);
+  for(const d of [-1,1]){
+   b(.106*d,.032,.156,.024,.072,.069,0xfff8dc);
+   b(.118*d,.038,.164,.016,.051,.044,escuro);
+   b(.125*d,-.015,-.023,.056,.037,.115,barbatana,0,0,d*(.35+.32*cos(fase)))
+  }
+ },p?.tamanho??1)
+}
+function peixeNaAgua(p,t){
+ if(!direto())return peixe3d(p.x,-.22+.16*sin(t*3+(p.fase??p.id)),p.z,p.ang,t);
+ const a=cel(p.x,p.z);
+ if(!a.agua)return;
+ const fundo=a.leito??a.y;
+ const onda=.045*sin(p.x*1.9+t*2)+.028*cos(p.z*3.2-p.x+t*2.4);
+ const h=-.22+onda-.091+.061*sin(t*2.3+p.fase)-.29*(p.susto||0);
+ peixe3d(p.x,max(fundo+.125,h),p.z,p.ang,t,p)
 }
 
 // O gato da oficina reconhece a aproximação e só volta a se assustar depois de descansar.
@@ -537,8 +568,7 @@ function pecaDeBolsa(k){
   b(0,.09,0,.32,.29,.31,c,12);b(0,.29,0,.142,.13,.142,c,12);
   b(0,.38,0,.19,.063,.19,ouro,9);b(-.09,.15,.16,.05,.107,.032,0xffffff)
  }else if(k==='peixe'){
-  b(0,.09,0,.49,.21,.172,c,12);b(-.27,.09,0,.12,.27,.1,0x79e2ed,12);
-  b(.16,.13,.09,.052,.052,.027,escuro);b(0,.21,0,.14,.09,.086,0xf49c59)
+  peixe3d(0,.09,0,PI/2,0,{cor:1,fase:0,tamanho:.96})
  }else if(['carne','assado','bovina','suina','cordeiro','frango'].includes(k)){
   b(0,.14,0,.36,.26,.24,c,8);b(0,.27,0,.19,.082,.17,c,8);
   b(-.09,-.04,0,.083,.19,.093,claro,0,0,0,-.58);b(-.143,-.119,0,.15,.075,.107,claro)

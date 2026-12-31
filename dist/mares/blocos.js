@@ -353,7 +353,15 @@ function limpar(m){cena.remove(m);m.dispose();m.geometry.dispose()}
 // zw é o vetor de avanço com comprimento proporcional à velocidade.
 const esteiras=Array.from({length:4},()=>new T.Vector4());
 const totalEsteiras={value:0},larguraProa={value:0};
+const pulsosAgua=Array.from({length:3},()=>new T.Vector4());
+const pulsosAtivos={value:0};
 function atualizarEsteiras(alvo,sub){
+ pulsosAtivos.value=0;
+ if(!sub&&direto())for(const o of gestos.ondas){
+  const idade=(s.tempo-o.t)/.69;
+  if(idade>=0&&idade<1&&dist(o,alvo)<7)
+   pulsosAgua[pulsosAtivos.value++].set(o.x,o.z,idade,o.forca*s.ajustes.particulas)
+ }
  totalEsteiras.value=0;
  larguraProa.value=0;
  if(sub||!serrano())return;
@@ -372,12 +380,14 @@ function atualizarEsteiras(alvo,sub){
 // RGB é a neblina da perspectiva. W zero preserva a água da câmera elevada.
 const brumaMar={value:new T.Vector4(0,0,0,0)},reflexoMar={value:new T.Vector3()};
 const oceano=new T.Mesh(new T.PlaneGeometry(100,100,112,112).rotateX(-PI/2),new T.ShaderMaterial({
- uniforms:{...luzUniformes,brumaMar,reflexoMar,esteiras:{value:esteiras},totalEsteiras,larguraProa},transparent:true,depthWrite:false,
+ uniforms:{...luzUniformes,pulsosAgua:{value:pulsosAgua},pulsosAtivos,brumaMar,reflexoMar,esteiras:{value:esteiras},totalEsteiras,larguraProa},transparent:true,depthWrite:false,
  vertexShader:`uniform float instante; varying vec3 v;
  void main(){v=(modelMatrix*vec4(position,1.)).xyz;
  v.y+=sin(v.x*1.9+instante*2.)*.045+.028*cos(v.z*3.2-v.x+instante*2.4);
  gl_Position=projectionMatrix*viewMatrix*vec4(v,1.);}`,
  fragmentShader:luzGLSL+`
+ uniform int pulsosAtivos;
+ uniform vec4 pulsosAgua[3];
  uniform vec4 brumaMar;
  uniform vec3 reflexoMar;
  uniform vec4 esteiras[4];
@@ -413,6 +423,15 @@ const oceano=new T.Mesh(new T.PlaneGeometry(100,100,112,112).rotateX(-PI/2),new 
   vec3 luz=mix(vec3(.33,.68,1.),vec3(1.,.99,.72),dia);
   luz=mix(luz,vec3(1.,.40,.075),ouro);
   agua+=luz*(reflexo+.33*ouro*trilha)+vec3(.64,.95,1.)*(.23+dia*.77)*(.79*espuma+.37*linha);
+  if(length(p-foco.xz)<7.)for(int i=0;i<3;i++){
+   if(i>=pulsosAtivos)break;
+   vec4 contato=pulsosAgua[i];
+   float raio=length(p-contato.xy);
+   float frente=raio-(.055+.68*contato.z);
+   float crista=1.-smoothstep(.013,.046,abs(frente));
+   float volta=1.-smoothstep(.01,.035,abs(frente+.16));
+   agua+=vec3(.55,.91,1.)*(crista+.36*volta)*contato.w*(1.-contato.z)*(.21+.79*dia);
+  }
   for(int i=0;i<4;i++){
    if(i>=totalEsteiras)break;
    vec4 e=esteiras[i];

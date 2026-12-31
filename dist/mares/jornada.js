@@ -333,15 +333,43 @@ function avancarGolpe(dt){
  }
  if(a.f>=1)ataque=null
 }
+// Na vista elevada vale a proximidade. Na perspectiva escolher o
+// peixe visível mais alinhado com a mira, sem lançar através da margem.
+function pescarNaVista(){
+ let escolha=null,melhor=Infinity;
+ for(const p of peixes){
+  const d=dist(p,s);
+  if(d>3.35||s.pescados[p.id]>s.tempo)continue;
+  let nota=d;
+  if(emPrimeira()){
+   const ponto=new T.Vector3(p.x,-.24,p.z).project(cam);
+   if(abs(ponto.x)>.96||abs(ponto.y)>.96||abs(ponto.z)>1||!passagemDaMao(p,-.24))continue;
+   nota=hypot(ponto.x*cam.aspect,ponto.y)+.036*d
+  }
+  if(nota<melhor){escolha=p;melhor=nota}
+ }
+ return escolha
+}
+function recolherPeixe(p){
+ if(s.pescados[p.id]>s.tempo)return false;
+ s.pescados[p.id]=s.tempo+55;
+ const antes=s.bolsa.peixe;
+ receber('peixe',1);
+ if(s.bolsa.peixe>antes)aviso('Pescou!  ·  '+s.bolsa.peixe+' na mochila');
+ return true
+}
 function atacar(alvo,preciso=false,marcado=null){
  if(mov.borda||forja>0||esquiva>0||gestos.carga||ataque||recarga>0)return;
  if(gestos.guarda&&!gestos.rebater)return;
  gestos.olhar=0;gestos.guarda=0;
  if(molhado()){
-  const peixe=maisPerto(peixes.filter(p=>!(s.pescados[p.id]>s.tempo)),3.35);
   if(gestos.acao?.tipo==='pescar')return;
+  const peixe=pescarNaVista();
   animar('vara');gesto('pescar',.91,peixe?{...peixe}:null);somCurto('vento');
-  if(peixe){encarar(peixe);s.pescados[peixe.id]=s.tempo+55;s.bolsa.peixe++;aviso('Pescou!  ·  '+s.bolsa.peixe+' na mochila')}
+  if(peixe){
+   encarar(peixe);
+   if(!direto())recolherPeixe(peixe)
+  }
   else aviso('Aproxime-se de um peixe');
   return
  }
@@ -494,6 +522,25 @@ function combater(dt){
  riscos=riscos.filter(r=>r.origem.hp>0&&r.t>-r.dura);bichos=bichos.filter(b=>b.hp>0)
 }
 
+function moverPeixe(p,dt){
+ const d=dist(s,p);
+ if(s.dentro||d>min(alcance,s.ajustes.raio)+2||s.pescados[p.id]>s.tempo||
+    gestos.acao?.tipo==='pescar'&&gestos.acao.alvo?.id===p.id)return;
+ // A passagem rápida assusta o cardume. Se o caminho secar, voltar
+ // pelo próprio banco em vez de saltar de uma margem para outra.
+ const corre=molhado()&&gestos.esteira>.44;
+ const susto=corre?rampa(2.65,.82,d):0;
+ p.susto=mix(p.susto||0,susto,1-Math.exp(-dt*(susto?9:2.6)));
+ const a=p.fase+s.tempo*.84,fuga=p.susto*1.55/max(.16,d);
+ const dx=p.baseX+1.16*cos(a)-p.x+(p.x-s.x)*fuga;
+ const dz=p.baseZ+1.16*sin(a)-p.z+(p.z-s.z)*fuga;
+ const passo=min(1,dt*(1.13+p.susto*1.72)/max(.001,hypot(dx,dz)));
+ const x=p.x+dx*passo,z=p.z+dz*passo;
+ if(cel(x,z).agua){
+  p.x=x;p.z=z;
+  p.ang=curvaAng(p.ang,atan2(dx,dz),1-Math.exp(-dt*9))
+ }else p.ang=curvaAng(p.ang,atan2(p.baseX-p.x,p.baseZ-p.z),1-Math.exp(-dt*6))
+}
 function atualizar(dt){
  passoDaMesa(dt,0);
  const partida={x:s.x,z:s.z};
@@ -529,6 +576,7 @@ function atualizar(dt){
   }
   if(!s.dentro)vigilia(dt);
   for(const p of peixes){
+   if(direto()){moverPeixe(p,dt);continue}
    const a=(p.fase??p.id)+s.tempo*.84;p.ang=-a;
    const x=p.baseX+1.16*cos(a),z=p.baseZ+1.16*sin(a);
    if(cel(x,z).agua){p.x=x;p.z=z}

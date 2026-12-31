@@ -200,7 +200,6 @@ function desenhar(t){
  const raio=primeira?s.distancia||34:min(s.distancia||34,max(alcance,Math.ceil(cam.top/(sin(vista.elevacao)*cam.zoom)+4)));
  vizinhanca(raio);
  for(const setor of setores.values())setor.visible=setor.count>0&&!(primeira&&s.dentro);
- let naMao='';
  function luz(x,y,z,cor,raio=1.8){
   luzes.push({x,y,z,cor,d:hypot(s.x-x,s.z-z)});brilhar(x,y,z,raio,cor,.63)
  }
@@ -241,7 +240,7 @@ function desenhar(t){
   if(continental()&&!s.sub&&!s.dentro)vidaSilvestre(t,luz);
   if(serrano()&&!s.sub&&!s.dentro)atmosfera(t);
   if(serrano()&&!s.sub)desenharHorta(t);
-  if(!s.dentro)for(const p of peixes)if(dist(s,p)<alcance&&!(s.pescados[p.id]>s.tempo))peixe3d(p.x,-.22+.16*sin(t*3+(p.fase??p.id)),p.z,p.ang,t);
+  if(!s.dentro)for(const p of peixes)if(dist(s,p)<alcance&&!(s.pescados[p.id]>s.tempo))peixeNaAgua(p,t);
   const mira=!plano&&forja<=0&&!nado&&!ataque?.recurso&&(s.item==='arco'?(ataque?.alvo||alvoArco()):maisPerto(bichos,2.85));
   if(!s.dentro)for(const b of bichos)if(dist(s,b)<alcance){
    if(b.boss)luz(b.x,2.1,b.z+.8,0xffad54,.8);
@@ -257,7 +256,14 @@ function desenhar(t){
   }
   detalhes(t,luz);
   for(const p of partes){
-   const d=p.tipo==='serragem'?.044:p.tipo==='vapor'?.082+(1-p.t)*.136:p.tipo==='poeira'?.067:.093;
+   // Limitar a altura projetada das gotas ao nadar de frente para a espuma.
+   let d=p.tipo==='serragem'?.044:p.tipo==='vapor'?.082+(1-p.t)*.136:p.tipo==='poeira'?.067:.093;
+   if(primeira&&p.tipo==='agua'){
+    const m=cam.matrixWorldInverse.elements;
+    const profundidade=-(m[2]*p.x+m[6]*p.y+m[10]*p.z+m[14]);
+    if(profundidade<=.14)continue;
+    d=min(d,.054*(profundidade-.14)/cam.projectionMatrix.elements[5])
+   }
    cubo(p.x,p.y,p.z,d,p.tipo==='metal'?.193:p.tipo==='serragem'?.113:d,d*.72,p.tom,p.atlas??(['vapor','poeira','folha','madeira','serragem'].includes(p.tipo)?8:14),t*5,t*3)
   }
   for(const p of mov.rastro){
@@ -293,10 +299,10 @@ function desenhar(t){
   if(item==='tocha')luz(s.x,s.y+1.62,s.z,0xff9729);
   if(imune>.01&&s.pv<maxPV())brilhar(s.x,s.y+1,s.z,2,0xff8561,.41);
   pontaAtual=null;gestos.pontaVara=null;
-  naMao=item;
   preencher(visor.heroi,()=>pessoa(s.hero,s.x,s.y+(molhado()?.064*sin(t*5):0)-g.nado*.38,s.z,g.rumo,t,passo,s.barco?0:g.vel,golpeAtual,nado&&!golpeAtual&&item!=='vara'?'':item,1,mov.acao?.tipo==='rolar'?rampa(0,1,mov.acao.t/manobras.rolar.tempo):0,protecao(),nado,ataque,g),true);
   visor.heroi.visible=!primeira;
-  linhaDePesca(t);if(!primeira)rastroDaMao(t);
+  if(primeira)punho.preparar(t,item);else rastroDaMao(t);
+  linhaDePesca(t);
   if(ataque?.recurso)marcaDeExtracao(ataque,t);
   if(!sobrevivencia()&&continental()&&!plano&&!s.sub&&!ataque&&!of&&['machado','picareta'].includes(s.item)){
    const a=vizinho(q=>recursos.includes(q.obj),2.36);
@@ -324,7 +330,7 @@ function desenhar(t){
  },true);
  ambiente(t,diaAtual,s.sub||s.dentro,alvoCam,luzes,horaDaCena());
  horizonte();visor.mostrar();
- if(primeira)desenharPunho(t,naMao);
+ if(primeira)punho.mostrar();
  letras()
 }
 const faiscas=()=>s.selos.filter(i=>i>0&&i<4).length;
@@ -596,7 +602,8 @@ function passagemDaMao(a,y){
  for(let i=1;i<n;i++){
   const t=i/n,q=cel(mix(s.x,a.x,t),mix(s.z,a.z,t));
   if(q.x===round(a.x)&&q.z===round(a.z)||q.x===round(s.x)&&q.z===round(s.z))continue;
-  if(q.parede||q.y+(q.obj==='arvore'||q.obj==='abrir'&&!q.aberta?2:q.construcao&&!q.camadas?1:0)>mix(s.y+1.38,y,t)+.03)return false
+  const piso=q.agua?(q.leito??q.y):q.y;
+  if(q.parede||piso+(q.obj==='arvore'||q.obj==='abrir'&&!q.aberta?2:q.construcao&&!q.camadas?1:0)>mix(s.y+1.38,y,t)+.03)return false
  }
  return true
 }

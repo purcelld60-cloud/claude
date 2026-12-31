@@ -357,6 +357,29 @@ function mantoDaSerra(x,z,g){
   base:neve===2?0x91abc5:neve===1?0x768ba9:0x606a7f,
   fundo:faixa>.52?0x6c7790:0x756f80}
 }
+// Manchas submersas em coordenadas globais. Os ramos mais altos
+// continuam abaixo do vale da onda e as clareiras deixam o fundo à vista.
+function jardimMarinho(x,z,fundo,n){
+ const altura=-.34-fundo;
+ const faixa=campo(x,z,8,743),calor=campo(x,z,86,6);
+ if(altura<.22||faixa<.33||n>min(.43,(faixa-.33)*.91))return;
+ const giro=ruido(x,z,s.seed+241)*PI;
+ const coral=calor>.44&&faixa>.54&&n<.16;
+ const tom=coral?(n<.07?0xff9873:0xf0b159):0x238872;
+ local(x,fundo,z,0,giro,0,()=>{
+  if(coral){
+   cubo(0,.044,0,.42,.111,.33,0x6d7581,4);
+   for(let j=-1;j<=1;j++){
+    const h=min(altura,.28+.14*cos(j*2+giro));
+    cubo(j*.122,h*.48,0,.087,h,.093,tom,8,0,0,-j*.17);
+    cubo(j*(.122+h*.08),h,0,.096,.05,.099,0xffdb9b,8)
+   }
+  }else for(let j=-1;j<=1;j++){
+   const h=min(altura,.22+.21*(1+sin(giro+j*3))+.25*faixa);
+   cubo(j*.127,h*.46,j*.065,.071,h,.119,j?tom:0x54aa64,7,0,0,-j*.27,.036)
+  }
+ })
+}
 function desenharCelula(a){
  const {x,z,y,i,tipo,obj}=a;
  if(a.parede&&!a.borda)return;
@@ -386,6 +409,10 @@ function desenharCelula(a){
     }
     b(x,.128,z+n*.16,.086,.167,.086,0xa75a30,13,0,0,0,.055)
    }
+   return
+  }
+  if(direto()&&a.bioma===11){
+   jardimMarinho(x,z,fundo,n);
    return
   }
   if(n<.14)b(x,y+.08,z,.24,.29,.23,0xe58060,7);
@@ -741,6 +768,7 @@ function renovarRegiao(){
  ultimoSetor=k;
  if(cache.size>24000)for(const [id,a] of cache)if(abs(a.x-s.x)>66||abs(a.z-s.z)>66)cache.delete(id);
  if(distritos.size>64)distritos.clear();
+ const cardume=new Map(peixes.map(p=>[p.id,p]));
  const animais=[],anteriores=new Map(fauna.map(a=>[a.k,a]));fauna=[];
  for(let i=u-3;i<=u+3;i++)for(let j=v-3;j<=v+3;j++){
   const n=ruido(i,j,s.seed+521),x=i*8+floor(ruido(i,j,s.seed+67)*8),z=j*8+floor(ruido(i,j,s.seed+78)*8);
@@ -752,7 +780,11 @@ function renovarRegiao(){
    else if(!(s.cacas[k]>s.tempo))fauna.push(anteriores.get(k)||{x,z,k,tipo,origem:{x,z},ang:n*6,fase:17*n,passo:0,fuga:0})
   }
   if(s.geracao>=6&&a.agua)patoDaMargem(a,n,anteriores);
-  if(a.agua&&n<.84)animais.push({x,z,baseX:x,baseZ:z,id:chave(x,z),fase:17*n,ang:0})
+  if(a.agua&&n<.84){
+   const id=chave(x,z),rio=a.bioma===22;
+   animais.push((direto()&&cardume.get(id))||{x,z,baseX:x,baseZ:z,id,fase:17*n,ang:0,
+    cor:rio?1:n<.16?2:0,tamanho:rio?.76+.19*n:.91+.23*n})
+  }
  }
  if(serrano())carregarCriacao();
  peixes=animais;visitasAtivas=[];

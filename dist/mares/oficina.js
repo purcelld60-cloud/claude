@@ -383,6 +383,14 @@ function iconeItem(k){
    r(5+j*2,7-j*2,1,1,luz)
   }
   if(k==='milho'){r(5,5,6,5);r(5,6,5,1,luz);r(2,8,3,5,'#63823c');r(5,10,6,2,'#a7cc50')}
+ }else if(k==='peixe'){
+  // Cauda em leque e faixa clara, com o canto de quantidade livre.
+  const contorno='#203856',barbatana='#ff9641';
+  r(1,5,2,7,contorno);r(3,6,2,5,contorno);r(5,4,9,7,contorno);r(7,3,5,9,contorno);
+  r(6,5,7,5);r(13,6,2,3);r(4,7,3,2);r(7,4,5,1,'#70f2ec');
+  r(2,6,1,5,barbatana);r(3,7,1,3,barbatana);r(7,2,3,2,barbatana);
+  r(8,5,1,5,luz);r(7,10,5,1,luz);r(6,8,2,1,'#196080');
+  r(10,5,3,3,luz);r(11,6,2,2,contorno);r(13,8,2,1,barbatana)
  }else if(k==='cenoura'){
   for(let i=0;i<9;i++)r(2+i,13-i-floor(i/3),2,2+floor(i/2));
   r(10,2,2,4,'#8cba38');r(11,4,4,2,'#709b45');r(8,7,2,1,luz)
@@ -430,7 +438,6 @@ function iconeItem(k){
   if(k==='colete'){r(1,4,3,4);r(12,4,3,4)}
  }else{
   r(3,4,10,9);r(5,2,6,12);r(4,4,4,2,luz);r(10,8,3,5,'#172a434f');
-  if(k==='peixe')r(1,7,3,5);
   if(k==='madeira'||k==='pedra'){r(2,2,12,12);r(2,2,12,3,'#fff5b977');for(let j=0;j<3;j++)r(4+3*j,6+j,2,5-j,'#17192d50')}
  }
  imagens.set(k,c.toDataURL());return imagens.get(k)

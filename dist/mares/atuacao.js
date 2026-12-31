@@ -4,7 +4,7 @@ const rampa=(a,b,x)=>{const p=limita((x-a)/(b-a),0,1);return p*p*(3-2*p)};
 const curvaAng=(a,b,k)=>a+atan2(sin(b-a),cos(b-a))*k;
 const gestos={};
 function resetarGestos(){
- Object.assign(gestos,{rumo:s.ang,vel:0,virar:0,nado:0,bracada:0,esteira:0,ferido:0,guarda:0,defesa:0,rebater:0,carga:0,
+ Object.assign(gestos,{rumo:s.ang,vel:0,virar:0,nado:0,bracada:0,esteira:0,ondas:[],ferido:0,guarda:0,defesa:0,rebater:0,carga:0,
   fase:0,bau:null,pontaVara:null,oficio:null,humor:0,olhar:0,passada:0,espada:0,emPunho:0,ofegante:0,abalo:0,
   poeira:0,espirrar:0,sons:[],pegadas:[],minerar:0,flash:0,frio:0,submerso:molhado(),acao:null})
 }
@@ -249,6 +249,13 @@ function pulsoMartelo(f){
  for(const n of golpesForja)maior=max(maior,rampa(n-.041,n,f)*(1-rampa(n,n+.047,f)));
  return maior
 }
+// Fração do lançamento compartilhada entre boia, física e som.
+const contatoPesca=.42;
+function ondular(a,forca){
+ const ondas=gestos.ondas;
+ if(ondas.length===3)ondas.shift();
+ ondas.push({x:a.x,z:a.z,t:s.tempo,forca})
+}
 function atualizarGestos(dt,andou){
  const g=gestos;
  if(g.espirrar>0){
@@ -271,8 +278,13 @@ function atualizarGestos(dt,andou){
   if(a.tipo==='beber'&&antes<.56&&a.t>=.56){
    somCurto('gole');balao(s,'GLUP!','#91efff',2.45);g.humor=1
   }
-  if(a.tipo==='pescar'&&a.alvo&&antes<.42&&a.t>=.42){
-   somCurto('agua');salpico(a.alvo,'agua',7,.04)
+  if(a.tipo==='pescar'&&a.alvo&&antes<a.duracao*contatoPesca&&a.t>=a.duracao*contatoPesca){
+   const q=a.alvo;
+   if(direto()&&(!molhado()||dist(s,q)>3.7||!cel(q.x,q.z).agua||!passagemDaMao(q,-.24)||!recolherPeixe(q))){
+    a.alvo=null
+   }else{
+    somCurto('agua');salpico(q,'agua',7,.04);ondular(q,1)
+   }
   }
   if(a.t>=a.duracao)g.acao=null
  }
@@ -289,7 +301,7 @@ function atualizarGestos(dt,andou){
  const agua=molhado()&&!s.barco;
  if(agua!==g.submerso){
   g.submerso=agua;
-  if(agua){g.guarda=g.carga=0;impacto(s,'agua','SPLASH!',.08)}
+  if(agua){ondular(s,1);g.guarda=g.carga=0;impacto(s,'agua','SPLASH!',.08)}
  }
  g.nado=mix(g.nado,agua?1:0,1-Math.exp(-dt*9));
  g.esteira=mix(g.esteira,molhado()?vel:0,1-Math.exp(-dt*8));
@@ -297,10 +309,13 @@ function atualizarGestos(dt,andou){
   // Um único ciclo para ombros, pernadas e contato alternado das mãos.
   const antes=floor(g.bracada/PI);
   g.bracada+=dt*2.24+andou*1.8;
-  if(antes!==floor(g.bracada/PI)&&g.vel>.18&&!ataque){
+  if(antes!==floor(g.bracada/PI)&&g.vel>.18&&!ataque&&g.acao?.tipo!=='pescar'){
    const d=antes%2?1:-1,x=sin(g.rumo),z=cos(g.rumo);
    const mao={x:s.x+.57*x+.49*d*z,z:s.z+.57*z-.49*d*x};
-   if(cel(mao.x,mao.z).agua)salpico(mao,'agua',4,.04)
+   if(cel(mao.x,mao.z).agua){
+    salpico(mao,'agua',4,.04);ondular(mao,.76);
+    if(direto())somCurto('bracada')
+   }
   }
  }
  if(!s.barco&&!mov.ar&&!mov.acao&&!mov.borda){
@@ -356,9 +371,9 @@ function somCurto(tipo){
  if(!ctx||ctx.state!=='running'||s.mudo)return;
  const [freq,dur,ruido,misto]=({folhagem:[526,.22,.96,1.1],papel:[727,.24,.997,.65],chuva:[193,1.9,1,1],rajada:[104,1.54,.98,1],trovao:[48,1.63,.38,1.55],grilo:[2889,.22,.06,1.14],gota:[744,.16,.03,1.53],vaca:[109,.71,.08,1.54],porco:[154,.29,.47,1.21],ovelha:[317,.47,.16,1.61],
   pato:[364,.26,.34,1.97],galinha:[798,.16,.2,1.23],cavalo:[392,.56,.32,1.95],coelho:[1183,.116,.14,1.33],onda:[90,2.4,1,1],serra:[710,.19,.93,1.48],caldo:[233,.18,.32,1.75],encaixe:[833,.18,.1,2.04],abrir:[1710,.165,.79,2.1],gole:[347,.25,.11,1.33],lima:[1320,.126,.83,1.61],metal:[1100,.26,.09,2.64],pedra:[192,.12,.6,1.7],cristal:[1660,.28,.04,1.49],madeira:[117,.14,.26,2.2],
-  tensao:[132,.18,.68,1.48],corda:[384,.23,.22,2.67],agua:[530,.26,.83,1.3],vapor:[2800,.39,1,1],vento:[210,.16,.96,1],brasa:[133,.19,.67,2],golpe:[91,.17,.41,1.4]})[tipo]||[110,.14,.5,2];
+  bracada:[246,.185,.94,1.3],tensao:[132,.18,.68,1.48],corda:[384,.23,.22,2.67],agua:[530,.26,.83,1.3],vapor:[2800,.39,1,1],vento:[210,.16,.96,1],brasa:[133,.19,.67,2],golpe:[91,.17,.41,1.4]})[tipo]||[110,.14,.5,2];
  const n=floor(ctx.sampleRate*dur),buffer=ctx.createBuffer(1,n,ctx.sampleRate),canal=buffer.getChannelData(0);
- const paisagem=['folhagem','chuva','rajada','grilo','gota'].includes(tipo);
+ const paisagem=['bracada','folhagem','chuva','rajada','grilo','gota'].includes(tipo);
  let som=0;
  for(let j=0;j<n;j++){
   const t=j/n,f=2*PI*freq*t*dur*(tipo==='golpe'?1-t*.38:tipo==='corda'?1-t*.31:tipo==='tensao'?.78+t*.48:tipo==='pato'?1+.09*sin(t*7)-.12*t:crias[tipo]?1+.035*sin(23*t)-.24*t:1);
@@ -482,15 +497,16 @@ function desenharBau(abertura){
 function linhaDePesca(t){
  const a=gestos.acao,p=gestos.pontaVara;
  if(!p||a?.tipo!=='pescar')return;
- const f=a.t/a.duracao,ida=rampa(.06,.42,f),volta=rampa(.49,.94,f);
+ const f=a.t/a.duracao,ida=rampa(.06,contatoPesca,f),volta=rampa(.49,.94,f);
  const q=a.alvo||{x:s.x+2*sin(s.ang),z:s.z+2*cos(s.ang)};
  const ponta=entre(p,[q.x,-.17,q.z],ida);
- const fim=entre(ponta,[s.x,s.y+1.15,s.z],volta);
- fim[1]+=.72*sin(PI*volta);
+ const destino=emPrimeira()?new T.Vector3(.28,-.44,.94).unproject(cam).toArray():[s.x,s.y+1.15,s.z];
+ const fim=entre(ponta,destino,volta);
+ fim[1]+=(emPrimeira()?.28:.72)*sin(PI*volta);
  const [x,y,z]=fim.map((v,i)=>v-p[i]),d=hypot(x,y,z);
  if(d>.02)local(...p,-atan2(y,hypot(x,z)),atan2(x,z),0,()=>cubo(0,0,d*.5,.02,.02,d,0xc4f9ff));
  cubo(...fim,.09,.115,.09,brasa,14);
- if(a.alvo&&f<.91)peixe3d(...(f<.42?[q.x,-.23,q.z]:fim),q.ang,t)
+ if(a.alvo&&f<.91&&(!direto()||f>=contatoPesca))peixe3d(...(f<contatoPesca?[q.x,-.23,q.z]:fim),q.ang+.46*sin(PI*volta),t,q)
 }
 function detalhes(t,luz){
  if(gestos.bau){

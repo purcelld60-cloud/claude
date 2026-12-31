@@ -128,7 +128,7 @@ function criarPunho(){
  const luz=new T.HemisphereLight(0xfffaff,0x998ab9,1.66);
  solLocal.position.set(-3,5,4);camera.position.z=4;
  mundo.add(mao,luz,solLocal);
- return function(t,item){
+ return {preparar(t,item){
   const proporcao=innerWidth/innerHeight;
   camera.right=proporcao;camera.left=-proporcao;camera.updateProjectionMatrix();
   const intensidade=s.ajustes?.balancoMao??.55;
@@ -141,26 +141,58 @@ function criarPunho(){
   const x=proporcao*(porToque.matches?.435:.60)+tam*(.036*sin(passo)*balanco-.48*acao+.08*preparar);
   const y=(porToque.matches?-.42:-.56)-.14*(gestos.troca||0)/.18+.034*balanco*cos(passo*2)+.013*intensidade*sin(t*2.75)+.21*preparar+.19*acao;
   const peitoral=protecaoVestida(36);
-  preencher(mao,()=>{
-   local(x,y,0,-.13,.45,-.15-.43*acao,()=>{
+  const pesca=uso?.tipo==='pescar',fase=pesca?uso.t/uso.duracao:0;
+  const puxar=rampa(.48,.76,fase)-rampa(.78,1,fase);
+  const lancar=rampa(.12,.42,fase)-rampa(.43,.70,fase);
+  const agua=gestos.nado*(pesca?1-rampa(0,.15,fase)+rampa(.87,1,fase):1);
+  // Mesmo ciclo dos ombros da vista externa. A palma alcança a água
+  // no começo da puxada e some sob a borda enquanto o outro braço volta.
+  const forca=rampa(.06,.77,gestos.vel)*intensidade;
+  function braco(lado){
+   const direita=lado===1;
+   const faseMao=gestos.bracada+(direita?PI:0);
+   const frente=cos(faseMao),mergulho=sin(faseMao);
+   const abertura=.38+.095*forca*(1-frente);
+   const nadarY=-.69+.046*intensidade*frente+forca*(.235*frente-.29*mergulho);
+   const px=lado*mix(x,proporcao*abertura,agua);
+   const py=mix(y,nadarY,agua)-(direita?0:1.1*(1-agua));
+   const guinada=lado*mix(.45,.61+.15*mergulho*forca,agua);
+   const giro=lado*mix(-.15-.43*acao,-.32+.18*frente*forca,agua);
+   local(px,py,0,-.13+.25*mergulho*agua*forca,guinada,giro,()=>{
     cubo(0,-.27,.45,.29,.3,1.1,tintas[s.hero],8,-.56);
     cubo(0,-.058,.112,.304,.314,.099,peitoral?.cor??ouro,9,-.56);
     cubo(0,.017,-.015,.283,.29,.235,corPele,0,-.56);
-    if(item){
+    if(direita&&item&&agua<.97){
      const bloco=catalogo[item]?.bloco;
-     local(-.074,bloco?.24:.14,-.155,bloco?.15:.25+preparar*.52-1.35*atingir,
-      bloco?-.05:-1.07,bloco?0:.26,()=>ferramenta(item,t,atingir,gestoArco(f)),bloco?1.09:.85)
+     const escala=pesca?.69:bloco?1.09:.85;
+     const inclinar=pesca?-.17-.94*lancar+.29*puxar:bloco?.15:.25+preparar*.52-1.35*atingir;
+     local(-.074,bloco?.24:.14,-.155,inclinar,bloco?-.05:pesca?.24:-1.07,bloco?0:pesca?.51:.26,
+      ()=>ferramenta(item,t,atingir,gestoArco(f)),escala*(1-agua))
     }
    },tam)
+  }
+  preencher(mao,()=>{
+   braco(1);
+   if(agua>.08)braco(-1)
   },true);
+  // Projetar a ponteira para o mesmo raio na cena. A linha fica
+  // sujeita à profundidade do mundo, sem atravessar barrancos.
+  if(pesca){
+   if(agua>=.97||item!=='vara'||!gestos.pontaVara)gestos.pontaVara=null;
+   else{
+    const [u,v]=gestos.pontaVara;
+    gestos.pontaVara=new T.Vector3(u/proporcao,v,.92).unproject(cam).toArray()
+   }
+  }
+ },mostrar(){
   solLocal.intensity=.38+1.68*clima.value.x;
   luz.intensity=s.dentro||s.sub?1:1.26+.48*clima.value.x;
   const auto=render.autoClear;
   try{render.autoClear=false;render.clearDepth();render.render(mundo,camera)}
   finally{render.autoClear=auto}
- }
+ }}
 }
-const desenharPunho=criarPunho();
+const punho=criarPunho();
 
 // Os dois estratos usam o mesmo mapa periódico de densidade. Um texel
 // corresponde a um degrau da silhueta, sem instâncias de nuvem por setor.
