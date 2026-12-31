@@ -537,3 +537,9 @@ Manter base e manopla quadradas, setas legíveis, zona central de repouso e indi
 - Coordenar as mãos em primeira pessoa com os ombros e a capa da vista externa. Preservar a mira estável, a regulagem de balanço e o espaço central livre. Reduzir gotas perto dos olhos. Ao parar, desacelerar a esteira e devolver as mãos ao repouso.
 - Com interação direta, escolher na primeira pessoa um peixe à vista, ao alcance e sem barreira. Na elevada, preservar a escolha pela proximidade. Tornar o lançamento, o contato da boia e a recuperação legíveis. Só registrar o peixe e o intervalo de reaparecimento no contato válido. Usar o mesmo inventário, limite de pilha e queda física dos demais recursos.
 - Respeitar o leito dos rios, a altura das ondas e o relevo costeiro. Agrupar a flora conforme o ambiente e conservar o movimento da fauna entre setores vizinhos. Reduzir o custo dos animais distantes e limitar os efeitos simultâneos. Verificar com mouse, toque, mochila cheia, lançamento interrompido e recarga de mundo.
+
+### Corte e mineração vistos de perto
+
+- Distinguir a caixa de seleção, que tolera pequenos desvios do cursor, da face da geometria atingida. Usar o ponto da superfície para orientar o golpe, as rachaduras, os resíduos e o som de contato. Preservar o dano acumulado, o alcance físico, os obstáculos e os requisitos da ferramenta. A câmera não decide o rendimento da extração.
+- Na primeira pessoa, alternar os punhos livres no ritmo da atuação externa. Usar o gume do machado e a ponta da picareta como referência do contato projetado. Mostrar a recuperação sem inclinar a câmera nem deixar o fim da manga visível. Conferir também o chão, toras e blocos empilhados, com o alvo acima e abaixo do olhar.
+- Testar os quatro lados do tronco e volumes menores, como os frutos. Verificar que não há dano antes da batida nem coleta duplicada. Ao processar uma pancada, consultar apenas a coluna escolhida. Liberar o índice de instâncias junto com o setor.

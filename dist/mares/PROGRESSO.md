@@ -1,3 +1,28 @@
+# Maré de Cacau · Entalhes
+
+Continuação de `376959b` na branch de testes. A revisão se concentra no contato da mão com a superfície. Não altera receitas, resistência, alcance, economia, terreno salvo, história, finais ou a guilda.
+
+## Como conferir
+
+- Em um mundo com interação direta, aperte **V** no PC ou segure a **lupa** no celular. Fique a um bloco de um tronco e escolha um espaço vazio. Mantenha o botão esquerdo ou a espada de madeira da interface de toque pressionado. Observe a troca de punhos. Solte e mire de novo sem destruir a árvore. A marca do último contato continua na casca durante a sessão. Repita com um machado e, diante de uma rocha, com uma picareta.
+- Prova reproduzível da câmera com `CHROMIUM=/usr/bin/chromium node verificar-camera.cjs caminho-do-html`. Na geração 7, semente 18100, por volta das 10h09, Da Roça anda a oeste até aproximadamente (−127, −289) e atinge a árvore em (−128, −289). A versão do gerador importa. Criar hoje a mesma semente no menu utiliza a geração 10.
+- Na geração 10, semente 917006, o ensaio de picareta usa a posição (−300, −282) e a rocha ao norte. O teste visual prepara a posição, a hora e a ferramenta de pedra. A regressão de corte, coleta e construção com mouse e toque começa sem materiais concedidos.
+
+## Revisão da seção 11.9
+
+- **Peso e intenção.** Alternância de socos livres e preparação mais lateral com o machado. A picareta parte de uma posição mais alta. O punho avança, recua conforme a resistência e volta ao repouso sem girar a lente. A projeção corrige a pose em primeira pessoa. Na elevada continua o gesto de corpo inteiro.
+- **Contato.** A seleção mantém a tolerância original. Uma segunda consulta por pancada testa os volumes do modelo na coluna selecionada. Se o raio passar ao lado, usa a direção da mão para o centro do recurso. Em galerias internas e sem malha pronta, fica a marca anterior aproximada. A batida continua aos 48% do gesto. A prova de corte verificou a ausência de lascas aos 275 ms e a presença aos 300 ms.
+- **Efeitos e ambiente.** As lascas seguem a normal da superfície e diminuem perto dos olhos. As fissuras acompanham a face, inclusive na base dos troncos. A última marca é transitória. Só a resistência restante já fazia parte da gravação e continua persistente. Ao recarregar, a localização exata da fenda será redefinida no próximo golpe.
+- **Som, expressão e humor.** Mantidos o timbre do material no contato, a expressão de esforço externa e o “Ai!” ocasional ao insistir com as mãos. Em primeira pessoa não se vê o rosto. Faltam escuta crítica e revisão do timing cômico em aparelho físico.
+- **Transições e custo.** O índice de cada setor ocupa 65 inteiros de 16 bits (130 bytes de dados) e acompanha o descarregamento do lote. O teste geométrico percorreu os recursos naturais no quadrado de 17 × 17 em torno do nascimento em 917006, 18100 e 4457, geração 10. Foram 21, 21 e 6 alvos, respectivamente. Em oito direções a 1,4 bloco de cada alvo, 384 de 384 pontos retornaram à face de um cubo após descontar os 0,012 bloco da marca. É uma prova de geometria com posição controlada. Não mede a chegada a pé a cada recurso.
+
+## Verificação e limites
+
+- No HTML offline com Chromium, `verificar-camera.cjs` passou com mouse e toque emulado em 844 × 390. Além das quatro faces e dos punhos alternados, o teste cobre o corte, a coleta de três troncos, a mochila, o uso de um tronco na construção, a rotação, o zoom e as preferências. `verificar-pesca.cjs` passou com mochila cheia, queda, coleta após recarga, interrupção, nado e limite de ondas. `AMOSTRA_RAPIDA=1 node verificar.cjs /tmp/vento2/jogo.html` terminou com “Jornada 3D aprovada”, incluindo dez ensaios sem gravar. Conferidos os scripts alterados com `node --check`.
+- Inspeção com os shaders ativos. Comparei o enquadramento anterior e o corrigido e revisei 84 quadros da árvore de 18100. Dois socos e dois golpes com machado de pedra, desde o repouso até a quebra. O vídeo sem HUD e sem áudio usa passos controlados de 30 ms. Na rocha de 917006 conferi a picareta às 17h, recuperação às 22h e vista elevada. Ainda falta conferir contraluz, sombras e repetição em túneis e sob tetos baixos.
+- Em uma medição separada do corte com o relógio real do Chromium, renderização por software, 480 × 270 e distância 18, os 12 intervalos após aquecimento variaram de 1.133 a 1.217 ms, média de 1.175 ms por quadro. Houve três contatos, resistência de 7 para 4 e nenhum erro WebGL. A execução foi lenta demais para avaliar conforto. Medir em GPU física, incluindo iPhone, antes de aprovar a fluidez. O vídeo não representa a taxa de quadros medida.
+- ZIP e IPA arm64 sem assinatura passaram na verificação de integridade e contêm o mesmo HTML do teste. Sem instalação em iOS. Nenhuma publicação oficial.
+
 # Maré de Cacau · Braçadas e cardumes
 
 Continuação de `2b8f7d2` na linha de testes. A geração do terreno e as chaves de salvamento permanecem as mesmas. Mantidos os finais, a guilda, a navegação manual e a câmera elevada como vista inicial.

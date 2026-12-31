@@ -153,3 +153,11 @@ Retomei as notas anteriores de Update Aquatic para a distribuição da vegetaç�
 Na costa da semente 917006, geração 10, com a posição de teste em (−750, 480), a vista baixa evidenciou dois problemas da vista externa. O peixe chegava a parecer suspenso no ar e a mão mantinha a pose de caminhada dentro da água. Passei a usar a oscilação da superfície como referência para a altura do peixe, com limite no fundo. A entrada das mãos na água segue o ciclo dos ombros. A cauda acelera quando o nadador passa depressa.
 
 A sequência de 65 quadros do jogo cobre a aproximação da vara, captura, recuperação e nado com giro. A primeira gravação revelou gotas grandes perto dos olhos, em especial no quadro 49. O desenho agora restringe a dimensão na tela pela profundidade da gota e pelo campo de visão. A gravação usa passos controlados de 50 ms, sem som ou HUD, e não mede quantos quadros um aparelho entrega por segundo.
+
+## Entalhes · punhos e gumes
+
+Retomei as notas de leitura do eixo de ataque do vídeo de referência (1 min 28 s a 1 min 40 s) e as observações sobre antecipação e recuperação. Usei capturas próprias do jogo com os shaders ativos. Não assisti a novos vídeos externos nesta rodada.
+
+Em 18100, geração 7, ao encarar o tronco a oeste, a animação anterior deixava a mão e o machado bem à direita da cruz. O golpe usava o centro da coluna para os resíduos e desenhava ranhuras sempre nos lados positivos de X e Z. Com a câmera livre, olhar de outra direção podia esconder o dano. A comparação no mesmo lugar mostrou também a extremidade da manga acima da mão quando o braço avançava.
+
+A nova atuação leva o punho ou o gume até a projeção do contato. Na primeira revisão o punho chegava à marca, mas a manga terminava no ar. Corrigi a orientação do eixo e estendi a manga para baixo do enquadramento. O enquadramento da câmera permanece estável. Na prova geométrica, os frutos de cacau inclinados interceptaram o raio antes da casca em duas direções. Para comparar quatro lados equivalentes usei a base do tronco abaixo dos frutos.
