@@ -344,7 +344,10 @@ base.onBeforeCompile=s=>{
  float nevoa=longe*(.033+.074*ouro+.045*caverna);
  vec3 ar=mix(vec3(.034,.11,.34),vec3(.52,.84,.96),dia);
  ar=mix(ar,vec3(1.,.34,.14),ouro);
- outgoingLight=mix(outgoingLight,ar,max(nevoa,smoothstep(limiteVisual-5.,limiteVisual,distanciaCamera)));
+ // A distância em planta também alcança a copa ENTRE a câmera e o
+ // herói. Reservar a névoa do horizonte para o fundo da vista elevada.
+ float fundo=isOrthographic?smoothstep(29.,38.,vViewPosition.z):1.;
+ outgoingLight=mix(outgoingLight,ar,max(nevoa,fundo*smoothstep(limiteVisual-5.,limiteVisual,distanciaCamera)));
  outgoingLight+=vec3(1.,.56,.17)*ouro*(.008+.084*feixe*feixe)*solto;
  #include <opaque_fragment>
  `)
@@ -548,7 +551,7 @@ function ambiente(t,dia,sub,alvo,claroe,horaLocal=t/15%24){
 // de profundidade da cena, compor o retrato em movimento com borda circular.
 function criarVisor(){
  const heroi=iniciarLote(410),gl=render.getContext(),pendentes=[];
- let q=null,oculto=false,segunda=false;
+ let q=null,cobertura=null,segunda=false;
  heroi.renderOrder=2;heroi.layers.enable(1);
  for(const luz of [ceu,sol,...lanternas])luz.layers.enable(1);
  const lupa=new T.OrthographicCamera(-1.85,1.85,1.85,-1.85,.1,125);
@@ -576,17 +579,30 @@ function criarVisor(){
  };
  heroi.onAfterRender=()=>{
   if(!q)return;
-  gl.endQuery(gl.ANY_SAMPLES_PASSED);pendentes.push({q,x:s.x,z:s.z,sub:s.sub});q=null
+  gl.endQuery(gl.ANY_SAMPLES_PASSED);
+  pendentes.push({q,mundo:s,sub:s.sub,dentro:s.dentro,x:s.x,y:s.y,z:s.z,revisao:revisaoTerreno,
+   giro:cam.quaternion.clone(),zoom:cam.zoom,largura:cam.right,altura:cam.top,w:tela.width,h:tela.height});
+  q=null
  };
+ // A GPU responde depois do desenho. Nunca aplicar a cobertura de outra
+ // vista, inclusive quando o jogador volta ao ângulo antigo em dois quadros.
+ function vigente(a){
+  return !emPrimeira()&&a.mundo===s&&a.sub===s.sub&&a.dentro===s.dentro&&a.revisao===revisaoTerreno&&
+   abs(a.zoom-cam.zoom)<.002&&a.largura===cam.right&&a.altura===cam.top&&a.w===tela.width&&a.h===tela.height&&
+   abs(a.giro.dot(cam.quaternion))>.9999999&&dist(a,s)<.19&&abs(a.y-s.y)<.19
+ }
  function mostrar(){
-  while(pendentes.length&&gl.getQueryParameter(pendentes[0].q,gl.QUERY_RESULT_AVAILABLE)){
-   const a=pendentes.shift();
-   oculto=a.sub===s.sub&&dist(a,s)<2&&!gl.getQueryParameter(a.q,gl.QUERY_RESULT);
-   gl.deleteQuery(a.q)
+  if(cobertura&&!vigente(cobertura))cobertura=null;
+  while(pendentes.length){
+   const a=pendentes[0];
+   if(vigente(a)){
+    if(!gl.getQueryParameter(a.q,gl.QUERY_RESULT_AVAILABLE))break;
+    cobertura=gl.getQueryParameter(a.q,gl.QUERY_RESULT)?null:a
+   }
+   pendentes.shift();gl.deleteQuery(a.q)
   }
-  if(emPrimeira())oculto=false;
   render.render(cena,cam);
-  if(!oculto)return;
+  if(!cobertura)return;
   segunda=true;
   const fundo=cena.background,sombra=render.shadowMap.autoUpdate,alpha=render.getClearAlpha();
   try{
@@ -607,6 +623,6 @@ function criarVisor(){
    render.autoClear=true;segunda=false
   }
  }
- return {heroi,mostrar,get oculto(){return oculto}}
+ return {heroi,mostrar,get oculto(){return !!cobertura}}
 }
 const visor=criarVisor();

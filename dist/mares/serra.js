@@ -172,6 +172,61 @@ const portes=[
  {altura:4.9,raio:1.14,largura:1.66,espessura:.57,ponta:1.5},
  {altura:4.4,raio:1.4,largura:1.48,espessura:.72,ponta:.57}
 ];
+// Uma única árvore em balanço. Conservar a pose de repouso, nunca acumular
+// rotações. Usar as mesmas matrizes no desenho da cena e nas sombras.
+function moverCopa(restaurar=false){
+ const c=gestos.copa;if(!c)return;
+ const {m,k,inicio,pose,x,y,z}=c,t=s.tempo-c.t;
+ if(setores.get(k)!==m){gestos.copa=null;return}
+ const matriz=m.instanceMatrix;
+ if(restaurar||t<0||t>=.42){
+  matriz.array.set(pose,inicio*16);gestos.copa=null
+ }else{
+  const angulo=c.forca*sin(t*23)*(1-rampa(0,.42,t));
+  const giro=new T.Matrix4().makeRotationAxis(c.eixo,angulo);
+  const raiz=new T.Matrix4().makeTranslation(x,y,z).multiply(giro).multiply(temp.makeTranslation(-x,-y,-z));
+  for(let j=0;j<pose.length;j+=16)m.setMatrixAt(inicio+j/16,temp.fromArray(pose,j).premultiply(raiz))
+ }
+ matriz.addUpdateRange?.(inicio*16,pose.length);
+ matriz.needsUpdate=true
+}
+function sacudirCopa(a,g){
+ moverCopa(true);
+ const {x,y,z}=a,u=floor(x/8),v=floor(z/8),k=chave(u,v),m=setores.get(k);
+ if(!m?.faixas)return;
+ const i=(x-u*8)*8+z-v*8,fim=m.faixas[i+1],mat=m.instanceMatrix.array;
+ // Na coluna da árvore, o terreno precede o primeiro tronco.
+ const dados=m.geometry.attributes.dados;
+ let inicio=m.faixas[i];
+ while(inicio<fim&&dados.getX(inicio)!==5)inicio++;
+ if(inicio===fim)return;
+ const forte=g.regra?.uso==='machado'&&!g.mao&&g.forca>1;
+ if(a.hp>0)gestos.copa={m,k,x,y,z,inicio,t:s.tempo,pose:mat.slice(inicio*16,fim*16),
+  eixo:new T.Vector3(cos(g.ang),0,-sin(g.ang)),forca:forte?.053:.027};
+ const fontes=[];
+ for(let j=inicio;j<fim;j++)if(dados.getX(j)===7)fontes.push(j);
+ if(!fontes.length)return;
+ const soltas=gestos.folhas,n=round((a.hp<=0?6:forte?4:2)*(s.ajustes?.particulas??1));
+ for(let j=0;j<n&&soltas.length<12;j++){
+  const r=ruido(x+gestos.minerar,z+j,s.seed),f=fontes[floor(r*fontes.length)%fontes.length];
+  m.getColorAt(f,cor);
+  soltas.push({x:mat[16*f+12],y:mat[16*f+13]-.32,z:mat[16*f+14],t:s.tempo,ang:r*2*PI,
+   tom:cor.getHex(),sub:s.sub,vel:1.8+r*1.4})
+ }
+ if(forte||a.hp<=0||gestos.minerar%3===1)somCurto('folhagem')
+}
+function folhasDoCorte(){
+ const lista=gestos.folhas;
+ for(let i=lista.length-1;i>=0;i--){
+  const a=lista[i],t=s.tempo-a.t,f=t*5+a.ang;
+  const x=a.x+.47*t+.24*(sin(f)-sin(a.ang)),z=a.z+.38*t*cos(a.ang);
+  const y=a.y-t*a.vel+.09*(sin(f*2)-sin(a.ang*2));
+  if(t<0||t>=2.7||a.sub!==s.sub||s.dentro||y<=cel(x,z).y){lista.splice(i,1);continue}
+  const d=.18*(1-rampa(2,2.7,t))*(emPrimeira()?rampa(.43,1.1,cam.position.distanceTo(vet.set(x,y,z))):1);
+  if(d>.005)cubo(x,y,z,d,d*.19,d*.59,a.tom,8,.74*cos(f),f*.62,sin(f))
+ }
+}
+
 function arvore(a){
  const {x,z}=a,i=a.familia??a.i,n=ruido(x,z,s.seed),p=portes[i],b=cubo;
  const folha=a.bioma===21?[0x477d38,0x6eaa38,0xb5d242,0xdfea6c]:a.bioma===9?[0x195945,0x187556,0x58b441,0x9bce3d]:copas[i];

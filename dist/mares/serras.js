@@ -217,15 +217,14 @@ function faceDoGolpe(a){
  const centro=new T.Vector3(a.x,a.y+y,a.z);
  return buscar(new T.Ray(origem,centro.sub(origem).normalize()))
 }
+const podeExtrair=(r,t)=>r.manual||t?.uso===r.uso&&t.nivel>=r.nivel;
+const ferramentaMinima=r=>r.uso==='tesoura'?'Tesoura':nomes['picareta'+(r.nivel===9?10:r.nivel)];
 function prepararExtracao(a){
  const t=ferramentaAtual(),r=regraBloco(a),compativel=t?.uso===r.uso;
- const colher=r.manual||compativel&&t.nivel>=r.nivel;
+ const colher=podeExtrair(r,t);
  const mao=!t;
  if(dist(s,a)>alcanceExtracao(t)||abs(a.y-s.y)>2.32){recarga=.23;return aviso('Aproxime-se do bloco')}
- if(!colher){
-  const nome=r.uso==='tesoura'?'Tesoura':nomes['picareta'+(r.nivel===9?10:r.nivel)];
-  aviso('Sem recurso · use '+nome+' ou melhor')
- }
+ if(!colher)aviso('Sem recurso · use '+ferramentaMinima(r)+(r.uso==='tesoura'?'':' ou melhor'));
  const duracao=compativel?max(.29,r.tempo-.075*t.velocidade):r.tempo+.03;
  const forca=compativel&&colher?t.forca||2.6:r.manual?1:compativel?.83:.42;
  encarar(a);gestos.minerar++;recarga=duracao;

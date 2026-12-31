@@ -95,17 +95,23 @@ const assert=require('node:assert/strict');
     const g=ataque;
     if(!g?.face||!g.mao)return false;
     av(.275);
-    if(g.aplicado||partes.some(p=>p.lasca))return false;
+    if(g.aplicado||partes.some(p=>p.lasca)||gestos.copa||gestos.folhas.length)return false;
     av(.025);
     const lascas=partes.filter(p=>p.lasca);
     if(!g.aplicado||gestos.marca?.face!==g.face||!lascas.length||
        !lascas.every(p=>p.vx>0&&dist(p,g.face.p)<.06))return false;
-    desenhar(s.tempo);
-    av(.35);
-    return ataque?.recurso===g.recurso&&ataque.variacao!==g.variacao
+    const c=gestos.copa;
+    if(!c||gestos.folhas.length!==2)return false;
+    const repouso=()=>c.pose.every((v,i)=>v===c.m.instanceMatrix.array[c.inicio*16+i]);
+    av(.075);desenhar(s.tempo);hud();
+    if(repouso()||!$('objetivo').textContent.includes('Carvalho · 14%'))return false;
+    av(.275);
+    if(ataque?.recurso!==g.recurso||ataque.variacao===g.variacao)return false;
+    av(.1);moverCopa();
+    return !gestos.copa&&repouso()
    }));
-   console.log('Casca em quatro direções, contato, estilhaços e alternância');
-   await run(()=>av(3.75));
+   console.log('Casca, contato, estilhaços, alternância, folhas e retorno exato da copa');
+   await run(()=>av(3.65));
    if(toque)await dedo('touchEnd');else await p.mouse.up();
    await run(()=>av(.6));
    assert.equal(await run(()=>cel(orig.x-2,orig.z).obj),'');
@@ -196,6 +202,57 @@ const assert=require('node:assert/strict');
      desenhar(s.tempo);return !brumaMar.value.w&&cam.isOrthographicCamera&&render.getContext().getError()===0
     }));
     console.log('Entrada no rio, olhos acima das ondas e retorno à câmera elevada')
+   }
+   if(toque){
+    assert.ok(await run(()=>{
+     carregar(917006,10);s.distancia=18;s.x=-305;s.z=-288;s.y=altura();renovarRegiao();atualizarInicio();
+     alternarVista();vista.azimute=-PI/2;vista.inclinacao=atan2(1.69,1);
+     desenhar(s.tempo);hud();
+     if(!$('objetivo').textContent.startsWith('Grama ·'))return false;
+     pressionado=true;
+     for(let i=0;i<120&&!s.pocos['-304,-288'];i++)av(.025);
+     pressionado=false;av(.45);desenhar(s.tempo);hud();
+     return $('objetivo').textContent.startsWith('Terra ·')&&s.solo.filter(a=>a.k==='grama').length===1
+    }));
+    console.log('Dica de grama, chão rebaixado, terra exposta e um único bloco')
+   }else{
+    await p.setViewportSize({width:480,height:270});
+    await run(()=>{
+     carregar(4457,10);s.distancia=18;s.x=382;s.z=198;s.y=altura();renovarRegiao();atualizarInicio();
+     zoom=true;dimensionar();vista.elevacao=.58;cam.zoom=1;
+     window.anteparo=iniciarLote(1)
+    });
+    // Anteparo de teste fora da simulação. Devolver o controle ao navegador
+    // entre quadros para o WebGL publicar o resultado da consulta anterior.
+    const quadro=(angulo,altura)=>run(([angulo,h])=>{
+     vista.azimute=angulo;
+     if(h!=null){
+      preencher(anteparo,()=>{if(h)cubo(s.x,s.y+h/2,s.z+2,4,h,.18,0x874037,5)});
+      revisaoTerreno++
+     }
+     desenhar(s.tempo);
+     if(render.getContext().getError())throw Error('Falha no desenho do visor');
+     return visor.oculto
+    },[angulo,altura]);
+    const cobrir=async()=>{
+     assert.equal(await quadro(0,5),false);
+     for(let i=0;i<6;i++)if(await quadro(0))return;
+     assert.fail('Sem visor na oclusão total')
+    };
+    await cobrir();
+    assert.equal(await quadro(Math.PI/2),false,'giro de 90 graus');
+    assert.equal(await quadro(0,2),false);
+    assert.equal(await quadro(0),false,'oclusão parcial');
+    await cobrir();
+    assert.equal(await quadro(0,0),false,'remoção do obstáculo');
+    assert.ok(await run(()=>{
+     limpar(anteparo);
+     const a={x:s.x+1,y:s.y,z:s.z,obj:'pedra',material:'diamante'};
+     const dica=k=>{receber(k,1);empunhar(k);return dicaDeExtracao(a)};
+     return dica('machado10').includes('Sem coleta')&&dica('picareta1').includes('picareta de ferro')&&
+      !dica('picareta4').includes('Sem coleta')&&!alvoDeExtracao({a,criatura:true})
+    }));
+    console.log('Visor total, parcial, giro, remoção e ferramenta mínima na mira')
    }
    await p.close()
   }

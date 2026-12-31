@@ -187,22 +187,10 @@ function desenhar(t){
   cam.updateMatrixWorld();
  }
  const miraBloco=acaoPad?.bloco?mostrarAlvoPad(acaoPad.bloco):apontado();
- mov.mineral=undefined;
- if(s.geracao>=9&&miraBloco&&!miraBloco.criatura){
-  const a=miraBloco.a;
-  if(a.obj==='pedra'||a.obj==='ferro')mov.mineral=minerioExposto(a);
-  else if(a.rochedo&&!a.construcao&&(!a.obj||a.obj==='solo')&&(!a.grota||a.grota.aberta))mov.mineral=a.rochedo;
-  // Não identificar pela mira uma parede distante ou atrás de outra.
-  if(s.dentro&&a.parede&&dist(s,a)<1.6){
-   const g=camada(s.x,s.z);
-   if(abs(g.x-a.x)+abs(g.z-a.z)===1&&!g.aberta&&!g.parede){
-    const t=terreno(a.x,a.z);
-    if(!t.agua&&!t.local&&t.y-g.y>=2.64)mov.mineral=paredeMineral(a.x,a.z,g.y,g.tema)
-   }
-  }
- }
+ mov.extracao=alvoDeExtracao(miraBloco);
  const raio=primeira?s.distancia||34:min(s.distancia||34,max(alcance,Math.ceil(cam.top/(sin(vista.elevacao)*cam.zoom)+4)));
  vizinhanca(raio);
+ moverCopa();
  for(const setor of setores.values())setor.visible=setor.count>0&&!(primeira&&s.dentro);
  function luz(x,y,z,cor,raio=1.8){
   luzes.push({x,y,z,cor,d:hypot(s.x-x,s.z-z)});brilhar(x,y,z,raio,cor,.63)
@@ -240,7 +228,7 @@ function desenhar(t){
    const y=cel(x,z).y+1.75;chama(x,y,z,t);luz(x,y,z,0xff9d32)
   }
   if(!s.dentro)gatoDaOficina(t);
-  if(livreCampo())desenharCampo(t,luz,miraBloco);
+  if(livreCampo())desenharCampo(t,luz);
   if(continental()&&!s.sub&&!s.dentro)vidaSilvestre(t,luz);
   if(serrano()&&!s.sub&&!s.dentro)atmosfera(t);
   if(serrano()&&!s.sub)desenharHorta(t);
@@ -259,6 +247,7 @@ function desenhar(t){
    else anel(r,r.r*(1-r.t),0xff9945,chao+.08,-t)
   }
   detalhes(t,luz);
+ folhasDoCorte();
   for(const p of partes){
    // Limitar a altura projetada das gotas ao nadar de frente para a espuma.
    let d=p.tipo==='serragem'?.044:p.tipo==='vapor'?.082+(1-p.t)*.136:p.tipo==='poeira'?.067:.093;
@@ -463,10 +452,8 @@ function hud(){
   $('saciedade').title='Saciedade · '+round(s.fome)+'%';
  }
  if(direto()&&!tarefa){
-  if(mov.mineral&&mov.mineral!=='pedra'&&estratos[mov.mineral]){
-   const n=estratos[mov.mineral].nivel;
-   $('objetivo').textContent=nomes[mov.mineral]+' · '+nomes['picareta'+(n===9?10:n)]+' ou melhor'
-  }else if(!s.slots.slice(0,36).some(Boolean)&&!s.sub&&!s.dentro&&!s.feito[0]&&dist(s,centro(0))>18)$('objetivo').textContent=porToque.matches?'Mantenha o dedo no tronco':'Segure o clique esquerdo no tronco';
+  const dica=livreCampo()&&!mov.destino&&s.fixar==null&&dicaDeExtracao(mov.extracao);
+  if(dica)$('objetivo').textContent=dica;
   else $('objetivo').textContent=$('objetivo').textContent.replace('I ·',porToque.matches?'Mochila ·':nomeTecla('e')+' ·').replace('J ·',porToque.matches?'Segure ·':'Clique esquerdo ·').replace('U · escolher',porToque.matches?'Sementes · toque':'Sementes · clique direito')
  }
  const a=proximo=tarefa||direto()?null:contexto();$('acao').hidden=!a;
@@ -642,6 +629,44 @@ function apontado(){
  if(!alvo.criatura&&recursos.includes(alvo.a.obj)&&dist(s,alvo.a)>alcanceExtracao(ferramentaAtual()))return;
  bordaMira.visible=!alvo.criatura;
  return alvo
+}
+// A borda, as fraturas e a dica usam a mesma coluna. Nunca consultar
+// o minério por trás da primeira parede, nem além de uma galeria aberta.
+function alvoDeExtracao(m){
+ if(!m||m.criatura||!livreCampo())return;
+ const a=m.a;
+ if(a.camadas&&m.base<a.y-1.01)return;
+ if(a.parede){
+  if(!s.dentro||dist(s,a)>=1.6)return;
+  const g=camada(s.x,s.z);
+  if(abs(g.x-a.x)+abs(g.z-a.z)!==1||g.aberta||g.parede)return;
+  const t=terreno(a.x,a.z);
+  if(!t.grota&&!t.agua&&!t.local&&t.y-g.y>=2.64)return {...a,y:g.y,obj:'veio',material:paredeMineral(a.x,a.z,g.y,g.tema)};
+  return
+ }
+ if(a.construcao||recursos.includes(a.obj)||a.obj==='veio'||a.obj==='solo')return a;
+ if(!a.obj&&!a.coleta)return soloAlvo(a)
+}
+function dicaDeExtracao(a){
+ if(molhado()||mov.borda||s.item==='arco'||classe(s.item)==='enxada')return;
+ const inicio=!s.dentro&&!s.feito[0]&&!s.slots.slice(0,36).some(Boolean)&&dist(s,centro(0))>18;
+ if(!a){
+  if(inicio&&!ataque&&!dicaBorda()){
+   if(proximosDoSolo().some(q=>!q.esperar&&dist(q,s)<3))return 'Aproxime-se para recolher';
+   return 'Procure uma árvore para obter madeira'
+  }
+  return
+ }
+ const r=regraBloco(a),t=ferramentaAtual();
+ const arvore=a.obj==='arvore',k=a.construcao||a.material||a.obj;
+ const nome=arvore?matas[especie(a)][0]:nomes[k==='ferro'?'ferroBruto':k];
+ if(!nome)return;
+ const resto=s.fraturas[idCasa(a.x,a.z)+':'+a.obj];
+ if(!resto&&!inicio&&!ataque?.recurso&&(a.construcao||a.obj==='solo'&&r.manual))return;
+ if(dist(s,a)>alcanceExtracao(t)||abs(a.y-s.y)>2.32)return nome+' · Chegue mais perto';
+ if(!podeExtrair(r,t))return nome+' · Sem coleta · Use '+ferramentaMinima(r).toLowerCase();
+ if(resto>0)return nome+' · '+floor(100*(1-resto/r.resistencia))+'%';
+ return nome+' · '+(porToque.matches?'Segure':'Segure o clique esquerdo')+' para '+(arvore?'cortar':a.obj==='solo'&&r.manual?'cavar':'quebrar')
 }
 function baterNaMira(){
  if(ataque||recarga>0||mov.borda||mov.acao||$('painel').open)return;

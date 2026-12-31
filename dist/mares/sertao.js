@@ -379,6 +379,7 @@ function contatoCampo(g){
   partes[j].atlas=material?.t??4;
   partes[j].tom=material?.cor??(a.obj==='ferro'?0xd59269:0x788699)
  }
+ if(arv&&direto())sacudirCopa(a,g)
  if(arv&&g.mao&&gestos.minerar%5===0){gestos.ferido=.14;balao(s,'Ai!','#ffdf8c',2.5)}
  if(a.hp>0)return;
  if(acaoPad?.bloco===a)soltarAcao();
@@ -732,7 +733,7 @@ function brasasDaFornalha(x,y,z,t,luz,teto){
   cubo(x+.19*q+.05*sin(t+q),y+1.72+altura*q,z-.175,tam,tam*.84,tam,q<.16?0xffab3d:0x9690a1,q<.16?14:8,0,q)
  }
 }
-function desenharCampo(t,luz,mira){
+function desenharCampo(t,luz){
  if(s.dentro)desenharGaleria(t,luz);
  const x=round(s.x),z=round(s.z);
  for(let i=-7;i<=7;i++)for(let j=-7;j<=7;j++){
@@ -745,13 +746,12 @@ function desenharCampo(t,luz,mira){
   if(a.construcao==='fornalha'&&s.fornos[idPosto(a)]?.fim>t)brasasDaFornalha(a.x,a.y,a.z,t,luz,a.teto)
  }
  if(plano&&plano!=='escavar'||ataque&&!ataque.recurso||molhado())return;
- const apontada=mira&&!mira.criatura?mira.a:null;
- const a=ataque?.recurso||(emPrimeira()?apontada&&(apontada.obj||apontada.construcao?apontada:soloAlvo(apontada)):alvoNatural());if(!a)return;
+ const a=ataque?.recurso||(direto()?mov.extracao:alvoNatural());if(!a)return;
  const arv=a.obj==='arvore',r=arv?.32:.49,h=a.y+(arv?1.1:.53);
  const id=idCasa(a.x,a.z)+':'+a.obj,frac=s.fraturas[id];
  const ang=atan2(a.x-s.x,a.z-s.z);
  if(frac>0&&serrano())desenharFratura(a,frac,gestos.marca?.id===id?gestos.marca.face:ataque?.face);
- if(emPrimeira())return;
+ if(direto())return;
  local(a.x,h,a.z,0,ang,0,()=>{
   if(!ataque)for(const d of [-1,1])cubo(d*.26,0,-r,.043,.46,.044,0xffeba6,14);
   if(frac>0&&!serrano()){
