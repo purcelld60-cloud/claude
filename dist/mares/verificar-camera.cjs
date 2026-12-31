@@ -98,6 +98,44 @@ const assert=require('node:assert/strict');
    await esperar(()=>!vista.olhos&&!document.pointerLockElement);
    assert.ok(await run(()=>!zoom&&cam.isOrthographicCamera&&abs(vista.azimute-PI/2)<.02));
    console.log('Giro, caminhada, extração, coleta, mochila, construção e retorno à vista elevada');
+   // Os botões passam pelo mesmo menu e pelo salvamento de uma partida comum.
+   const botao=nome=>p.getByRole('button',{name:nome}).evaluate(el=>el.click());
+   await key('Escape');
+   await botao('Ambiente e conforto');
+   await botao(/Campo de visão/);
+   await botao(/Sensibilidade da câmera/);
+   await botao(/Balanço da mão/);
+   await botao(/Balanço da mão/);
+   await botao('Voltar');
+   await botao('Continuar');
+   assert.deepEqual(await run(()=>{
+    carregar(18100);
+    return [s.ajustes.sensibilidade,vista.perspectiva.fov,s.ajustes.balancoMao,s.bolsa.tronco0]
+   }),[1.35,82,0,2]);
+   await trocar();await esperar(()=>vista.olhos);
+   await key('z');
+   assert.ok(await run(()=>{
+    const c=vista.perspectiva;
+    const a=vista.azimute;
+    girarVista(-10,0);
+    if(abs(vista.azimute-a-1.35*3.35*10/390)>.001)return false;
+    atualizarLente(.1);
+    if(!(c.fov<82&&c.fov>56))return false;
+    atualizarLente(.12);
+    if(abs(c.fov-82*.68)>.001)return false;
+    aproximar();atualizarLente(.22);
+    return c.fov===82
+   }));
+   if(!toque){
+    for(const h of [6,11,17.5,22]){
+     assert.equal(await run(h=>{
+      s.tempo=h*15;atualizarTempo(.03);
+      vista.inclinacao=-.4;desenhar(s.tempo);
+      return render.getContext().getError()
+     },h),0)
+    }
+   }
+   console.log('Preferências persistentes, sensibilidade e zoom suave');
    await p.close()
   }
   assert.deepEqual(erros,[])

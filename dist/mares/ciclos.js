@@ -37,6 +37,9 @@ function prepararCiclos(){
  s.caderno??={biomas:{},fauna:{},lutas:{},minerais:{},gente:{},nota:''};
  s.ajustes??={particulas:1,tremor:1,som:1,raio:22};
  s.ajustes.musica??=.7;
+ s.ajustes.sensibilidade??=1;
+ s.ajustes.campoVisao??=72;
+ s.ajustes.balancoMao??=.55;
  s.criacao??={};s.nascimentos??=0;
  s.horta??={};s.cultura??='cacau';
  talhoes.clear();
@@ -124,10 +127,12 @@ function caderno(){
 }
 function conforto(){
  const a=s.ajustes;
- const ciclo=(k,titulo,lista)=>[titulo+' · '+(k==='raio'?a[k]+' blocos':round(a[k]*100)+'%'),()=>{
-  a[k]=lista[(lista.indexOf(a[k])+1)%lista.length];salvar();conforto()
+ const ciclo=(k,titulo,lista)=>[titulo+' · '+(k==='raio'?a[k]+' blocos':k==='campoVisao'?a[k]+'°':round(a[k]*100)+'%'),()=>{
+  a[k]=lista[(lista.indexOf(a[k])+1)%lista.length];if(k==='campoVisao')dimensionar();salvar();conforto()
  }];
  painel('Ambiente e conforto','<p>As opções ficam salvas neste mundo. A intensidade baixa também reduz os clarões das tempestades.</p>',[
+  ...(direto()?[ciclo('sensibilidade','Sensibilidade da câmera',[1,1.35,1.65,.55,.78]),
+   ciclo('campoVisao','Campo de visão',[72,82,90,60]),ciclo('balancoMao','Balanço da mão',[.55,1,0])]:[]),
   ciclo('tremor','Tremores',[1,.4,0]),ciclo('particulas','Partículas',[1,.5,0]),ciclo('som','Volume dos efeitos',[1,.7,.35,0]),
   ciclo('musica','Volume da música',[1,.7,.35,0]),ciclo('raio','Simulação da fauna',[22,16,10]),['Voltar',pausa]])
 }

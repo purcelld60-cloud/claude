@@ -14,7 +14,7 @@ function orientarVista(){
  if(emPrimeira()){
   const c=vista.perspectiva;
   // A oscilação fica na mão. A mira não deve quicar com cada passada.
-  const alturaOlho=s.barco?1.35:molhado()?.76:1.69-.29*(gestos.agachar||0);
+  const alturaOlho=s.barco?1.35:mix(1.69-.29*(gestos.agachar||0),.76,gestos.nado||0);
   c.position.set(s.x,s.y+alturaOlho,s.z);
   c.rotation.set(-vista.inclinacao,a,0,'YXZ');
   c.updateMatrixWorld();
@@ -23,8 +23,17 @@ function orientarVista(){
   corteCamera.value.set(sin(a),cos(a)).multiplyScalar(1/Math.tan(vista.elevacao))
  }
 }
+function atualizarLente(dt){
+ const l=vista.lente;
+ if(!l)return;
+ l.t+=dt;
+ const c=vista.perspectiva;
+ c.fov=mix(l.inicio,l.fim,rampa(0,.20,l.t));c.updateProjectionMatrix();
+ if(l.t>=.20)vista.lente=null
+}
 function girarVista(dx,dy){
- const passo=3.35/max(350,innerHeight)*(zoom&&vista.olhos?.63:1);
+ const fator=vista.olhos?vista.perspectiva.fov/(s.ajustes.campoVisao||72):1;
+ const passo=(s.ajustes?.sensibilidade??1)*3.35/max(350,innerHeight)*fator;
  vista.azimute=(vista.azimute-dx*passo)%(PI*2);
  if(vista.olhos)vista.inclinacao=limita(vista.inclinacao+dy*passo,-1.46,1.52);
  else vista.elevacao=limita(vista.elevacao+dy*passo,.37,1.32);
@@ -120,14 +129,15 @@ function criarPunho(){
  return function(t,item){
   const proporcao=innerWidth/innerHeight;
   camera.right=proporcao;camera.left=-proporcao;camera.updateProjectionMatrix();
-  const f=ataque?.f||0,balanco=gestos.vel||0;
+  const intensidade=s.ajustes?.balancoMao??.55;
+  const f=ataque?.f||0,balanco=(gestos.vel||0)*intensidade;
   const preparar=rampa(0,.21,f)-rampa(.21,.47,f);
   const atingir=rampa(.22,.48,f)-rampa(.51,1,f);
   const uso=gestos.acao,erguer=uso?sin(PI*uso.t/uso.duracao):0;
   const acao=atingir+.48*(erguer||0),tam=min(1,proporcao*.92);
   const corPele=[0xc37a50,0xa8a0ae,0xe6ab69][s.hero];
   const x=proporcao*(porToque.matches?.435:.60)+tam*(.036*sin(passo)*balanco-.48*acao+.08*preparar);
-  const y=(porToque.matches?-.42:-.56)-.14*(gestos.troca||0)/.18+.034*balanco*cos(passo*2)+.013*sin(t*2.75)+.21*preparar+.19*acao;
+  const y=(porToque.matches?-.42:-.56)-.14*(gestos.troca||0)/.18+.034*balanco*cos(passo*2)+.013*intensidade*sin(t*2.75)+.21*preparar+.19*acao;
   const peitoral=protecaoVestida(36);
   preencher(mao,()=>{
    local(x,y,0,-.13,.45,-.15-.43*acao,()=>{
@@ -150,13 +160,29 @@ function criarPunho(){
 }
 const desenharPunho=criarPunho();
 
-// Um só cubo sem colisão. A amostra usa a direção mundial do olhar,
-// por isso os bancos de nuvens não giram junto com a cabeça.
+// Os dois estratos usam o mesmo mapa periódico de densidade. Um texel
+// corresponde a um degrau da silhueta, sem instâncias de nuvem por setor.
+function mapaDeNuvens(){
+ const n=128,dados=new Uint8Array(n*n);
+ function amostra(x,y,escala){
+  const i=floor(x/escala),j=floor(y/escala);
+  const u=rampa(0,escala,x%escala),v=rampa(0,escala,y%escala);
+  const q=(a,b)=>ruido(a%(n/escala),b%(n/escala),271+escala);
+  return mix(mix(q(i,j),q(i+1,j),u),mix(q(i,j+1),q(i+1,j+1),u),v)
+ }
+ for(let j=0;j<n;j++)for(let i=0;i<n;i++)
+  dados[j*n+i]=round(255*(.52*amostra(i,j,16)+.31*amostra(i,j,8)+.17*amostra(i,j,4)));
+ const mapa=new T.DataTexture(dados,n,n,T.RedFormat);
+ mapa.wrapS=mapa.wrapT=T.RepeatWrapping;
+ mapa.needsUpdate=true;
+ return mapa
+}
 function criarHorizonte(){
- const luz={value:new T.Vector3()},umidade={value:0};
+ const astro={value:new T.Vector3()},fase={value:new T.Vector2()},tempoCeu={value:new T.Vector4()};
+ const deslocamento={value:new T.Vector2()},semente={value:0};
  const fundo=new T.Mesh(new T.BoxGeometry(90,90,90),new T.ShaderMaterial({
   side:T.BackSide,depthWrite:false,
-  uniforms:{luz,umidade,tempo:relogio,ar:{value:cena.fog.color},clima},
+  uniforms:{astro,fase,tempoCeu,deslocamento,semente,tempo:relogio,ar:{value:cena.fog.color},massa:{value:mapaDeNuvens()}},
   vertexShader:`varying vec3 rumo;
    void main(){
     rumo=position;
@@ -164,38 +190,102 @@ function criarHorizonte(){
     gl_Position.z=gl_Position.w;
    }`,
   fragmentShader:`varying vec3 rumo;
-   uniform vec3 luz,ar,clima;
-   uniform float tempo,umidade;
-   float celula(vec2 uv){
+   uniform vec3 astro,ar;
+   uniform vec4 tempoCeu;
+   uniform vec2 fase,deslocamento;
+   uniform float tempo,semente;
+   uniform sampler2D massa;
+   float sorte(vec2 uv){
     vec3 p=fract(vec3(uv.xyx)*vec3(.1031,.11369,.13787));
     p+=dot(p,p.yzx+19.19);
     return fract((p.x+p.y)*p.z);
    }
+   float estrelas(vec3 r){
+    // Projeção estereográfica sem linha de costura ao completar a volta.
+    vec2 p=r.xz/(1.+r.y)*106.+semente;
+    vec2 d=fract(p)-.5;
+    float n=sorte(floor(p));
+    float brilho=.79+.18*sin(tempo*1.8+n*2354.);
+    float ponto=max(abs(d.x),abs(d.y));
+    return step(.965,n)*brilho*(1.-smoothstep(.03,.13+(n-.965)*1.8,ponto));
+   }
+   vec3 lua(vec3 r,vec3 cor){
+    vec3 eixo=-astro;
+    vec3 direita=normalize(cross(eixo,vec3(0.,1.,0.)));
+    vec2 p=vec2(dot(r,direita),dot(r,cross(direita,eixo)))*13.;
+    // O terminador acompanha as oito fases do caderno de campo.
+    vec2 pixel=floor(p*9.+.5);
+    vec2 q=pixel/9.;
+    float d=dot(q,q);
+    float luz=step(.001,dot(fase,vec2(q.x,sqrt(max(0.,1.-d)))));
+    vec3 base=mix(vec3(.058,.096,.19),vec3(.93,.96,.84),luz);
+    if(length(pixel-vec2(-3.,2.))<2.4||length(pixel-vec2(3.,-4.))<1.9||sorte(pixel)>.94)base*=.84;
+    return mix(cor,base,1.-step(1.,d));
+   }
    void main(){
     vec3 r=normalize(rumo);
-    float altura=max(0.,r.y);
-    vec3 alto=mix(vec3(.008,.015,.074),vec3(.067,.37,.88),clima.x);
-    vec3 tinta=mix(ar,alto,smoothstep(0.,.74,altura)*(1.-.72*umidade));
-    float sol=max(0.,dot(r,luz));
-    tinta+=vec3(1.,.83,.43)*(pow(sol,18.)*.24+smoothstep(.997,.998,sol)*1.6)*clima.x*(1.-umidade);
-    if(altura>.04){
-     vec2 p=floor(r.xz/max(.06,altura)*14.+vec2(tempo*.24,0.));
-     float massa=.59*celula(floor(p/vec2(10.,6.)))+.31*celula(floor((p+1.)/vec2(5.,3.)))+.1*celula(p);
-     float nuvem=smoothstep(.59,.72,massa+.23*umidade)*smoothstep(.04,.23,altura);
-     vec3 cor=mix(vec3(.08,.12,.2),vec3(.99,.96,.87),clima.x);
-     tinta=mix(tinta,mix(cor,ar,.34*umidade),nuvem*.87);
+    float h=max(0.,r.y);
+    float dia=tempoCeu.x,dourado=tempoCeu.y,fechado=tempoCeu.z;
+    float sol=dot(r,astro),contraLuz=pow(max(0.,sol),4.);
+    vec3 alto=mix(vec3(.004,.009,.044),vec3(.043,.29,.80),dia);
+    vec3 tinta=mix(ar,alto,smoothstep(0.,.73,h)*(1.-.72*fechado));
+    tinta+=dourado*vec3(1.,.27,.09)*(.19+.75*contraLuz)*exp(-h*3.4);
+    if(dia<.85&&h>.06)tinta+=vec3(.78,.87,1.)*estrelas(r)*smoothstep(.06,.32,h)*(1.-smoothstep(.02,.85,dia));
+    if(sol>.56){
+     float disco=max(abs(r.x-astro.x),max(abs(r.y-astro.y),abs(r.z-astro.z)));
+     tinta+=vec3(1.,.68,.25)*(.14*contraLuz+.42*pow(sol,61.));
+     tinta=mix(tinta,vec3(1.,.98,.74),1.-smoothstep(.066,.069,disco));
+    }else if(sol<-.82){
+     tinta+=vec3(.09,.19,.39)*pow(-sol,75.)*(.45+.35*fase.y);
+     if(sol<-.994)tinta=lua(r,tinta);
     }
-    gl_FragColor=vec4(tinta,1.);
+    if(h>.025){
+     vec2 p=r.xz/max(.06,h);
+     vec2 uv=p*vec2(.119,.18)+deslocamento;
+     float baixa=texture2D(massa,uv).r;
+     float alta=texture2D(massa,p*vec2(.072,.10)+deslocamento*.48+vec2(.44,.22)).r;
+     float borda=texture2D(massa,uv+vec2(.009,.016)).r;
+     float corte=.609-.325*fechado;
+     float espessa=smoothstep(corte-.019,corte+.016,baixa);
+     float recorte=max(espessa,.78*smoothstep(corte,corte+.02,borda));
+     float fina=smoothstep(.63,.69,alta)*.36;
+     vec3 nuvem=mix(vec3(.038,.066,.14),vec3(.97,.98,1.),dia);
+     nuvem=mix(nuvem,vec3(1.,.51,.26),dourado*(.44+.42*contraLuz));
+     nuvem*=mix(.72,1.,espessa)*(1.-.47*fechado);
+     nuvem+=tempoCeu.w*.22;
+     // Luar difuso por trás do véu de nuvens. Sob chuva a luz se apaga.
+     float halo=smoothstep(.965,.999,-sol)*(1.-fechado);
+     float densidade=max(recorte,fina)*smoothstep(.045,.235,h);
+     tinta=mix(tinta,nuvem,densidade*(1.-.65*halo));
+    }
+    gl_FragColor=vec4(mix(tinta,ar,fechado*.48),1.);
     #include <colorspace_fragment>
    }`
  }));
  fundo.visible=false;fundo.renderOrder=90;cena.add(fundo);
+ const manha=new T.Color(0x92d4fa),noite=new T.Color(0x243561),poente=new T.Color(0xffa068);
+ const nublado=new T.Color(0x879bbe),seco=new T.Color(0xe3b789);
  return function(){
   fundo.visible=emPrimeira()&&!s.dentro&&!s.sub;
   if(!fundo.visible)return;
   fundo.position.copy(cam.position);
-  luz.value.subVectors(sol.position,sol.target.position).normalize();
-  const a=tempoLocal();umidade.value=max(a.chuva,a.neve,a.po)
+  const ang=anguloSolar.value,altura=sin(ang);
+  astro.value.set(cos(ang),.88*altura,.475*altura).normalize();
+  // A luz percorre o mesmo arco dos astros. Na troca, o ângulo
+  // das sombras passa gradualmente pela vertical.
+  sol.position.copy(sol.target.position).addScaledVector(astro.value,26*limita(altura*6,-1,1));
+  sol.position.y=max(sol.target.position.y+7,sol.position.y);
+  const p=tempoLocal(),cobertura=max(p.chuva,p.neve,p.po);
+  const diaClaro=rampa(-.21,.31,altura),ocre=1-rampa(.01,.39,abs(altura));
+  const lua=(dia()+s.seed)%8*PI/4;
+  fase.value.set(sin(lua),-cos(lua));
+  tempoCeu.value.set(diaClaro,ocre,cobertura,(p.flash||0)*(s.ajustes?.particulas??1));
+  semente.value=(s.seed%1021)*.25;
+  deslocamento.value.set(s.x/760+s.tempo*.0037+s.seed%193/193,s.z/640+s.tempo*.0012);
+  cena.fog.color.copy(noite).lerp(manha,diaClaro).lerp(poente,ocre*.83)
+   .lerp(p.po>.1?seco:nublado,.59*cobertura+.21*p.nevoa);
+  const bruma=1-.24*p.nevoa-.14*cobertura;
+  cena.fog.near*=bruma*bruma;cena.fog.far*=bruma
  }
 }
 const horizonte=criarHorizonte();
