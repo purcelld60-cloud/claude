@@ -147,8 +147,22 @@ const cel=(x,z)=>s.dentro?camada(x,z):terreno(round(x),round(z));
 function editar(x,z,tipo){
  revisaoTerreno++;
  s.edicoes[idCasa(x,z)]=tipo;cache.delete(chave(x,z));
- const k=chave(floor(x/8),floor(z/8));
- if(setores.has(k)){limpar(setores.get(k));setores.delete(k)}
+ retirarSetores(x,z)
+}
+// Um corte na divisa também expõe o flanco da coluna vizinha.
+// Não descartar os dados de jogo nem reconstruir vizinhos diagonais.
+function retirarSetores(x,z){
+ const u=floor(x/8),v=floor(z/8);
+ function retirar(i,j){
+  const k=chave(i,j),m=setores.get(k);
+  if(m){limpar(m);setores.delete(k)}
+ }
+ retirar(u,v);
+ if(!serrano()||s.sub)return;
+ for(const [dx,dz] of viz4){
+  const i=floor((x+dx)/8),j=floor((z+dz)/8);
+  if(i!==u||j!==v)retirar(i,j)
+ }
 }
 // Copa arredondada, mata com cipós, labaredas, patamares da serra e leque do farol.
 const portes=[
@@ -317,18 +331,24 @@ const campos=[
  [0x537541,0xd6e872,0xff6790,0xfff4de]
 ];
 const encostas=[0x756055,0x58595a,0x653b42,0x516074,0x886865];
+// A altura da peça permite que o shader dobre a flor inteira a partir
+// de um único pé. As pétalas compartilham a mesma raiz mesmo rotacionadas.
+function florDoCampo(h,tom,folha,r){
+ const raio=.135+.046*r;
+ cubo(0,h*.5,0,.048,h,.047,folha,28,0,0,0,1+h*.5);
+ cubo(0,h,0,raio*2,.073,raio*.86,tom,8,0,0,0,1+h);
+ cubo(0,h,0,raio*.84,.085,raio*2,tom,8,0,0,0,1+h);
+ cubo(0,h+.051,0,.087,.07,.087,r>.46?0xffc42f:0xff9922,13,0,0,0,1+h+.051)
+}
 function relva(a,n){
  const {x,z,y,i}=a,c=campos[i],r=ruido(x,z,s.seed+603);
  const u=x+.48*(r-.5),v=z+.23*cos(x+z),h=.19+.21*r;
  for(const d of [-1,1]){
-  cubo(u+d*.067,y+h*.41,v+d*.052,.083,h,.13,d<0?c[0]:c[1],7,0,r,-d*.56,.053)
+  cubo(u+d*.067,y+h*.41,v+d*.052,.083,h,.13,d<0?c[0]:c[1],28,0,r,-d*.56,1+h*.41)
  }
  if(n<.114){
   const flor=c[2+(sin(x*.71)+cos(z*.46)>0?1:0)];
-  cubo(u,y+h*.5,v,.048,h,.048,c[0],7,0,0,0,.06);
-  cubo(u,y+h,v,.29,.104,.18,flor,7,0,r,0,.074);
-  cubo(u,y+h,v,.17,.102,.29,flor,7,0,r,0,.074);
-  cubo(u,y+h+.061,v,.112,.077,.112,0xffe077,7,0,r,0,.074)
+  local(u,y,v,0,r,0,()=>florDoCampo(h,flor,c[0],r))
  }
 }
 function caminho(a,n){
@@ -380,13 +400,23 @@ function jardimMarinho(x,z,fundo,n){
   }
  })
 }
+// O piso original fica embaixo de obras, inclusive escadas e lajes.
+// Cobrir até o vizinho mais baixo com uma pequena sobra para a junta.
+function pisoNatural(a){
+ return a.agua?a.leito??a.y:a.piso??(a.y-(a.camadas||0)*.72)
+}
+function fundoExposto(x,z,topo){
+ let fundo=topo;
+ for(const [dx,dz] of viz4)fundo=min(fundo,pisoNatural(terreno(x+dx,z+dz)));
+ return fundo-.08
+}
 function desenharCelula(a){
  const {x,z,y,i,tipo,obj}=a;
  if(a.parede&&!a.borda)return;
  const n=ruido(x,z,s.seed),b=cubo;
  if(a.agua){
   const fundo=a.leito??y,rio=a.bioma===22;
-  const espessura=rio?.62:.3;
+  const espessura=serrano()?max(.3,fundo-fundoExposto(x,z,fundo)):rio?.62:.3;
   b(x,fundo-espessura*.5,z,1.001,espessura,1.001,fundo>-.6?0xb9c994:0x157986,3);
   if(rio){
    const margem=fundo>-.64;
@@ -430,28 +460,34 @@ function desenharCelula(a){
   }
   return
  }
- const baseY=a.piso??(y-(a.camadas||0)*.72);
+ const baseY=pisoNatural(a);
  if(a.grota?.aberta){
+  // Nos mundos serranos o próprio vizinho já fecha a parede da boca.
   // Fechar o lado de baixo da boca até o menor piso vizinho, inclusive
   // quando o jogador escava uma coluna ao pé de uma falésia.
   let espessura=.92;
   for(const [u,v] of viz4){
    const q=terreno(x+u,z+v),h=q.y-y;
-   espessura=max(espessura,-h+.08);
-   if(h>.72&&!q.grota&&!q.rochedo)b(q.x,y+h/2-.11,q.z,1,h,1,0x766770,11)
+   espessura=max(espessura,y-pisoNatural(q)+.08);
+   if(!serrano()&&h>.72&&!q.grota&&!q.rochedo)b(q.x,y+h/2-.11,q.z,1,h,1,0x766770,11)
   }
   b(x,y-espessura/2,z,1,espessura,1,pedra?.cor??0x857b73,pedra?.t??4)
   return
  }
+ const talude=serrano()&&!s.sub?baseY-fundoExposto(x,z,baseY):null;
  if(pedra){
   // A mesma coluna preenche o talude. Uma textura de corte por altura
   // evita empilhar cubos em toda a profundidade da montanha.
   b(x,baseY-.25,z,1.001,.5,1.001,variacao,pedra.t);
-  const h=baseY+.8;
-  b(x,baseY-.5-h/2,z,1,h,1,a.rochedo==='ardosia'?0x566786:0xd9754b,a.rochedo==='ardosia'?27:26)
+  const h=talude==null?baseY+.8:talude-.5;
+  if(h>.001)b(x,baseY-.5-h/2,z,1,h,1,a.rochedo==='ardosia'?0x566786:0xd9754b,a.rochedo==='ardosia'?27:26)
  }else{
   b(x,baseY-.12,z,1.001,.24,1.001,variacao,tipo==='piso'?15:capa?capa.neve?3:4:serrano()&&a.bioma===7?4:tipo==='grama'?1:3);
-  if(!s.sub){
+  if(talude!=null){
+   const terra=min(talude,.63)-.24,rocha=talude-.63;
+   if(terra>.001)b(x,baseY-.24-terra/2,z,1,terra,1,capa?.base??(i===2?0x943e36:0x98573b),capa?4:2);
+   if(rocha>.001)b(x,baseY-.63-rocha/2,z,1,rocha,1,capa?.fundo??(baseY>6?(baseY>19?0x788096:0x857878):encostas[i]),4)
+  }else if(!s.sub){
    b(x,baseY*.5-.66,z,1,baseY+.86,1,capa?.base??(i===2?0x943e36:0x98573b),capa?4:2);
    if(baseY>.82)b(x,(baseY-1.84)/2,z,1.004,baseY+.58,1.004,capa?.fundo??(serrano()&&baseY>6?(baseY>19?0x788096:0x857878):encostas[i]),4)
   }
@@ -490,12 +526,26 @@ function desenharCelula(a){
  else if(tipo==='trilha')caminho(a,n);
  else if(n<.19)b(x+.23,y+.018,z,.19,.057,.14,0xbd9263,4)
 }
+// A montagem é síncrona. Compartilhar a reserva só durante a escrita e
+// copiar o trecho usado antes de publicar a malha para o renderizador.
+const atributoSetor=(n,t)=>new T.InstancedBufferAttribute(new Float32Array(n*t),t);
+const rascunhoSetor={matrizes:atributoSetor(4608,16),cores:atributoSetor(4608,3),dados:atributoSetor(4608,2)};
+function fixarSetor(m){
+ const fixar=a=>new T.InstancedBufferAttribute(a.array.slice(0,m.count*a.itemSize),a.itemSize);
+ m.instanceMatrix=fixar(m.instanceMatrix);
+ m.instanceColor=fixar(m.instanceColor);
+ m.geometry.setAttribute('dados',fixar(m.geometry.attributes.dados))
+}
 function vizinhanca(raio){
  const x0=floor((s.x-raio)/8),x1=floor((s.x+raio)/8),z0=floor((s.z-raio)/8),z1=floor((s.z+raio)/8);
  for(const [k,m] of setores)if(m.u<x0||m.u>x1||m.v<z0||m.v>z1){limpar(m);setores.delete(k)}
  for(let u=x0;u<=x1;u++)for(let v=z0;v<=z1;v++){
   const k=chave(u,v);if(setores.has(k))continue;
-  const m=iniciarLote(4608);m.u=u;m.v=v;m.frustumCulled=true;setores.set(k,m);
+  const m=iniciarLote(0);
+  m.instanceMatrix=rascunhoSetor.matrizes;
+  m.instanceColor=rascunhoSetor.cores;
+  m.geometry.setAttribute('dados',rascunhoSetor.dados);
+  m.u=u;m.v=v;m.frustumCulled=true;
   // Intervalos das instâncias por coluna, na mesma ordem do desenho.
   m.faixas=new Uint16Array(65);
   preencher(m,()=>{
@@ -503,7 +553,8 @@ function vizinhanca(raio){
    for(let x=u*8;x<u*8+8;x++)for(let z=v*8;z<v*8+8;z++){
     desenharCelula(terreno(x,z));m.faixas[++j]=m.count
    }
-  })
+  });
+  fixarSetor(m);setores.set(k,m)
  }
 }
 
@@ -1399,15 +1450,12 @@ function floraDoInterior(a,n){
   }
   for(let i=-1;i<=1;i++){
    const alto=h*(i===0?1.17:i<0?.61:.79);
-   cubo(i*.106,alto*.46,i*.052,.094,alto,.085,i===1?ponta:verde,7,0,0,-i*.48,.048)
+   cubo(i*.106,alto*.46,i*.052,.094,alto,.085,i===1?ponta:verde,28,0,0,-i*.48,1+alto*.46)
   }
   if(flor){
    const cor=b===9?0xff6236:serra?0xc8ddff:[0xffc334,0xff814f,0xfff8eb,0xe699ff][floor(4*campo(x,z,3,888))%4];
-   cubo(0,h*.58,0,.052,h*1.16,.057,verde,0,0,0,0,.036);
-   cubo(0,h*1.21,0,.275,.094,.13,cor,8,0,0,0,.043);
-   cubo(0,h*1.21,0,.13,.09,.275,cor,8,0,0,0,.043);
-   cubo(0,h*1.28,0,.088,.088,.081,0xffb342,0,0,0,0,.045)
-  }else if(alagado||b===3)cubo(0,h*1.22,0,.086,.21,.095,alagado?0x9c5d38:0xf1cb6e,13,0,0,0,.059)
+   florDoCampo(h*1.23,cor,verde,f)
+  }else if(alagado||b===3)cubo(0,h*1.22,0,.086,.21,.095,alagado?0x9c5d38:0xf1cb6e,13,0,0,0,1+h*1.22)
  })
  return true
 }

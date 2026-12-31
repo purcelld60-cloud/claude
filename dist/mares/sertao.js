@@ -176,8 +176,7 @@ function apanhar(a){
 }
 function invalidar(a){
  revisaoTerreno++;cache.delete(chave(a.x,a.z));
- const k=chave(floor(a.x/8),floor(a.z/8));
- if(setores.has(k)){limpar(setores.get(k));setores.delete(k)}
+ retirarSetores(a.x,a.z)
 }
 function pecaCampo(k,aberta=false){
  const b=cubo,{cor:c,forma,t}=catalogo[k];

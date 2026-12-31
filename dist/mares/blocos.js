@@ -135,6 +135,13 @@ function texturas(){
   }
   a.restore()
  }
+ // Folhas estreitas precisam de nervuras legíveis de perto. O recorte
+ // vazado do atlas continua reservado às copas e folhas largas.
+ for(let y=0;y<16;y++)for(let x=0;x<16;x++){
+  const veio=abs(7-x)<2||((x+y*2)%11===0&&x<7);
+  const k=veio?254:187+floor(52*(1-y/16)+15*ruido(x,y,208));
+  a.fillStyle='rgb('+k+','+k+','+k+')';a.fillRect(4*x,448+4*y,4,4)
+ }
  gravarPedras(a);
  const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.magFilter=T.NearestFilter;tex.minFilter=T.NearestMipmapLinearFilter;tex.generateMipmaps=true;return tex
 }
@@ -187,6 +194,7 @@ function moverFolhas(shader,visivel){
  dadosV=dados;
  vec3 origem=instanceMatrix[3].xyz;
  if(dados.y>0.){
+  bool haste=dados.y>=1.;
   float dx=dados.y*vento*(.65+.36*position.y)*sin(instante*2.2+origem.x*.68+origem.z*.45);
   vec2 vDist=origem.xz-foco.xz;
   if(dados.y<.061){
@@ -198,7 +206,21 @@ function moverFolhas(shader,visivel){
   vec3 eixoX=vec3(instanceMatrix[0].x,instanceMatrix[1].x,instanceMatrix[2].x);
   vec3 escala2=vec3(dot(instanceMatrix[0].xyz,instanceMatrix[0].xyz),
    dot(instanceMatrix[1].xyz,instanceMatrix[1].xyz),dot(instanceMatrix[2].xyz,instanceMatrix[2].xyz));
-  transformed+=dx*eixoX/max(escala2,vec3(.00001));
+  if(haste){
+   // dados.y - 1 mede a altura do centro da peça sobre a raiz. O mesmo
+   // deslocamento em coordenadas do mundo mantém pétalas e caule juntos.
+   vec3 pos=(instanceMatrix*vec4(position,1.)).xyz;
+   vec2 raiz=floor(origem.xz+.5);
+   float altura=max(.0,pos.y-origem.y+dados.y-1.);
+   vec2 perto=raiz-foco.xz;
+   float dobra=1.-smoothstep(.14,.89,length(perto));
+   float onda=sin(instante*2.2+dot(raiz,vec2(.68,.45)));
+   float lod=1.-smoothstep(15.,22.,length(perto));
+   vec3 delta=vec3(raiz.x-pos.x,-altura,raiz.y-pos.z)*(1.-lod);
+   delta.xz+=altura*lod*(.093*vento*onda*vec2(1.,.39)+perto*dobra*1.27);
+   transformed+=vec3(dot(instanceMatrix[0].xyz,delta),dot(instanceMatrix[1].xyz,delta),
+    dot(instanceMatrix[2].xyz,delta))/max(escala2,vec3(.00001));
+  }else transformed+=dx*eixoX/max(escala2,vec3(.00001));
  }
  ponto=(instanceMatrix*vec4(transformed,1.)).xyz;
  `);
@@ -206,7 +228,13 @@ function moverFolhas(shader,visivel){
  #include <uv_vertex>
  // Os riachos usam o texel neutro, inclusive no passe das sombras.
  float tile=(dados.x==16.||dados.x==17.)?0.:dados.x;
- vMapUv=(vec2(mod(tile,4.),7.-floor(tile/4.))+uv*.984+.008)/vec2(4.,8.);
+ vec2 face=uv;
+ // Na beira dos degraus usar só as fileiras de pixels que cabem
+ // na espessura da camada, sem espremer uma textura inteira.
+ if(dados.y==0.&&tile>=1.&&tile<=4.&&abs(normal.y)<.1&&instanceMatrix[0].x>=.999){
+  face.y=1.-(1.-uv.y)*min(1.,abs(instanceMatrix[1].y));
+ }
+ vMapUv=(vec2(mod(tile,4.),7.-floor(tile/4.))+face*.984+.008)/vec2(4.,8.);
  `)
 }
 const atlasVoxel=texturas();

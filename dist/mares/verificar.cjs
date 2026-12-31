@@ -1018,6 +1018,52 @@ const {chromium}=require('playwright');
   check(render.getContext().getError()===0,'água WebGL');
   return '12 leitos e pousos, fuga, sono, nado, capa e veleiro'
  }));
+ // Os flancos expostos precisam continuar fechados após cavar na divisa.
+ console.log(await run(()=>{
+  const setor=(x,z)=>setores.get(chave(floor(x/8),floor(z/8)));
+  function conferir(x,z){
+   const m=setor(x,z),j=(x-8*m.u)*8+z-8*m.v;
+   const topo=pisoNatural(terreno(x,z));
+   const minimo=min(...viz4.map(([dx,dz])=>pisoNatural(terreno(x+dx,z+dz))));
+   let fundo=topo;
+   for(let i=m.faixas[j];i<m.faixas[j+1];i++){
+    const e=m.instanceMatrix.array,k=i*16;
+    if(e[k]<.999||e[k+10]<.999||e[k+12]!==x||e[k+14]!==z)continue;
+    if(abs(e[k+13]+e[k+5]*.5-fundo)<.001)fundo=e[k+13]-e[k+5]*.5
+   }
+   check(fundo<min(topo,minimo)-.07,'parede aberta em '+[s.seed,x,z,fundo,minimo])
+  }
+  let total=0;
+  for(const seed of [4457,917056,917006]){
+   carregar(seed,10);vizinhanca(12);
+   const matrizes=new Set();
+   for(const m of setores.values()){
+    check(m.faixas[64]===m.count&&m.instanceMatrix.count===m.count&&m.instanceColor.count===m.count&&m.geometry.attributes.dados.count===m.count,'capacidade do setor');
+    check(!matrizes.has(m.instanceMatrix.array.buffer),'setores compartilham a reserva');
+    matrizes.add(m.instanceMatrix.array.buffer);
+    for(let i=0;i<64;i++){
+     conferir(m.u*8+floor(i/8),m.v*8+i%8);total++
+    }
+   }
+  }
+  s.barco=false;levar(-294,-277);vizinhanca(12);
+  let alvo;
+  for(const m of setores.values()){
+   const x=m.u*8,z=m.v*8;
+   if(x>=0&&z>=0||!setor(x-1,z)||!setor(x,z-1)||!setor(x-1,z-1))continue;
+   levar(x-1,z);alvo=soloAlvo(terreno(x,z));if(alvo)break
+  }
+  check(alvo,'divisa negativa');
+  const {x,z,y}=alvo,diagonal=setor(x-1,z-1);
+  cavar(alvo,null);
+  check(!setor(x,z)&&!setor(x-1,z)&&!setor(x,z-1)&&setor(x-1,z-1)===diagonal,'divisa de setores');
+  vizinhanca(12);
+  check(terreno(x,z).y===y-.5,'rebaixo da escavação');
+  conferir(x-1,z);conferir(x,z-1);
+  levar(x+80,z+80);vizinhanca(12);check(!setor(x,z),'descarregar');
+  levar(x-1,z);vizinhanca(12);conferir(x-1,z);conferir(x,z-1);
+  return ['Colunas de superfície e escavação na divisa',total,x,z]
+ }));
  // Compare todo o armazenamento, inclusive a semente ativa, após os dez ensaios.
  await run(()=>salvar());
  const armazenamento=()=>run(()=>JSON.stringify(Object.entries(localStorage).sort()));
