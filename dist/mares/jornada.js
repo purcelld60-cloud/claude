@@ -32,6 +32,7 @@ function carregar(seed,versao=emEnsaio?2:10){
    }
   }
  }catch{}
+ reiniciarVista();
  s=dados||{geracao:versao,seed:seed||1+floor(Math.random()*99999998),x:0,z:0,ang:.78,sub:0,barco:false,tempo:152,pv:120,pm:100,hero:0,
   bolsa:{madeira:3,ferro:0,pedra:3,cristal:0,bolo:2,moeda:0,tocha:3,peixe:0,cacau:0},
   item:'espada',espada:0,picareta:0,colete:0,balde:0,cheio:false,edicoes:{},feito:{},stats:{vitorias:0,obras:0},
@@ -560,10 +561,10 @@ function intencao(){
  const x=joy.x+dir('d','arrowright')-dir('a','arrowleft'),z=joy.y+dir('s','arrowdown')-dir('w','arrowup');
  if(x||z){
   const correr=(direto()?tecla.control:tecla.shift)||correndoNoPad();
-  return {ang:atan2(x+z,z-x),ritmo:agachado()?.31:correr?1:.67}
+  return {ang:atan2(x+z,z-x)+(vista.azimute-PI/4),ritmo:agachado()?.31:correr?1:.67}
  }
  if(alvoToque&&dist(s,alvoToque)>.15)return {ang:atan2(alvoToque.x-s.x,alvoToque.z-s.z),ritmo:.67};
- return {ang:s.ang,ritmo:0}
+ return {ang:emPrimeira()?frenteDaVista():s.ang,ritmo:0}
 }
 function pedir(tipo,guardar=true,ang=intencao().ang){
  if(forja>0||$('painel').open)return;
@@ -665,7 +666,7 @@ function locomover(dt){
    deslocar(mov.vx*(dt-tempo),mov.vz*(dt-tempo),false)
   }
  }else{
-  if(ritmo)s.ang=ang;
+  if(emPrimeira())s.ang=frenteDaVista();else if(ritmo)s.ang=ang;
   deslocar(mov.vx*dt,mov.vz*dt,false);
   esquiva=0
  }

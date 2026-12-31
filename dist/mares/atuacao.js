@@ -521,6 +521,7 @@ function letras(){
  lista.forEach((a,j)=>{
   const p=vetorTela.set(a.x,a.h+a.t*1.24,a.z).project(cam);
   const e=painel.children[j]||painel.appendChild(document.createElement('span'));
+  e.hidden=p.z>1||p.z< -1;
   e.textContent=a.txt;
   Object.assign(e.style,{color:a.cor,left:(p.x+1)*50+'%',top:(1-p.y)*50+'%',opacity:1-rampa(.48,.82,a.t),
    transform:'translate(-50%,-50%) rotate(-9deg) scale('+(.7+.31*rampa(0,.11,a.t)+.19*sin(a.t*23)*max(0,1-a.t*3))+')'})

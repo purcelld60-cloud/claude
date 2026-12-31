@@ -3,7 +3,8 @@
 const T=THREE,$=id=>document.getElementById(id);
 const {sin,cos,atan2,PI,hypot,abs,round,floor,max,min,sqrt,pow}=Math;
 const limita=(x,a,b)=>min(b,max(a,x)),mix=(a,b,k)=>a+(b-a)*k;
-const tela=$('vista'),cena=new T.Scene(),cam=new T.OrthographicCamera(-10,10,6,-6,.1,125);
+const tela=$('vista'),cena=new T.Scene();
+let cam=new T.OrthographicCamera(-10,10,6,-6,.1,125);
 let render;
 try{render=new T.WebGLRenderer({canvas:tela,antialias:true,alpha:false,powerPreference:'high-performance'})}
 catch(e){$('hud').hidden=false;$('hud').style.display='none';$('erro').hidden=false;throw e}
@@ -161,12 +162,13 @@ const anguloSolar={value:0};
 const limiteVisual={value:34};
 const aberturaSerra={value:0},raioSerra={value:5.9};
 const umidadeSolo={value:0};
-const luzUniformes={raioSerra,umidadeSolo,aberturaSerra,limiteVisual,anguloSolar,instante:relogio,vento,foco,clima,atlasLuz,origemLuz};
+const corteCamera={value:new T.Vector2(.8,.8)};
+const luzUniformes={corteCamera,raioSerra,umidadeSolo,aberturaSerra,limiteVisual,anguloSolar,instante:relogio,vento,foco,clima,atlasLuz,origemLuz};
 const luzGLSL=`
  uniform float instante,anguloSolar;
  uniform float raioSerra,umidadeSolo,aberturaSerra,limiteVisual;
  uniform vec3 foco,clima;
- uniform vec2 origemLuz;
+ uniform vec2 origemLuz,corteCamera;
  uniform sampler2D atlasLuz;
  vec3 amostra(vec2 p){return texture2D(atlasLuz,(p-origemLuz+.5)/96.).rgb;}
 `;
@@ -263,7 +265,7 @@ base.onBeforeCompile=s=>{
  // O passe de sombras continua vendo a cobertura integral.
  if(aberturaSerra>0.001 && dadosV.y>=0.){
   vec3 delta=ponto-foco;
-  vec2 proj=delta.xz-vec2(.8)*(delta.y-1.);
+  vec2 proj=delta.xz-corteCamera*(delta.y-1.);
   float raio=length(proj);
   float fade=1.-smoothstep(raioSerra*.58,raioSerra,raio);
   float limiar=fract(dot(floor(gl_FragCoord.xy),vec2(.75488,.56984)));
@@ -438,7 +440,7 @@ function brilhar(x,y,z,r,tom,intensidade){
 }
 function ambiente(t,dia,sub,alvo,claroe,horaLocal=t/15%24){
  raioSerra.value=mix(raioSerra.value,direto()&&s.dentro?3.25+2.6*rampa(20,94,mov.sala?.length||0):5.9,.13);
- aberturaSerra.value=s.dentro?min(1,aberturaSerra.value+.35):max(0,aberturaSerra.value-.32);
+ aberturaSerra.value=emPrimeira()?0:s.dentro?min(1,aberturaSerra.value+.35):max(0,aberturaSerra.value-.32);
  const ang=(horaLocal-6)*PI/12,alturaSol=sin(ang),k=sub?0:dia;
  const poente=sub?0:max(0,1-abs(alturaSol-.14)/.56)**1.5;
  anguloSolar.value=ang;atualizarMapaLuz(alvo);
@@ -465,6 +467,13 @@ function ambiente(t,dia,sub,alvo,claroe,horaLocal=t/15%24){
  }
  umidadeSolo.value=0;
  if(serrano()&&!sub)luzDoTempo();
+ if(emPrimeira()){
+  // A câmera já não está 38 blocos atrás do jogador.
+  const fim=s.dentro?10.6:limiteVisual.value;
+  cena.fog.near=fim*(sub?.42:.48);
+  cena.fog.far=fim;
+  if(sub)cena.fog.color.set(0x172039)
+ }
  claroe.sort((a,b)=>a.d-b.d);
  lanternas.forEach((l,i)=>{
   const f=claroe[i];l.intensity=f?(sub?20:15-k*12)*(1+.105*sin(t*10+f.x)+.04*cos(t*17+f.z)):0;
@@ -514,6 +523,7 @@ function criarVisor(){
    oculto=a.sub===s.sub&&dist(a,s)<2&&!gl.getQueryParameter(a.q,gl.QUERY_RESULT);
    gl.deleteQuery(a.q)
   }
+  if(emPrimeira())oculto=false;
   render.render(cena,cam);
   if(!oculto)return;
   segunda=true;

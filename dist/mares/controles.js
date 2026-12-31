@@ -2,7 +2,7 @@
 // Preferências por dispositivo. Mundos clássicos mantêm os atalhos anteriores.
 const movimentosTeclado={w:'Avançar',a:'Esquerda',s:'Recuar',d:'Direita'};
 const acoesTeclado={m:'Mapa',z:'Zoom',escape:'Pausa',r:'Golpe carregado',f:'Bloquear',k:'Magia',c:'Examinar',x:'Guardar'};
-const atalhosAtuais={...movimentosTeclado,control:'Correr / dash',shift:'Agachar / rolar',' ':'Pular / escalar',e:'Mochila',q:'Soltar item',...acoesTeclado};
+const atalhosAtuais={v:'Trocar câmera',...movimentosTeclado,control:'Correr / dash',shift:'Agachar / rolar',' ':'Pular / escalar',e:'Mochila',q:'Soltar item',...acoesTeclado};
 const atalhosClassicos={...movimentosTeclado,shift:'Correr',' ':'Rolar',q:'Dash',l:'Saltar',i:'Mochila',j:'Golpear',e:'Interagir',u:'Usar',b:'Construir',v:'Balde',h:'Comer bolo',...acoesTeclado};
 const teclasBarra=Array.from({length:9},(_,i)=>String(i+1));
 const nomesTeclado={' ':'Espaço',shift:'Shift',control:'Ctrl',escape:'Esc',arrowup:'↑',arrowdown:'↓',arrowright:'→',arrowleft:'←'};
@@ -28,6 +28,11 @@ function modificadorPilha(e){return tecla.control||nomeFisico('control')==='cont
 function rotular(){
  const mapa=lerPreferencia(perfilTeclas());
  const ids=[...Object.keys(acoesAtivas()),...teclasBarra];
+ // Um perfil anterior pode já usar V em outro comando.
+ if(direto()&&!mapa.v&&Object.values(mapa).includes('v')){
+  const reservadas=new Set(ids.map(k=>mapa[k]??k));
+  mapa.v=[...'vgnptybhluioabcdefghijklmnopqrstuvwxyz'].find(k=>!reservadas.has(k))
+ }
  const usados=ids.map(k=>mapa[k]??k);
  // Ignorar um perfil incompleto com teclas duplicadas ou inválidas.
  const valido=new Set(usados).size===ids.length&&usados.every(teclaAceita)&&ids.every((k,i)=>usados[i]!=='escape'||k==='escape');
@@ -40,7 +45,7 @@ function atualizarRotulos(){
  if(!direto())Object.assign(ids,{rolar:' ',dash:'q',pular:'l',magia:'k',golpe:'j',bolo:'h',guarda:'f',forte:'r',obra:'b',balde:'v'});
  for(const [id,k] of Object.entries(ids)){
   const a=$(id),legenda=a.querySelector('kbd');
-  a.title=acoesAtivas()[k]+' ('+nomeTecla(k)+')';a.setAttribute('aria-label',a.title);
+  a.title=acoesAtivas()[k]+' ('+nomeTecla(k)+')'+(id==='lupa'&&direto()?' · Segure para trocar a câmera ('+nomeTecla('v')+')':'');a.setAttribute('aria-label',a.title);
   if(legenda)legenda.textContent=nomeTecla(k)
  }
  chaveBarra=''
@@ -262,6 +267,10 @@ function adiantePad(a){
 }
 function golpearPad(){
  if(!direto()||$('painel').open||mov.acao||mov.borda||ataque||recarga>0)return;
+ if(emPrimeira()){
+  const m=apontado();if(m?.criatura)encarar(m.a);
+  return atacar(null,true,m?.criatura?m.a:null)
+ }
  const visivel=b=>{
   const y=cel(b.x,b.z).y;
   return adiantePad(b)&&abs(y-s.y)<1.68&&passagemDaMao(b,y+.85)
@@ -273,6 +282,13 @@ function golpearPad(){
 }
 function blocoPad(){
  if(!livreCampo()||molhado())return;
+ if(emPrimeira()){
+  const m=apontado(),a=m?.a;
+  if(!a||m.criatura||dist(s,a)>alcanceExtracao(ferramentaAtual()))return;
+  if(a.parede)return faceGaleria();
+  if(a.camadas&&m.base<a.y-1.01)return;
+  return a.construcao||recursos.includes(a.obj)?a:soloAlvo(a)
+ }
  const alcance=alcanceExtracao(ferramentaAtual());
  const perto=a=>adiantePad(a)&&abs(a.y-s.y)<=2.32&&passagemDaMao(a,a.y+.5);
  const alvo=vizinho(a=>(recursos.includes(a.obj)||a.construcao)&&dist(a,s)>.75&&perto(a),alcance);

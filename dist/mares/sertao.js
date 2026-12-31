@@ -526,7 +526,7 @@ function viziveis(){
  const origem=camada(s.x,s.z),fila=[origem],vistos=new Set([chave(origem.x,origem.z)]);
  for(const q of fila)for(const [dx,dz] of viz4){
   const x=q.x+dx,z=q.z+dz,id=chave(x,z);
-  if(vistos.has(id)||hypot(x-origem.x,z-origem.z)>7)continue;
+  if(vistos.has(id)||hypot(x-origem.x,z-origem.z)>(emPrimeira()?11:7))continue;
   const g=terreno(x,z).grota;
   if(!g||abs(g.y-q.y)>1.1||g.teto-g.y<2.25)continue;
   vistos.add(id);fila.push(g)
@@ -537,6 +537,18 @@ function desenharGaleria(t,luz){
  const vistos=new Set();
  for(const g of mov.sala||[]){
   const {x,z,y,tema}=g,[,cor,tom]=fundos[tema],n=ruido(x,z,s.seed+501);
+  if(emPrimeira()){
+   // O interior é desenhado apenas a partir da vizinhança conectada.
+   if(g.aberta)cubo(x,y-.7,z,1,1.4,1,0x857b73,4);
+   else{
+    let topo=g.teto+.22;
+    for(const [dx,dz] of viz4){
+     const q=terreno(x+dx,z+dz).grota;
+     if(q&&!q.aberta)topo=max(topo,q.teto+.1)
+    }
+    cubo(x,(g.teto+topo)/2,z,1,topo-g.teto,1,cor,4)
+   }
+  }
   if(!g.aberta){
    const base=g.piso??y;
    cubo(x,base-.67,z,1,1.34,1,cor,4);
@@ -561,7 +573,8 @@ function desenharGaleria(t,luz){
    const u=x+dx,v=z+dz,id=chave(u,v);
    if(vistos.has(id)||terreno(u,v).grota)continue;
    vistos.add(id);
-   const frente=dx+dz>0,h=frente?.62:2.58+n;
+   const frente=dx*sin(vista.azimute)+dz*cos(vista.azimute)>0;
+   const h=emPrimeira()?(g.aberta?3:max(3,g.teto-y+1.3)):frente?.62:2.58+n;
    cubo(u,y+h/2-.42,v,1,h+.82,1,cor,11);
    const m=paredeMineral(u,v,y,tema);
    if(s.geracao>=9&&metalBruto[m]&&!g.aberta){
@@ -575,7 +588,7 @@ function desenharGaleria(t,luz){
 }
 function atualizarDescoberta(){
  if(!sobrevivencia())return;
- const x=round(s.x),z=round(s.z),k=zona()+'|'+x+','+z+'|'+!!s.dentro+'|'+revisaoTerreno;
+ const x=round(s.x),z=round(s.z),k=zona()+'|'+x+','+z+'|'+!!s.dentro+'|'+emPrimeira()+'|'+revisaoTerreno;
  if(mov.ultima===k)return;
  if(mov.destino?.andar&&mov.destino.andar!==andarMapa())mov.destino=null;
  mov.ultima=k;mov.sala=viziveis();
@@ -679,7 +692,7 @@ function atualizarInicio(){
 }
 function radarCampo(){
  const c=$('radar').getContext('2d'),andar=andarMapa();
- c.fillStyle='#102336';c.fillRect(0,0,250,250);c.save();c.translate(125,125);c.rotate(PI/4);c.scale(8,8);c.translate(-s.x,-s.z);
+ c.fillStyle='#102336';c.fillRect(0,0,250,250);c.save();c.translate(125,125);c.rotate(vista.azimute);c.scale(8,8);c.translate(-s.x,-s.z);
  pintarExplorado(c,andar,s.x,s.z,23);
  for(const p of marcas(andar))if(dist(p,s)<18){
   c.fillStyle=p.manual?'#ffaf36':'#13273e';c.fillRect(p.x-.64,p.z-.64,1.28,1.28);
@@ -720,7 +733,7 @@ function desenharCampo(t,luz){
   if(a.construcao==='fornalha'&&s.fornos[idPosto(a)]?.fim>t)brasasDaFornalha(a.x,a.y,a.z,t,luz,a.teto)
  }
  if(plano&&plano!=='escavar'||ataque&&!ataque.recurso||molhado())return;
- const a=ataque?.recurso||alvoNatural();if(!a)return;
+ const a=ataque?.recurso||(emPrimeira()?null:alvoNatural());if(!a)return;
  const arv=a.obj==='arvore',r=arv?.32:.49,h=a.y+(arv?1.1:.53);
  const frac=s.fraturas[idCasa(a.x,a.z)+':'+a.obj];
  const ang=atan2(a.x-s.x,a.z-s.z);

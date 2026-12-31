@@ -7,7 +7,9 @@ const {chromium}=require('playwright');
  try{
  const page=await b.newPage({viewport:{width:760,height:416},hasTouch:true});
  const erros=[];page.on('pageerror',e=>erros.push(e.stack.slice(-400)));
- page.on('console',m=>{if(m.type()==='error')erros.push(m.text().slice(-450))});
+ page.on('console',m=>{
+  if(/WebGL.*(INVALID|CONTEXT_LOST)|context lost/i.test(m.text()))console.warn(m.text().slice(-300));
+  if(m.type()==='error')erros.push(m.text().slice(-450))});
  await page.addInitScript(()=>{window.requestAnimationFrame=()=>{};localStorage.setItem('da-roca-mares-v1','antigo')});
  if(process.argv[2]){
   await page.route('**/offline/',r=>r.fulfill({path:process.argv[2],contentType:'text/html'}));
@@ -535,7 +537,10 @@ const {chromium}=require('playwright');
   for(const f of formulas.filter(f=>f.campo)){
    const g=Array(9).fill('');
    f.itens.forEach((l,j)=>l.forEach((k,i)=>g[3*j+i]=k));
-   if(conferirGrade(g,3,f.posto)!==f)err.push(f.k);
+   // No gerador 4 a cantaria ainda não existe. Conferir também que o
+   // livro e a grade manual a mantenham indisponível neste mundo.
+   if(f.chapada)check(!conheco(f)&&!conferirGrade(g,3,f.posto),'receita futura '+f.k);
+   else if(conferirGrade(g,3,f.posto)!==f)err.push(f.k);
    for(const k of Object.keys(f.custo))check(nomes[k]&&coresItem[k],k);
    iconeItem(f.k)
   }
@@ -978,7 +983,8 @@ const {chromium}=require('playwright');
   registrarNoDiario('fauna','vaca');caderno();
   const best=[...$('volume').querySelectorAll('button')].find(e=>e.textContent==='Bestiário');
   best.click();check($('volume').textContent.includes('Vaca'),'virar página');fechar();
-  check(render.getContext().getError()===0,'WebGL após ícones');
+  const codigo=render.getContext().getError();
+  check(codigo===0,'WebGL após ícones · '+codigo);
   return ['pilhas, baú, ferramentas, fraturas, páginas e ícones de blocos',ks.length]
  }));
  // Rios do Interior. Mesma margem usada nas capturas de nado e de regresso.

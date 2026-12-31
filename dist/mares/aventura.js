@@ -6,7 +6,9 @@ function dimensionar(){
  const proporcao=innerWidth/innerHeight;
  const h=emEnsaio&&cenaAtiva===9&&zoom?max(3.7,5.4/proporcao):emEnsaio&&cenaAtiva===8&&zoom?max(2.95,3.7/proporcao):emEnsaio&&cenaAtiva===7&&zoom?max(2.2,2.06/proporcao):max(8.25,7.5/proporcao)*(zoom?.64:1),w=h*proporcao;
  alcance=min(s?.distancia||34,Math.ceil((w+h*1.58)*.71+3.4));
- Object.assign(cam,{left:-w,right:w,top:h,bottom:-h});cam.updateProjectionMatrix();
+ Object.assign(vista.orbita,{left:-w,right:w,top:h,bottom:-h});vista.orbita.updateProjectionMatrix();
+ const p=vista.perspectiva;
+ p.aspect=proporcao;p.fov=zoom?49:72;p.updateProjectionMatrix();
  render.setPixelRatio(min(1.5,devicePixelRatio,1600/max(innerWidth,innerHeight)));render.setSize(innerWidth,innerHeight)
 }
 function anel(a,r,tom,y,t,n=24){
@@ -140,38 +142,44 @@ function desenhar(t){
  alvoCam.set(s.x,s.y,s.z);
  if(emEnsaio&&cenaAtiva===9&&zoom)alvoCam.x+=2.4;
  if(detalhe)alvoCam.add(vetorTela.set(.47,.59,-.32));
- cam.position.copy(alvoCam).add(vetorTela.set(20,detalhe?18:25.6,20));
- cam.lookAt(alvoCam.x,alvoCam.y+.6,alvoCam.z);
- if(interlocutor&&$('painel').open){
-  const q=interlocutor;
-  const x=mix(s.x,q.x,.5),z=mix(s.z,q.z,.5);
-  // Coloque a dupla no centro da área livre acima das legendas, inclusive
-  // quando a largura pequena empurra a fala para várias linhas.
-  const visivel=limita($('painel').getBoundingClientRect().top/innerHeight,.28,1);
-  const lado=anguloDaConversa;
-  cam.position.set(x+28*sin(lado),s.y+20,z+28*cos(lado));
-  cam.lookAt(x,s.y+1.28,z);
-  cam.zoom=min(cam.top*visivel/1.84,cam.right/2.65);
-  cam.translateY(-cam.top*(1-visivel)/cam.zoom)
- }else{
-  const sala=s.dentro&&direto()?mov.sala?.length||0:0;
-  const mira=sala?1.22+.43*(1-rampa(18,85,sala)):1;
-  cam.zoom=mix(cam.zoom,mira,.13)
- }
- cam.updateProjectionMatrix();
- if(gestos.impulso)cam.translateY((s.ajustes?.tremor??1)*.064*gestos.impulso);
- // Durante o golpe, o tremor do metal e o atraso da câmera não devem
- // deslocar o raio para o bloco ao lado. A mira ainda segue o mouse.
- const mirando=direto()&&pressionado;
- if(gestos.abalo&&!(mirando&&ataque?.recurso))cam.translateX((s.ajustes?.tremor??1)*.56*sin(138*t)*gestos.abalo);
- if(direto()&&!interlocutor){
-  if(!mirando){
-   ponteiro.px=mix(ponteiro.px,ponteiro.ativo?ponteiro.x:0,.12);
-   ponteiro.py=mix(ponteiro.py,ponteiro.ativo?ponteiro.y:0,.12)
+ const primeira=emPrimeira();
+ cam=primeira?vista.perspectiva:vista.orbita;
+ orientarVista();
+ if(!primeira){
+  const d=Math.sqrt(1425),r=d*cos(vista.elevacao);
+  cam.position.copy(alvoCam).add(vetorTela.set(r*sin(vista.azimute),detalhe?18:.6+d*sin(vista.elevacao),r*cos(vista.azimute)));
+  cam.lookAt(alvoCam.x,alvoCam.y+.6,alvoCam.z);
+  if(interlocutor&&$('painel').open){
+   const q=interlocutor;
+   const x=mix(s.x,q.x,.5),z=mix(s.z,q.z,.5);
+   // Coloque a dupla no centro da área livre acima das legendas, inclusive
+   // quando a largura pequena empurra a fala para várias linhas.
+   const visivel=limita($('painel').getBoundingClientRect().top/innerHeight,.28,1);
+   const lado=anguloDaConversa;
+   cam.position.set(x+28*sin(lado),s.y+20,z+28*cos(lado));
+   cam.lookAt(x,s.y+1.28,z);
+   cam.zoom=min(cam.top*visivel/1.84,cam.right/2.65);
+   cam.translateY(-cam.top*(1-visivel)/cam.zoom)
+  }else{
+   const sala=s.dentro&&direto()?mov.sala?.length||0:0;
+   const mira=sala?1.22+.43*(1-rampa(18,85,sala)):1;
+   cam.zoom=mix(cam.zoom,mira,.13)
   }
-  cam.translateX(.5*ponteiro.px);cam.translateY(.32*ponteiro.py)
+  cam.updateProjectionMatrix();
+  if(gestos.impulso)cam.translateY((s.ajustes?.tremor??1)*.064*gestos.impulso);
+  // Durante o golpe, o tremor do metal e o atraso da câmera não devem
+  // deslocar o raio para o bloco ao lado. A mira ainda segue o mouse.
+  const mirando=direto()&&pressionado;
+  if(gestos.abalo&&!(mirando&&ataque?.recurso))cam.translateX((s.ajustes?.tremor??1)*.56*sin(138*t)*gestos.abalo);
+  if(direto()&&!interlocutor){
+   if(!mirando){
+    ponteiro.px=mix(ponteiro.px,ponteiro.ativo?ponteiro.x:0,.12);
+    ponteiro.py=mix(ponteiro.py,ponteiro.ativo?ponteiro.y:0,.12)
+   }
+   cam.translateX(.5*ponteiro.px);cam.translateY(.32*ponteiro.py)
+  }
+  cam.updateMatrixWorld();
  }
- cam.updateMatrixWorld();
  const mira=acaoPad?.bloco?mostrarAlvoPad(acaoPad.bloco):apontado();
  mov.mineral=undefined;
  if(s.geracao>=9&&mira&&!mira.criatura){
@@ -187,7 +195,10 @@ function desenhar(t){
    }
   }
  }
- vizinhanca(alcance);
+ const raio=primeira?s.distancia||34:min(s.distancia||34,max(alcance,Math.ceil(cam.top/(sin(vista.elevacao)*cam.zoom)+4)));
+ vizinhanca(raio);
+ for(const setor of setores.values())setor.visible=setor.count>0&&!(primeira&&s.dentro);
+ let naMao='';
  function luz(x,y,z,cor,raio=1.8){
   luzes.push({x,y,z,cor,d:hypot(s.x-x,s.z-z)});brilhar(x,y,z,raio,cor,.63)
  }
@@ -280,8 +291,10 @@ function desenhar(t){
   if(item==='tocha')luz(s.x,s.y+1.62,s.z,0xff9729);
   if(imune>.01&&s.pv<maxPV())brilhar(s.x,s.y+1,s.z,2,0xff8561,.41);
   pontaAtual=null;gestos.pontaVara=null;
+  naMao=item;
   preencher(visor.heroi,()=>pessoa(s.hero,s.x,s.y+(molhado()?.064*sin(t*5):0)-g.nado*.38,s.z,g.rumo,t,passo,s.barco?0:g.vel,golpeAtual,nado&&!golpeAtual&&item!=='vara'?'':item,1,mov.acao?.tipo==='rolar'?rampa(0,1,mov.acao.t/manobras.rolar.tempo):0,protecao(),nado,ataque,g),true);
-  linhaDePesca(t);rastroDaMao(t);
+  visor.heroi.visible=!primeira;
+  linhaDePesca(t);if(!primeira)rastroDaMao(t);
   if(ataque?.recurso)marcaDeExtracao(ataque,t);
   if(!sobrevivencia()&&continental()&&!plano&&!s.sub&&!ataque&&!of&&['machado','picareta'].includes(s.item)){
    const a=vizinho(q=>recursos.includes(q.obj),2.36);
@@ -307,7 +320,10 @@ function desenhar(t){
    }
   }
  },true);
- ambiente(t,diaAtual,s.sub||s.dentro,alvoCam,luzes,horaDaCena());visor.mostrar();letras()
+ ambiente(t,diaAtual,s.sub||s.dentro,alvoCam,luzes,horaDaCena());
+ horizonte();visor.mostrar();
+ if(primeira)desenharPunho(t,naMao);
+ letras()
 }
 const faiscas=()=>s.selos.filter(i=>i>0&&i<4).length;
 function objetivo(){
@@ -338,6 +354,9 @@ function objetivo(){
  return {dest,txt}
 }
 function radar(dest){
+ const norte=$('bussola').querySelector('b');
+ norte.style.left=50+38*sin(vista.azimute)+'%';norte.style.top=50-38*cos(vista.azimute)+'%';
+ norte.style.translate='-50% -50%';
  if(sobrevivencia())return radarCampo();
  const c=$('radar').getContext('2d');
  c.fillStyle=s.sub?'#191d30':'#217e92';c.fillRect(0,0,250,250);c.save();c.translate(125,125);c.rotate(PI/4);c.scale(7,7);c.translate(-s.x,-s.z);
@@ -468,11 +487,13 @@ function diario(){
 }
 function ajuda(){
  if(direto()&&porToque.matches)return painel('Controles de toque',
+  '<p><strong>Câmera</strong>　Arraste o cenário para girar. Segure a lupa para alternar entre a vista elevada e a primeira pessoa. Toque rápido para ajustar o zoom. Em primeira pessoa, a cruz central indica o alvo.</p>'+
   '<p><strong>Movimento</strong>　Arraste para andar. Para correr, toque duas vezes e arraste no segundo toque ou leve até a borda. Solte para parar.</p>'+
   '<p><strong>Manobras</strong>　A seta para cima pula ou escala. As setas duplas dão um dash. Toque na seta para baixo para agachar e toque de novo para levantar.</p>'+
   '<p><strong>Exploração</strong>　Toque na espada para atacar. Segure a espada para quebrar o bloco à frente ou segure o próprio bloco. Toque no cenário para colocar um bloco, usar ou interagir.</p>'+
   '<p><strong>Mochila</strong>　Toque no último botão da barra, depois dos nove itens. Na mochila, arraste ingredientes para a grade e toque no resultado.</p>');
  if(direto())return painel('Guia de campo',
+  '<p>'+nomeTecla('v')+' · trocar câmera. Arraste com o botão do meio ou Alt e o botão esquerdo para girar. Em primeira pessoa mova o mouse para olhar. Esc libera o cursor. Clique para capturá-lo de novo.</p>'+
   '<p>'+['w','a','s','d'].map(nomeTecla).join(' ')+' · andar　 '+nomeTecla('control')+' · correr　 '+nomeTecla('shift')+' · agachar　 '+nomeTecla(' ')+' · pular ou escalar. Dois toques na tecla de corrida dão impulso e dois na de agachar fazem rolar.</p>'+
   '<p>Segure o clique esquerdo no alvo para golpear. Use o direito para interagir, comer ou colocar na face indicada. Agache para priorizar o bloco. Use a roda para selecionar. '+nomeTecla('q')+' solta uma unidade. Combine com a tecla de corrida para soltar a pilha.</p>'+
   '<p>'+nomeTecla('e')+' abre e fecha a mochila. Arraste para a grade e clique no resultado. Clique direito divide ou deposita uma unidade. Shift transfere ou fabrica em lote.</p>'+
@@ -542,7 +563,8 @@ function pausa(){
  if(emEnsaio)return menuEnsaios();
  salvar();
  painel('Maré de Cacau','<em>Itabuna  ·  Mundo '+s.seed+'</em><p>'+(erroSave?'Armazenamento indisponível neste navegador.':'O progresso fica neste navegador. Cada semente tem seu próprio salvamento. Digite o número de um mundo anterior para voltar.')+'</p><input id="semente" type="number" aria-label="Semente do mundo" min="1" max="99999999" value="'+s.seed+'">',
- [['Continuar',fechar],...(porToque.matches?[['Posição dos botões',editarPosicoes]]:[]),['Teclas e atalhos',preferencias],['Como jogar',ajuda],
+ [['Continuar',fechar],...(direto()?[[vista.olhos?'Câmera · voltar à vista elevada':'Câmera · entrar em primeira pessoa',()=>{vista.retomar=false;fechar();alternarVista()}],
+ ['Restaurar ângulo da câmera',()=>{reiniciarVista();fechar();dimensionar()}]]:[]),...(porToque.matches?[['Posição dos botões',editarPosicoes]]:[]),['Teclas e atalhos',preferencias],['Como jogar',ajuda],
  ['Novo mundo aberto · manter este salvo',novoMundo],['Minhas partidas',escolherMundo],...(serrano()?[['Caderno de campo',caderno],['Ambiente e conforto',conforto]]:[]),['Alcance · '+(s.distancia||34)+' blocos',()=>{s.distancia=({34:18,18:24,24:34})[s.distancia||34];dimensionar();pausa()}],['Sala de ensaios',()=>{
   if(erroSave)return aviso('Salve a partida antes de sair');
   const url=new URL(location.href);url.searchParams.set('ensaio','1');location.assign(url.href)
@@ -551,7 +573,7 @@ function pausa(){
  }]])
 }
 function aproximar(){zoom=!zoom;dimensionar()}
-// A câmera é ortográfica. Testar caixas das colunas jogáveis em vez de
+// Nas duas perspectivas, testar caixas das colunas jogáveis em vez de
 // triangular todas as instâncias da floresta a cada movimento do mouse.
 const direto=()=>s?.geracao>=6;
 const ponteiro={x:0,y:0,ativo:false,px:0,py:0},toques={};
@@ -573,8 +595,9 @@ function passagemDaMao(a,y){
 }
 function apontado(){
  bordaMira.visible=false;
- if(!direto()||!ponteiro.ativo||$('painel').open)return;
- miraRaio.setFromCamera(ponteiro,cam);
+ if(!direto()||!ponteiro.ativo&&!emPrimeira()||$('painel').open)return;
+ if(emPrimeira())orientarVista();
+ miraRaio.setFromCamera(emPrimeira()?centroDaMira:ponteiro,cam);
  let alvo,perto=Infinity;
  function testar(a,y,h,l=1,criatura=false){
   const {x,z}=a;
@@ -679,38 +702,51 @@ function teclaDireta(e){
  if(k==='control'||k==='shift'){
   if(e.timeStamp-toques[k]<265){pedir(k==='control'?'dash':'rolar');delete toques[k]}else toques[k]=e.timeStamp
  }else if(k===' ')pedir('pular');
+ else if(k==='v')alternarVista();
  else if(k==='e')mochila();
  else if(k==='q')descartar(s.slot,modificadorPilha(e));
  else if(/^[1-9]$/.test(k))escolher(+k-1);
  else if(['escape','m','z','r','f','x','c','k'].includes(k))comandos[k]()
 }
 let esperaToque,dedoMundo=null;
+function cancelarClique(){
+ vista.arraste=null;dedoMundo=null;clearTimeout(esperaToque);esperaToque=null;pressionado=false
+}
 tela.addEventListener('pointermove',e=>{
- if(direto()&&!acaoPad&&!$('painel').open&&(e.pointerType!=='touch'||dedoMundo===e.pointerId))apontar(e)
+ if(!direto()||$('painel').open||arrastarVista(e)||emPrimeira())return;
+ if(!acaoPad&&(e.pointerType!=='touch'||dedoMundo===e.pointerId))apontar(e)
 });
 tela.oncontextmenu=e=>e.preventDefault();
 function iniciarClique(e){
- e.preventDefault();if($('painel').open||acaoPad||dedoMundo!==null)return;
- apontar(e);tela.setPointerCapture(e.pointerId);
+ e.preventDefault();if($('painel').open||dedoMundo!==null||vista.arraste)return;
+ if(e.button===1||e.button===0&&e.altKey){if(!document.pointerLockElement)iniciarGiro(e);return}
+ if(acaoPad)return;
+ if(emPrimeira()&&e.pointerType==='mouse'&&!porToque.matches&&!document.pointerLockElement&&tela.requestPointerLock&&!vista.semCaptura){
+  prenderMouse();return
+ }
+ apontar(e);
+ if(e.pointerType!=='touch'&&!document.pointerLockElement)tela.setPointerCapture(e.pointerId);
  if(e.pointerType==='touch'){
-  dedoMundo=e.pointerId;esperaToque=setTimeout(()=>{esperaToque=null;pressionado=true;baterNaMira()},270)
+  iniciarGiro(e);dedoMundo=e.pointerId;esperaToque=setTimeout(()=>{esperaToque=null;pressionado=true;baterNaMira()},270)
  }else if(e.button===0){pressionado=true;baterNaMira()}
  else if(e.button===2)usarNaMira(agachado()||nomeFisico('shift')==='shift'&&e.shiftKey)
 }
 tela.onpointerup=e=>{
+ if(e.pointerId===vista.arraste?.id)vista.arraste=null;
  if(e.pointerType==='touch'&&e.pointerId!==dedoMundo)return;
  dedoMundo=null;
  if(esperaToque){clearTimeout(esperaToque);esperaToque=null;usarNaMira(agachado())}
  pressionado=false
 };
 tela.onpointercancel=tela.onlostpointercapture=e=>{
+ if(e.pointerId===vista.arraste?.id)vista.arraste=null;
  if(e.pointerType==='touch'&&e.pointerId!==dedoMundo)return;
  dedoMundo=null;clearTimeout(esperaToque);esperaToque=null;pressionado=false
 };
 tela.onpointerleave=()=>{if(!pressionado)ponteiro.ativo=false};
 
 function soltar(){
- soltarAcao();agacharPad(false);
+ suspenderVista();soltarAcao();agacharPad(false);
  dedoMundo=null;clearTimeout(esperaToque);esperaToque=null;ponteiro.ativo=false;delete toques.shift;delete toques.control;
  if(mov){mov.fila=null;mov.vx=mov.vz=0}
  gestos.carga=gestos.guarda=0;tecla={};recolherDirecional();pressionado=false;alvoToque=null
@@ -878,7 +914,7 @@ function frame(agora){
 
 let botoesPad=[];
 function configurarEntradas(){
- iniciarPreferencias();
+ iniciarPreferencias();instalarVista();
  tela.addEventListener('wheel',e=>{
   if(!$('painel').open&&e.deltaY){e.preventDefault();escolher((s.slot+9+Math.sign(e.deltaY))%9)}
  },{passive:false})

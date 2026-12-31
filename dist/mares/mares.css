@@ -598,3 +598,11 @@ body:has(#painel[open] .legendaFala) #hud{visibility:hidden}
  .direto #hud{--pe-pad:calc(var(--base) + 12px)}
  .direto #hud #barra{max-width:calc(100vw - 2 * (var(--lado-pad) + var(--margem) + 10px))}
 }
+
+/* A mira fica no mesmo centro do raio da câmera em perspectiva. */
+#reticula{display:none;position:fixed;left:50%;top:50%;translate:-50% -50%;width:17px;height:17px;pointer-events:none;filter:drop-shadow(1px 1px #162638) drop-shadow(-1px -1px #162638)}
+.primeira:not(:has(dialog[open])) #reticula{display:block}
+#reticula::before,#reticula::after{content:"";position:absolute;inset:7px 0;background:#fff6cf}
+#reticula::after{inset:0 7px}
+#lupa{touch-action:none;-webkit-touch-callout:none}
+.primeira #lupa::after{content:"1P";position:absolute;bottom:1px;right:1px;color:#ffe9a4;background:#302139;font:700 10px monospace;padding:1px}

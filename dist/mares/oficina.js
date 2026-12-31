@@ -17,7 +17,7 @@ function painel(titulo,texto,op=[]){
  });
  if(!d.open)d.showModal();d.scrollTop=0
 }
-function fechar(){cancelarAjustes();recolherBandeja();$('painel').close();salvar()}
+function fechar(){cancelarAjustes();recolherBandeja();$('painel').close();interlocutor=null;retomarVista();salvar()}
 function recuperar(){
  if(continental()&&s.bolsa.bolo)return alimentar('bolo');
  if(s.pv>=maxPV())return aviso('Vida cheia');
