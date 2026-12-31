@@ -1,3 +1,30 @@
+# Maré de Cacau · Horizonte
+
+Continuação de `8d0f8f1` na linha de testes. Nenhuma troca de gerador. Partidas com interação direta (geração 6 em diante) começam a sessão na câmera elevada. Os controles clássicos das anteriores e a sala de ensaios permanecem separados.
+
+## Como conferir
+
+- PC — V troca a perspectiva, Z aproxima, o mouse orienta a mira em primeira pessoa. Esc libera o ponteiro e um clique no cenário recupera a captura se o navegador permitir. Na vista elevada ou sem captura, arraste com o botão central ou Alt e o esquerdo.
+- Toque — arraste no cenário para orientar a câmera. Segure a lupa por cerca de meio segundo para trocar a vista. Um toque curto aproxima. Aponte a cruz para o tronco, segure a espada e caminhe até o recurso. Toque brevemente no cenário para usar o item na mira.
+- A pausa permite alternar e restaurar a câmera. Em **Ambiente e conforto**, teste sensibilidade de 55 a 165%, ângulo vertical de 60°, 72°, 82° ou 90° e balanço da mão em 55%, integral ou desligado. As preferências ficam no mundo. O rumo e a perspectiva voltam ao padrão ao carregar.
+- Em 1234, procure uma vista aberta para oeste ao entardecer. Observe as nuvens, a entrada das estrelas, a fase da Lua indicada no caderno e a faixa de reflexo na água. No subsolo há teto e neblina próprios. A primeira pessoa exibe a vizinhança conectada em vez da superfície sobre a galeria.
+
+## Revisão jogável e seção 11.9
+
+- Em Chromium offline, `verificar-camera.cjs` percorre a mesma rota com mouse e toque emulado em 844 × 390. Na semente 18100, geração 7, sem conceder material, uma rotação para oeste e movimento para frente enquadram a árvore. Mantendo o golpe, a árvore quebra. A aproximação rende três troncos. Abrir e fechar a mochila interrompe entradas do mundo. A construção na face superior à frente consome um tronco. O teste recarrega os dois restantes, campo de 82°, sensibilidade de 135% e balanço desligado. Confere ainda o zoom intermediário e as duas perspectivas.
+- O primeiro teste de entrada no rio usou por engano a geografia atual, onde o trecho era seco. A margem da regressão de 917006 pertence à geração 6. Com a versão correta, a aproximação pela margem leva ao nado. Na inspeção separada do oceano da versão 10, a primeira altura expôs o fundo indevidamente. Corrigida a posição vertical e conferido o reflexo ao poente.
+- O ensaio geral encontrou um teste que cobrava cantaria do gerador 4. Agora verifica que essas receitas mais recentes permaneçam indisponíveis nesse mundo. Ao trocar a vista, lotes vazios da masmorra eram reativados sem cores. A restrição a lotes com instâncias resolveu o erro WebGL 1282 reproduzido na jornada antiga.
+- **Peso, intenção e contato** — a mão acompanha o passo e o avanço do golpe, sem inclinar o horizonte. A mira central e a caixa da face governam a interação. O ensaio comprova contato lógico, coleta e débito. Conferir a distância aparente da ponta de cada ferramenta e a recuperação em movimento contínuo.
+- **Efeitos e ambiente** — céu e água compartilham a névoa. O Sol e a Lua orientam luz e reflexo. Nuvens altas e baixas se deslocam em ritmos diferentes. A câmera de nado acompanha a transição da postura. Capturas com hora e posição preparadas em `PESQUISA.md`.
+- **Som, expressão e humor** — preservados os eventos de impacto e ambiente, sem escuta crítica nesta rodada. O rosto do protagonista sai do campo em primeira pessoa. As conversas voltam à câmera externa. A alternância de expressões nas cenas ainda exige revisão em movimento. Nenhuma gag nova durante a mira.
+- **Desempenho** — um cubo para o céu, uma textura de densidade compartilhada e um passe para a mão. A visão frontal pode desenhar mais setores que a elevada. A amostragem com WebGL por software serve para detectar erros e examinar quadros. Faltam medições de fluidez, avaliação de enjoo e testes em iPhone físico. Revisar folhagens a curta distância, giro em túneis e a passagem pelas entradas abertas. O acabamento visual continua em revisão.
+
+## Verificação do pacote
+
+- No HTML final, `CHROMIUM=/usr/bin/chromium node verificar-camera.cjs /tmp/olhar/mar.html` passou com mouse e toque emulado. O trecho do rio registrou os olhos acima das cristas em 18 passos consecutivos desde a margem. A pausa, o retorno à vista elevada e a orientação independente dos controles clássicos permanecem disponíveis.
+- `AMOSTRA_RAPIDA=1 CHROMIUM=/usr/bin/chromium node verificar.cjs /tmp/olhar/mar.html` terminou com “Jornada 3D aprovada”, inclusive os dez ensaios sem alterar a gravação. A amostragem reduz a frequência de desenho nos ensaios. As rotas de toque e de controles também foram executadas na montagem anterior ao refinamento do céu.
+- ZIP offline e IPA arm64 sem assinatura tiveram integridade conferida e HTML comparado byte a byte com o testado. Vídeo acelerado de 37 amostras da cena 1234 em 640 × 360, sem HUD ou som, pela câmera do próprio jogo. Posição, hora e clima controlados para inspeção. Nenhum dos pacotes foi publicado como lançamento.
+
 # Maré de Cacau · Chapadas e cantaria
 
 Revisão sobre `c0431f6`. Na pausa, abrir uma semente inédita para usar o gerador 10. A semente 1234 começa perto do arenito, a noroeste do ponto de chegada. As partidas anteriores mantêm sua versão e as receitas já aprendidas conservam os identificadores.
