@@ -369,13 +369,17 @@ function atualizarEsteiras(alvo,sub){
   if(totalEsteiras.value===esteiras.length)break
  }
 }
+// RGB é a neblina da perspectiva. W zero preserva a água da câmera elevada.
+const brumaMar={value:new T.Vector4(0,0,0,0)},reflexoMar={value:new T.Vector3()};
 const oceano=new T.Mesh(new T.PlaneGeometry(100,100,112,112).rotateX(-PI/2),new T.ShaderMaterial({
- uniforms:{...luzUniformes,esteiras:{value:esteiras},totalEsteiras,larguraProa},transparent:true,depthWrite:false,
+ uniforms:{...luzUniformes,brumaMar,reflexoMar,esteiras:{value:esteiras},totalEsteiras,larguraProa},transparent:true,depthWrite:false,
  vertexShader:`uniform float instante; varying vec3 v;
  void main(){v=(modelMatrix*vec4(position,1.)).xyz;
  v.y+=sin(v.x*1.9+instante*2.)*.045+.028*cos(v.z*3.2-v.x+instante*2.4);
  gl_Position=projectionMatrix*viewMatrix*vec4(v,1.);}`,
  fragmentShader:luzGLSL+`
+ uniform vec4 brumaMar;
+ uniform vec3 reflexoMar;
  uniform vec4 esteiras[4];
  uniform int totalEsteiras;
  uniform float larguraProa;
@@ -399,6 +403,12 @@ const oceano=new T.Mesh(new T.PlaneGeometry(100,100,112,112).rotateX(-PI/2),new 
   // A faixa de reflexo se desloca com o sol, as cristas ficam fixas no mundo.
   float faixa=q.x-(foco.x-foco.z)*.7071+4.*cos(anguloSolar);
   float trilha=exp(-.054*faixa*faixa);
+  if(brumaMar.w>0.){
+   // A faixa segue o azimute do astro em vez de girar com a câmera.
+   vec2 rumo=normalize(p-foco.xz+vec2(.0001));
+   float brilho=max(0.,dot(rumo,reflexoMar.xy));
+   trilha=reflexoMar.z*pow(brilho,32.);
+  }
   float reflexo=smoothstep(1.10,1.94,onda)*(.1+trilha*(.48+1.4*ouro));
   vec3 luz=mix(vec3(.33,.68,1.),vec3(1.,.99,.72),dia);
   luz=mix(luz,vec3(1.,.40,.075),ouro);
@@ -420,6 +430,10 @@ const oceano=new T.Mesh(new T.PlaneGeometry(100,100,112,112).rotateX(-PI/2),new 
    float anel=fract(t*.82+e.x*.53);
    float ondaPato=(1.-smoothstep(.01,.049,abs(raio-.18-.49*anel)))*(1.-anel);
    agua+=vec3(.54,.87,1.)*(.21+.79*dia)*(.81*viga+.41*ondaPato);
+  }
+  if(brumaMar.w>0.){
+   float d=length(p-foco.xz)/brumaMar.w;
+   agua=mix(agua,brumaMar.rgb,smoothstep(.42,.99,d));
   }
   gl_FragColor=vec4(agua,min(.98,.61+.21*prof+.28*espuma+.22*reflexo));
   #include <colorspace_fragment>

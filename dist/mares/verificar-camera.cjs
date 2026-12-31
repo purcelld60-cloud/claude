@@ -136,6 +136,34 @@ const assert=require('node:assert/strict');
     }
    }
    console.log('Preferências persistentes, sensibilidade e zoom suave');
+   // Margem conhecida do ensaio de nado. Somente a posição inicial
+   // é preparada. O movimento até a água segue a direção da câmera.
+   if(!toque){
+    await run(()=>{
+     carregar(917006,6);s.x=-103;s.z=240;s.y=altura();renovarRegiao();
+     atualizarInicio();vista.azimute=-PI/2
+    });
+    assert.equal(await run(()=>molhado()),false);
+    await trocar();await esperar(()=>document.pointerLockElement===tela);
+    await p.keyboard.down('w');
+    assert.ok(await run(()=>{
+     for(let i=0;i<18;i++){
+      av(.025);orientarVista();
+      if(cam.position.y<=-.147)return false
+     }
+     return molhado()&&gestos.nado>.8
+    }));
+    await p.keyboard.up('w');
+    assert.ok(await run(()=>{
+     av(.5);desenhar(s.tempo);
+     return molhado()&&cam.position.y>.18&&brumaMar.value.w>0&&render.getContext().getError()===0
+    }));
+    await trocar();
+    assert.ok(await run(()=>{
+     desenhar(s.tempo);return !brumaMar.value.w&&cam.isOrthographicCamera&&render.getContext().getError()===0
+    }));
+    console.log('Entrada no rio, olhos acima das ondas e retorno à câmera elevada')
+   }
    await p.close()
   }
   assert.deepEqual(erros,[])

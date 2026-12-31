@@ -14,7 +14,9 @@ function orientarVista(){
  if(emPrimeira()){
   const c=vista.perspectiva;
   // A oscilação fica na mão. A mira não deve quicar com cada passada.
-  const alturaOlho=s.barco?1.35:mix(1.69-.29*(gestos.agachar||0),.76,gestos.nado||0);
+  // No nado os pés descem a −1,09 e as cristas chegam a −0,147.
+  // Manter os olhos acima das ondas, inclusive ao agachar na margem.
+  const alturaOlho=s.barco?1.35:mix(1.69-.29*(gestos.agachar||0),1.3,gestos.nado||0);
   c.position.set(s.x,s.y+alturaOlho,s.z);
   c.rotation.set(-vista.inclinacao,a,0,'YXZ');
   c.updateMatrixWorld();
@@ -231,6 +233,7 @@ function criarHorizonte(){
     vec3 tinta=mix(ar,alto,smoothstep(0.,.73,h)*(1.-.72*fechado));
     tinta+=dourado*vec3(1.,.27,.09)*(.19+.75*contraLuz)*exp(-h*3.4);
     if(dia<.85&&h>.06)tinta+=vec3(.78,.87,1.)*estrelas(r)*smoothstep(.06,.32,h)*(1.-smoothstep(.02,.85,dia));
+    vec3 linha=tinta;
     if(sol>.56){
      float disco=max(abs(r.x-astro.x),max(abs(r.y-astro.y),abs(r.z-astro.z)));
      tinta+=vec3(1.,.68,.25)*(.14*contraLuz+.42*pow(sol,61.));
@@ -239,6 +242,7 @@ function criarHorizonte(){
      tinta+=vec3(.09,.19,.39)*pow(-sol,75.)*(.45+.35*fase.y);
      if(sol<-.994)tinta=lua(r,tinta);
     }
+    tinta=mix(linha,tinta,smoothstep(0.,.033,h));
     if(h>.025){
      vec2 p=r.xz/max(.06,h);
      vec2 uv=p*vec2(.119,.18)+deslocamento;
@@ -267,7 +271,7 @@ function criarHorizonte(){
  const nublado=new T.Color(0x879bbe),seco=new T.Color(0xe3b789);
  return function(){
   fundo.visible=emPrimeira()&&!s.dentro&&!s.sub;
-  if(!fundo.visible)return;
+  if(!fundo.visible){brumaMar.value.w=0;return}
   fundo.position.copy(cam.position);
   const ang=anguloSolar.value,altura=sin(ang);
   astro.value.set(cos(ang),.88*altura,.475*altura).normalize();
@@ -285,7 +289,12 @@ function criarHorizonte(){
   cena.fog.color.copy(noite).lerp(manha,diaClaro).lerp(poente,ocre*.83)
    .lerp(p.po>.1?seco:nublado,.59*cobertura+.21*p.nevoa);
   const bruma=1-.24*p.nevoa-.14*cobertura;
-  cena.fog.near*=bruma*bruma;cena.fog.far*=bruma
+  cena.fog.near*=bruma*bruma;cena.fog.far*=bruma;
+  const {r,g,b}=cena.fog.color;
+  brumaMar.value.set(r,g,b,cena.fog.far);
+  const {x,z}=astro.value,dir=(altura<0?-1:1)/hypot(x,z);
+  const luz=altura<0?.5*(1+fase.value.y):1;
+  reflexoMar.value.set(x*dir,z*dir,luz*(1-cobertura)*rampa(0,.12,abs(altura)))
  }
 }
 const horizonte=criarHorizonte();
