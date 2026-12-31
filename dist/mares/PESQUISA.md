@@ -161,3 +161,11 @@ Retomei as notas de leitura do eixo de ataque do vídeo de referência (1 min 28
 Em 18100, geração 7, ao encarar o tronco a oeste, a animação anterior deixava a mão e o machado bem à direita da cruz. O golpe usava o centro da coluna para os resíduos e desenhava ranhuras sempre nos lados positivos de X e Z. Com a câmera livre, olhar de outra direção podia esconder o dano. A comparação no mesmo lugar mostrou também a extremidade da manga acima da mão quando o braço avançava.
 
 A nova atuação leva o punho ou o gume até a projeção do contato. Na primeira revisão o punho chegava à marca, mas a manga terminava no ar. Corrigi a orientação do eixo e estendi a manga para baixo do enquadramento. O enquadramento da câmera permanece estável. Na prova geométrica, os frutos de cacau inclinados interceptaram o raio antes da casca em duas direções. Para comparar quatro lados equivalentes usei a base do tronco abaixo dos frutos.
+
+## Clareiras · leitura do chão em movimento
+
+Retomei as notas de 00:05–00:12 e 00:22–00:28 do vídeo já analisado para observar a leitura da relva e das laterais dos barrancos. Usei capturas próprias em WebGL nas duas perspectivas. Não consultei novos vídeos externos.
+
+No nascimento de 4457, geração 10, às 13h, uma ovelha se aproxima da câmera e as flores chegam a ocupar uma parte importante do primeiro plano. O recorte das copas aplicado nas pétalas e em folhas estreitas deixava falhas muito visíveis. A primeira revisão ainda deixava a base de algumas flores vazada. Repeti a tomada depois de aplicar a nova textura também às duas folhas do modelo menor. Em 18100, geração 7, a casca e os frutos continuaram legíveis à distância de um soco. Em 1234 conferi o contorno dos degraus contra o poente e em 917006 comparei o leito sob chuva e a encosta arborizada vista de cima.
+
+Na prova de desempenho, desligar a atualização de sombras só para diagnóstico ainda deixava o corte lento. Ocultar os setores inteiros no ensaio isolado reduziu muito o tempo. A inspeção mostrou colunas sobrepostas até abaixo do nível do mar. A versão jogável mantém as sombras e reduz a altura desenhada pelo piso exposto. Não há mudança de relevo físico ou de distribuição de sementes.

@@ -1,3 +1,28 @@
+# Maré de Cacau · Clareiras
+
+Base `a63ee8f`, apenas na linha de testes. A geometria da superfície acompanha os desníveis visíveis a partir da geração 5. A montagem de cada setor usa uma reserva compartilhada de 4.608 cubos e guarda somente as instâncias usadas. Nenhuma alteração no formato do save, nas colisões, na navegação manual, na história, na guilda ou nos finais.
+
+## Como conferir
+
+- Na geração 10, inicie a semente **4457** sem partida anterior. Perto de (388, 203), olhe para noroeste. Ande entre as flores, pare e use **V** ou segure a lupa para olhar de perto. Compare as folhas estreitas com os recortes das copas. Gire para ver se a sombra acompanha as plantas.
+- Na semente **917006**, geração 10, em (−305, −288), vire para leste e mire no chão de (−304, −288). Com um espaço vazio selecionado, segure o ataque até a primeira quebra. Confira a borda da terra, o bloco solto e a depressão após recarregar. São coordenadas de teste, sem viagem automática.
+
+## Revisão da seção 11.9
+
+- **Peso e intenção.** Da Roça acelera a pé e a capa assenta ao parar. A primeira pessoa conserva o movimento da mão e o horizonte estável. A relva se inclina para fora da passada. O vento atua mais no topo e tem efeito mínimo junto ao solo.
+- **Contato e efeitos.** A raiz fica no chão. A altura de cada peça orienta a dobra do caule, das pétalas e do miolo no mesmo shader usado pelo passe de sombras. De longe, as partes encolhem em conjunto. No teste de escavação às 16h, três golpes de mãos vazias reduziram a cota de 2,75 para 2,25. A captura mostrou o aviso “CRACK!” e a queda de um bloco de grama. O rebaixo e um único item no chão persistiram na recarga.
+- **Som, expressão e humor.** Mantidos os passos, o impacto da escavação e os gestos dos atores. Sem som extra a cada folha. Uma ovelha chegou a ocupar parte da vista baixa. Sem piada forçada nem mudança facial por atravessar plantas. A distância não permite aprovar as expressões e falta escuta crítica.
+- **Ambiente e transições.** Conferi o campo, a mata de cacau, a luz baixa da serra e o mar sob chuva. No toque emulado a dica inicial do tronco continuou visível durante a escavação em solo. Rever a prioridade dessa dica. Faltam conferir a oclusão total e parcial em mais ângulos e a caminhada prolongada em aparelho físico.
+- **Custo.** Na mata de 18100, geração 7, às 10h em (−127, −289), distância 18 e janela de 800 × 450, os mesmos 36 setores passaram de 14.692 para 10.845 cubos. Os três atributos de instância somavam 13.934.592 bytes. Agora somam 910.980 bytes mais 387.072 da reserva de montagem. A conta exclui os demais dados, o navegador e a memória da GPU.
+- **Fluidez.** Na mesma posição, cortando em primeira pessoa a 480 × 270, medi 12 intervalos do relógio de animação após aquecimento por versão. A mediana passou de 1.350 para 683,5 ms por quadro. Nos dois casos houve três impactos e a resistência foi de 7 a 4. Houve outras tarefas no ambiente durante a comparação. A amostra curta com renderização por software não permite estimar FPS no celular. A execução local segue lenta.
+
+## Provas e limites
+
+- Testes offline no Chromium com `CHROMIUM=/usr/bin/chromium`. Passaram `AMOSTRA_RAPIDA=1 node verificar.cjs /tmp/clareira/final.html`, `node verificar-camera.cjs /tmp/clareira/final.html` e `node verificar-pesca.cjs /tmp/clareira/final.html`. A regressão geral incluiu 300 minas, 12 leitos de rio, 3.072 colunas em três sementes e dez ensaios sem alterar a gravação. O novo teste confere as matrizes dos setores, a continuidade das paredes e a reconstrução na divisa após descarregar a área. O primeiro ensaio avulso não encontrou uma divisa negativa na área escolhida. O caso reproduzível usa 917006 em (−304, −288).
+- Na tomada de escavação em 844 × 390, a posição e a mira foram preparadas e o ataque mantido pelo estado de entrada do jogo, sem conceder ferramentas. A prova separada da câmera exercitou eventos de mouse e toque emulado. Nenhum teste em telefone físico.
+- Inspecionei 72 quadros em 672 × 378 na semente 4457. Duas caminhadas com pausa, uma na vista elevada e outra à altura dos olhos, entre as ovelhas e as flores. O vídeo reúne imagens do jogo sem HUD nem áudio, com passos controlados de 50 ms. Em mais 18 quadros com vento local fixado em 1, às 17h18 e por volta das 22h, o miolo e as pétalas acompanharam a inclinação da haste. O relógio foi preparado e a câmera ficou parada nessa sequência. Falta comprovar o movimento em velocidade normal.
+- `node --check` e `git diff --check` passaram. ZIP offline e IPA arm64 sem assinatura conferidos por integridade e comparação byte a byte do HTML com a versão testada. A campanha oficial ficou intacta.
+
 # Maré de Cacau · Entalhes
 
 Continuação de `376959b` na branch de testes. A revisão se concentra no contato da mão com a superfície. Não altera receitas, resistência, alcance, economia, terreno salvo, história, finais ou a guilda.

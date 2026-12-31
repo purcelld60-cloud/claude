@@ -543,3 +543,9 @@ Manter base e manopla quadradas, setas legíveis, zona central de repouso e indi
 - Distinguir a caixa de seleção, que tolera pequenos desvios do cursor, da face da geometria atingida. Usar o ponto da superfície para orientar o golpe, as rachaduras, os resíduos e o som de contato. Preservar o dano acumulado, o alcance físico, os obstáculos e os requisitos da ferramenta. A câmera não decide o rendimento da extração.
 - Na primeira pessoa, alternar os punhos livres no ritmo da atuação externa. Usar o gume do machado e a ponta da picareta como referência do contato projetado. Mostrar a recuperação sem inclinar a câmera nem deixar o fim da manga visível. Conferir também o chão, toras e blocos empilhados, com o alvo acima e abaixo do olhar.
 - Testar os quatro lados do tronco e volumes menores, como os frutos. Verificar que não há dano antes da batida nem coleta duplicada. Ao processar uma pancada, consultar apenas a coluna escolhida. Liberar o índice de instâncias junto com o setor.
+
+### Clareiras, encostas e margens
+
+- Na geometria da superfície, medir a face exposta pelo piso natural de cada vizinho. Usar o leito debaixo da água e o terreno debaixo das obras. Manter uma pequena sobreposição sob os degraus sem duplicar paredes em bocas de gruta. Uma escavação na borda precisa atualizar também o outro setor, mesmo em coordenadas negativas.
+- Conservar a escala dos pixels nas tiras finas de solo. Na vegetação pequena, distinguir lâminas estreitas das folhas recortadas das copas. Manter pé, caule, pétalas e miolo ligados durante o vento, a passagem do protagonista e a redução de detalhes a distância. Conferir o movimento também nas sombras.
+- Medir o tamanho dos atributos efetivamente guardados pelos setores separadamente da memória total do jogo. Comparar enquadramentos iguais e observar o custo de caminhar, escavar e recarregar regiões antes de aprovar a fluidez.
