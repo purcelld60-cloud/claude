@@ -148,32 +148,68 @@ function criarPunho(){
   // Mesmo ciclo dos ombros da vista externa. A palma alcança a água
   // no começo da puxada e some sob a borda enquanto o outro braço volta.
   const forca=rampa(.06,.77,gestos.vel)*intensidade;
+  const extracao=ataque?.recurso&&!ataque.rural&&!pesca&&agua<.05;
+  const ladoAtivo=extracao&&!item&&ataque.variacao?-1:1;
+  const classeAtiva=classe(item);
+  const corte=classeAtiva==='machado',cavar=classeAtiva==='pa';
+  const armar=extracao?rampa(0,.26,f)-rampa(.26,.48,f):0;
+  const estender=extracao?rampa(.26,.48,f)-rampa(.5,.89,f):0;
+  const recuo=extracao?(rampa(.49,.61,f)-rampa(.61,.89,f))*(ataque.regra?.manual?.10:.18):0;
+  const mira=extracao&&ataque.face?.p.clone().project(cam);
+  const miraValida=mira&&abs(mira.x)<1&&abs(mira.y)<1&&abs(mira.z)<1;
   function braco(lado){
    const direita=lado===1;
    const faseMao=gestos.bracada+(direita?PI:0);
    const frente=cos(faseMao),mergulho=sin(faseMao);
    const abertura=.38+.095*forca*(1-frente);
    const nadarY=-.69+.046*intensidade*frente+forca*(.235*frente-.29*mergulho);
-   const px=lado*mix(x,proporcao*abertura,agua);
-   const py=mix(y,nadarY,agua)-(direita?0:1.1*(1-agua));
-   const guinada=lado*mix(.45,.61+.15*mergulho*forca,agua);
-   const giro=lado*mix(-.15-.43*acao,-.32+.18*frente*forca,agua);
+   const ativo=extracao&&lado===ladoAtivo;
+   const subir=ativo?(corte?.22:item?.41:.17)*armar:0;
+   const passagem=ativo?estender:0;
+   const baseX=extracao?x+tam*(.48*acao-.08*preparar):x;
+   const baseY=extracao?y-.21*preparar-.19*acao:y;
+   const px=lado*mix(baseX+subir*(corte?.86:.26)+(ativo?recuo:0),proporcao*abertura,agua);
+   const esquerda=1-rampa(0,.26,f)+rampa(.74,1,f);
+   const py=mix(baseY+subir,nadarY,agua)-(direita?0:1.1*(1-agua)*(ativo?esquerda:1));
+   const guinada=lado*mix(.45+.34*passagem,.61+.15*mergulho*forca,agua);
+   const giro=lado*mix(extracao?-.15+.19*armar-.16*passagem:-.15-.43*acao,-.32+.18*frente*forca,agua);
+   const bloco=catalogo[item]?.bloco;
+   const escala=(pesca?.69:bloco?1.09:.85)*(1-agua);
+   const inclinar=extracao?.25-.55*armar+(cavar?-.35:corte?.37:.23)*passagem:
+    pesca?-.17-.94*lancar+.29*puxar:bloco?.15:.25+preparar*.52-1.35*atingir;
+   const eixoY=bloco?-.05:pesca?.24:-1.07-.52*passagem;
+   const eixoZ=bloco?0:pesca?.51:.26+(cavar?.73:corte?.67:.42)*passagem;
    local(px,py,0,-.13+.25*mergulho*agua*forca,guinada,giro,()=>{
-    cubo(0,-.27,.45,.29,.3,1.1,tintas[s.hero],8,-.56);
-    cubo(0,-.058,.112,.304,.314,.099,peitoral?.cor??ouro,9,-.56);
-    cubo(0,.017,-.015,.283,.29,.235,corPele,0,-.56);
+    if(passagem){
+     // Projetar o gume (ou os nós da mão) no ponto real, sem mover a câmera.
+     // O cabo, a manga e a mão recebem o mesmo deslocamento.
+     const p=new T.Vector3(0,.12,-.12);
+     if(item){
+      if(corte)p.set(0,.42,.35);
+      else if(classeAtiva==='picareta'||classeAtiva==='enxada')p.set(0,.30,.40);
+      else if(cavar||classeAtiva==='espada')p.set(0,cavar?.73:.87,0);
+      else p.set(0,bloco?0:.2,.1);
+      p.multiplyScalar(escala).applyEuler(euler.set(inclinar,eixoY,eixoZ,'YXZ'));
+      p.add(vet.set(-.074,bloco?.24:.14,-.155))
+     }
+     p.applyMatrix4(matriz);
+     const u=miraValida?mira.x*proporcao:0,v=miraValida?mira.y:0;
+     matriz.elements[12]+=passagem*(u-p.x)+lado*recuo;
+     matriz.elements[13]+=passagem*(v-p.y)+recuo*(cavar?-1:.54)
+    }
+    // A manga se prolonga para baixo do enquadramento, inclusive no alcance máximo.
+    cubo(0,-.876,1.05,.29,.3,2.38,tintas[s.hero],8,.70);
+    cubo(0,-.121,.149,.304,.314,.099,peitoral?.cor??ouro,9,.70);
+    cubo(0,.017,-.015,.283,.29,.34,corPele,0,.70);
     if(direita&&item&&agua<.97){
-     const bloco=catalogo[item]?.bloco;
-     const escala=pesca?.69:bloco?1.09:.85;
-     const inclinar=pesca?-.17-.94*lancar+.29*puxar:bloco?.15:.25+preparar*.52-1.35*atingir;
-     local(-.074,bloco?.24:.14,-.155,inclinar,bloco?-.05:pesca?.24:-1.07,bloco?0:pesca?.51:.26,
-      ()=>ferramenta(item,t,atingir,gestoArco(f)),escala*(1-agua))
+     local(-.074,bloco?.24:.14,-.155,inclinar,eixoY,eixoZ,
+      ()=>ferramenta(item,t,atingir,gestoArco(f)),escala)
     }
    },tam)
   }
   preencher(mao,()=>{
    braco(1);
-   if(agua>.08)braco(-1)
+   if(agua>.08||ladoAtivo===-1)braco(-1)
   },true);
   // Projetar a ponteira para o mesmo raio na cena. A linha fica
   // sujeita à profundidade do mundo, sem atravessar barrancos.

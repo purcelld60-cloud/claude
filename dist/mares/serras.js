@@ -176,6 +176,47 @@ definirEstrato('vidro tocha','martelo',2,0,'cristal');
 matas.forEach((_,i)=>definirEstrato('tronco'+i+' tabua'+i,'machado',5,0,'madeira'));
 function regraBloco(a){return estratos[a.construcao||a.material||a.obj]||estratos.pedra}
 const alcanceExtracao=t=>t?2.44:1.79;
+// A caixa de seleção é tolerante. Para a marca e os estilhaços usamos
+// os cubos da célula já montada, uma única vez no início da pancada.
+function faceDoGolpe(a){
+ if(!direto()||s.dentro)return;
+ const u=floor(a.x/8),v=floor(a.z/8),m=setores.get(chave(u,v));
+ if(!m?.faixas)return;
+ const indice=(a.x-u*8)*8+a.z-v*8;
+ const origem=new T.Vector3(s.x,s.y+1.34,s.z);
+ const mira=new T.Raycaster();
+ if(emPrimeira())mira.setFromCamera(centroDaMira,cam);
+ else if(ponteiro.ativo)mira.setFromCamera(ponteiro,cam);
+ const caixa=new T.Box3(new T.Vector3(-.5,-.5,-.5),new T.Vector3(.5,.5,.5));
+ const modelo=new T.Matrix4(),inversa=new T.Matrix4(),raio=new T.Ray(),p=new T.Vector3();
+ function buscar(r){
+  let melhor=Infinity,face;
+  for(let i=m.faixas[indice];i<m.faixas[indice+1];i++){
+   m.getMatrixAt(i,modelo);
+   const h=modelo.elements[13]-a.y;
+   if(a.obj==='solo'?h>0:a.camadas?h< -1:h<0||h>6)continue;
+   if(m.geometry.attributes.dados.getY(i)>0)continue;
+   raio.copy(r).applyMatrix4(inversa.copy(modelo).invert());
+   if(!raio.intersectBox(caixa,p))continue;
+   const normal=new T.Vector3();
+   if(abs(p.y)>.49999)normal.y=Math.sign(p.y);
+   else if(abs(p.x)>.49999)normal.x=Math.sign(p.x);
+   else normal.z=Math.sign(p.z);
+   normal.transformDirection(modelo);
+   p.applyMatrix4(modelo);
+   const d=p.distanceToSquared(r.origin);
+   if(d>=melhor||p.y>a.y+2.55||normal.dot(r.direction)>=0)continue;
+   melhor=d;
+   face={p:p.clone().addScaledVector(normal,.012),normal,inversa:inversa.clone()}
+  }
+  return face
+ }
+ const alvo=(emPrimeira()||ponteiro.ativo)&&buscar(mira.ray);
+ if(alvo)return alvo;
+ const y=a.obj==='arvore'?1.14:a.obj==='solo'?0:a.camadas?-.42:.34;
+ const centro=new T.Vector3(a.x,a.y+y,a.z);
+ return buscar(new T.Ray(origem,centro.sub(origem).normalize()))
+}
 function prepararExtracao(a){
  const t=ferramentaAtual(),r=regraBloco(a),compativel=t?.uso===r.uso;
  const colher=r.manual||compativel&&t.nivel>=r.nivel;
@@ -189,7 +230,7 @@ function prepararExtracao(a){
  const forca=compativel&&colher?t.forca||2.6:r.manual?1:compativel?.83:.42;
  encarar(a);gestos.minerar++;recarga=duracao;
  ataque={item:mao&&(!direto()||s.item==='arco')?'':s.item,slot:s.slots[s.slot],indice:s.slot,mao,forca,
-  tipo:2,ang:s.ang,duracao,f:0,recurso:a,regra:r,colher,pisoAnterior:s.pocos[a.id]?.y,variacao:gestos.minerar%2,diagonal:t?.uso==='machado'||t?.uso==='espada'}
+  tipo:2,ang:s.ang,duracao,f:0,recurso:a,face:faceDoGolpe(a),regra:r,colher,pisoAnterior:s.pocos[a.id]?.y,variacao:gestos.minerar%2,diagonal:t?.uso==='machado'||t?.uso==='espada'}
 }
 function quebrarRecurso(a,g){
  const k=g.colher?g.regra.produto:null;

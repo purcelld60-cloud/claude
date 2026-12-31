@@ -68,11 +68,44 @@ const assert=require('node:assert/strict');
    await andar(1,.24);
    console.log(toque?'Toque':'Mouse',await run(()=>[s.x-orig.x,s.z-orig.z,apontado()?.a.obj]));
    assert.ok(await run(()=>s.x<orig.x-.45&&abs(s.z-orig.z)<.04&&apontado()?.a.obj==='arvore'));
+   // O primeiro desenho monta as instâncias da árvore. Conferir a
+   // casca real e as quatro faces depois de girar a vista.
+   assert.ok(await run(()=>{
+    desenhar(s.tempo);
+    const {x,y,z}=s,ang=vista.azimute,inclinacao=vista.inclinacao,a=apontado().a;
+    try{
+     for(const [u,v] of [[1,0],[0,1],[-1,0],[0,-1]]){
+      s.x=a.x+u;s.z=a.z+v;s.y=a.y;
+      // Mirar abaixo dos frutos inclinados, na base de largura 0,59.
+      vista.azimute=atan2(u,v);vista.inclinacao=.96;orientarVista();
+      const face=faceDoGolpe(a);
+      if(!face||face.normal.x*u+face.normal.z*v<.99||
+         abs((face.p.x-a.x)*u+(face.p.z-a.z)*v-.307)>.005)return false
+     }
+     return true
+    }finally{
+     Object.assign(s,{x,y,z});vista.azimute=ang;vista.inclinacao=inclinacao;orientarVista()
+    }
+   }));
    if(toque){
     await dedo('touchStart',await centro('#acaoToque'));
     await esperar(()=>acaoPad?.bloco)
    }else await p.mouse.down();
-   await run(()=>av(4.4));
+   assert.ok(await run(()=>{
+    const g=ataque;
+    if(!g?.face||!g.mao)return false;
+    av(.275);
+    if(g.aplicado||partes.some(p=>p.lasca))return false;
+    av(.025);
+    const lascas=partes.filter(p=>p.lasca);
+    if(!g.aplicado||gestos.marca?.face!==g.face||!lascas.length||
+       !lascas.every(p=>p.vx>0&&dist(p,g.face.p)<.06))return false;
+    desenhar(s.tempo);
+    av(.35);
+    return ataque?.recurso===g.recurso&&ataque.variacao!==g.variacao
+   }));
+   console.log('Casca em quatro direções, contato, estilhaços e alternância');
+   await run(()=>av(3.75));
    if(toque)await dedo('touchEnd');else await p.mouse.up();
    await run(()=>av(.6));
    assert.equal(await run(()=>cel(orig.x-2,orig.z).obj),'');

@@ -496,7 +496,14 @@ function vizinhanca(raio){
  for(let u=x0;u<=x1;u++)for(let v=z0;v<=z1;v++){
   const k=chave(u,v);if(setores.has(k))continue;
   const m=iniciarLote(4608);m.u=u;m.v=v;m.frustumCulled=true;setores.set(k,m);
-  preencher(m,()=>{for(let x=u*8;x<u*8+8;x++)for(let z=v*8;z<v*8+8;z++)desenharCelula(terreno(x,z))})
+  // Intervalos das instâncias por coluna, na mesma ordem do desenho.
+  m.faixas=new Uint16Array(65);
+  preencher(m,()=>{
+   let j=0;
+   for(let x=u*8;x<u*8+8;x++)for(let z=v*8;z<v*8+8;z++){
+    desenharCelula(terreno(x,z));m.faixas[++j]=m.count
+   }
+  })
  }
 }
 

@@ -62,12 +62,16 @@ function rastroDaMao(t){
 function marcaDeExtracao(a,t){
  const q=a.recurso,madeira=q.obj==='arvore';
  const cor=madeira?0xffbc62:q.obj==='ferro'?0xff924b:q.obj==='cristal'?0x55ffff:0xe2ddcf;
- const h=q.y+(madeira?1.03:.64),r=madeira?.29:.49;
- const x=q.x-r*sin(a.ang),z=q.z-r*cos(a.ang);
+ const p=a.face?.p,r=madeira?.29:.49;
+ const h=p?.y??q.y+(madeira?1.03:.64);
+ const x=p?.x??q.x-r*sin(a.ang),z=p?.z??q.z-r*cos(a.ang);
+ // O retículo e as fendas já indicam o contato na vista próxima.
+ if(p&&emPrimeira())return;
  if(!a.aplicado){
   // A mira se fecha na face que recebe a ferramenta.
   const raio=.28-.16*rampa(.07,.46,a.f);
-  local(x,h,z,0,a.ang,0,()=>{
+  const n=a.face?.normal;
+  local(x,h,z,n?-atan2(n.y,hypot(n.x,n.z)):0,n?atan2(n.x,n.z):a.ang,0,()=>{
    for(const d of [-1,1]){
     cubo(raio*d,0,0,.104,.052,.066,cor,14);
     cubo(0,raio*d,0,.052,.104,.066,cor,14)
@@ -182,10 +186,10 @@ function desenhar(t){
   }
   cam.updateMatrixWorld();
  }
- const mira=acaoPad?.bloco?mostrarAlvoPad(acaoPad.bloco):apontado();
+ const miraBloco=acaoPad?.bloco?mostrarAlvoPad(acaoPad.bloco):apontado();
  mov.mineral=undefined;
- if(s.geracao>=9&&mira&&!mira.criatura){
-  const a=mira.a;
+ if(s.geracao>=9&&miraBloco&&!miraBloco.criatura){
+  const a=miraBloco.a;
   if(a.obj==='pedra'||a.obj==='ferro')mov.mineral=minerioExposto(a);
   else if(a.rochedo&&!a.construcao&&(!a.obj||a.obj==='solo')&&(!a.grota||a.grota.aberta))mov.mineral=a.rochedo;
   // Não identificar pela mira uma parede distante ou atrás de outra.
@@ -236,7 +240,7 @@ function desenhar(t){
    const y=cel(x,z).y+1.75;chama(x,y,z,t);luz(x,y,z,0xff9d32)
   }
   if(!s.dentro)gatoDaOficina(t);
-  if(livreCampo())desenharCampo(t,luz);
+  if(livreCampo())desenharCampo(t,luz,miraBloco);
   if(continental()&&!s.sub&&!s.dentro)vidaSilvestre(t,luz);
   if(serrano()&&!s.sub&&!s.dentro)atmosfera(t);
   if(serrano()&&!s.sub)desenharHorta(t);
@@ -258,7 +262,7 @@ function desenhar(t){
   for(const p of partes){
    // Limitar a altura projetada das gotas ao nadar de frente para a espuma.
    let d=p.tipo==='serragem'?.044:p.tipo==='vapor'?.082+(1-p.t)*.136:p.tipo==='poeira'?.067:.093;
-   if(primeira&&p.tipo==='agua'){
+   if(primeira&&(p.tipo==='agua'||p.lasca)){
     const m=cam.matrixWorldInverse.elements;
     const profundidade=-(m[2]*p.x+m[6]*p.y+m[10]*p.z+m[14]);
     if(profundidade<=.14)continue;

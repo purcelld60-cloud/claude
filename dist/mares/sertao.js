@@ -361,7 +361,20 @@ function contatoCampo(g){
  if(acaoPad?.bloco===a)$('acaoToque').style.setProperty('--fratura',limita(100*(1-a.hp/a.total),0,100)+'%');
  const tipo=g.regra?.som||(arv?'madeira':solo?'pedra':exigir(a)>1?'metal':'pedra');
  const inicio=partes.length;
- impacto(a,tipo,a.hp<=0?'CRACK!':g.mao&&gestos.minerar%4===0?'TUM!':'',arv?1:.47);
+ const p=g.face?.p;
+ gestos.marca=p&&a.hp>0?{id,face:g.face}:null;
+ const ponto=p?{x:p.x,z:p.z,baseForja:p.y}:a;
+ impacto(ponto,tipo,a.hp<=0?'CRACK!':g.mao&&gestos.minerar%4===0?'TUM!':'',p?0:arv?1:.47);
+ if(p){
+  // Lançar as lascas para fora da parede. Evitar um leque na altura dos olhos.
+  const n=g.face.normal;
+  for(let i=inicio;i<partes.length;i++){
+   const q=partes[i],fora=.44+abs(q.vx*n.x+q.vz*n.z)*.35;
+   q.vx=q.vx*.38+n.x*fora;q.vz=q.vz*.38+n.z*fora;
+   q.vy=q.vy*.52+n.y*.37;q.t*=.78;
+   q.lasca=true
+  }
+ }
  const material=catalogo[arv?'tronco'+especie(a):a.construcao||a.material||a.obj];
  for(let j=inicio;j<partes.length;j+=2){
   partes[j].atlas=material?.t??4;
@@ -720,7 +733,7 @@ function brasasDaFornalha(x,y,z,t,luz,teto){
   cubo(x+.19*q+.05*sin(t+q),y+1.72+altura*q,z-.175,tam,tam*.84,tam,q<.16?0xffab3d:0x9690a1,q<.16?14:8,0,q)
  }
 }
-function desenharCampo(t,luz){
+function desenharCampo(t,luz,mira){
  if(s.dentro)desenharGaleria(t,luz);
  const x=round(s.x),z=round(s.z);
  for(let i=-7;i<=7;i++)for(let j=-7;j<=7;j++){
@@ -733,11 +746,13 @@ function desenharCampo(t,luz){
   if(a.construcao==='fornalha'&&s.fornos[idPosto(a)]?.fim>t)brasasDaFornalha(a.x,a.y,a.z,t,luz,a.teto)
  }
  if(plano&&plano!=='escavar'||ataque&&!ataque.recurso||molhado())return;
- const a=ataque?.recurso||(emPrimeira()?null:alvoNatural());if(!a)return;
+ const apontada=mira&&!mira.criatura?mira.a:null;
+ const a=ataque?.recurso||(emPrimeira()?apontada&&(apontada.obj||apontada.construcao?apontada:soloAlvo(apontada)):alvoNatural());if(!a)return;
  const arv=a.obj==='arvore',r=arv?.32:.49,h=a.y+(arv?1.1:.53);
- const frac=s.fraturas[idCasa(a.x,a.z)+':'+a.obj];
+ const id=idCasa(a.x,a.z)+':'+a.obj,frac=s.fraturas[id];
  const ang=atan2(a.x-s.x,a.z-s.z);
- if(frac>0&&serrano())desenharFratura(a,frac);
+ if(frac>0&&serrano())desenharFratura(a,frac,gestos.marca?.id===id?gestos.marca.face:ataque?.face);
+ if(emPrimeira())return;
  local(a.x,h,a.z,0,ang,0,()=>{
   if(!ataque)for(const d of [-1,1])cubo(d*.26,0,-r,.043,.46,.044,0xffeba6,14);
   if(frac>0&&!serrano()){
@@ -749,12 +764,13 @@ function desenharCampo(t,luz){
 
 // Ranhuras saem de um ponto de impacto. Um golpe forte pode saltar fases.
 const etapaFratura=(restante,total)=>limita(Math.ceil(10*(1-restante/total)),0,10);
-function desenharFratura(a,frac){
+function desenharFratura(a,frac,face){
  const regra=regraBloco(a),fase=etapaFratura(frac,regra.resistencia);
  const madeira=regra.som==='madeira',metal=regra.som==='metal',vidro=regra.som==='cristal';
  const arv=a.obj==='arvore',solo=a.obj==='solo',obra=!!a.construcao;
  const largura=arv?.22:obra?.5:.4,alto=arv?1.14:obra?(a.piso??a.y)-a.y+.55:.36;
  const escuro=madeira?0x351d1a:vidro?0xcfedff:metal?0x43292a:0x263044;
+ const limite=new T.Vector3();
  function linhas(){
   for(let i=0;i<(madeira?3:5);i++){
    const rumo=madeira?PI*(i%2):i*2.513;
@@ -762,10 +778,19 @@ function desenharFratura(a,frac){
    for(let j=0;j<fase-i;j+=2){
     const ang=rumo+(vidro?.06:madeira?.29:.75)*sin(j*4+i+1);
     const r=madeira?.099:.054,dx=sin(ang)*r,dy=cos(ang)*r;
+    if(face){
+     // Não prolongar uma rachadura para fora da peça atingida.
+     limite.set(x+dx,y+dy,-.012).applyMatrix4(matriz).applyMatrix4(face.inversa);
+     if(max(abs(limite.x),abs(limite.y),abs(limite.z))>.501)break
+    }
     cubo(x+dx/2,y+dy/2,0,vidro?.012:.026,r+.014,.014,escuro,0,0,0,-ang);
     x+=dx;y+=dy
    }
   }
+ }
+ if(face){
+  const {p,normal:n}=face;
+  return local(p.x,p.y,p.z,-atan2(n.y,hypot(n.x,n.z)),atan2(n.x,n.z),0,linhas)
  }
  if(solo)return local(a.x,a.y+.012,a.z,PI/2,0,0,linhas);
  for(let j=0;j<2;j++)local(a.x+(j?largura+.008:0),a.y+alto,a.z+(j?0:largura+.018),0,j*PI/2,0,linhas)
