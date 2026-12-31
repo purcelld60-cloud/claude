@@ -1,3 +1,31 @@
+# Maré de Cacau · Braçadas e cardumes
+
+Continuação de `2b8f7d2` na linha de testes. A geração do terreno e as chaves de salvamento permanecem as mesmas. Mantidos os finais, a guilda, a navegação manual e a câmera elevada como vista inicial.
+
+## Como conferir
+
+- Em um mundo com interação direta (geração 6 em diante), entre na água e pressione **V** no PC ou segure a **lupa** no toque. Aproxime-se de um peixe, enquadre-o e dê um clique esquerdo ou toque curto na espada. A vara aparece durante o lançamento. A mira favorece o peixe mais alinhado entre os visíveis num raio de 3,35 blocos. Na vista elevada vale o mais próximo.
+- Nade perto do cardume, pare e alterne a perspectiva. Experimente desligar o balanço da mão em **Ambiente e conforto**. A costa da prova fica em (−750, 480) na semente 917006, geração 10. A posição e o horário foram preparados nos testes. A viagem até lá não fez parte da prova.
+- O contato válido marca 55 segundos para o reaparecimento. As variações de cor compartilham o ingrediente de cozinha e o ícone azul. Nas partidas anteriores à geração 6 a captura continua registrada no início do gesto.
+
+## Revisão da seção 11.9
+
+- **Peso e intenção.** Os braços alternam a puxada no mesmo ciclo usado pelos ombros da vista elevada. A mão sai do repouso, ergue a vara, lança, recolhe e retorna ao nado. A lente permanece estável. A capa continua visível de fora.
+- **Contato e efeitos.** A linha parte da projeção da ponteira. A boia dispara o contato a 42% de 0,91 s. O jogo verifica outra vez água, distância e obstrução. Corrigi uma barreira falsa nos rios, onde a altura de apoio de construções salvas ficava acima do leito. Os anéis duram 0,69 s. Na segunda captura do quadro 49 as gotas próximas deixaram de ocupar a área das mãos.
+- **Som.** Vento no lançamento, respingo na captura, som curto para a entrada alternada das mãos com o volume de ambiente. Falta escuta crítica em aparelho.
+- **Expressão e humor.** Os peixes agitam a cauda e se afastam da passagem rápida. A captura mantém a cor e oscila com a linha. Sem gag nem texto sobre o rosto durante a mira. O rosto do protagonista fica fora do campo em primeira pessoa. Revisar as expressões na vista externa.
+- **Ambiente.** No oceano, algas em manchas e corais em águas quentes seguem o fundo. O cardume preserva sua posição quando setores adjacentes renovam a lista. A vegetação é parte do lote de terreno. O modelo do peixe perde detalhes à distância.
+- **Transições e custo.** Até três anéis por vez no shader da água. A simulação de fuga fica limitada à vizinhança. Conferidos os quadros de lançamento, contato e retorno, a vista elevada e o toque emulado em 844 × 390, inclusive à noite. Sem aprovação final da fluidez, da ocultação parcial em todas as margens ou do conforto em iPhone físico.
+
+## Verificação
+
+- `CHROMIUM=/usr/bin/chromium node verificar-pesca.cjs /tmp/vela/final.html` passou no HTML offline. Aos 380 ms não havia item. Aos 390 ms havia um peixe na mochila com o mouse ou uma queda física com a mochila cheia no toque. Nesse segundo teste, a carga de pedras foi preparada para ocupar os 36 espaços. Após recarregar e liberar uma pilha, houve uma única coleta. O teste verificou também o alvo atrás da câmera, a interrupção antes do contato, o limite de ondas e a recuperação. A primeira tentativa de provar o leito do rio abriu a gravação da geração 10. O ensaio corrigido usa outra origem isolada para a geração 6 da mesma semente.
+- `verificar-camera.cjs` passou em Chromium com mouse e toque, incluindo giro, corte de árvore, coleta, construção, retorno à câmera elevada, preferências e entrada no rio pelo PC. A última alteração visual depois dessa rodada limitou o tamanho aparente dos respingos em primeira pessoa. A gravação e a prova de pesca foram repetidas com o limite aplicado.
+- O HTML do ZIP e o do IPA de testes são idênticos ao usado para a gravação final. O empacotador verificou o contêiner arm64 sem assinatura. Não houve instalação em dispositivo.
+
+- A regressão geral com `AMOSTRA_RAPIDA=1 CHROMIUM=/usr/bin/chromium node verificar.cjs /tmp/vela/final.html` passou na montagem anterior ao ajuste das gotas. Resultado “Jornada 3D aprovada”, incluindo os dez ensaios com armazenamento inalterado. A opção reduz a frequência de desenho na sala de ensaios. A prova de pesca e as capturas finais rodaram com o ajuste.
+- Em execução com o relógio real de Chromium e SwiftShader a 640 × 360, medi 28 intervalos de requestAnimationFrame depois do aquecimento, lançando a vara e nadando no mesmo trecho. Média de 292 ms no ZIP Horizonte e 290 ms nesta versão, cerca de 3,4 quadros/s nas duas. Ambas chegaram a Z 485,10 com um peixe e sem erro WebGL. O ambiente por software ficou lento e a amostra curta não demonstra ganho. O vídeo a 20 quadros/s foi montado com relógio controlado. Próximos testes em GPU física, margem estreita, embarque durante o lançamento e passagem sob folhagem.
+
 # Maré de Cacau · Horizonte
 
 Continuação de `8d0f8f1` na linha de testes. Nenhuma troca de gerador. Partidas com interação direta (geração 6 em diante) começam a sessão na câmera elevada. Os controles clássicos das anteriores e a sala de ensaios permanecem separados.
