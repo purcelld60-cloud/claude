@@ -561,3 +561,9 @@ Manter base e manopla quadradas, setas legíveis, zona central de repouso e indi
 - Ligar a escuta da fauna ao golpe que efetivamente alcança o material. Distinguir uma batida leve, uma pancada de ferramenta e a ruptura. Considerar a posição do contato, o desnível e a distância de simulação. Evitar sustos disparados durante a preparação ou através de andares subterrâneos.
 - Separar atenção, giro, impulso e volta à rotina. A cabeça e as orelhas podem antecipar o corpo. A reação de um grupo deve ter variação individual, apoio das patas e tempo para recuperar a postura. Preservar a alimentação, o vínculo, os filhotes e a distinção entre susto e dano. Evitar um coro a cada golpe.
 - Em ambas as câmeras, conservar a sombra de quem está fora do quadro quando ela ainda pode alcançar a área visível. Reutilizar os limites conservadores do setor e incluir o movimento da folhagem. Comparar a mesma imagem com e sem descarte, mantendo a resolução da sombra constante. Ao mudar a resolução em telas menores, verificar novamente a nitidez e a estabilidade.
+
+### Peso da passada e superfície
+
+- Em animais próximos, acompanhar a altura sob cada casco e manter o pé plantado em coordenadas do mundo durante a transferência de peso. Diferenciar passo, trote, arrancada e repouso. Conferir o encontro entre a sola do modelo e o piso nas viradas, nas descidas e ao deitar. Conservar a leitura das silhuetas e as colisões de jogo.
+- Usar a fase de pouso da pata para marca, poeira e som. Diferenciar a bota de Da Roça, os cascos dos equinos e os cascos fendidos. Respeitar água, altura real do apoio, rocha exposta e alterações do jogador. Limitar simultaneidade e distância. As marcas são transitórias.
+- As faixas da areia e a cobertura de neve devem manter a escala dos pixels no chão e acompanhar as coordenadas do mundo. Na revisão, comparar contraluz, noite e sombra do protagonista. Evitar geometria e texturas adicionais por passo ou por setor.

@@ -1,3 +1,31 @@
+# Maré de Cacau · Cascos
+
+Base `a7e0f95`. A mudança atua nos modelos, nos efeitos de contato e nas texturas da superfície. A distribuição dos animais, o relevo físico, a campanha, a guilda e o formato dos mundos continuam os mesmos.
+
+## Como conferir na partida
+
+- Na geração 10 de **4457**, caminhe em (305, 194) na areia por dois ou três blocos, vire e olhe para baixo. Compare ao meio-dia e às 20h. Repita na praia em (−650, 574). As marcas da bota ficam por cinco segundos. Na câmera elevada, use a lupa para aproximar. Use **V** no teclado ou segure a lupa no celular para alternar a perspectiva.
+- Observe um cavalo, burro, porco, vaca ou ovelha adulta a menos de 12 blocos. Os animais mais próximos deixam marcas em terreno apropriado por quatro segundos. Corra perto deles ou derrube uma árvore com o machado a poucos blocos. Acompanha-se o declive melhor de perfil. A idade, o vínculo e a posição do animal afetam a reação.
+- O vídeo compara a base com a revisão na mesma passagem em (304, 206) às 14h. Preparei um cavalo e simulei um ruído de ruptura em (301, 206), com a câmera na posição (305,5 no eixo X e 210 no Z). O relevo vem da semente. O ensaio não depende de o cavalo nascer ali. O corte de 2,2 s é repetido em câmera lenta. A simulação usa passos de 25 ms e a captura amostra 20 quadros por segundo.
+
+## Revisão da seção 11.9
+
+1. **Peso.** Os cascos ficam apoiados em coordenadas do mundo. O peito e a garupa acompanham a altura média dos apoios com inclinação limitada. Duas patas no máximo mudam de posição ao mesmo tempo.
+2. **Intenção e recuperação.** A escuta antecede a virada, a passagem pelas dunas e a parada. Na primeira tentativa, o giro soltava todos os apoios. A medição seguinte encontrou outra quebra na transição para o descanso. Corrigi ambas e repeti o trajeto.
+3. **Contato.** Em 88 amostras por espécie, comparei o centro da base dos cascos nas matrizes das instâncias com o apoio esperado e a altura do piso. Os 1.183 apoios tiveram desvio máximo abaixo de 0,000017 bloco nessa passagem. A prova permanente confere as quatro matrizes do cavalo, 209 apoios mantidos entre passos e sete marcas.
+4. **Efeitos.** A arrancada levanta um pouco de pó em piso solto. Bota, ferradura e casco fendido têm desenhos próprios. O teste avulso de rebaixamento e ocupação do chão reduziu de duas peças para zero a marca desenhada. Conferi os limites de quantidade e o desaparecimento.
+5. **Som.** Há um limite compartilhado de uma batida a cada 135 ms e atenuação até seis blocos. Na cena, oito batidas entre 0,175 e 1,825 s e um relincho em 0,675 s. O vídeo usa uma repetição com os efeitos do jogo amplificados em 2× e a câmera lenta fica em silêncio. Falta escuta em aparelho.
+6. **Expressão.** Vi o cavalo erguer e girar a cabeça e a cauda mudar de direção na corrida. As orelhas se destacam contra o céu. Na câmera elevada em retrato é difícil avaliar o olhar.
+7. **Ambiente.** O atlas reserva três campos de 32 × 32 para cobrir áreas de dois por dois blocos. Conferi areia, praia e neve em primeira pessoa e a descida com luz baixa em retrato. A sombra do herói agora alcança a marca da sola.
+8. **Personalidade.** A pausa curiosa e a meia-volta apressada precedem a fuga. Mantive o breve relincho sem outra exclamação na tela.
+9. **Fluidez.** A postura é temporária, com desenho simplificado para filhotes, sustos de dano e animais distantes. Nas sementes 4457, 18100 e 917006, uma prova de CPU com 12 animais próximos e 28 distantes manteve os 28 sem animação de apoio. Em 300 iterações por mundo após aquecer, as medianas de simulação e preparação das instâncias foram 0,4, 0,4 e 0,2 ms, respectivamente. A prova exclui o desenho da GPU e não representa FPS.
+
+## Testes e limites
+
+- No HTML final, Chromium com WebGL por software, `AMOSTRA_RAPIDA=1` e `verificar.cjs` passaram, incluindo 300 minas, 3.072 colunas em divisas, contato do machado, apoio dos cascos, forja, salto, guilda e dez ensaios sem alterar o armazenamento. Na primeira versão desta rodada também passaram `verificar-camera.cjs` e `verificar-pesca.cjs` com mouse e toque simulado, antes do ajuste de repouso e das texturas finais. A execução intermediária de verificação geral foi substituída pela do HTML final. Sintaxe e integridade dos dois pacotes conferidas. O IPA arm64 sem assinatura contém o mesmo HTML do ZIP.
+- Em primeira pessoa, 480 × 270, distância 18, cavalo preparado na passagem de 4457. Após aquecimento, a mediana de 20 intervalos reais do navegador foi 1.100 ms com a regressão concorrente e 300 ms na repetição isolada. O cavalo continuou ativo e a cena terminou com 19 marcas e nenhum erro WebGL nas duas execuções. O custo de renderização continua alto neste ambiente.
+- A validação visual permanece aberta. Conferir em GPU física, iPhone, escarpas mais altas, viradas em espaços estreitos, filhotes e transição para o modelo distante. O desenho próximo foi inspecionado em sequência no cavalo. Para as demais espécies, conferi poses, geometria e capturas em retrato. Falta rever o movimento contínuo de cada uma em aparelho real, especialmente no sono e em situações de dano. Não instalei o IPA.
+
 # Maré de Cacau · Escuta
 
 Base `c0f22ca` da linha de testes. Alterações em `dist/mares`. Sem mudança de gerador, inventário, campanha, guilda ou formato do save. O estado de escuta é transitório e não mantém animais de setores descarregados em memória.
