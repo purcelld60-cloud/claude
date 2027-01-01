@@ -567,3 +567,9 @@ Manter base e manopla quadradas, setas legíveis, zona central de repouso e indi
 - Em animais próximos, acompanhar a altura sob cada casco e manter o pé plantado em coordenadas do mundo durante a transferência de peso. Diferenciar passo, trote, arrancada e repouso. Conferir o encontro entre a sola do modelo e o piso nas viradas, nas descidas e ao deitar. Conservar a leitura das silhuetas e as colisões de jogo.
 - Usar a fase de pouso da pata para marca, poeira e som. Diferenciar a bota de Da Roça, os cascos dos equinos e os cascos fendidos. Respeitar água, altura real do apoio, rocha exposta e alterações do jogador. Limitar simultaneidade e distância. As marcas são transitórias.
 - As faixas da areia e a cobertura de neve devem manter a escala dos pixels no chão e acompanhar as coordenadas do mundo. Na revisão, comparar contraluz, noite e sombra do protagonista. Evitar geometria e texturas adicionais por passo ou por setor.
+
+### Passada de Da Roça na superfície
+
+- Conferir a base da bota renderizada, com e sem grevas, no plano, nas diagonais e ao cruzar degraus baixos. Acompanhar o avanço do corpo com as pernas rígidas, preservando os seis membros principais e a física de locomoção. Verificar a coleta sem interromper a corrida.
+- Usar o apoio de cada pé como referência comum para a pegada, a poeira, o som do piso e a reação discreta da capa. A vegetação próxima deve ceder na direção da passada e voltar ao vento junto com a própria sombra. Evitar buscas por todas as plantas ou reconstrução do setor.
+- Rever as passadas em câmera elevada e a leitura do chão em primeira pessoa. Testar a parada e a passagem para ações com poses próprias. Registrar separadamente o que foi medido nas instâncias, o que foi visto em movimento e o que ainda requer teste em aparelho.

@@ -1,3 +1,33 @@
+# Maré de Cacau · Passadas
+
+Base `782d4ef`. Revisão da caminhada, corrida, capa e interação com o piso. A atualização é visual e sonora. Mantive a velocidade, a escala de colisão, os seis membros, o gerador, a história, a guilda e o formato de gravação.
+
+## Como conferir
+
+- Geração 10, semente **4457**, Da Roça sem ferramenta, em **(302, 193)**, às 14h24. Na vista elevada, aproxime com a lupa. Siga para leste até (309, 193), solte o direcional e observe as marcas na areia. Repita correndo. Com a câmera apontada para norte, use D e depois Ctrl + D. Com o joystick, toque duas vezes e arraste na direção desejada. V ou pressão longa na lupa alterna a vista. Confira a posição das pegadas olhando para baixo.
+- Às 16h, atravesse o capim entre **(382, 194)** e **(389, 194)**. Repita com botas de ferro. Observe o movimento curto das hastes no contato e o retorno ao vento na parada.
+- No vídeo, as duas execuções usam a mesma passagem de areia com enquadramento lateral de inspeção. São 44 imagens de cada versão, duas atualizações de 20 ms por imagem, soltando os comandos a 1,24 s. A repetição a meia velocidade é silenciosa. O vídeo mostra a versão anterior ao último ajuste específico das grevas, sem grevas equipadas. Não serve para estimar FPS.
+
+## Revisão da seção 11.9
+
+1. **Peso.** O calcanhar e a ponta consultam o piso de cada pé até o limite de degrau automático. A cintura absorve parte da diferença de nível, com o tecido da perna sob a túnica. Não há articulação de joelho.
+2. **Intenção e recuperação.** O pé adianta, transfere peso e retorna em arco. A corrida encurta o apoio. Na desaceleração a passada fecha, a capa e a vegetação ainda se movem. Corrigi a perda do apoio ao recolher um recurso durante a passada.
+3. **Contato.** A medição das quinas inferiores da sola no trecho de areia encontrou penetração de até 0,137 bloco a pé e 0,195 correndo na base. Após o ajuste, o desvio vertical absoluto ficou abaixo de 0,000001 bloco nesse trajeto. A distância horizontal da marca ao centro da sola caiu de até 0,515 para menos de 0,000015 bloco. Os pontos de chegada se mantiveram. Uma segunda prova encontrou penetração de 0,00765 bloco nas grevas. Corrigi a medição separando sola e metal e repeti em oito direções.
+4. **Efeitos.** A mesma passada determina marca, partículas, impulso curto da capa e deslocamento da haste. A verificação força uma coleta durante a movimentação, confere a posição das marcas, o retorno da vegetação e o repouso.
+5. **Som.** Separei areia, relva, laje, tablado e neve. A reação das folhagens dependia de uma velocidade que a caminhada e a corrida não atingiam. Agora acompanha o apoio, com intervalo mínimo de 0,53 s. Na tomada de areia registrei seis passos de 0,20 a 1,12 s e um farfalhar em 0,56 s. O áudio do vídeo foi reconstituído com os efeitos do jogo nessa simulação, com ganho de 8× só no vídeo. Falta escuta em aparelho.
+6. **Expressão.** A inclinação do corpo e o olhar para a frente continuam visíveis de perfil. A escala em retrato limita a avaliação dos olhos e da respiração. Não alterei as expressões.
+7. **Ambiente.** Os dois últimos apoios alimentam o shader de cor e de sombra das hastes próximas. A resposta dura 0,36 s, sobreposta ao vento. Na prova em retrato, com ferro, houve flexão e retorno no capim, dois farfalhares e repouso dos dois impulsos ao parar.
+8. **Personalidade.** Mantive o gesto de apanhar o recurso em movimento. O encontro breve com os coelhos na passagem de areia continua espontâneo, sem pausa ou balão de fala.
+9. **Fluidez.** Há dois impulsos reaproveitados, com deformação local até quatro blocos do foco e sem reconstruir setores. Em vinte lotes de mil avaliações de altura, apoio e impulso, a mediana de CPU foi 8,45 ms por lote sem armadura e 12,2 ms com as botas de ferro. Essa prova exclui o desenho. Com Chromium renderizando por software em 480 × 270 e outras verificações simultâneas, medi 3.892 ms de mediana entre 20 quadros, mesmo com alcance 18. Essa execução foi lenta demais para avaliar conforto em tempo real.
+
+## Escopo e testes
+
+- Comparei 44 quadros por versão em 588 × 330 e 11 quadros da versão final em 390 × 670, usando o jogo no Chromium com tempo controlado e trajetos preparados. O enquadramento de retrato mostra um tronco cobrindo parte do corpo ao parar. A capa e parte do chapéu seguem visíveis. Mantive a árvore inteira conforme a regra de oclusão parcial.
+- Os testes novos em `verificar.cjs` inspecionam o desenho de cada pé, inclusive durante a coleta. Em 325 apoios no desnível e 528 com botas de ferro no plano, a maior diferença vertical medida ficou abaixo de 0,000001 bloco. A prova com ferro percorre oito rumos e duas velocidades. Os números se aplicam a estas cenas.
+- `verificar-camera.cjs` e `verificar-pesca.cjs` passaram com mouse e toque emulado no HTML anterior à correção final das grevas. Verifiquei a sintaxe dos seis arquivos de código e a integridade do ZIP e do IPA arm64 de teste sem assinatura. O HTML contido no aplicativo coincide byte a byte com o do ZIP.
+- No HTML final, `CHROMIUM=/usr/bin/chromium AMOSTRA_RAPIDA=1 node verificar.cjs /tmp/sola/final.html` aprovou a jornada, incluindo 300 minas, 3.072 colunas de divisa, doze sementes de início, cascos, salto, combate, forja, guilda, mochila, salvamento e dez ensaios sem alterar o armazenamento. Para repetir, passe o caminho do HTML extraído do ZIP.
+- Falta testar no iPhone físico, ouvir a mixagem em alto-falantes e conferir o ritmo em hardware acelerado. Ataque, ofício, salto, escalada, rolamento, barco, nado, interiores e subterrâneo conservam os apoios próprios. A precisão medida no terreno aberto não foi validada nesses estados. Próxima revisão sugerida para a passagem entre a corrida e essas poses, inclusive ao sair da água e entrar em combate.
+
 # Maré de Cacau · Cascos
 
 Base `a7e0f95`. A mudança atua nos modelos, nos efeitos de contato e nas texturas da superfície. A distribuição dos animais, o relevo físico, a campanha, a guilda e o formato dos mundos continuam os mesmos.
