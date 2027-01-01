@@ -169,3 +169,13 @@ Retomei as notas de 00:05–00:12 e 00:22–00:28 do vídeo já analisado para o
 No nascimento de 4457, geração 10, às 13h, uma ovelha se aproxima da câmera e as flores chegam a ocupar uma parte importante do primeiro plano. O recorte das copas aplicado nas pétalas e em folhas estreitas deixava falhas muito visíveis. A primeira revisão ainda deixava a base de algumas flores vazada. Repeti a tomada depois de aplicar a nova textura também às duas folhas do modelo menor. Em 18100, geração 7, a casca e os frutos continuaram legíveis à distância de um soco. Em 1234 conferi o contorno dos degraus contra o poente e em 917006 comparei o leito sob chuva e a encosta arborizada vista de cima.
 
 Na prova de desempenho, desligar a atualização de sombras só para diagnóstico ainda deixava o corte lento. Ocultar os setores inteiros no ensaio isolado reduziu muito o tempo. A inspeção mostrou colunas sobrepostas até abaixo do nível do mar. A versão jogável mantém as sombras e reduz a altura desenhada pelo piso exposto. Não há mudança de relevo físico ou de distribuição de sementes.
+
+## Copas · corte, profundidade e resposta da mira
+
+Retomei as anotações do vídeo aos 00:14–00:21 e 01:28–01:40 sobre antecipação, consequência do gesto e eixo de ataque. Nesta revisão usei sequências do próprio jogo. Não assisti a novos vídeos externos.
+
+Em 18100, geração 7, a vista baixa entre as árvores confundia a silhueta de Da Roça com a do tronco. Em 4457, geração 10, observei o corte de um ipê de perfil em campo aberto. O chapéu acompanha a inclinação, a capa abre no avanço e volta após o contato. Folhas rosadas se destacam do fundo verde. Para a cena, usei o movimento da árvore inteira em torno do pé, com amplitude maior no machado. Os fragmentos da casca continuam saindo do ponto atingido.
+
+Na comparação com a mesma posição e iluminação, as folhas na borda inferior esquerda apareciam azul-claras. A distância horizontal até o jogador colocava a copa no limite da névoa mesmo quando estava perto da câmera. A profundidade na vista ortográfica passou a controlar a parcela de névoa do horizonte. A comparação em 672 × 378 recuperou o verde e o sombreamento dessas folhas. A distância máxima de desenho permanece a mesma.
+
+O ensaio em 543, −364 da geração 10 de 18100 mostrou outra diferença. Ao trocar de lado, o resultado da oclusão do quadro anterior podia chegar depois da rotação. A nova prova usa um obstáculo de altura controlada no campo de flores e separa o quadro da mudança do quadro em que a GPU fornece a resposta. Falta observar a legibilidade durante giros contínuos em telefone.

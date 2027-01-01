@@ -549,3 +549,9 @@ Manter base e manopla quadradas, setas legíveis, zona central de repouso e indi
 - Na geometria da superfície, medir a face exposta pelo piso natural de cada vizinho. Usar o leito debaixo da água e o terreno debaixo das obras. Manter uma pequena sobreposição sob os degraus sem duplicar paredes em bocas de gruta. Uma escavação na borda precisa atualizar também o outro setor, mesmo em coordenadas negativas.
 - Conservar a escala dos pixels nas tiras finas de solo. Na vegetação pequena, distinguir lâminas estreitas das folhas recortadas das copas. Manter pé, caule, pétalas e miolo ligados durante o vento, a passagem do protagonista e a redução de detalhes a distância. Conferir o movimento também nas sombras.
 - Medir o tamanho dos atributos efetivamente guardados pelos setores separadamente da memória total do jogo. Comparar enquadramentos iguais e observar o custo de caminhar, escavar e recarregar regiões antes de aprovar a fluidez.
+
+### Contato com as árvores e leitura da mira
+
+- Em cada pancada válida, ligar a resposta da árvore ao contato com a casca. O pé do tronco é o pivô. Os galhos, os frutos e a copa acompanham o balanço sem perder a forma. Manter o vento, a sombra e as colisões independentes do balanço. Não acumular inclinação após golpes repetidos. Respeitar a intensidade de partículas e o espaço livre em frente aos olhos.
+- Usar a mesma regra de categoria e nível para explicar e conceder a coleta. Indicar apenas a superfície ao alcance da mira. Não antecipar o próximo estrato, revelar depósitos ocultos ou cobrir o destino manual e a receita fixada com uma dica inicial.
+- Na vista elevada, separar a névoa do horizonte das copas em primeiro plano. Validar a oclusão na orientação atual antes de exibir o círculo. Descartar resultados de outra câmera, de outra região ou anteriores à edição do obstáculo. Verificar oclusão parcial, total e remoção durante um giro, incluindo as telas de toque.

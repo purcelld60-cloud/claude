@@ -1,3 +1,33 @@
+# Maré de Cacau · Copas
+
+Base `7ad6786` na linha de testes. Alterações somente em `dist/mares`. Mantidos os geradores, o formato do salvamento, os drops, as regras de mineração, a navegação manual, a guilda, os personagens e os finais.
+
+## Conferência na partida
+
+- Na geração 10 de **4457**, aproxime-se do ipê em (381, 198) pelo lado leste. Espere um soco acertar a casca, solte e observe o tronco voltar à posição. Repita com o machado. Gire a câmera e use **V** ou segure a lupa para alternar a vista. Ao baixar a câmera, as folhas à frente do personagem devem manter a cor.
+- Na geração 10 de **917006**, olhe para leste de (−305, −288). Mire no chão de (−304, −288) com a mão livre. Segure o clique esquerdo ou mantenha o toque. A dica identifica grama, indica o progresso a cada impacto e passa a identificar terra ao abrir o rebaixo. Teste também uma rocha com ferramenta inadequada. A indicação de coleta respeita a categoria e o nível. Uma receita fixada ou destino manual conserva a prioridade.
+- Na câmera elevada, o círculo translúcido depende da oclusão total. O teste de profundidade é assíncrono. Ao mudar o ângulo, o enquadramento, o mundo ou o terreno, a leitura anterior deixa de valer. Durante giros contínuos ou deslocamentos rápidos o círculo pode aguardar uma nova leitura estável.
+
+## Revisão da seção 11.9
+
+1. **Peso.** Observei o avanço em direção ao tronco, a inclinação do chapéu e a capa abrindo atrás do corpo. O machado de pedra produziu mais deslocamento na copa que o soco.
+2. **Intenção e recuperação.** Os braços alternam nos socos. A árvore oscila por até 0,42 s. O teste compara todas as matrizes da árvore com a pose de repouso, inclusive após o início do soco seguinte.
+3. **Contato.** Aos 275 ms do primeiro soco do ensaio de câmera não havia lascas nem balanço. Aos 300 ms houve contato, lascas e duas folhas. A resistência passou de sete para seis, com 14% de progresso visível. A prova termina com três troncos coletados.
+4. **Efeitos.** A árvore atingida responde ao redor do pé, mantendo os galhos unidos e o vento nas folhas. O ensaio do ipê chegou a doze folhas simultâneas. As cores saem da própria copa. O indicador de fratura e a mira usam o mesmo alvo na câmera elevada e nos olhos do personagem.
+5. **Som.** Os eventos de madeira e folhagem do ipê coincidiram em 0,45, 1,10 e 1,60 s. Para o vídeo, os efeitos foram gerados numa segunda execução com a mesma sequência e ganho de reprodução de 2×. A captura inicial de áudio sem recompor os setores não reproduziu as folhas. Repeti com a árvore montada. Falta escuta crítica da mistura no aparelho.
+6. **Expressão.** A postura e o movimento da cabeça são legíveis. O rosto fica pequeno na tomada lateral e parcialmente encoberto pelo chapéu. Não aprovei a leitura facial de perto.
+7. **Ambiente.** A correção da névoa preserva o verde em primeiro plano e mantém o limite de desenho. A consulta de visibilidade usa a vista atual. Testei o giro em 18100 e um anteparo controlado em 4457. Na primeira versão do ensaio avulso, um lote vazio sem cores causou erro WebGL. A prova permanente preenche o obstáculo antes de desenhar e verifica o estado WebGL.
+8. **Humor.** Mantida a reação ocasional de dor em sequências de socos. O corte curto do vídeo não alcança o quinto soco. As ovelhas atravessam a tomada naturalmente.
+9. **Fluidez.** Apenas a faixa de instâncias da árvore atingida recebe a rotação. Não se reconstrói a mata por quadro. Em primeira pessoa, a 480 × 270, em 18100, geração 7, distância 18, houve três contatos e nenhum erro WebGL. Com a regressão geral rodando em paralelo, os 12 intervalos após aquecimento tiveram mediana de 1.291,5 ms por quadro. Renderização por software muito lenta. O vídeo de 60 quadros em três segundos usa passos de simulação fixos e posição e machado preparados para a cena. Sua cadência não mede o desempenho real.
+
+Na repetição isolada da mesma cena, em (−127, −289), as medianas de 12 intervalos foram de 475 ms na base e 450 ms em Copas. As duas tiveram três impactos, com resistência de 7 a 4. A amostra é curta demais para afirmar ganho de velocidade e o custo ainda é alto no renderizador por software.
+
+## Verificação e pendências
+
+- Passaram `node --check` nos sete arquivos de código e teste, `git diff --check` e os testes offline no Chromium com `CHROMIUM=/usr/bin/chromium`. Execute `AMOSTRA_RAPIDA=1 node verificar.cjs /tmp/copa/jogo.html`, `node verificar-camera.cjs /tmp/copa/jogo.html` e `node verificar-pesca.cjs /tmp/copa/jogo.html` com o caminho do HTML extraído do ZIP.
+- A regressão geral cobriu 300 minas, 12 leitos, 3.072 colunas de superfície, a sobrevivência sem kit e os dez ensaios sem alterar a gravação. O teste de câmera cobriu mouse e toque emulado, dica de diamante com machado de diamante e picaretas de madeira e ferro, giro de 90°, cobertura parcial e remoção do anteparo. Conferi as sequências do corte quadro a quadro. A tomada do ipê usa o estado de ataque do jogo. A prova de entrada por mouse e toque é separada.
+- Conferi a integridade do ZIP e do IPA arm64 sem assinatura e a igualdade do HTML empacotado com o testado. Falta testar a instalação e a fluidez em iPhone, comparar a leitura do rosto em contraluz e conferir a resposta do visor correndo sob árvores em aparelhos lentos. Na próxima revisão, medir o custo da sombra e dos setores visíveis na perspectiva baixa antes de ampliar a densidade da mata.
+
 # Maré de Cacau · Clareiras
 
 Base `a63ee8f`, apenas na linha de testes. A geometria da superfície acompanha os desníveis visíveis a partir da geração 5. A montagem de cada setor usa uma reserva compartilhada de 4.608 cubos e guarda somente as instâncias usadas. Nenhuma alteração no formato do save, nas colisões, na navegação manual, na história, na guilda ou nos finais.
