@@ -90,6 +90,58 @@ function pernaEmApoio(fase,ritmo,corrida,altura,d,base,impulso,apoio,alcance){
  const h=altura-.406-.1165-levantar;
  return -atan2(z,max(.36,h))-.11*arco
 }
+// Extremidades inferiores dos cubos da sola e das grevas em jazidas.js.
+// [ponta, distância ao quadril, meia largura]. A chapa não substitui a sola.
+const bordasSola=[[-.143,.8155,.141],[.167,.8155,.141]];
+const bordasGreva=[...bordasSola,[-.158,.805,.1425],[.222,.805,.1425],[.244,.7525,.1445]];
+// Pé e sola permanecem no mesmo membro rígido. A posição em planta
+// compensa o avanço durante o apoio. A perna volta por um arco no ar.
+function passoNoSolo(pe,d,fase,ritmo,corrida,botas){
+ const p=(fase+(d<0?1:0))%2,apoio=1-.38*corrida;
+ const alcance=PI/mix(3.73,2.97,corrida);
+ const q=max(0,(p-apoio)/(2-apoio)),curva=q*q*(3-2*q);
+ const arco=sin(PI*q)**2*ritmo;
+ const frente=(apoio*.5-p+2*curva)*alcance*ritmo;
+ const ang=-Math.asin(limita(frente/.8155,-.92,.92))-.18*arco*cos(PI*q);
+ const sx=sin(gestos.rumo),sz=cos(gestos.rumo),sa=sin(ang),ca=cos(ang);
+ const x=s.x+.14*d*sz,z=s.z-.14*d*sx;
+ const piso=cel(s.x,s.z).y;
+ let altura=-Infinity;
+ // Amostrar as quinas do salto e da ponta. Em desníveis maiores a
+ // física de salto e escalada continua sendo a autoridade.
+ for(const [ponta,profundidade,largura] of botas?bordasGreva:bordasSola){
+  const avanco=ponta*ca-profundidade*sa;
+  for(let lado=-largura;lado<=largura;lado+=2*largura){
+   const a=cel(x+lado*sz+avanco*sx,z-lado*sx+avanco*sz);
+   if(a.agua||a.grota?.aberta||abs(a.y-piso)>degrauLivre)continue;
+   altura=max(altura,a.y+ca*profundidade+sa*ponta)
+  }
+ }
+ const centro=.012*ca-.8155*sa;
+ pe.x=x+centro*sx;pe.z=z+centro*sz;pe.ang=ang;
+ pe.chao=Number.isFinite(altura)?altura:piso+.8155;
+ pe.y=pe.chao+arco*(.105+.072*corrida)*(1+.3*cos(PI*q));
+ pe.peso=p<=apoio?1:1-rampa(0,.28,min(q,1-q))
+}
+function apoiarBotas(dt){
+ const g=gestos;
+ if(!direto()||s.sub||s.dentro||s.barco||g.nado>.012||mov.ar||mov.acao||mov.borda||g.oficio||
+    g.acao&&!['receber','comer','beber'].includes(g.acao.tipo)||
+    g.ar>.035||g.apoio>.05||g.guarda||g.carga||ataque){
+  g.pes=null;return
+ }
+ const par=g.pes??={esq:{},dir:{},centro:0};
+ const corrida=rampa(.67,1,g.vel),ritmo=rampa(0,.67,g.vel),botas=protecaoVestida(41);
+ passoNoSolo(par.esq,-1,passo/PI,ritmo,corrida,botas);
+ passoNoSolo(par.dir,1,passo/PI,ritmo,corrida,botas);
+ const a=par.esq,b=par.dir;
+ // A cintura recebe a variação comum. O restante fica sob a túnica
+ // para a mudança de apoio não deslocar a câmera, a mira ou a colisão.
+ const peso=a.peso+b.peso;
+ const apoio=peso>.01?(a.chao*a.peso+b.chao*b.peso)/peso:(a.chao+b.chao)*.5;
+ par.centro=mix(par.centro,limita(apoio-s.y-.78,-.12,.15),1-Math.exp(-dt*19));
+ par.fase=passo;par.t=s.tempo
+}
 const entre=(a,b,t)=>a.map((v,i)=>mix(v,b[i],t));
 const distancia=(a,b)=>hypot(...a.map((v,i)=>v-b[i]));
 const esticar=(a,b,d)=>entre(a,b,d/max(.001,distancia(a,b)));
@@ -271,15 +323,20 @@ function pessoa(id,x,y,z,rumo,t,passo=0,vel=0,golpe=0,item='',tam=1,rolar=0,leve
  const puxa=rampa(.23,.61,subida)-rampa(.65,.97,subida),erro=sin(PI*(g?.frustrado||0)/.41);
  const firmeza=max(guarda,carga,estende,.8*miraArco);
  const marcha=ritmo*(1-.68*firmeza)*(1-encolher)*(1-salto)*(1-dash);
- const altura=mix(1.205,quadril,marcha)-.17*preparar-estende*.115-guarda*.085-.132*carga-.072*espirro-.235*pouso-.105*dash;
+ const pes=g===gestos&&g.pes?.t===s.tempo&&g.pes.fase===passo&&!ataque?g.pes:null;
+ const altura=pes?1.184+pes.centro+.057*marcha*flexao+.118*corrida*sin(PI*voo):mix(1.205,quadril,marcha)-.17*preparar-estende*.115-guarda*.085-.132*carga-.072*espirro-.235*pouso-.105*dash;
  const transferir=sin(passo+.47*corrida)*marcha*(1-agua);
  const tronco=.44*(g?.agachar||0)+.37*oferta+.12*(g?.frente||0)+.36*preparar-.14*cair+.51*puxa+.14*agarra-.21*erro+.42*dash+.13*(g?.subida||0)+.15*(g?.acel||0)+.27*pouso+.34*encolher+vel*(.131+.115*corrida)+.08*cansaco+.025*folego*cansaco+.52*abrir-.1*beber;
  local(x+sin(rumo)*avancar,y+tam*(mix(altura,1.22,agua)+-.103*encolher),z+cos(rumo)*avancar,rolar*PI*2+agua*(.31+vel*.87),rumo,0,()=>{
   for(const d of [-1,1]){
-   const perna=pernaEmApoio(fase,marcha,corrida,altura,d,.122*firmeza,avancar*.56,apoio,alcance);
+   const pe=pes&&(d<0?pes.esq:pes.dir);
+   const perna=pe?pe.ang:pernaEmApoio(fase,marcha,corrida,altura,d,.122*firmeza,avancar*.56,apoio,alcance);
    const angulo=mix(perna-.32*pouso+(.67*d-.16)*salto+(.87*d-.22)*dash,-1.31+d*.22,encolher);
-   local((.14+.046*firmeza)*d,-.406,0,mix(angulo+salto*(corrida*.38*d-.24*cair)+puxa*(d>0?-1.23:.47)+.23*agarra,sin(bracada*2+.63)*d*(.13+.26*remar),agua),0,0,()=>{
-    b(0,-.407,0,.272,.814,.275,0x253649,8);
+   const eixoPe=pe?limita(pe.y-y-altura,-.635,-.082):-.406;
+   // Prolongar apenas o tecido escondido sob o cinto ao descer um degrau.
+   const encaixe=pe?max(0,-.374-eixoPe)/cos(perna):0;
+   local((.14+.046*firmeza)*d,eixoPe,0,pe?perna:mix(angulo+salto*(corrida*.38*d-.24*cair)+puxa*(d>0?-1.23:.47)+.23*agarra,sin(bracada*2+.63)*d*(.13+.26*remar),agua),0,0,()=>{
+    b(0,-.407+encaixe*.5,0,.272,.814+encaixe,.275,0x253649,8);
     b(.133*d,-.193,0,.019,.37,.053,corpo,8);
     b(0,-.657,0,.28,.28,.284,couro,5);
     b(0,-.524,0,.285,.07,.293,level?aco:0xab6038,6);

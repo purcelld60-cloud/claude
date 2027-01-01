@@ -761,7 +761,7 @@ function locomover(dt){
 }
 function moverCapa(dt){
  const g=gestos,rol=mov.acao?.tipo==='rolar',onda=sin(s.tempo*2.6+s.x*.22+s.z*.14);
- const empurrao=(mov.tempoLocal?.vento||0)*(.28+.12*onda)+.64*sin(PI*(g.trepa||0))+.29+g.vel*.65+g.acel*.26+g.impulso*.89-g.apoio*.27+
+ const empurrao=(mov.tempoLocal?.vento||0)*(.28+.12*onda)+.64*sin(PI*(g.trepa||0))+.29+g.vel*.65+g.acel*.26+.14*(g.pulsoPasso||0)+g.impulso*.89-g.apoio*.27+
   g.ar*(.55-.063*mov.vy)+(ataque?.24*sin(PI*ataque.f):0);
  // No nado o tronco já está inclinado. A capa flutua atrás dos
  // ombros, com atraso crescente entre o fecho e a bainha.

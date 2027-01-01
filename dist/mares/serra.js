@@ -988,9 +988,6 @@ function vidaSilvestre(t,luz){
   }
  }
  const g=cel(s.x,s.z),b=g.bioma;
- if(serrano()&&!s.dentro&&g.botanica&&vel>1.2&&(mov.relva||0)<t){
-  mov.relva=t+.53;salpico(g,'folha',3,.12);somCurto('folhagem')
- }
  if(b===8&&!serrano()||b===20||b===13||b===15){
   const neve=b===8,cinza=b===15;
   for(let j=0;j<36;j++){

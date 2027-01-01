@@ -1139,6 +1139,70 @@ const {chromium}=require('playwright');
   fauna.length=0;carregar(4457,10);
   return ['Apoios imóveis, giro, declive e marcas na areia',apoios,marcas]
  }));
+ // Solas no declive, inclusive enquanto as mãos recebem um recurso.
+ console.log(await run(()=>{
+  const m=new T.Matrix4(),p=new T.Vector3();
+  let total=0,marcas=0,desvio=0,retorno=false;
+  for(const correr of [false,true]){
+   carregar(4457,10);levar(302,193);s.tempo=216;
+   vista.azimute=0;passo=0;s.ang=gestos.rumo=PI/2;
+   renovarRegiao();atualizarInicio();tecla.d=true;tecla.control=correr;
+   const g=gestos;
+   for(let i=0;i<240;i++){
+    if(i===34)gesto('receber',.32);
+    const n=g.pegadas.length;
+    atualizar(.005);
+    const f=passo/PI;
+    if(f<1||f%1>(correr?.62:1))continue;
+    check(g.pes&&g.pes.t===s.tempo,'contato com mãos ocupadas');
+    preencher(visor.heroi,()=>pessoa(s.hero,s.x,s.y,s.z,g.rumo,s.tempo,passo,g.vel,0,s.item,1,0,protecao(),false,null,g),true);
+    // Último cubo de cada perna, sem proteções adicionais.
+    visor.heroi.getMatrixAt(floor(f)%2?5:11,m);
+    let apoio=Infinity;
+    for(const x of [-.5,.5])for(const z of [-.5,.5]){
+     p.set(x,-.5,z).applyMatrix4(m);
+     apoio=min(apoio,p.y-cel(p.x,p.z).y)
+    }
+    desvio=max(desvio,abs(apoio));total++;
+    if(g.pegadas.length>n){
+     p.set(0,-.5,0).applyMatrix4(m);
+     check(dist(g.pegadas.at(-1),p)<.001,'marca sob a sola');
+     marcas++
+    }
+    atualizarRelva(false);
+    if(pisadasRelva.value.some(v=>v.z<-.002))retorno=true
+   }
+   check(s.x>(correr?308:306),'atravessar o desnível');
+   soltar();avanca(.51);atualizarRelva(false);
+   check(pisadasRelva.value.every(v=>!v.lengthSq()),'relva volta ao vento')
+  }
+  check(total>300&&marcas>=8&&desvio<.001&&retorno,'passada e acomodação');
+  return ['Sola, pegada e volta da relva',total,marcas,desvio]
+ }));
+ // As grevas têm calcanhar, bico e chapa além da sola de couro.
+ console.log(await run(()=>{
+  carregar(4457,10);s.distancia=18;s.x=303;s.z=193;s.y=altura();renovarRegiao();atualizarInicio();
+  const m=new T.Matrix4(),p=new T.Vector3(),g=gestos;let erro=0,n=0;
+  s.slots[41]={k:'botas_ferro',n:1,hp:55};
+  check(protecaoVestida(41),'equipar botas de ferro');
+  for(let a=0;a<8;a++)for(const v of [.67,1])for(let i=0;i<40;i++){
+   s.ang=g.rumo=a*PI/4;g.vel=v;passo=PI*2*i/40;apoiarBotas(.016);
+   preencher(visor.heroi,()=>pessoa(s.hero,s.x,s.y,s.z,g.rumo,s.tempo,passo,g.vel,0,s.item,1,0,protecao(),false,null,g),true)
+   if(passo/PI%1>(v>.8?.62:1))continue;
+   const idx=i>=20?5:15;let baixa=10;
+   for(let j=idx;j<=idx+4;j++){
+    visor.heroi.getMatrixAt(j,m)
+    for(const x of [-.5,.5])for(const z of [-.5,.5]){
+     p.set(x,-.5,z).applyMatrix4(m)
+     const dif=p.y-cel(p.x,p.z).y
+     baixa=Math.min(baixa,dif)
+    }
+   }
+   n++;erro=max(erro,abs(baixa))
+  }
+  check(n===528&&erro<.001,'sola e chapa das botas de ferro');
+  return ['Botas em oito rumos',n,erro]
+ }));
  // Compare todo o armazenamento, inclusive a semente ativa, após os dez ensaios.
  await run(()=>salvar());
  const armazenamento=()=>run(()=>JSON.stringify(Object.entries(localStorage).sort()));

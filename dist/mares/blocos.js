@@ -197,7 +197,18 @@ const limiteVisual={value:34};
 const aberturaSerra={value:0},raioSerra={value:5.9};
 const umidadeSolo={value:0};
 const corteCamera={value:new T.Vector2(.8,.8)};
-const luzUniformes={corteCamera,raioSerra,umidadeSolo,aberturaSerra,limiteVisual,anguloSolar,instante:relogio,vento,foco,clima,atlasLuz,origemLuz};
+// Duas posições e dois vetores de dobra compartilhados com as sombras.
+// A mola é avaliada aqui, uma vez por pé, sem procurar plantas no setor.
+const pisadasRelva={value:[new T.Vector4(),new T.Vector4()]};
+function atualizarRelva(sub){
+ for(let i=0;i<2;i++){
+  const p=gestos.capim?.[i],u=(s.tempo-p?.t)/.36,v=pisadasRelva.value[i];
+  if(sub||!(u>=0&&u<1)){v.set(0,0,0,0);continue}
+  const k=.66*sin(u*2*PI)*(1-u)**2;
+  v.set(p.x,p.z,p.dx*k,p.dz*k)
+ }
+}
+const luzUniformes={pisadasRelva,corteCamera,raioSerra,umidadeSolo,aberturaSerra,limiteVisual,anguloSolar,instante:relogio,vento,foco,clima,atlasLuz,origemLuz};
 const luzGLSL=`
  uniform float instante,anguloSolar;
  uniform float raioSerra,umidadeSolo,aberturaSerra,limiteVisual;
@@ -212,6 +223,7 @@ function moverFolhas(shader,visivel){
  shader.vertexShader=`
  attribute vec2 dados;
  uniform float instante,vento;
+ uniform vec4 pisadasRelva[2];
  uniform vec3 foco;
  varying vec3 ponto;
  varying vec2 dadosV;
@@ -245,6 +257,12 @@ function moverFolhas(shader,visivel){
    float lod=1.-smoothstep(15.,22.,length(perto));
    vec3 delta=vec3(raiz.x-pos.x,-altura,raiz.y-pos.z)*(1.-lod);
    delta.xz+=altura*lod*(.093*vento*onda*vec2(1.,.39)+perto*dobra*1.27);
+   if(dot(perto,perto)<16.){
+    for(int i=0;i<2;i++){
+     vec2 r=raiz-pisadasRelva[i].xy;
+     delta.xz+=altura*pisadasRelva[i].zw*(1.-smoothstep(.04,.69,dot(r,r)));
+    }
+   }
    transformed+=vec3(dot(instanceMatrix[0].xyz,delta),dot(instanceMatrix[1].xyz,delta),
     dot(instanceMatrix[2].xyz,delta))/max(escala2,vec3(.00001));
   }else transformed+=dx*eixoX/max(escala2,vec3(.00001));
@@ -544,7 +562,7 @@ function ambiente(t,dia,sub,alvo,claroe,horaLocal=t/15%24){
  anguloSolar.value=ang;atualizarMapaLuz(alvo);
  relogio.value=t;vento.value=sub?.09:.9+.5*sin(t*.51)+.25*cos(t*1.1);
  limiteVisual.value=s.distancia||34;foco.value.copy(alvo);clima.value.set(k,poente,sub?1:0);
- atualizarEsteiras(alvo,sub);
+ atualizarEsteiras(alvo,sub);atualizarRelva(sub);
  oceano.position.set(round(alvo.x),-.22,round(alvo.z));oceano.visible=!sub;
  sol.intensity=sub?.52:.82+2.96*k+poente*4.3;
  ceu.intensity=sub?1.15:1.08+.31*k;
