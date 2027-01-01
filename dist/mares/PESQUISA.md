@@ -179,3 +179,9 @@ Em 18100, geração 7, a vista baixa entre as árvores confundia a silhueta de D
 Na comparação com a mesma posição e iluminação, as folhas na borda inferior esquerda apareciam azul-claras. A distância horizontal até o jogador colocava a copa no limite da névoa mesmo quando estava perto da câmera. A profundidade na vista ortográfica passou a controlar a parcela de névoa do horizonte. A comparação em 672 × 378 recuperou o verde e o sombreamento dessas folhas. A distância máxima de desenho permanece a mesma.
 
 O ensaio em 543, −364 da geração 10 de 18100 mostrou outra diferença. Ao trocar de lado, o resultado da oclusão do quadro anterior podia chegar depois da rotação. A nova prova usa um obstáculo de altura controlada no campo de flores e separa o quadro da mudança do quadro em que a GPU fornece a resposta. Falta observar a legibilidade durante giros contínuos em telefone.
+
+### Escuta na clareira
+
+Retomei as observações do vídeo já estudado em 00:14–00:21, sobre o animal que baixa a cabeça e a interrupção do passo, e 00:22–00:28, sobre a sombra na lateral do barranco. Apliquei as referências de Fresh Animations e Actions & Stuff registradas no projeto ao intervalo entre a interrupção do pasto e o primeiro passo. A direção do som vem do tronco. As duas ovelhas de 4457 reagem em tempos diferentes, mesmo quando recebem o mesmo sinal. As imagens novas são da própria partida em WebGL. Não consultei outro vídeo externo nesta rodada.
+
+Para testar as sombras, comparei o desenho de todos os setores com a exclusão por plano da câmera e direção da luz. Na mesma resolução de sombra, oito pares de imagens da clareira foram idênticos. Esse resultado vale para os ângulos medidos. Ele não garante equivalência ao reduzir a resolução da sombra. Também experimentei uma passagem extra de profundidade em primeira pessoa. A mediana de intervalo entre quadros subiu de 508,5 para 541,5 ms no renderizador por software, então deixei esse experimento fora do jogo.

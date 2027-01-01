@@ -1,3 +1,33 @@
+# Maré de Cacau · Escuta
+
+Base `c0f22ca` da linha de testes. Alterações em `dist/mares`. Sem mudança de gerador, inventário, campanha, guilda ou formato do save. O estado de escuta é transitório e não mantém animais de setores descarregados em memória.
+
+## Como conferir
+
+Na geração 10 de **4457**, perto de 10h08, aproxime-se sem correr de (382, 198). Mire no ipê em (381, 198). Há duas ovelhas perto de (380, 203) quando o grupo surge. A posição posterior depende da movimentação dos animais. Dê um soco com o clique esquerdo e solte depois do contato. Selecione um machado de pedra e segure até o tronco quebrar. No celular use o botão de ataque. Compare com a mesma cena em uma nova partida, só com o machado. Evite segurar uma isca. Gire a câmera para ver as orelhas, as patas e a direção da fuga. Use **V** ou segure a lupa para observar a mata em primeira pessoa.
+
+## Revisão da seção 11.9
+
+1. **Peso.** O corpo se volta para o tronco e a capa acompanha a inclinação. As ovelhas param, giram com passos curtos e só depois ganham velocidade.
+2. **Intenção e recuperação.** Na sequência gravada o soco não alcançou o par com o som. O primeiro golpe do machado interrompeu o movimento das duas ovelhas. A ruptura prolongou a atenção. Elas iniciaram o giro em quadros consecutivos e saíram do estado de fuga depois de cerca de 1,2 s.
+3. **Contato.** O sinal sai de um impacto válido no bloco. O teste de dois golpes de machado confirma ausência de reação na preparação, escuta antes da fuga, afastamento de mais de um bloco sem ferir o animal observado e fim da reação nas duas ovelhas. Também verifica o vínculo.
+4. **Efeitos.** As lascas, o balanço do ipê e a queda de folhas indicam a origem do ruído. Uma copa cobria parte do golpe no primeiro ângulo. Repeti o corte a partir do lado aberto da clareira.
+5. **Som.** Madeira e folhas aos 0,45, 1,10 e 1,60 s de simulação. Um balido aos 1,825 s. O áudio usa os efeitos do próprio jogo gerados em repetição separada da cena, com ganho de 2×. Falta escutar a mistura num aparelho.
+6. **Expressão.** Cabeça levantada, rotação em direção ao tronco, orelhas erguidas e pausa na mastigação do pasto. O olhar é pequeno na vista elevada. Falta conferir de perto os olhos de cada espécie.
+7. **Ambiente.** O som considera o desnível e a força de quebra. A reação não simula a propagação acústica por paredes. O descarte de setores preserva as sombras que podem entrar no campo da câmera.
+8. **Personalidade.** A primeira ovelha já inicia a volta enquanto a segunda ainda observa. As duas se separam na corrida sem precisar de outro balão ou susto cômico.
+9. **Fluidez.** A cena usa posições e machado preparados, passos de 25 ms e uma captura a cada dois passos. O vídeo de 78 quadros a 20 quadros/s serve para observar as poses. A medição em tempo real é separada.
+
+## Testes e pendências
+
+- A 520 × 294, com sombra de 512, oito comparações em 4457 produziram PNGs idênticos com e sem descarte. Quatro tomadas na vista elevada e quatro em primeira pessoa, entre 8h e 22h. Foram excluídos de 1 a 3 dos 25 setores na vista elevada e de 6 a 14 dos 36 em primeira pessoa.
+- Em 18100, geração 7, perto de (−127, −289), distância 18 e câmera em primeira pessoa a 480 × 270, a passagem principal manteve 22 lotes e 5.989 instâncias de terreno. A passagem de sombras caiu de 35 lotes e 10.534 instâncias para 29 e 8.728. A imagem com sombra de 1.024 ficou igual à da base. A resolução automática reduz detalhe em telas menores.
+- Prova separada com pares preparados de galinhas, patos, vacas, cavalos, burros, porcos e ovelhas na mesma posição. Os pares reagiram e as trocas entre mapas de 512, 768 e 1.024 mantiveram três texturas reportadas pelo renderizador e zero erros WebGL. Somente as ovelhas tiveram a sequência inteira inspecionada.
+- Chromium com `AMOSTRA_RAPIDA=1` no HTML empacotado. Passaram `verificar.cjs`, `verificar-camera.cjs` e `verificar-pesca.cjs`. Incluem 300 minas, 12 leitos, 3.072 colunas de terreno, corte, preservação do salvamento nos dez ensaios, forja, navegação, mochila, construção, capas, nado e pesca. A câmera e a pesca usaram mouse e toque emulado. Integridade de ZIP e IPA arm64 sem assinatura conferida. O HTML do aplicativo coincide com o do teste.
+- Corte em primeira pessoa na mesma árvore de 18100, sem testes concorrentes. Após aquecimento, 12 intervalos de quadro por versão com o relógio do navegador. A mediana passou de 541,5 ms em Copas para 442 ms em Escuta. Três impactos em ambas, resistência de sete a quatro e nenhum erro WebGL. A amostra é curta e o renderizador por software continua muito lento.
+
+**Próxima revisão.** Conferir nitidez das sombras e estabilidade em movimento em GPU física. Avaliar contato das patas nos giros, olhos e reações das outras espécies em terreno irregular, som no aparelho e legibilidade no celular. A validação visual permanece aberta. O IPA não foi instalado em iPhone.
+
 # Maré de Cacau · Copas
 
 Base `7ad6786` na linha de testes. Alterações somente em `dist/mares`. Mantidos os geradores, o formato do salvamento, os drops, as regras de mineração, a navegação manual, a guilda, os personagens e os finais.
