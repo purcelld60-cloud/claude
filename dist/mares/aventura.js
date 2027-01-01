@@ -11,7 +11,7 @@ function dimensionar(){
  const p=vista.perspectiva;
  const graus=s?.ajustes?.campoVisao??72;
  p.aspect=proporcao;p.fov=zoom?graus*.68:graus;p.updateProjectionMatrix();
- render.setPixelRatio(min(1.5,devicePixelRatio,1600/max(innerWidth,innerHeight)));render.setSize(innerWidth,innerHeight)
+ render.setPixelRatio(min(1.5,devicePixelRatio,1600/max(innerWidth,innerHeight)));render.setSize(innerWidth,innerHeight);ajustarSombra()
 }
 function anel(a,r,tom,y,t,n=24){
  for(let j=0;j<n;j++){
@@ -191,7 +191,6 @@ function desenhar(t){
  const raio=primeira?s.distancia||34:min(s.distancia||34,max(alcance,Math.ceil(cam.top/(sin(vista.elevacao)*cam.zoom)+4)));
  vizinhanca(raio);
  moverCopa();
- for(const setor of setores.values())setor.visible=setor.count>0&&!(primeira&&s.dentro);
  function luz(x,y,z,cor,raio=1.8){
   luzes.push({x,y,z,cor,d:hypot(s.x-x,s.z-z)});brilhar(x,y,z,raio,cor,.63)
  }
@@ -322,7 +321,7 @@ function desenhar(t){
   }
  },true);
  ambiente(t,diaAtual,s.sub||s.dentro,alvoCam,luzes,horaDaCena());
- horizonte();visor.mostrar();
+ horizonte();enquadrarSetores();visor.mostrar();
  if(primeira)punho.mostrar();
  letras()
 }

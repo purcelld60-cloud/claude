@@ -379,7 +379,10 @@ function contatoCampo(g){
   partes[j].atlas=material?.t??4;
   partes[j].tom=material?.cor??(a.obj==='ferro'?0xd59269:0x788699)
  }
- if(arv&&direto())sacudirCopa(a,g)
+ if(direto()){
+  if(arv)sacudirCopa(a,g);
+  avisarFauna(a,g)
+ }
  if(arv&&g.mao&&gestos.minerar%5===0){gestos.ferido=.14;balao(s,'Ai!','#ffdf8c',2.5)}
  if(a.hp>0)return;
  if(acaoPad?.bloco===a)soltarAcao();

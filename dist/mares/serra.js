@@ -1120,9 +1120,10 @@ function aveDaRoca(a,t,tam,jovem,ninho,longe,afeto,cor){
  const susto=sin(PI*limita((a.susto||0)/.25,0,1)),nado=pato?a.boia||0:0;
  const andar=a.andando?1:0,pressa=rampa(.65,2.6,a.ritmo||0);
  const asa=max(susto,rampa(0,.29,a.fuga||0))*(1-.87*nado);
+ const escuta=gestos.escuta.get(a),foco=escuta?.foco||0;
  const atento=!andar&&!sono&&dist(s,a)<4.2;
- const giro=atento?limita(curvaAng(a.ang,atan2(s.x-a.x,s.z-a.z),1)-a.ang,-.55,.55):.14*sin(2*u);
- const bicar=afeto||(!andar&&!atento&&!sono?rampa(.14,.98,cos(u*7.6))*rampa(-.67,.2,sin(1.9*u)):0);
+ const giro=giroDeEscuta(a,escuta,atento?limita(curvaAng(a.ang,atan2(s.x-a.x,s.z-a.z),1)-a.ang,-.55,.55):.14*sin(2*u));
+ const bicar=afeto||(1-foco)*(!andar&&!atento&&!sono?rampa(.14,.98,cos(u*7.6))*rampa(-.67,.2,sin(1.9*u)):0);
  const pisca=sono>.7||bicar>.81||u%3.3<.102;
  const pata=sin(p)*andar,portar=sin(ninho*PI)*.18;
  const dorso=pato?.425:.5;
@@ -1155,12 +1156,12 @@ function aveDaRoca(a,t,tam,jovem,ninho,longe,afeto,cor){
     b(0,-l,.051,pato?.143:.109,.051,pato?.218:.164,bico,8,.26*passo)
    })
   }
-  const levantar=.025*andar*sin(p*2+.34)+.051*susto-.15*sono;
+  const levantar=.116*foco+.025*andar*sin(p*2+.34)+.051*susto-.15*sono;
   const h=(pato?.41:.377)+levantar-(pato?.27:.37)*bicar;
   const frente=(pato?.388:.344)+.143*bicar+.05*pressa;
   b(0,h*.48,frente-.066,.245,h+.083,.245,cabeca,8,-.31);
   if(pato)b(0,.194,frente-.065,.26,.079,.26,0xfff5dd,8);
-  local(0,h,frente,.91*bicar+.38*sono-.18*susto,giro,atento?.27*sin(u*3):-.052*pata,()=>{
+  local(0,h,frente,.91*bicar+.38*sono-.18*susto,giro,mix(atento?.27*sin(u*3):-.052*pata,.35*(escuta?.lado||1),foco),()=>{
    const w=jovem?.475:.4;
    b(0,0,0,w,.404,.383,cabeca,8);
    if(!pato&&!jovem){
@@ -1211,6 +1212,63 @@ function coelhoDaRoca(a,t,tam,jovem,ninho,longe,afeto,cor){
  },tam)
 }
 
+// Escuta transitória, sem gravar na criação do jogador nem manter vivos
+// os animais de setores descarregados. O sinal nasce de um contato válido.
+function avisarFauna(bloco,g){
+ if(s.dentro||s.sub)return;
+ const forte=!g.mao&&g.forca>1,quebra=bloco.hp<=0;
+ const alcance=quebra?7:forte?5.8:3.5;
+ for(const a of fauna){
+  const d=dist(a,bloco);
+  if(d>alcance||dist(s,a)>s.ajustes.raio||a.fuga>0||a.mastiga>s.tempo)continue;
+  if(abs(cel(a.x,a.z).y-bloco.y)>2.4)continue;
+  if(!formasDaRoca[a.tipo]&&a.tipo!=='galinha'&&a.tipo!=='pato'){
+   if(d<3.5&&!a.vinculo&&!gosta(a,s.item))a.fuga=1.34;
+   continue
+  }
+  const anterior=gestos.escuta.get(a);
+  const fugir=!a.vinculo&&!filhote(a)&&!gosta(a,s.item)&&d<(quebra?5.7:forte?3.3:1.95);
+  if(anterior&&s.tempo<anterior.inicio+1.2&&(!fugir||anterior.fugir))continue;
+  const variacao=ruido(round(a.x),round(a.z),s.seed+floor(a.fase));
+  // Um segundo ruído mais forte prolonga a pose de escuta, sem baixar
+  // a cabeça por um quadro ou reiniciar a preparação indefinidamente.
+  if(anterior?.foco>.5&&fugir&&!anterior.fugir){
+   anterior.fugir=true;anterior.x=bloco.x;anterior.z=bloco.z;
+   anterior.pausa=s.tempo-anterior.inicio+.18+.13*variacao;
+   continue
+  }
+  gestos.escuta.set(a,{x:bloco.x,z:bloco.z,inicio:s.tempo+.023*d+.09*variacao,
+   fugir,pausa:fugir?.22+.13*variacao:.61+.28*variacao,lado:variacao<.5?-1:1})
+ }
+}
+function ouvirImpacto(a){
+ const q=gestos.escuta.get(a);
+ if(!q)return;
+ const t=s.tempo-q.inicio;
+ if(t<0)return;
+ if(t>q.pausa+1.5||a.susto>0||a.mastiga>s.tempo||a.fuga>0&&!q.partiu){
+  gestos.escuta.delete(a);return
+ }
+ q.olhar=atan2(q.x-a.x,q.z-a.z);
+ q.foco=rampa(0,.12,t)*(1-rampa(q.pausa-.11,q.pausa+.18,t));
+ if(q.fugir&&!q.partiu&&t>=q.pausa){
+  if(a.vinculo||gosta(a,s.item)){q.fugir=false;return}
+  q.partiu=true;a.fuga=1.18;
+  if(dist(s,a)<6&&(mov.vozAnimal||0)<s.tempo){
+   somCurto(a.tipo==='burro'?'cavalo':a.tipo);mov.vozAnimal=s.tempo+3.4
+  }
+ }
+ if(q.partiu){
+  q.arranque=rampa(q.pausa+.13,q.pausa+.38,t);
+  q.virada=t>=q.pausa+.33?0:sin(PI*rampa(q.pausa,q.pausa+.33,t))
+ }
+ return q
+}
+function giroDeEscuta(a,q,normal){
+ if(!q?.foco)return normal;
+ const lado=curvaAng(a.ang,q.olhar,1)-a.ang;
+ return mix(normal,limita(lado,-.64,.64),q.foco)
+}
 function passosDaFauna(dt){
  if(serrano()&&s.dentro)return;
  if(serrano())espacamentoDaFauna();
@@ -1228,19 +1286,22 @@ function passosDaFauna(dt){
   if(grupo&&a.repouso<.4&&d<5&&(mov.vozAnimal||0)<s.tempo&&(a.fuga>0||sin(t*1.31)>.88)){
    somCurto(tipo);mov.vozAnimal=s.tempo+3.4
   }
-  if(d<3.5&&(alarme||ataque&&(!grupo||ataque.f>.47)||mov.acao||vel>.89)&&a.fuga<=0){a.fuga=1.34;if(d<2.3)balao({...a,y:cel(a.x,a.z).y},'!', '#ffec85',1.55)}
+  const ameaca=ataque&&(!direto()||!ataque.recurso)&&(!grupo||ataque.f>.47);
+  if(d<3.5&&(alarme||ameaca||mov.acao||vel>.89)&&a.fuga<=0){a.fuga=1.34;if(d<2.3)balao({...a,y:cel(a.x,a.z).y},'!', '#ffec85',1.55)}
   a.fuga-=dt;
-  const fugiu=a.fuga>0;
+  const escuta=ouvirImpacto(a),fugiu=a.fuga>0;
+  const parou=escuta&&!escuta.partiu&&escuta.foco>.04;
   const recolher=grupo&&!isca&&(hora()<5.7||hora()>18.6||mov.tempoLocal?.chuva>.71);
   if(a.vinculo&&(isca||a.seguir||seguir)){a.origem.x=a.x;a.origem.z=a.z}
   const casa=dist(a,a.origem)>(recolher&&tipo==='pato'&&cel(a.x,a.z).agua?.27:recolher?.57:a.vinculo?2.1:5);
-  const dormir=recolher&&!casa&&!fugiu&&!seguir;
-  const rumo=seguir&&!fugiu&&!isca&&!casa?atan2(guia.x-a.x,guia.z-a.z):fugiu?atan2(a.x-s.x,a.z-s.z):isca?atan2(s.x-a.x,s.z-a.z):casa?atan2(a.origem.x-a.x,a.origem.z-a.z):t*.47;
+  const dormir=recolher&&!casa&&!fugiu&&!seguir&&!parou;
+  const rumo=escuta?.partiu&&fugiu?escuta.olhar+PI+escuta.lado*.24:parou?escuta.olhar:
+   seguir&&!fugiu&&!isca&&!casa?atan2(guia.x-a.x,guia.z-a.z):fugiu?atan2(a.x-s.x,a.z-s.z):isca?atan2(s.x-a.x,s.z-a.z):casa?atan2(a.origem.x-a.x,a.origem.z-a.z):t*.47;
   const comendo=a.mastiga>s.tempo||gestos.acao?.tipo==='oferta'&&gestos.acao.alvo===a;
   const olhar=comendo?atan2(s.x-a.x,s.z-a.z):dormir?a.ang:rumo;
   a.ang=curvaAng(a.ang,olhar,min(1,dt*(comendo?14:fugiu?11:4)));
-  const v=(a.susto>.1||comendo||a.seguir&&!seguir&&!fugiu&&!isca?0:fugiu?2.87:dormir?0:seguir&&!isca&&!casa?vinculado?min(3.4+.72*a.vinculo,dist(a,guia)*(.86+.12*a.vinculo)):1.2:isca?d<1.36?0:1.37:casa?.87:sin(t*.88)<-.24?0:.58)*(calmo?.39:tipo==='coelho'?1.41:1);
-  const separar=serrano()&&!comendo&&!dormir;
+  const v=(a.susto>.1||parou||comendo||a.seguir&&!seguir&&!fugiu&&!isca?0:fugiu?2.87*(escuta?.arranque??1):dormir?0:seguir&&!isca&&!casa?vinculado?min(3.4+.72*a.vinculo,dist(a,guia)*(.86+.12*a.vinculo)):1.2:isca?d<1.36?0:1.37:casa?.87:sin(t*.88)<-.24?0:.58)*(calmo?.39:tipo==='coelho'?1.41:1);
+  const separar=serrano()&&!comendo&&!dormir&&!parou;
   const dx=sin(a.ang)*v+(separar?limita(a.dxGrupo||0,-1,1):0);
   const dz=cos(a.ang)*v+(separar?limita(a.dzGrupo||0,-1,1):0);
   const x=a.x+dt*dx,z=a.z+dt*dz;
@@ -1253,11 +1314,12 @@ function passosDaFauna(dt){
   };
   a.andando=(v>0||abs(dx)+abs(dz)>.032)&&livre(x,z)&&(!grupo||round(x)===round(a.x)||round(z)===round(a.z)||livre(x,a.z)&&livre(a.x,z));
   if(grupo){
-   a.repouso=mix(a.repouso||0,dormir||!a.andando&&!fugiu&&d>3&&cos(t*.46)>.24?1:0,min(1,dt*5));
+   a.repouso=mix(a.repouso||0,dormir||!parou&&!a.andando&&!fugiu&&d>3&&cos(t*.46)>.24?1:0,min(1,dt*5));
    if(!a.andando&&v>0)a.ang+=dt*3
   }
   a.ritmo=mix(a.ritmo||0,a.andando?v:0,min(1,dt*9));
   if(a.andando){a.passo+=dt*(hypot(dx,dz)*4+3);a.x=x;a.z=z}
+  else if(escuta?.virada)a.passo+=dt*15*escuta.virada
   if(pato)animarPato(a,dt)
  }
 }
@@ -1329,16 +1391,19 @@ function animalDeCampo(a,t,tam,jovem,ninho,longe,afeto){
  const tom=a.tinta||bestiario[k][0],pele=la?0xb99173:tom,claro=0xfff4db,escuro=0x281d26;
  const crina=tom===0xb79977?0xffe3a2:tom===0x62413f?0x33232c:0x452732;
  const sono=a.repouso||0,susto=sin(PI*limita((a.susto||0)/.25,0,1));
+ const escuta=gestos.escuta.get(a),foco=escuta?.foco||0;
  const correndo=a.fuga>0||a.ritmo>2.45,trote=equino&&!correndo&&a.ritmo>1;
- const andar=a.andando?1:0,balanco=andar*sin(passo),f=(correndo?1:trote?.78:.45)*andar;
+ const virada=escuta?.virada||0;
+ const andar=a.andando?1:virada,balanco=andar*sin(passo);
+ const f=virada?.4*virada+(escuta.arranque||0)*(1-.4*virada):(correndo?1:trote?.78:.45)*andar;
  const pulso=sin(u*2.9),erguer=.21*sin(PI*ninho)+.145*susto;
- const pasto=afeto>0?afeto*(.42+.12*cos(t*18)):andar||susto||dist(s,a)<2?0:rampa(.05,.82,sin(u*(porco?1.7:.92)))*(1-sono);
+ const pasto=afeto>0?afeto*(.42+.12*cos(t*18)):andar||susto||dist(s,a)<2?0:rampa(.05,.82,sin(u*(porco?1.7:.92)))*(1-sono)*(1-foco);
  const mastiga=pasto*(porco?sin(17*t):sin(t*11)),perto=!longe&&dist(s,a)<4.3;
- const alerta=perto&&!andar&&!pasto&&!sono;
- const pisca=sono>.7||afeto>.76||(u%3.87<.126&&susto<.2);
- const giro=alerta?limita(atan2(sin(atan2(s.x-a.x,s.z-a.z)-a.ang),cos(atan2(s.x-a.x,s.z-a.z)-a.ang)),-.39,.39):.1*sin(1.8*u);
+ const alerta=perto&&!andar&&!pasto&&sono<.05;
+ const pisca=sono>.7||afeto>.76||foco<.1&&(u%3.87<.126&&susto<.2);
+ const giro=giroDeEscuta(a,escuta,alerta?limita(atan2(sin(atan2(s.x-a.x,s.z-a.z)-a.ang),cos(atan2(s.x-a.x,s.z-a.z)-a.ang)),-.39,.39):.1*sin(1.8*u));
  const y=l+h/2+.009*pulso+erguer+f*(.044-.042*cos(2*passo))-(equino?.06:l*.65)*sono;
- const abaixar=pasto+.28*sono-.31*susto,casco=porco?0x773f47:0x392932;
+ const abaixar=pasto+.28*sono-.31*susto-(equino?.16:.25)*foco,casco=porco?0x773f47:0x392932;
  local(a.x,cel(a.x,a.z).y+y*tam,a.z,.051*balanco+.057*abaixar-.21*susto,a.ang,.025*balanco,()=>{
   // Primeiro a pelagem, com manchas em degraus que dobram sobre a espinha.
   b(0,0,0,w,h+.009*pulso,d,pele,8);
@@ -1383,7 +1448,7 @@ function animalDeCampo(a,t,tam,jovem,ninho,longe,afeto){
     b(0,-altura+.059,.007,p+.012,.118,p*1.23,casco,8)
    })
   }
-  const abano=sin(u*4.5)*(.22+.12*sin(u))+.11*balanco;
+  const abano=sin(u*4.5)*(.22+.12*sin(u))+.11*balanco+.29*virada*(escuta?.lado||1);
   local(0,h*.3,-d*.5,.31+f*.6,0,abano,()=>{
    if(porco){
     b(0,0,-.076,.073,.076,.17,pele);
@@ -1397,7 +1462,7 @@ function animalDeCampo(a,t,tam,jovem,ninho,longe,afeto){
   });
   // Levar a cabeça ao pasto num arco, mantendo a nuca presa ao tronco.
   const aceno=(porco?.065*mastiga:.024*mastiga)+.042*balanco;
-  const torcer=alerta?.116*sin(u*2):.041*balanco;
+  const torcer=mix(alerta?.116*sin(u*2):.041*balanco,(escuta?.lado||1)*(porco?.24:.14),foco);
   const vivo=jovem?0xffb644:0x179da0;
   function faixa(y,z,larg){
    if(!a.vinculo||longe)return;
@@ -1406,7 +1471,7 @@ function animalDeCampo(a,t,tam,jovem,ninho,longe,afeto){
   }
   function olhos(x,y,z,lateral){
    for(const v of [-1,1])local(v*x,y,z,0,lateral*v,0,()=>{
-    const r=pisca?.021:susto>.4?.142:.108;
+    const r=pisca?.021:susto>.4?.142:.108+.022*foco;
     if(!pisca&&!longe)b(v*.015,0,0,.128,r,.022,claro);
     b(-v*.01,0,.009,pisca?.106:.082,r,.022,escuro);
     if(!pisca&&!longe)b(-v*.023,.026,.023,.028,.032,.009,0xffffff)
@@ -1427,7 +1492,7 @@ function animalDeCampo(a,t,tam,jovem,ninho,longe,afeto){
      olhos(.207,.038,.147,PI/2);
       for(const v of [-1,1]){
        b(.11*v,-.06,.622,.053,.065,.012,escuro);
-       b(.142*v,.304,-.043,.096,burro?.34:.203,.126,pele,8,-.13,0,v*(.18*sin(4*u+v)-.19-.45*susto))
+       b(.142*v,.304,-.043,.096,burro?.34:.203,.126,pele,8,-.13,0,v*(.18*sin(4*u+v)-.19-.45*susto+foco*.17))
       }
     },jovem?1.13:1)
    })
@@ -1453,7 +1518,7 @@ function animalDeCampo(a,t,tam,jovem,ninho,longe,afeto){
       if(!longe)b(0,-.079,.007,fuc*.68,.064,.113,pele,8)
      });
      for(const v of [-1,1]){
-      const orelha=.13*sin(u*4+v)+.23*susto;
+      const orelha=.13*sin(u*4+v)+.23*susto+foco*(porco?.37:.58);
       local(largura*v*.464,porco?.22:.144,-.056,0,0,v*(orelha+(porco?.84:-.27)),()=>{
        b(v*.085,0,0,.199,.114,.13,pele,8);
        if(!longe)b(v*.103,0,.066,.122,.067,.014,porco?0xae5057:0xea9886)

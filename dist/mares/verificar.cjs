@@ -1064,6 +1064,35 @@ const {chromium}=require('playwright');
   levar(x-1,z);vizinhanca(12);conferir(x-1,z);conferir(x,z-1);
   return ['Colunas de superfície e escavação na divisa',total,x,z]
  }));
+ // Reação ao corte na clareira natural da semente 4457.
+ console.log(await run(()=>{
+  carregar(4457,10);levar(382,198);renovarRegiao();atualizarInicio();
+  const ipe=cel(381,198),par=fauna.filter(a=>a.grupo==='380,203');
+  check(ipe.obj==='arvore'&&par.length===2&&par.every(a=>a.tipo==='ovelha'),'ipê e ovelhas');
+  const [a,b]=par,vida=a.vida;
+  receber('machado2',1);empunhar('machado2');
+  atacar(ipe,true);avanca(.175);
+  check(!ataque.aplicado&&!gestos.escuta.has(a),'não fugir na preparação');
+  avanca(.3);
+  check(ipe.hp>0&&gestos.escuta.get(a)?.foco>.4&&a.fuga<=0,'escuta sem fuga');
+  avanca(.1);atacar(ipe,true);avanca(.275);
+  check(!cel(381,198).obj&&gestos.escuta.get(a)?.fugir&&!gestos.escuta.get(a)?.partiu,'fratura antes do giro');
+  const distancia=dist(a,ipe);
+  avanca(.325);
+  check(a.fuga>0&&gestos.escuta.get(a)?.virada>0,'virada');
+  avanca(.9);
+  check(dist(a,ipe)>distancia+1&&a.vida===vida,'afastar do corte sem ferir');
+  avanca(1);
+  check(!gestos.escuta.has(a)&&!gestos.escuta.has(b),'voltar à rotina');
+  a.vinculo=1;
+  avisarFauna({...a,y:cel(a.x,a.z).y,hp:0},{mao:true});
+  check(gestos.escuta.get(a)?.fugir===false,'animal vinculado');
+  const plano=new T.Plane(new T.Vector3(1,0,0),0);
+  const caixa=new T.Box3(new T.Vector3(-3,0,0),new T.Vector3(-1,1,1));
+  check(sombraFora(caixa,[plano],new T.Vector3(-1,-1,0)),'sombra fora da vista');
+  check(!sombraFora(caixa,[plano],new T.Vector3(1,-1,0)),'sombra projetada para dentro');
+  return 'Escuta, giro e fuga sem dano, vínculo e sombra de fora da tela'
+ }));
  // Compare todo o armazenamento, inclusive a semente ativa, após os dez ensaios.
  await run(()=>salvar());
  const armazenamento=()=>run(()=>JSON.stringify(Object.entries(localStorage).sort()));

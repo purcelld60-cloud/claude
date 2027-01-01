@@ -547,6 +547,42 @@ function ambiente(t,dia,sub,alvo,claroe,horaLocal=t/15%24){
  usados=0
 }
 
+// Medir em pixels físicos. Mudar o alvo da luz apenas na troca de faixa.
+function ajustarSombra(){
+ const lado=max(tela.width,tela.height),n=lado<=540?512:lado<=840?768:1024;
+ const mapa=sol.shadow;
+ if(mapa.mapSize.x===n)return;
+ mapa.map?.dispose();mapa.map=null;
+ mapa.mapSize.set(n,n)
+}
+
+// A câmera vê o chão mesmo quando a árvore que faz sombra fica atrás
+// dela. Só excluir uma caixa se a luz também a projeta para fora.
+const volumeDaVista=new T.Frustum(),raioSolar=new T.Vector3();
+function sombraFora(caixa,planos,raio){
+ for(const p of planos){
+  const n=p.normal;
+  if(n.dot(raio)>0)continue;
+  vet.set(n.x>0?caixa.max.x:caixa.min.x,n.y>0?caixa.max.y:caixa.min.y,n.z>0?caixa.max.z:caixa.min.z);
+  if(p.distanceToPoint(vet)<0)return true
+ }
+ return false
+}
+function enquadrarSetores(){
+ volumeDaVista.setFromProjectionMatrix(temp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
+ raioSolar.subVectors(sol.target.position,sol.position);
+ for(const m of setores.values()){
+  m.visible=m.count>0&&!(emPrimeira()&&s.dentro);
+  if(!m.visible)continue;
+  if(!m.boundingBox){
+   m.computeBoundingBox();
+   // Folga para o vento, a oscilação do corte e o filtro de sombra.
+   m.boundingBox.expandByScalar(1.15)
+  }
+  m.visible=!sombraFora(m.boundingBox,volumeDaVista.planes,raioSolar)
+ }
+}
+
 // A copa continua opaca. Só se NÃO passar nenhuma amostra do herói no teste
 // de profundidade da cena, compor o retrato em movimento com borda circular.
 function criarVisor(){
