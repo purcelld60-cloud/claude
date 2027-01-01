@@ -4,7 +4,7 @@ const rampa=(a,b,x)=>{const p=limita((x-a)/(b-a),0,1);return p*p*(3-2*p)};
 const curvaAng=(a,b,k)=>a+atan2(sin(b-a),cos(b-a))*k;
 const gestos={};
 function resetarGestos(){
- Object.assign(gestos,{rumo:s.ang,vel:0,virar:0,nado:0,bracada:0,esteira:0,ondas:[],copa:null,folhas:[],escuta:new WeakMap(),marca:null,ferido:0,guarda:0,defesa:0,rebater:0,carga:0,
+ Object.assign(gestos,{rumo:s.ang,vel:0,virar:0,nado:0,bracada:0,esteira:0,ondas:[],copa:null,folhas:[],escuta:new WeakMap(),cascos:new WeakMap(),rastros:[],proximoCasco:0,marca:null,ferido:0,guarda:0,defesa:0,rebater:0,carga:0,
   fase:0,bau:null,pontaVara:null,oficio:null,humor:0,olhar:0,passada:0,espada:0,emPunho:0,ofegante:0,abalo:0,
   poeira:0,espirrar:0,sons:[],pegadas:[],minerar:0,flash:0,frio:0,submerso:molhado(),acao:null})
 }
@@ -324,22 +324,72 @@ function atualizarGestos(dt,andou){
   if(!agua&&floor(passo/PI)!==antes&&andou>.001){
    const solo=cel(s.x,s.z);
    if(v>.88)salpico(s,solo.tipo==='grama'?'folha':'poeira',4,.07);
-   if(solo.tipo==='areia'||solo.tipo==='trilha'||serrano()&&solo.bioma===8){
-    const d=antes%2?.16:-.16;
-    g.pegadas.push({x:s.x+d*cos(s.ang),z:s.z-d*sin(s.ang),h:solo.y+.014,ang:s.ang,vida:3});
-    if(g.pegadas.length>18)g.pegadas.shift()
-    }
+   const d=antes%2?.16:-.16;
+   marcarSolo(s.x+d*cos(s.ang),s.z-d*sin(s.ang),s.ang,1)
   }
  }
  if(!s.sub&&(continental()?[6,8,16].includes(cel(s.x,s.z).bioma):localAtual()===3)&&!agua&&!g.frio){salpico(s,'vapor',3,1.76);g.frio=2.3}
  if(ataque?.recurso&&ataque.f<.42)ajustarContato(ataque.recurso,ataque.mao?1.02:1.35,dt);
  avancarOficio(dt);
- for(const p of g.pegadas)p.vida-=dt;
- while(g.pegadas.length&&g.pegadas[0].vida<=0)g.pegadas.shift();
+ for(const lista of [g.rastros,g.pegadas]){
+  for(const p of lista)p.vida-=dt;
+  while(lista.length&&lista[0].vida<=0)lista.shift()
+ }
  for(const p of g.sons)p.t+=dt;
  g.sons=g.sons.filter(a=>a.t<.82)
 }
+function materialDaMarca(a){
+ if(a.agua||a.obj||a.construcao||a.grota?.aberta||a.rochedo||s.dentro||s.sub)return;
+ if(a.tipo==='areia')return 'areia';
+ if(a.tipo==='trilha')return 'terra';
+ if(a.manto?.neve||!a.manto&&a.bioma===8)return 'neve'
+}
+function marcarSolo(x,z,ang,tam,tipo){
+ const base=cel(x,z),material=materialDaMarca(base);
+ if(!material)return;
+ // Conferir as bordas da sola para não carimbar o ar num degrau.
+ const r=.147*tam;
+ for(const u of [-r,r])for(const v of [-r,r]){
+  const viz=cel(x+u,z+v);
+  if(viz.y!==base.y||materialDaMarca(viz)!==material)return
+ }
+ const lista=tipo?gestos.rastros:gestos.pegadas;
+ lista.push({x,z,ang,h:base.y,material,tam,tipo,vida:tipo?4:5});
+ if(lista.length>(tipo?28:18))lista.shift()
+}
+function contatoCasco(p,solo,tam,equino,rapido){
+ if(dist(s,p)>9||solo.agua||solo.grota?.aberta)return;
+ marcarSolo(p.x,p.z,p.ang,tam,equino?'ferradura':'fenda');
+ if(s.tempo<gestos.proximoCasco||dist(s,p)>6)return;
+ gestos.proximoCasco=s.tempo+.135;
+ const material=materialDaMarca(solo);
+ if(rapido>.55&&material)salpico(p,material==='neve'?'neve':'poeira',2,.035);
+ somCurto(equino?'casco':'pata',(.15+.38*rapido)*(1-rampa(2,6,dist(s,p))))
+}
+function desenharMarcas(lista){
+ // Receber a mesma oclusão de contato do piso mesmo no lote de atores.
+ const eraMovel=animado;animado=false;
+ for(const p of lista){
+  const a=cel(p.x,p.z);
+  if(a.y!==p.h||materialDaMarca(a)!==p.material)continue;
+  const tom=p.material==='neve'?0x829eb7:p.material==='areia'?0xb88447:0xa57049;
+  const t=p.tam*rampa(0,1.3,p.vida);
+  if(t<.1)continue;
+  local(p.x,p.h+.008,p.z,0,p.ang,0,()=>{
+   if(!p.tipo){
+    cubo(0,0,.045,.14,.012,.124,tom);
+    cubo(0,0,-.078,.108,.012,.065,tom)
+   }else{
+    const cavalo=p.tipo==='ferradura';
+    for(const i of [-1,1])cubo(i*(cavalo?.057:.041),0,0,.052,.012,cavalo?.127:.146,tom,0,0,-i*.16);
+    if(cavalo)cubo(0,.001,.066,.134,.012,.043,tom)
+   }
+  },t)
+ }
+ animado=eraMovel
+}
 const residuos={
+ neve:[0xe7faff,0xc2e4fe],
  serragem:[0xfbb04e,0xffe49a],
  madeira:[0xfdb952,0xcd7437],pedra:[0xa4aabc,0x636f81],metal:[0xffef80,0xff782e],cristal:[0xcaffff,0x5dddea],
  lima:[0xffefb1,0xffb946],brasa:[0xffb139,0xff6426],agua:[0x66fafa,0xb9eaff],vapor:[0xd3edf0,0xc3e3de],folha:[0xabc853,0x618d32],poeira:[0xe5bb86,0xe7cfaa],golpe:[0xff7140,0xffd871]
@@ -366,10 +416,10 @@ function iniciarSom(){
  try{audioEfeito??=new window.AudioContext();if(audioEfeito.state==='suspended')audioEfeito.resume().catch(()=>{})}catch{}
 }
 addEventListener('pointerdown',iniciarSom);addEventListener('keydown',iniciarSom);
-function somCurto(tipo){
+function somCurto(tipo,volume=1){
  const ctx=audioEfeito;
  if(!ctx||ctx.state!=='running'||s.mudo)return;
- const [freq,dur,ruido,misto]=({folhagem:[526,.22,.96,1.1],papel:[727,.24,.997,.65],chuva:[193,1.9,1,1],rajada:[104,1.54,.98,1],trovao:[48,1.63,.38,1.55],grilo:[2889,.22,.06,1.14],gota:[744,.16,.03,1.53],vaca:[109,.71,.08,1.54],porco:[154,.29,.47,1.21],ovelha:[317,.47,.16,1.61],
+ const [freq,dur,ruido,misto]=({casco:[136,.093,.41,2.62],pata:[87,.078,.84,1.6],folhagem:[526,.22,.96,1.1],papel:[727,.24,.997,.65],chuva:[193,1.9,1,1],rajada:[104,1.54,.98,1],trovao:[48,1.63,.38,1.55],grilo:[2889,.22,.06,1.14],gota:[744,.16,.03,1.53],vaca:[109,.71,.08,1.54],porco:[154,.29,.47,1.21],ovelha:[317,.47,.16,1.61],
   pato:[364,.26,.34,1.97],galinha:[798,.16,.2,1.23],cavalo:[392,.56,.32,1.95],coelho:[1183,.116,.14,1.33],onda:[90,2.4,1,1],serra:[710,.19,.93,1.48],caldo:[233,.18,.32,1.75],encaixe:[833,.18,.1,2.04],abrir:[1710,.165,.79,2.1],gole:[347,.25,.11,1.33],lima:[1320,.126,.83,1.61],metal:[1100,.26,.09,2.64],pedra:[192,.12,.6,1.7],cristal:[1660,.28,.04,1.49],madeira:[117,.14,.26,2.2],
   bracada:[246,.185,.94,1.3],tensao:[132,.18,.68,1.48],corda:[384,.23,.22,2.67],agua:[530,.26,.83,1.3],vapor:[2800,.39,1,1],vento:[210,.16,.96,1],brasa:[133,.19,.67,2],golpe:[91,.17,.41,1.4]})[tipo]||[110,.14,.5,2];
  const n=floor(ctx.sampleRate*dur),buffer=ctx.createBuffer(1,n,ctx.sampleRate),canal=buffer.getChannelData(0);
@@ -378,7 +428,7 @@ function somCurto(tipo){
  for(let j=0;j<n;j++){
   const t=j/n,f=2*PI*freq*t*dur*(tipo==='golpe'?1-t*.38:tipo==='corda'?1-t*.31:tipo==='tensao'?.78+t*.48:tipo==='pato'?1+.09*sin(t*7)-.12*t:crias[tipo]?1+.035*sin(23*t)-.24*t:1);
   som=mix(som,Math.random()*2-1,tipo==='metal'?.95:.35);
-  canal[j]=(s.ajustes?.som??1)*(paisagem?.078:.21)*min(1,t*80)*pow(1-t,3)*(ruido*som+(1-ruido)*(.72*sin(f)+.28*sin(f*misto)))
+  canal[j]=volume*(s.ajustes?.som??1)*(paisagem?.078:.21)*min(1,t*80)*pow(1-t,3)*(ruido*som+(1-ruido)*(.72*sin(f)+.28*sin(f*misto)))
  }
  const src=ctx.createBufferSource();src.buffer=buffer;src.connect(ctx.destination);src.start()
 }
@@ -519,7 +569,7 @@ function detalhes(t,luz){
   }
  }
  efeitoForja(t,luz);
- for(const p of gestos.pegadas)cubo(p.x,p.h,p.z,.148,.022,.23*min(1,p.vida),0xab734b,3,0,p.ang);
+ desenharMarcas(gestos.rastros);desenharMarcas(gestos.pegadas);
  for(let x=round(s.x)-3;x<=round(s.x)+3;x++)for(let z=round(s.z)-3;z<=round(s.z)+3;z++){
   const a=cel(x,z);
   if(!a.hp||!a.total||serrano())continue;

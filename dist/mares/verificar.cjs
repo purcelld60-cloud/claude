@@ -1093,6 +1093,52 @@ const {chromium}=require('playwright');
   check(!sombraFora(caixa,[plano],new T.Vector3(1,-1,0)),'sombra projetada para dentro');
   return 'Escuta, giro e fuga sem dano, vínculo e sombra de fora da tela'
  }));
+ // Travessia de uma quebra natural de 1/4 de bloco na areia de 4457.
+ console.log(await run(()=>{
+  carregar(4457,10);levar(305.5,210);s.tempo=210;
+  const a={x:304,z:206,origem:{x:304,z:206},ang:PI/2,grupo:'praia',k:'teste',
+   tipo:'cavalo',ritmo:0,andando:false,fase:4,passo:0,fuga:0,vida:24,variante:1,susto:0};
+  fauna.length=0;fauna.push(a);
+  const matrizPe=new T.Matrix4(),posPe=new T.Vector3(),corPe=new T.Color();
+  let inclinou=false,apoios=0;
+  for(let i=0;i<88;i++){
+   if(i===10)avisarFauna({...cel(301,206),hp:0},{mao:false,forca:3});
+   const antes=gestos.cascos.get(a)?.patas.map(p=>({...p}));
+   s.tempo+=.025;passosDaFauna(.025);atualizarGestos(.025,0);
+   const q=gestos.cascos.get(a);
+   check(q.patas.filter(p=>p.f===1).length>=2,'apoio durante giro e arranque');
+   if(q.rx>.08)inclinou=true;
+   // Medir a base da geometria que vai para a GPU, inclusive ao deitar.
+   preencher(atores,()=>desenharAnimal(a,s.tempo),true);
+   let cascos=0;
+   for(let n=0;n<atores.count;n++){
+    atores.getColorAt(n,corPe);
+    if(corPe.getHex()!==0x392932)continue;
+    atores.getMatrixAt(n,matrizPe);
+    posPe.set(0,-.5,0).applyMatrix4(matrizPe);
+    const pe=q.patas[cascos++];
+    check(dist(posPe,pe)<.001&&abs(posPe.y-pe.y)<.001,'base do casco no modelo');
+   }
+   check(cascos===4,'quatro cascos');
+   for(const [n,p] of q.patas.entries()){
+    if(p.f!==1)continue;
+    check(abs(p.y-cel(p.x,p.z).y)<.001,'casco no chão');
+    if(antes?.[n].f===1){
+     check(dist(p,antes[n])<.001,'apoio sem deslizar');apoios++
+    }
+   }
+  }
+  check(inclinou&&a.x>306.5&&apoios>60,'descer a duna');
+  const marcas=gestos.rastros.length;
+  check(marcas>0&&gestos.rastros.every(p=>p.tipo==='ferradura'&&p.material==='areia'),'pegadas do cavalo');
+  check(!JSON.stringify(a).includes('patas'),'pose fora do save');
+  for(let i=0;i<40;i++)marcarSolo(304,206,0,1,'fenda');
+  check(gestos.rastros.length===28,'limite de rastros');
+  for(let i=0;i<165;i++){s.tempo+=.025;atualizarGestos(.025,0)}
+  check(!gestos.rastros.length,'sumir na areia');
+  fauna.length=0;carregar(4457,10);
+  return ['Apoios imóveis, giro, declive e marcas na areia',apoios,marcas]
+ }));
  // Compare todo o armazenamento, inclusive a semente ativa, após os dez ensaios.
  await run(()=>salvar());
  const armazenamento=()=>run(()=>JSON.stringify(Object.entries(localStorage).sort()));

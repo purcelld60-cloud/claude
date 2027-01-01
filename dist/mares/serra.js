@@ -537,7 +537,13 @@ function desenharCelula(a){
   const h=talude==null?baseY+.8:talude-.5;
   if(h>.001)b(x,baseY-.5-h/2,z,1,h,1,a.rochedo==='ardosia'?0x566786:0xd9754b,a.rochedo==='ardosia'?27:26)
  }else{
-  b(x,baseY-.12,z,1.001,.24,1.001,variacao,tipo==='piso'?15:capa?capa.neve?3:4:serrano()&&a.bioma===7?4:tipo==='grama'?1:3);
+  let topo=tipo==='piso'?15:capa?capa.neve?31:4:serrano()&&a.bioma===7?4:tipo==='grama'?1:3;
+  if(tipo==='areia'&&direto()&&!a.construcao&&topo===3){
+   // A exposição varia lentamente e atravessa os limites de setor.
+   const exposta=campo(x,z,9,1093);
+   if(exposta>.33)topo=a.bioma===10||exposta<.48?30:29
+  }
+  b(x,baseY-.12,z,1.001,.24,1.001,variacao,topo);
   if(talude!=null){
    const terra=min(talude,.63)-.24,rocha=talude-.63;
    if(terra>.001)b(x,baseY-.24-terra/2,z,1,terra,1,capa?.base??(i===2?0x943e36:0x98573b),capa?4:2);
@@ -1269,6 +1275,101 @@ function giroDeEscuta(a,q,normal){
  const lado=curvaAng(a.ang,q.olhar,1)-a.ang;
  return mix(normal,limita(lado,-.64,.64),q.foco)
 }
+// O casco guarda o contato em coordenadas do mundo até tirar o peso.
+// Os pontos vivem só durante a simulação próxima. Nunca viajam no save.
+function assentarCascos(a,dt){
+ const tam=bestiario[a.tipo][1],equino=a.tipo==='cavalo'||a.tipo==='burro';
+ const [w,,,,e,p]=formasDaRoca[a.tipo],solo=cel(a.x,a.z).y;
+ let q=gestos.cascos.get(a);
+ if(!q||s.tempo-q.t>.24||dist(q,a)>1||q.tipo!==a.tipo){
+  q={x:a.x,z:a.z,tipo:a.tipo,patas:[],y:solo,rx:0,rz:0};
+  gestos.cascos.set(a,q)
+ }
+ const dx=a.x-q.x,dz=a.z-q.z,v=hypot(dx,dz)/dt;
+ const seno=sin(a.ang),cosseno=cos(a.ang);
+ const rapido=rampa(.6,2.6,v),raio=tam*(.19+.13*rapido);
+ const giro=abs(curvaAng(a.ang,q.ang??a.ang,1)-a.ang)/dt;
+ q.ang=a.ang;
+ let media=0,frente=0,lado=0,n=0,livres=2;
+ for(const ponto of q.patas)if(ponto.f<1)livres--;
+ for(const i of [-1,1])for(const j of [-1,1]){
+  const repouso=equino?0:a.repouso||0;
+  const x=i*(w*.5-p*.59+.035*repouso)*tam,z=j*(e+.16*repouso)*tam;
+  const u=a.x+cosseno*x+seno*z,b=a.z-seno*x+cosseno*z;
+  // Na borda, limitar só o eixo que atravessa a parede, mesmo quando
+  // o centro do animal já chegou a meio bloco da coluna vizinha.
+  const avance=min(.094,.21*tam/max(v,.01))/dt;
+  let tx=u+dx*avance,tz=b+dz*avance,base=cel(tx,tz);
+  if(base.agua||base.grota?.aberta||base.obj||abs(base.y-solo)>.38){
+   const cx=round(a.x),cz=round(a.z),r=.5-p*tam*.63;
+   if(round(tx)!==cx)tx=cx+limita(tx-cx,-r,r);
+   if(round(tz)!==cz)tz=cz+limita(tz-cz,-r,r);
+   base=cel(tx,tz)
+  }
+  let ponto=q.patas[n++];
+  if(!ponto){
+   ponto={x:u,z:b,h:solo,f:1,ang:a.ang};
+   q.patas.push(ponto)
+  }
+  // Avançar em diagonais no trote, com defasagem na passada e no galope.
+  const fase=a.passo+(i<0?PI:0)+(j<0?(equino&&a.fuga>0?1.02:equino&&v>1?PI:2.47):0);
+  const ciclo=floor(fase/(2*PI)),erro=hypot(tx-ponto.x,tz-ponto.z);
+  if(livres>0&&ponto.f===1&&ponto.ciclo!=null&&
+     (erro>raio*(i===j?.88:1.08)||ciclo!==ponto.ciclo&&erro>.08||v<.04&&erro>.1)){
+   livres--;
+   ponto.deX=ponto.x;ponto.deZ=ponto.z;ponto.deH=ponto.h;
+   ponto.f=0;ponto.duracao=mix(mix(.16,.10,rapido),.064,rampa(1,6,giro));
+  }
+  ponto.ciclo=ciclo;
+  const noAr=ponto.f<1;
+  if(noAr||q.t==null){
+   ponto.f=min(1,ponto.f+dt/(ponto.duracao||1));
+   const f=rampa(0,1,ponto.f);
+   ponto.x=mix(ponto.deX??tx,tx,f);ponto.z=mix(ponto.deZ??tz,tz,f);
+   ponto.h=mix(ponto.deH??base.y,base.y,f);
+   ponto.ang=curvaAng(ponto.ang,a.ang,f);
+   if(noAr&&ponto.f===1&&v>.22&&a.repouso<.35&&a.susto<=0&&abs(base.y-solo)<=.38){
+    contatoCasco(ponto,base,tam,equino,rapido)
+   }
+  }else ponto.h=cel(ponto.x,ponto.z).y;
+  const apoio=limita(ponto.h,solo-.38,solo+.38);
+  media+=apoio;frente+=j*apoio;lado+=i*apoio;
+  const atual=noAr?cel(ponto.x,ponto.z).y:apoio;
+  const piso=abs(atual-solo)<=.38?atual:apoio;
+  ponto.y=max(piso,apoio+sin(PI*ponto.f)*(.127+.065*rapido)*tam)
+ }
+ const suavizar=q.t==null?1:min(1,dt*17);
+ q.y=mix(q.y,media*.25,suavizar);
+ q.rx=mix(q.rx,limita(-frente/(4*e*tam),-.33,.33),suavizar);
+ q.rz=mix(q.rz,limita(lado/(4*(w*.5-p*.59)*tam),-.24,.24),suavizar);
+ q.x=a.x;q.z=a.z;q.t=s.tempo
+}
+
+// A perna liga a articulação do tronco à face de cima do casco,
+// que permanece horizontal mesmo com o peito inclinado na descida.
+const encaixePata=new T.Vector3();
+function patasNoSolo(a,q,tam,cor,casco,equino){
+ const [w,,h,,e,p]=formasDaRoca[a.tipo];
+ let n=0;
+ for(const i of [-1,1])for(const j of [-1,1]){
+  const alvo=q.patas[n++];
+  const topo=encaixePata.set(i*(w*.5-p*.59),-h*.5+.112,j*e).applyMatrix4(matriz);
+  const dx=(topo.x-alvo.x)/tam,dz=(topo.z-alvo.z)/tam;
+  const dy=max(.08,(topo.y-alvo.y)/tam-.065);
+  const u=dx*cos(alvo.ang)-dz*sin(alvo.ang),v=dx*sin(alvo.ang)+dz*cos(alvo.ang);
+  const altura=hypot(dy,u,v);
+  const anterior=matriz;matriz=eixo;
+  local(alvo.x,alvo.y,alvo.z,0,alvo.ang,0,()=>{
+   cubo(0,.059,0,p+.012,.118,p*1.23,casco,8);
+   local(0,.065,0,atan2(v,dy),0,-atan2(u,hypot(v,dy)),()=>{
+    cubo(0,altura*.5,0,p,altura,p*1.06,cor,8);
+    if(equino)cubo(0,altura*.8,-.018,p*1.32,altura*.48,.233,cor,8,-.09*j);
+    if(a.tipo==='vaca'||equino&&i*j===1)cubo(0,altura*.19,0,p+.009,altura*.24,p*1.1,0xfff4db,8)
+   })
+  },tam);
+  matriz=anterior
+ }
+}
 function passosDaFauna(dt){
  if(serrano()&&s.dentro)return;
  if(serrano())espacamentoDaFauna();
@@ -1321,6 +1422,7 @@ function passosDaFauna(dt){
   if(a.andando){a.passo+=dt*(hypot(dx,dz)*4+3);a.x=x;a.z=z}
   else if(escuta?.virada)a.passo+=dt*15*escuta.virada
   if(pato)animarPato(a,dt)
+  if(grupo&&formasDaRoca[tipo]&&!jovem&&d<12&&dt>0)assentarCascos(a,dt)
  }
 }
 function desenharAnimal(a,t){
@@ -1404,7 +1506,10 @@ function animalDeCampo(a,t,tam,jovem,ninho,longe,afeto){
  const giro=giroDeEscuta(a,escuta,alerta?limita(atan2(sin(atan2(s.x-a.x,s.z-a.z)-a.ang),cos(atan2(s.x-a.x,s.z-a.z)-a.ang)),-.39,.39):.1*sin(1.8*u));
  const y=l+h/2+.009*pulso+erguer+f*(.044-.042*cos(2*passo))-(equino?.06:l*.65)*sono;
  const abaixar=pasto+.28*sono-.31*susto-(equino?.16:.25)*foco,casco=porco?0x773f47:0x392932;
- local(a.x,cel(a.x,a.z).y+y*tam,a.z,.051*balanco+.057*abaixar-.21*susto,a.ang,.025*balanco,()=>{
+ const apoio=gestos.cascos.get(a);
+ const pertoDoSolo=apoio&&apoio.t===s.tempo&&apoio.tipo===k&&!susto;
+ const chao=pertoDoSolo?apoio.y:cel(a.x,a.z).y;
+ local(a.x,chao+y*tam,a.z,.051*balanco+.057*abaixar-.21*susto+(pertoDoSolo?apoio.rx:0),a.ang,.025*balanco+(pertoDoSolo?apoio.rz:0),()=>{
   // Primeiro a pelagem, com manchas em degraus que dobram sobre a espinha.
   b(0,0,0,w,h+.009*pulso,d,pele,8);
   if(vaca){
@@ -1435,7 +1540,8 @@ function animalDeCampo(a,t,tam,jovem,ninho,longe,afeto){
    b(0,.017,.395,.598,.561,.399,pele,8);
    if(a.variante===2)for(const v of [-1,1])b(v*.31,.079,-.39,.016,.212,.239,claro,8)
   }
-  for(const i of [-1,1])for(const j of [-1,1]){
+  if(pertoDoSolo)patasNoSolo(a,apoio,tam,pele,casco,equino);
+  else for(const i of [-1,1])for(const j of [-1,1]){
    const fase=passo+(i<0?PI:0)+(j<0?(equino&&correndo?1.02:trote?PI:2.47):0);
    const dobrar=equino?0:sono;
    const ang=f*(equino?.8:.94)*sin(fase)+j*(.85*dobrar+.4*susto);

@@ -73,6 +73,33 @@ function gravarPedras(a){
   a.restore()
  }
 }
+// Cada amostra cobre quatro blocos, com 16 pixels por lado de bloco.
+// Cristas interrompidas e manchas de neve, sem ruído por fragmento.
+function gravarSedimentos(a){
+ for(let tile=29;tile<=31;tile++){
+  for(let y=0;y<32;y++)for(let x=0;x<32;x++){
+   const u=2*PI*x/32,v=2*PI*y/32,n=ruido(x,y,642+tile);
+   const onda=sin(2*v+u+.58*sin(u+v)),mancha=cos(v-.74*sin(u))+.54*cos(2*u+v);
+   let k=239+floor(12*n);
+   if(tile===31){
+    k+=floor(6*mancha+4*onda);
+    if(n<.05)k=onda>.2?255:224
+   }else{
+    const praia=tile===30;
+    const r=y+round((praia?1:2)*sin(u+.55*sin(v))+sin(2*u+v));
+    const linha=(r+32)%8;
+    if(mancha>-.48){
+     if(linha===0&&n>.12)k-=praia?17:26;
+     if(linha===1)k=255;
+     if(linha===7)k-=7
+    }
+    if(n<.032)k-=24
+   }
+   a.fillStyle='rgb('+k+','+k+','+k+')';
+   a.fillRect(64*(tile%4)+2*x,448+2*y,2,2)
+  }
+ }
+}
 function texturas(){
  const cv=document.createElement('canvas');cv.width=256;cv.height=512;
  const a=cv.getContext('2d');
@@ -142,7 +169,7 @@ function texturas(){
   const k=veio?254:187+floor(52*(1-y/16)+15*ruido(x,y,208));
   a.fillStyle='rgb('+k+','+k+','+k+')';a.fillRect(4*x,448+4*y,4,4)
  }
- gravarPedras(a);
+ gravarPedras(a);gravarSedimentos(a);
  const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.magFilter=T.NearestFilter;tex.minFilter=T.NearestMipmapLinearFilter;tex.generateMipmaps=true;return tex
 }
 // A textura local codifica altura, oclusão junto a objetos e a lâmina de água.
@@ -229,6 +256,13 @@ function moverFolhas(shader,visivel){
  // Os riachos usam o texel neutro, inclusive no passe das sombras.
  float tile=(dados.x==16.||dados.x==17.)?0.:dados.x;
  vec2 face=uv;
+ if(tile>=29.){
+  if(normal.y>.9){
+   // Paridade em coordenadas globais, inclusive em setores negativos.
+   vec2 canto=mod(instanceMatrix[3].xz,2.);
+   face=.5*(vec2(canto.x,1.-canto.y)+uv);
+  }else tile=3.;
+ }
  // Na beira dos degraus usar só as fileiras de pixels que cabem
  // na espessura da camada, sem espremer uma textura inteira.
  if(dados.y==0.&&tile>=1.&&tile<=4.&&abs(normal.y)<.1&&instanceMatrix[0].x>=.999){
