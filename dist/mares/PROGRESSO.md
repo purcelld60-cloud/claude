@@ -1,3 +1,33 @@
+# Maré de Cacau · Cardumes
+
+Base `bc1f836`. Na superfície dos mundos de controle direto, parte dos peixes passa a formar bancos de dois ou três indivíduos. O fundo, o espaço para virar, o bioma e a semente determinam a formação. Conservei a chave do peixe original e o intervalo individual de captura. As novas posições, inclinações e batidas de cauda são transitórias. Mantive as costas, as cavernas, o veleiro, as missões, a guilda, os finais e o formato de gravação.
+
+## Como conferir
+
+- Geração 10, semente **4457**, rio junto à praia em **X −654, Z 564**. Na vista elevada, aproxime com Z ou toque na lupa. Pare alguns segundos na água e observe a curva do grupo. Passe pelo meio correndo com Ctrl e a direção do nado, solte e espere. No celular, dê dois toques no joystick e arraste no segundo. Compare com a entrada por salto. O susto leva em conta a distância da queda.
+- Use V ou segure a lupa para ver da altura dos olhos. Mire em um peixe próximo e use o clique esquerdo ou a espada de toque. Acompanhe a boia até o contato e confira a mochila. Ao voltar à partida, o restante do grupo continua disponível.
+- No comparativo, o teste começa às 13h em X −656,7, Z 564. Câmera para norte, elevação de 0,94 rad e aproximação de inspeção. Após 700 ms de acomodação, gravei 46 imagens por versão em 512 × 288, cada uma após três passos de 20 ms. Ctrl + D aos 540 ms, soltura em 1,62 s. A repetição a meia velocidade é silenciosa. O vídeo antecede o ajuste que bloqueia uma onda ao cruzar uma obra. Não há obra no trecho filmado.
+
+## Revisão da seção 11.9
+
+1. **Peso.** O peixe gira e inclina o corpo antes de avançar na direção nova. A cauda continua o gesto da base ao leque. Na fuga o peixe desce até o limite do leito.
+2. **Intenção e recuperação.** O grupo tenta acompanhar as curvas dos vizinhos, reage em tempos distintos ao nadador, abre espaço e retoma a órbita. O afastamento dentro do grupo é gradual. Não há colisão rígida entre cardumes.
+3. **Contato.** No ensaio de 230 passos de 20 ms, os três indivíduos continuaram presentes ao mudar de setor. A menor distância entre centros foi 0,563 bloco. A dois blocos de uma onda de queda simulada, o guia não reagiu aos 60 ms, mas reagiu aos 210 ms. Uma pilha simulada na célula intermediária bloqueou a passagem. A pesca só creditou um peixe após o contato, inclusive ao tentar repetir o recolhimento.
+4. **Efeitos.** Na primeira reação forte, uma batida levanta até três gotas. O grupo compartilha um intervalo mínimo de 560 ms entre esses efeitos. Preservei o anel da boia.
+5. **Som.** No roteiro do vídeo, registrei braçadas a 0,60, 1,02 e 1,44 s. A cauda respondeu a 1,08 s com o timbre de braçada a 44% do ganho. O comparativo usa os efeitos sintetizados pelo jogo em nova execução do roteiro com ganho de 8× na montagem. Falta conferir a distinção entre os dois sons em aparelho.
+6. **Expressão.** A leitura do susto vem da guinada e do mergulho. Os olhos dos peixes são pequenos na vista elevada. Não alterei o rosto de Da Roça nem acrescentei gestos que disputem o controle do nado.
+7. **Ambiente.** A água deixa ver melhor o dorso e o leito perto do protagonista. Os reflexos permanecem ao olhar para longe. Conferi a primeira pessoa em retrato a 390 × 640 às 13h, 17h42 e 20h. À noite ainda é difícil separar os peixes do fundo.
+8. **Personalidade.** O menor acompanha o giro do grupo com cadência própria e pode se assustar antes do guia. O efeito sonoro curto evita um coro de sustos.
+9. **Fluidez.** São até dois vizinhos por peixe. Além de nove blocos, a orientação acumula pelo menos 100 ms entre atualizações. A simulação respeita o raio ativo. Com WebGL por software, alcance 18 e outras verificações em paralelo, a mediana dos 22 intervalos da travessia em 390 × 260 foi **2.342 ms**. A reação ocorreu e terminou sem erro WebGL, mas esse ambiente foi lento demais para avaliar fluidez em tempo real. O vídeo com tempo controlado não mede desempenho.
+
+## Verificações e pendências
+
+- Em cinco pontos das sementes 4457, 917006 e 917001, rodei 600 passos de 20 ms por ponto. Nenhuma trajetória medida deixou o líquido. Três pontos tinham pares no alcance de comparação. Nas 10.641 amostras de pares, nenhuma distância entre centros ficou abaixo de 0,42 bloco. O percentil 95 do trecho de CPU que move peixes e confere caminhos ficou em até cerca de 0,2 ms por passo nesta execução. Essa medida exclui renderização e demais atores.
+- Ao retornar por lados opostos em dez sementes, a lista de peixes, posições iniciais, tamanhos, cores e grupos se repetiu. Os testes reposicionam o protagonista para conferir locais específicos. Não percorri toda a campanha a pé.
+- `verificar-pesca.cjs` passou no pacote final com mouse e toque emulado. Conferiu mochila cheia, queda, recarga, coleta, lançamento interrompido, passagem da linha no rio e retorno aos dez bancos de teste. `verificar-camera.cjs` passou antes do ajuste na travessia de obras, incluindo oclusão, mira próxima, giro e volta à câmera elevada.
+- `CHROMIUM=/usr/bin/chromium AMOSTRA_RAPIDA=1 node verificar.cjs caminho-do-html` aprovou a jornada 3D no pacote final. A prova inclui 300 minas, 3.072 colunas na divisa, 12 locais de água e pouso, captura no remanso e os dez ensaios sem alteração do armazenamento.
+- Conferi a sintaxe dos arquivos alterados, a integridade do ZIP e do IPA de teste arm64 sem assinatura e a igualdade do HTML embarcado. Não executei no iPhone. Faltam escuta em aparelho, calibração da leitura a distância, comparação de desempenho em GPU e revisão das curvas em canais muito estreitos e sob pontes. Uma obra que ocupa a coluna fica fora do percurso do peixe, mesmo que tenha vão livre embaixo.
+
 # Maré de Cacau · Banho de Mar
 
 Base `145e6b5`. A revisão separa a célula de água do instante em que Da Roça a toca. A trajetória, as colisões, o gerador e a navegação manual foram mantidos. Os dados de água na roupa e nos rastros são transitórios. Nenhuma alteração de campanha, guilda, masmorras ou formato de gravação.

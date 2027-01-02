@@ -579,3 +579,10 @@ Manter base e manopla quadradas, setas legíveis, zona central de repouso e indi
 - Separar a passagem por cima do rio do contato com a superfície. O corpo mantém a pose aérea enquanto os pés estão acima da água. Conferir que a esteira, o susto do cardume, as braçadas, o respingo e o som de entrada respeitam o instante da queda. Diferenciar a travessia a pé do salto.
 - Na volta, deixar a última onda no líquido. Transferir o peso para a terra com recuperação breve, água no tecido da capa e marcas temporárias em solo compatível. A saída não deve exigir comando especial, interromper o controle ou criar itens.
 - Conferir as duas câmeras na mesma margem. Em primeira pessoa, acomodar a altura com o tempo da simulação, preservar a direção da mira e manter os olhos acima das ondas. Repetir com efeitos reduzidos e conferir que a física e o trajeto permanecem iguais. Preservar o embarque e o reencontro com o veleiro.
+
+### Cardumes e leitura da água
+
+- Reservar as formações em grupo para água com espaço e profundidade. Manter a variação entre peixes solitários e pequenos grupos. A mesma semente e as mesmas obras devem permitir o reencontro com o banco, seja qual for o setor de chegada. Preservar os identificadores das capturas anteriores.
+- Mostrar a intenção da curva na inclinação do corpo e no atraso da cauda. Variar a cadência conforme o esforço. A reação ao salto começa quando a onda chega. Nenhum estímulo deve atravessar uma margem ou uma coluna ocupada. O grupo deve voltar a se aproximar quando a água sossegar.
+- Conferir a leitura do dorso de cima, das nadadeiras à altura dos olhos e da boia durante a fuga. A luz rasante preserva o reflexo. Na sombra, evitar criar um brilho que denuncie a posição dos peixes. Limitar os efeitos de superfície compartilhados e a frequência de simulação à distância.
+- Verificar captura individual, interrupção antes do contato, mochila cheia, divisas, bloqueio do leito e retorno à partida. A pesca deve continuar manual. Comparar o custo da simulação local com o tempo total de quadro em hardware real.

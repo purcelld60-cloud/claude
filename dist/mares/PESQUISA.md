@@ -207,3 +207,11 @@ Retomei as notas do vídeo em 00:22–00:28 e as observações de Braçadas e ca
 Na geração 10 de 4457, o salto sobre a água perto de (−647, 578) já tinha uma onda aos 180 ms, ainda na subida. Na passagem de (−660, 563), a copa de uma palmeira encobria boa parte da ação na vista lateral. Girei para a diagonal elevada preservando a árvore. Comparei a mesma entrada antes e depois em passos de 20 ms. A linha de contato adotada é a altura média da água. Não se faz leitura de profundidade da GPU para acompanhar cada crista. O chapéu ajuda a distinguir a queda vertical da pose inclinada do nado.
 
 A câmera na altura dos olhos em 390 × 640 mostrou o outro problema da margem. Ao sair, os pés recuperavam a altura do piso e o tronco terminava o nado quase ao mesmo tempo. O maior deslocamento vertical entre amostras de 20 ms chegou a 0,461 bloco na travessia. Depois da acomodação no eixo vertical, o máximo medido foi 0,180. Repeti a passagem ao entardecer, olhando para a praia durante o recuo. Os ensaios com tempo controlado não atestam a sensação de conforto em aparelho.
+
+### Cardumes · leitura das costas e resposta à passagem
+
+Retomei as observações já registradas de Update Aquatic sobre a luz na água, o movimento secundário estudado em Actions & Stuff e a reação em etapas de Fresh Animations. Nesta rodada usei apenas imagens e sequências do próprio Maré de Cacau. Não assisti a material externo novo.
+
+Comparei 46 instantes da travessia de 4457 com a base `bc1f836`. A faixa lateral isolada era difícil de ver de cima. Fiz a faixa passar pelo dorso, separei o movimento do leque e o da base da cauda e deixei o leito mais legível perto do nadador. Percebe-se a mudança de direção pelo deslocamento de cada silhueta na água mesmo quando a nadadeira já é pequena demais para se distinguir. O efeito mais sutil é o da inclinação do corpo durante a curva.
+
+Na vista em primeira pessoa em 390 × 640, olhando para leste, as costas aparecem e voltam a se confundir com o reflexo. O contraste sobre o rio escurece à noite. A comparação às 13h, 17h42 e 20h usa três amostras em horários definidos pelo teste. Falta observar um ciclo de luz contínuo em tela de celular e comparar a visibilidade na escala normal da câmera elevada.
