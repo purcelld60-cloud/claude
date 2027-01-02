@@ -4,7 +4,7 @@ const rampa=(a,b,x)=>{const p=limita((x-a)/(b-a),0,1);return p*p*(3-2*p)};
 const curvaAng=(a,b,k)=>a+atan2(sin(b-a),cos(b-a))*k;
 const gestos={};
 function resetarGestos(){
- Object.assign(gestos,{rumo:s.ang,vel:0,virar:0,nado:0,bracada:0,esteira:0,ondas:[],capim:[{},{}],pulsoPasso:0,pes:null,copa:null,folhas:[],escuta:new WeakMap(),cascos:new WeakMap(),rastros:[],proximoCasco:0,marca:null,ferido:0,guarda:0,defesa:0,rebater:0,carga:0,
+ Object.assign(gestos,{rumo:s.ang,vel:0,virar:0,nado:0,bracada:0,esteira:0,ondas:[],capim:[{},{}],pulsoPasso:0,pes:null,copa:null,folhas:[],escuta:new WeakMap(),cascos:new WeakMap(),rastros:[],proximoCasco:0,proximoPeixe:0,marca:null,ferido:0,guarda:0,defesa:0,rebater:0,carga:0,
   fase:0,bau:null,pontaVara:null,oficio:null,humor:0,olhar:0,passada:0,espada:0,emPunho:0,ofegante:0,abalo:0,
   poeira:0,espirrar:0,sons:[],pegadas:[],minerar:0,flash:0,frio:0,submerso:!!molhado()&&!s.barco,umida:0,banho:0,ultimoBanho:null,olhos:null,saida:0,mergulho:0,acao:null})
 }
@@ -328,7 +328,7 @@ function atualizarGestos(dt,andou){
   }
   if(a.tipo==='pescar'&&a.alvo&&antes<a.duracao*contatoPesca&&a.t>=a.duracao*contatoPesca){
    const q=a.alvo;
-   if(direto()&&(!molhado()||dist(s,q)>3.7||!cel(q.x,q.z).agua||!passagemDaMao(q,-.24)||!recolherPeixe(q))){
+   if(direto()&&(!(s.barco||tocaAgua())||!molhado()||dist(s,q)>3.7||!aguaDoPeixe(round(q.x),round(q.z))||!passagemDaMao(q,-.24)||!recolherPeixe(q))){
     a.alvo=null
    }else{
     somCurto('agua');salpico(q,'agua',7,.04);ondular(q,1)

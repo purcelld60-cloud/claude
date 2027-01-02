@@ -526,32 +526,43 @@ const escamas=[
 ];
 function peixe3d(x,y,z,a,t,p){
  const [tom,faixa,barbatana]=escamas[p?.cor??0];
- const fase=(p?.fase||0)+t*10,perto=p?.x==null||dist(p,s)<9,agito=(p?.susto||0);
- const cauda=sin(fase)*(.48+.36*agito),b=cubo;
- local(x,y,z,.06*cos(fase*.5),a,.09*sin(fase*.5),()=>{
+ const fase=(p?.fase||0)+(p?.batida??t*10),perto=p?.x==null||dist(p,s)<9,agito=(p?.susto||0);
+ const curva=p?.curva||0,cauda=sin(fase)*(.46+.29*agito)-.42*curva,b=cubo;
+ const rio=p?.cor===1,mancha=p?.cor===2;
+ local(x,y,z,.06*cos(fase*.5),a,.09*sin(fase*.5)-.32*curva,()=>{
   b(0,0,.02,.205,.177,.417,tom,8);
-  b(0,.003,-.153,.146,.125,.17,barbatana);
-  local(0,0,-.212,0,cauda,0,()=>{
-   b(0,0,-.07,.054,.154,.155,barbatana);
-   if(perto)for(const lado of [-1,1])
-    b(0,.077*lado,-.126,.049,.082,.121,faixa,8,lado*.41)
+  // O leque segue o movimento da base da cauda com pequeno atraso.
+  local(0,.003,-.086,0,cauda*.43,0,()=>{
+   b(0,0,-.067,.146,.125,.17,barbatana);
+   local(0,0,-.126,0,.58*cauda-.19*cos(fase),0,()=>{
+    b(0,0,-.07,.054,.154,.155,barbatana);
+    if(perto)for(const lado of [-1,1])
+     b(0,.077*lado,-.126,.049,.082,rio?.16:.121,faixa,8,lado*.41)
+   })
   });
   b(0,.002,.065,.217,.184,.056,faixa);
   if(!perto)return;
-  b(0,.095,-.027,.045,.071,.143,barbatana,8,.24);
+  // Listras dorsais legíveis na vista elevada e barriga clara de perfil.
+  b(0,.095,-.027,.045,mancha?.115:.071,.143,barbatana,8,.24);
+  if(rio){
+   b(0,.084,.014,.143,.027,.328,0x18728b);
+   b(0,.103,.065,.161,.021,.044,faixa)
+  }else if(mancha)b(0,.087,-.092,.137,.025,.071,0x54275b);
+  else b(0,.001,-.095,.21,.181,.042,faixa);
   b(0,-.078,.039,.172,.048,.258,faixa);
   b(0,-.031,.23,.109,.042,.041,barbatana);
   for(const d of [-1,1]){
    b(.106*d,.032,.156,.024,.072,.069,0xfff8dc);
    b(.118*d,.038,.164,.016,.051,.044,escuro);
-   b(.125*d,-.015,-.023,.056,.037,.115,barbatana,0,0,d*(.35+.32*cos(fase)))
+   b(.137*d,-.015,-.023,.08,.037,.14,barbatana,0,d*(.31+.26*agito),d*(.35+.32*cos(fase)));
+   if(rio)b(.102*d,.012,-.031,.017,.043,.181,faixa)
   }
  },p?.tamanho??1)
 }
 function peixeNaAgua(p,t){
  if(!direto())return peixe3d(p.x,-.22+.16*sin(t*3+(p.fase??p.id)),p.z,p.ang,t);
  const a=cel(p.x,p.z);
- if(!a.agua)return;
+ if(!a.agua||a.camadas||a.construcao)return;
  const fundo=a.leito??a.y;
  const onda=.045*sin(p.x*1.9+t*2)+.028*cos(p.z*3.2-p.x+t*2.4);
  const h=-.22+onda-.091+.061*sin(t*2.3+p.fase)-.29*(p.susto||0);

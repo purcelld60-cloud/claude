@@ -344,7 +344,7 @@ function pescarNaVista(){
  let escolha=null,melhor=Infinity;
  for(const p of peixes){
   const d=dist(p,s);
-  if(d>3.35||s.pescados[p.id]>s.tempo)continue;
+  if(d>3.35||s.pescados[p.id]>s.tempo||direto()&&!aguaDoPeixe(round(p.x),round(p.z)))continue;
   let nota=d;
   if(emPrimeira()){
    const ponto=new T.Vector3(p.x,-.24,p.z).project(cam);
@@ -368,7 +368,7 @@ function atacar(alvo,preciso=false,marcado=null){
  if(gestos.guarda&&!gestos.rebater)return;
  gestos.olhar=0;gestos.guarda=0;
  if(molhado()){
-  if(gestos.acao?.tipo==='pescar')return;
+  if(direto()&&!s.barco&&!tocaAgua()||gestos.acao?.tipo==='pescar')return;
   const peixe=pescarNaVista();
   animar('vara');gesto('pescar',.91,peixe?{...peixe}:null);somCurto('vento');
   if(peixe){
@@ -527,24 +527,95 @@ function combater(dt){
  riscos=riscos.filter(r=>r.origem.hp>0&&r.t>-r.dura);bichos=bichos.filter(b=>b.hp>0)
 }
 
+// O cardume pertence à superfície mesmo quando o explorador passa por
+// uma galeria sob o rio. Uma obra que ocupa a coluna impede a passagem.
+function aguaDoPeixe(x,z){
+ const a=terreno(x,z);
+ return a.agua&&!a.camadas&&!a.construcao
+}
+// Cruzar as divisas na ordem da passagem. Uma diagonal entre duas
+// margens secas não permite que o peixe atravesse o canto da terra.
+function linhaDagua(x,z,u,v){
+ let i=round(x),j=round(z);
+ const m=round(u),n=round(v),dx=Math.sign(u-x),dz=Math.sign(v-z);
+ if(!aguaDoPeixe(i,j))return false;
+ while(i!==m||j!==n){
+  const tx=i===m?Infinity:(i+.5*dx-x)/(u-x);
+  const tz=j===n?Infinity:(j+.5*dz-z)/(v-z);
+  if(abs(tx-tz)<1e-7&&(!aguaDoPeixe(i+dx,j)||!aguaDoPeixe(i,j+dz)))return false;
+  if(tx<=tz)i+=dx;
+  if(tz<=tx)j+=dz;
+  if(!aguaDoPeixe(i,j))return false
+ }
+ return true
+}
 function moverPeixe(p,dt){
  const d=dist(s,p);
- if(s.dentro||d>min(alcance,s.ajustes.raio)+2||s.pescados[p.id]>s.tempo||
+ if(!dt||s.dentro||d>min(alcance,s.ajustes.raio)+2||s.pescados[p.id]>s.tempo||
     gestos.acao?.tipo==='pescar'&&gestos.acao.alvo?.id===p.id)return;
- // A passagem rápida assusta o cardume. Se o caminho secar, voltar
- // pelo próprio banco em vez de saltar de uma margem para outra.
+ // Fora da zona próxima, acumular tempo e orientar o grupo a 10 Hz.
+ if(d>9){
+  p.espera=(p.espera||0)+dt;
+  if(p.espera<.1)return;
+  dt=min(.13,p.espera)
+ }
+ p.espera=0;
+ if(!aguaDoPeixe(round(p.x),round(p.z)))return;
+ // O susto do salto chega à medida que a onda se espalha. A passagem
+ // rápida usa a esteira do nadador. Bancos de terra separam os estímulos.
  const corre=(s.barco||tocaAgua())&&gestos.esteira>.44;
- const susto=corre?rampa(2.65,.82,d):0;
- p.susto=mix(p.susto||0,susto,1-Math.exp(-dt*(susto?9:2.6)));
- const a=p.fase+s.tempo*.84,fuga=p.susto*1.55/max(.16,d);
- const dx=p.baseX+1.16*cos(a)-p.x+(p.x-s.x)*fuga;
- const dz=p.baseZ+1.16*sin(a)-p.z+(p.z-s.z)*fuga;
- const passo=min(1,dt*(1.13+p.susto*1.72)/max(.001,hypot(dx,dz)));
- const x=p.x+dx*passo,z=p.z+dz*passo;
- if(cel(x,z).agua){
-  p.x=x;p.z=z;
-  p.ang=curvaAng(p.ang,atan2(dx,dz),1-Math.exp(-dt*9))
- }else p.ang=curvaAng(p.ang,atan2(p.baseX-p.x,p.baseZ-p.z),1-Math.exp(-dt*6))
+ let susto=corre&&d<2.65&&linhaDagua(s.x,s.z,p.x,p.z)?rampa(2.65,.82,d):0;
+ let fonte=s;
+ if(d<7)for(const o of gestos.ondas){
+  const idade=s.tempo-o.t;
+  if(!o.queda||idade>.62)continue;
+  const r=dist(p,o),onda=rampa(3.4,.6,r)*rampa(.62,.3,idade);
+  if(onda>susto&&idade>=r*.084&&linhaDagua(o.x,o.z,p.x,p.z)){susto=onda;fonte=o}
+ }
+ const alerta=p.susto||0;
+ p.susto=mix(alerta,susto,1-Math.exp(-dt*(susto?11:2.6)));
+ if(alerta<.45&&p.susto>=.45&&s.tempo>=(gestos.proximoPeixe||0)){
+  // Uma batida junto à superfície por vez. Não deslocar o anel da boia.
+  gestos.proximoPeixe=s.tempo+.56;
+  const n=partes.length;
+  salpico(p,'agua',3,.012);
+  for(let i=n;i<partes.length;i++){
+   const gota=partes[i];gota.vy*=.66;gota.t=gota.vy/3;gota.gota=true
+  }
+  somCurto('bracada',.44)
+ }
+ const grupo=cardumes.get(p.banco);
+ const a=p.fase+s.tempo*.84,fuga=p.susto*2.12/max(.16,dist(fonte,p));
+ let dx=p.baseX+1.16*cos(a)-p.x+(p.x-fonte.x)*fuga;
+ let dz=p.baseZ+1.16*sin(a)-p.z+(p.z-fonte.z)*fuga;
+ // O giro dos vizinhos adianta a curva, com afastamento se duas
+ // cabeças se aproximam. No máximo dois vizinhos, só em água ligada.
+ if(grupo)for(const q of grupo){
+  if(q===p||s.pescados[q.id]>s.tempo)continue;
+  const r=dist(p,q);
+  if(r>3.6||!linhaDagua(p.x,p.z,q.x,q.z))continue;
+  const k=.22*rampa(1.1,2.7,r)*(1-p.susto)-2.5*rampa(.86,.33,r)/max(.08,r);
+  dx+=k*(q.x-p.x)+.28*sin(q.ang);
+  dz+=k*(q.z-p.z)+.28*cos(q.ang)
+ }
+ const rapidez=min(1.13+p.susto*2.08,hypot(dx,dz)*3);
+ // Olhar adiante para contornar a margem, em vez de bater no mesmo
+ // ponto até a órbita retornar. O deslocamento segue o eixo do corpo.
+ let rumo=atan2(dx,dz);
+ const livre=ang=>linhaDagua(p.x,p.z,p.x+.38*sin(ang),p.z+.38*cos(ang));
+ if(!livre(rumo)){
+  const lado=sin(rumo-p.ang)>0?-1:1;
+  for(const giro of [.83,-.83,1.62,-1.62,PI]){
+   if(livre(rumo+lado*giro)){rumo+=lado*giro;break}
+  }
+ }
+ const anterior=p.ang;
+ p.ang=curvaAng(anterior,rumo,1-Math.exp(-dt*(8+5*p.susto)));
+ p.curva=mix(p.curva||0,limita((p.ang-anterior)/dt*.13,-1,1),1-Math.exp(-dt*13));
+ const passo=dt*rapidez*max(0,cos(rumo-p.ang));
+ const x=p.x+sin(p.ang)*passo,z=p.z+cos(p.ang)*passo;
+ if(linhaDagua(p.x,p.z,x,z)){p.x=x;p.z=z}
+ p.batida=((p.batida||0)+dt*(6+rapidez*3+9*p.susto))%(2*PI)
 }
 function atualizar(dt){
  passoDaMesa(dt,0);

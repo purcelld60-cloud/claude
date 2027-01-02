@@ -1242,6 +1242,56 @@ const {chromium}=require('playwright');
   }
   return ['Margem em ms, corrida e salto',...tempos]
  }));
+ // O mesmo banco natural antes da passagem, na fuga e após recarregar.
+ console.log(await run(()=>{
+  carregar(4457,10);s.distancia=18;s.x=-656.7;s.z=564;s.ang=PI/2;s.y=altura();renovarRegiao();atualizarInicio();
+  soltar();vista.azimute=0;s.tempo=195;gestos.rumo=s.ang;
+  const id='-654,564',grupo=cardumes.get(id);
+  check(grupo?.length===3&&new Set(grupo.map(p=>p.id)).size===3,'cardume do remanso');
+  // Uma onda se propaga com atraso, mas não cruza uma pilha no leito.
+  const origemOnda={x:-656,z:564},barreira=terreno(-655,564);
+  const sentir=idade=>{
+   const p={...grupo[0],banco:null,susto:0};
+   gestos.ondas[0].t=s.tempo-idade;
+   moverPeixe(p,.02);
+   return p.susto
+  };
+  ondular(origemOnda,1,1);
+  check(!sentir(.06)&&sentir(.21)>0,'atraso de propagação da onda');
+  cache.set(chave(-655,564),{...barreira,camadas:1});
+  try{
+   check(!sentir(.21)&&!linhaDagua(-654,564,-656,564),'pilha interrompe o susto nos dois sentidos')
+  }finally{
+   cache.set(chave(-655,564),barreira);
+   gestos.ondas.length=0
+  }
+  let menor=Infinity,pico=0,compasso=0;
+  for(let i=0;i<230;i++){
+   if(i===62)tecla.control=tecla.d=true;
+   if(i===116)soltar();
+   const antes=grupo.map(p=>[p.x,p.z]);
+   atualizar(.02);
+   for(let j=0;j<grupo.length;j++){
+    const p=grupo[j];
+    check(peixes.includes(p)&&linhaDagua(...antes[j],p.x,p.z),'continuidade na divisa e no leito');
+    check(Number.isFinite(p.batida+p.curva+p.ang),'cauda e giro válidos');
+    for(let k=0;k<j;k++)menor=min(menor,dist(p,grupo[k]));
+    if(i<62)check(!p.susto,'repouso do nadador');
+    pico=max(pico,p.susto)
+   }
+   if(gestos.proximoPeixe)compasso++
+  }
+  check(menor>.4&&pico>.5&&compasso&&grupo.every(p=>p.susto<.04),'reação e retomada do grupo');
+  const origem=grupo.map(p=>p.id),alvo=grupo[1];
+  s.x=alvo.x;s.z=alvo.z;s.y=altura();atacar();
+  check(gestos.acao?.alvo?.id===alvo.id,'escolher um peixe do grupo');
+  avanca(.36);check(!s.bolsa.peixe,'esperar a boia');
+  avanca(.61);check(s.bolsa.peixe===1&&!recolherPeixe(alvo),'uma captura');
+  salvar();carregar(4457,10);renovarRegiao();
+  check(s.bolsa.peixe===1&&cardumes.get(id).map(p=>p.id).join()===origem.join(),'recarregar cardume');
+  check(origem.filter(k=>s.pescados[k]>s.tempo).join()===alvo.id,'intervalo individual');
+  return ['Cardume, divisa, fuga e captura',grupo.length,menor,pico]
+ }));
  // Compare todo o armazenamento, inclusive a semente ativa, após os dez ensaios.
  await run(()=>salvar());
  const armazenamento=()=>run(()=>JSON.stringify(Object.entries(localStorage).sort()));

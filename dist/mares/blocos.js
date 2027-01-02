@@ -540,7 +540,15 @@ const oceano=new T.Mesh(new T.PlaneGeometry(100,100,112,112).rotateX(-PI/2),new 
    float d=length(p-foco.xz)/brumaMar.w;
    agua=mix(agua,brumaMar.rgb,smoothstep(.42,.99,d));
   }
-  gl_FragColor=vec4(agua,min(.98,.61+.21*prof+.28*espuma+.22*reflexo));
+  // Perto da superfície é possível distinguir o leito e as escamas.
+  // A incidência rasante conserva o reflexo ao olhar para o horizonte.
+  vec3 visada=normalize(cameraPosition-v);
+  float clara=(1.-smoothstep(3.,9.,length(p-foco.xz)))*smoothstep(.08,.68,visada.y);
+  // Linhas móveis de luz refratada apenas nos baixios iluminados.
+  float rede=abs(sin(q.x*8.5+b)+sin(q.y*7.5+a));
+  agua+=vec3(.10,.27,.22)*clara*dia*(1.-smoothstep(.035,.14,rede))*(1.-smoothstep(.25,.8,prof));
+  float opacidade=.61+.21*prof+.28*espuma+.22*reflexo;
+  gl_FragColor=vec4(agua,min(.98,opacidade-clara*(.23+.08*dia)));
   #include <colorspace_fragment>
  }`
 }));

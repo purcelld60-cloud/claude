@@ -13,8 +13,11 @@ const localAtual=()=>s.sub?s.sub-1:continental()?regiaoDe(s.x,s.z):regioes(s.x);
 const centro=i=>continental()?s.cidades[i]:{x:i*passoIlha,z:0};
 function estrutura(x,z,tipo,nome,i=0,id=0){locais.push({x,z,tipo,nome,i,id})}
 let lagoas=[];
+// Somente os grupos dos setores residentes. A chave original continua
+// identificando o peixe que já existia antes de formarmos os cardumes.
+const cardumes=new Map();
 function gerar(){
- revisaoTerreno++;
+ revisaoTerreno++;cardumes.clear();
  for(const m of setores.values())limpar(m);
  lagoas=[];setores.clear();cache.clear();locais=[];bichos=[];peixes=[];pisoMina.clear();salas=[];chefao=null;
  if(!s.sub&&continental()){abrirContinentes();renovarRegiao();return}
@@ -881,13 +884,35 @@ function continente(a){
 
 
 }
+function povoarAgua(a,n,anteriores,lista){
+ const {x,z}=a,id=chave(x,z),rio=a.bioma===22;
+ const guia=(direto()&&anteriores.get(id))||{x,z,baseX:x,baseZ:z,id,fase:17*n,ang:0,
+  cor:rio?1:n<.16?2:0,tamanho:rio?.76+.19*n:.91+.23*n};
+ lista.push(guia);
+ if(!direto())return;
+ guia.banco=null;
+ // Somente remansos com espaço para virar e mergulhar. Consultar a
+ // geografia além da borda sem depender de outro setor estar carregado.
+ if(n>.55||(a.leito??a.y)>-.7)return;
+ const grupo=[guia],ang=ruido(x,z,s.seed+721)*PI*2;
+ for(let j=0;j<4&&grupo.length<3;j++){
+  const rumo=ang+j*PI/2,u=x+sin(rumo)*.88,v=z+cos(rumo)*.88;
+  const q=terreno(round(u),round(v));
+  if(!q.agua||q.bioma!==a.bioma||(q.leito??q.y)>-.55||!linhaDagua(x,z,u,v))continue;
+  const k=id+'~'+j;
+  const p=anteriores.get(k)||{x:u,z:v,baseX:x,baseZ:z,id:k,fase:17*n+.68*(j+1),
+   ang:guia.ang,cor:guia.cor,tamanho:guia.tamanho*(.76+.15*ruido(x,z,s.seed+722+j))};
+  p.banco=id;grupo.push(p);lista.push(p)
+ }
+ if(grupo.length>1){guia.banco=id;cardumes.set(id,grupo)}
+}
 function renovarRegiao(){
  const u=floor(s.x/8),v=floor(s.z/8),k=chave(u,v);
  if(k===ultimoSetor)return;
  ultimoSetor=k;
  if(cache.size>24000)for(const [id,a] of cache)if(abs(a.x-s.x)>66||abs(a.z-s.z)>66)cache.delete(id);
  if(distritos.size>64)distritos.clear();
- const cardume=new Map(peixes.map(p=>[p.id,p]));
+ const anterioresAgua=new Map(peixes.map(p=>[p.id,p]));cardumes.clear();
  const animais=[],anteriores=new Map(fauna.map(a=>[a.k,a]));fauna=[];
  for(let i=u-3;i<=u+3;i++)for(let j=v-3;j<=v+3;j++){
   const n=ruido(i,j,s.seed+521),x=i*8+floor(ruido(i,j,s.seed+67)*8),z=j*8+floor(ruido(i,j,s.seed+78)*8);
@@ -899,11 +924,7 @@ function renovarRegiao(){
    else if(!(s.cacas[k]>s.tempo))fauna.push(anteriores.get(k)||{x,z,k,tipo,origem:{x,z},ang:n*6,fase:17*n,passo:0,fuga:0})
   }
   if(s.geracao>=6&&a.agua)patoDaMargem(a,n,anteriores);
-  if(a.agua&&n<.84){
-   const id=chave(x,z),rio=a.bioma===22;
-   animais.push((direto()&&cardume.get(id))||{x,z,baseX:x,baseZ:z,id,fase:17*n,ang:0,
-    cor:rio?1:n<.16?2:0,tamanho:rio?.76+.19*n:.91+.23*n})
-  }
+  if(a.agua&&n<.84)povoarAgua(a,n,anterioresAgua,animais);
  }
  if(serrano())carregarCriacao();
  peixes=animais;visitasAtivas=[];

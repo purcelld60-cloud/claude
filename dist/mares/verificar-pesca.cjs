@@ -104,7 +104,27 @@ const assert=require('node:assert/strict');
      }
      return false
     }));
-    console.log('Lançamento interrompido e passagem da linha no rio')
+    console.log('Lançamento interrompido e passagem da linha no rio');
+    // Sem reaproveitar o mundo legado aberto para a prova da linha.
+    await p.goto('http://127.0.0.1:8082/offline/',{timeout:180000});
+    console.log(await run(()=>{
+     const regioes=[[4457,-654,564],[917006,-654,564],[917001,-417,435],[1978,-575,521],[2929,-654,564],
+      [5050,-575,521],[33173,-654,564],[99017,-654,564],[48484,-654,564],[120819,-654,564]];
+     const visitar=(x,z)=>{s.x=x;s.z=z;renovarRegiao()};
+     const ficha=()=>JSON.stringify(peixes.map(p=>[p.id,p.banco,p.cor,p.tamanho,p.x,p.z]));
+     for(const [semente,x,z] of regioes){
+      carregar(semente,10);visitar(x,z);
+      const registro=ficha(),bancos=[...cardumes.keys()];
+      if(!bancos.length||new Set(peixes.map(p=>p.id)).size!==peixes.length)throw Error('Peixes em '+semente);
+      for(const lado of [-1,1]){
+       visitar(x+120*lado,z+40);
+       if(bancos.some(k=>cardumes.has(k)))throw Error('Banco distante mantido em '+semente);
+       visitar(x,z);
+       if(ficha()!==registro)throw Error('Formação mudou com a direção em '+semente)
+      }
+     }
+     return 'Descarregamento e retorno pelos dois lados em '+regioes.length+' sementes'
+    }))
    }
    assert.deepEqual(erros,[]);
    console.log('Nado, limite das ondulações e recuperação');
