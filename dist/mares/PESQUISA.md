@@ -215,3 +215,13 @@ Retomei as observações já registradas de Update Aquatic sobre a luz na água,
 Comparei 46 instantes da travessia de 4457 com a base `bc1f836`. A faixa lateral isolada era difícil de ver de cima. Fiz a faixa passar pelo dorso, separei o movimento do leque e o da base da cauda e deixei o leito mais legível perto do nadador. Percebe-se a mudança de direção pelo deslocamento de cada silhueta na água mesmo quando a nadadeira já é pequena demais para se distinguir. O efeito mais sutil é o da inclinação do corpo durante a curva.
 
 Na vista em primeira pessoa em 390 × 640, olhando para leste, as costas aparecem e voltam a se confundir com o reflexo. O contraste sobre o rio escurece à noite. A comparação às 13h, 17h42 e 20h usa três amostras em horários definidos pelo teste. Falta observar um ciclo de luz contínuo em tela de celular e comparar a visibilidade na escala normal da câmera elevada.
+
+### Merenda · da mão à boca
+
+Retomei as notas do vídeo já analisado sobre antecipação, movimento secundário e recuperação, os gestos de uso de objetos de Actions & Stuff e a leitura de expressões de Story Mode. Nesta rodada analisei as sequências do próprio Maré. Não assisti a outro vídeo externo.
+
+Na versão `5989c97`, o caju parecia um cogumelo com folha. A primeira mordida o substituía por um bolo com cabo de ferramenta. O leite desaparecia da primeira pessoa e a atuação em terceira pessoa usava a mesma garrafa azul da água. Comparei o mesmo trecho de areia na geração 10 de 4457. Entre oito ângulos de observação, escolhi a diagonal em que o braço sai da frente de uma copa sem mexer na árvore.
+
+As primeiras imagens pareciam mostrar contato, mas as matrizes dos cubos revelaram folgas de até 0,154 bloco. Elevei mais o ombro para a tigela e a barra de chocolate e aproximei a garrafa. A prova usa a distância do centro da boca à caixa orientada mais próxima do alimento. Ela detecta separação, mas não mede quanto duas peças se atravessam. A aproximação do caju foi revista na sequência de 32 quadros.
+
+O ensaio sem interface também escondia um problema. Ao reexibir a barra e os controles em 390 × 640, vi a garrafa atrás dos atalhos de toque. Passei a usar o espaço entre os polegares quando a tela é estreita. Comparei repouso e contato com os botões na posição padrão. Layouts personalizados ainda podem se sobrepor ao objeto.

@@ -1,3 +1,32 @@
+# Maré de Cacau · Merenda
+
+Base `5989c97`. A revisão trata de uma ação cotidiana nos mundos de controle direto, da geração 6 em diante. Da Roça usa o próprio alimento e a porção só sai da pilha ao chegar à boca. Mantive os valores nutricionais e a cura, a duração da passagem do tempo, a navegação manual, os mundos e o formato de gravação. As regras antigas de consumo continuam nas gerações anteriores. A revisão do gole cobre o leite e os pratos de colher. Elixires e água com gás continuam com a ação antiga.
+
+## Como conferir
+
+- Em terra, com fome ou vida a recuperar, selecione um caju na barra. Aponte para um espaço sem interação e clique com o botão direito ou toque no cenário. Repita com leite, canjica e chocolate. Pressione V ou segure a lupa para trocar de câmera. Em primeira pessoa, mantenha os controles de toque visíveis.
+- Antes do contato, troque de posição na barra ou abra a mochila. A porção deve continuar lá. Depois do contato, trocar de item não deve devolver a comida. Repita com duas unidades para observar a próxima porção na mão. Use a última e confira a volta da mão vazia.
+- A comparação usa o trecho de areia ao lado do rio na geração 10 da semente **4457**, em **X 343, Z 211**, às 13h. Da Roça está de capa, de frente para a diagonal e com um caju. Câmera a 0,235 rad de azimute e 0,38 rad de elevação, aproximada para inspecionar o rosto. A prova monta a cena e fornece o alimento apenas no perfil de teste. Não há itens iniciais novos no jogo.
+
+## Revisão da seção 11.9
+
+1. **Peso.** A manga inteira gira a partir do ombro. A palma aproxima o alimento e o tronco se inclina para a mordida. O corpo recua um pouco no gole. A inclinação da garrafa começa com o punho na mesma mão que a segura em repouso. Nenhuma articulação nova.
+2. **Intenção e recuperação.** O herói levanta o braço, leva o alimento para o centro, mastiga e baixa a mão. O gesto dura 1,04 s. A última porção devolve o braço ao balanço da caminhada. Repetir o comando durante a refeição não reinicia a cobrança.
+3. **Contato.** O consumo acontece ao cruzar 400 ms de simulação. A prova interrompe antes e depois e recarrega nas duas fases. Nos 27 alimentos, oito rumos e duas posturas, a maior distância do centro da boca às caixas orientadas do alimento caiu de 0,154 para 0,060 bloco. São 432 medições com Da Roça, sem capacete. Essa prova mede a folga e não exclui pequenas interpenetrações.
+4. **Efeitos.** Até três migalhas acompanham o gesto por 320 ms. Elas usam as cores do alimento, respeitam a preferência de partículas e não viram itens coletáveis. As tigelas e o leite não deixam migalhas. Sete gravuras com cache distinguem os três pratos quentes, o leite, o pão, a torta e o chocolate.
+5. **Som.** A mordida usa um pulso de ruído curto. Leite e tigela usam o gole uma vez no contato. O comparativo inclui o sinal do próprio jogo obtido em repetição do roteiro, aos 520 ms do vídeo, com ganho de 3× na montagem. A repetição lenta é silenciosa. Falta escuta em aparelho.
+6. **Expressão.** A cabeça se volta para a mão, a boca abre e os olhos se fecham por um instante. O rosto relaxa ao mastigar. Na vista afastada à noite, vê-se melhor o braço do que a expressão.
+7. **Ambiente.** A copa em primeiro plano encobriu a primeira tomada. Girei a câmera e preservei a árvore. A mão e a comida compartilham a luz do personagem. No celular em retrato estreito, a mão com alimento passa pelo espaço entre os polegares. Conferi o padrão em 390 × 640. Os botões reposicionados manualmente ainda podem passar por cima da mão.
+8. **Personalidade.** A inclinação breve da cabeça, a expressão satisfeita e o GLUP! do leite dão ritmo à pausa. As mordidas não repetem a exclamação, e o gesto pode ser interrompido.
+9. **Fluidez.** A comparação de duas sequências de 32 imagens em 512 × 288 usa dois passos de 20 ms por imagem. Na execução sem relógio controlado anterior ao ajuste final do ombro, a mediana dos dez intervalos em 390 × 260 foi 1.575 ms, com WebGL por software e outros ensaios em paralelo. A ação terminou sem erro WebGL. Falta validar tempo real em GPU e telefone. O vídeo não representa a taxa de quadros do aparelho.
+
+## Provas e pendências
+
+- Em perfis temporários, os 27 alimentos das sementes 4457, 917006 e 18100 respeitaram contagem e saciedade em 81 usos. Na prova de leite, tanto o clique direito em câmera elevada a 960 × 540 às 20h quanto o toque em primeira pessoa de dia mantiveram a garrafa até 380 ms e retiraram uma unidade aos 400 ms. A cena noturna e a prova da nutrição antecederam a calibração final do ombro.
+- `verificar-camera.cjs` passou antes do último ajuste do ombro. Incluiu toque, mouse, visor parcial e total, mineração, giro, retorno da copa, transição para nado e recarga.
+- `CHROMIUM=/usr/bin/chromium AMOSTRA_RAPIDA=1 node verificar.cjs caminho-do-html` aprovou a jornada 3D no pacote final. Inclui a prova de refeição, a folga máxima de 0,05957 bloco em 432 poses, 300 minas, 3.072 colunas de divisa, a guilda e dez ensaios com armazenamento preservado. A amostragem rápida reduz a frequência de renderização nos ensaios.
+- Sintaxe, integridade dos arquivos e igualdade do HTML do ZIP e do IPA de teste arm64 sem assinatura conferidas. Não houve instalação em aparelho físico. Rever o contato com capacetes, os outros dois protagonistas, utensílios, receitas líquidas, a mão em layouts de toque personalizados e o desempenho em floresta. A campanha completa não foi percorrida manualmente nesta rodada.
+
 # Maré de Cacau · Cardumes
 
 Base `bc1f836`. Na superfície dos mundos de controle direto, parte dos peixes passa a formar bancos de dois ou três indivíduos. O fundo, o espaço para virar, o bioma e a semente determinam a formação. Conservei a chave do peixe original e o intervalo individual de captura. As novas posições, inclinações e batidas de cauda são transitórias. Mantive as costas, as cavernas, o veleiro, as missões, a guilda, os finais e o formato de gravação.

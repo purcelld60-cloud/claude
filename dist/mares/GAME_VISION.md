@@ -586,3 +586,10 @@ Manter base e manopla quadradas, setas legíveis, zona central de repouso e indi
 - Mostrar a intenção da curva na inclinação do corpo e no atraso da cauda. Variar a cadência conforme o esforço. A reação ao salto começa quando a onda chega. Nenhum estímulo deve atravessar uma margem ou uma coluna ocupada. O grupo deve voltar a se aproximar quando a água sossegar.
 - Conferir a leitura do dorso de cima, das nadadeiras à altura dos olhos e da boia durante a fuga. A luz rasante preserva o reflexo. Na sombra, evitar criar um brilho que denuncie a posição dos peixes. Limitar os efeitos de superfície compartilhados e a frequência de simulação à distância.
 - Verificar captura individual, interrupção antes do contato, mochila cheia, divisas, bloqueio do leito e retorno à partida. A pesca deve continuar manual. Comparar o custo da simulação local com o tempo total de quadro em hardware real.
+
+### Merenda e contato com objetos pequenos
+
+- Manter a identidade visual do que foi colhido, preparado ou comprado no chão, na barra e nas duas câmeras. Caju com castanha, cacau com gomos, bolo com recheio, pão com cortes, chocolate dividido e tigelas com os ingredientes visíveis ajudam a reconhecer a comida sem ler o nome.
+- Orientar o olhar, a cabeça e o ombro antes de aproximar o alimento. Usar os seis volumes principais, com o objeto apoiado na palma. Diferenciar a inclinação da garrafa, a borda da tigela e a mordida. Respeitar a respiração, a corrida, a capa e os comandos de defesa.
+- Nos mundos de controle direto, manter o item na pilha até o primeiro contato. Consumo, saciedade, recuperação e som devem ocorrer uma vez por porção. Antes do contato, uma interrupção preserva o item. Depois dele, interromper a recuperação não devolve nem desconta outra unidade. Conferir a última porção e a recarga de ambos os lados desse instante.
+- Em primeira pessoa deixar a mira livre e conferir a mão com os controles de toque visíveis, principalmente no retrato estreito. Em terceira pessoa conferir a distância do alimento à boca em oito rumos. Avaliar o som e o gesto em movimento além das medições de geometria.
