@@ -1,3 +1,32 @@
+# Maré de Cacau · Banho de Mar
+
+Base `145e6b5`. A revisão separa a célula de água do instante em que Da Roça a toca. A trajetória, as colisões, o gerador e a navegação manual foram mantidos. Os dados de água na roupa e nos rastros são transitórios. Nenhuma alteração de campanha, guilda, masmorras ou formato de gravação.
+
+## Conferência em jogo
+
+- Geração 10 de **4457**, praia em **(−660, 563)**. Às 13h, com a capa e sem ferramenta, aproxime a vista elevada com a lupa. Com a orientação inicial da câmera, siga para leste com Ctrl + S + D. Repita saltando com Espaço antes da água. Volte para a areia com Ctrl + W + A. No celular, toque duas vezes no joystick, arraste na direção da água e toque em pular antes da borda. Compare o tempo da espuma e a cor da bainha e das marcas.
+- Em primeira pessoa, V ou pressão longa na lupa. Olhe para leste e use W para avançar e S para recuar. Repita às 17h42. Observe a altura dos olhos ao entrar e sair e confira a passagem da mão na borda inferior da tela.
+- Para reproduzir o comparativo, o roteiro automatizado começa em X −660,34, Z 563. Salto e corrida no início, inversão a 1,50 s e soltura a 3,36 s. O vídeo usa a diagonal elevada a 0,84 rad, com enquadramento aproximado de inspeção. São 66 imagens de cada versão em 512 × 288, três passos de simulação de 20 ms por imagem. Repetição silenciosa a meia velocidade. Captura feita antes da acomodação exclusiva dos olhos em primeira pessoa.
+
+## Revisão da seção 11.9
+
+1. **Peso.** Antes, o corpo assumia a pose horizontal perto do ponto mais alto do salto. Agora as pernas preservam a pose aérea até o nível médio da água. A capa encharcada abre menos no vento e a ponta recupera a rigidez à medida que seca.
+2. **Intenção e recuperação.** A corrida leva à impulsão e à queda, seguida de entrada, braçadas e giro. Na saída há inclinação curta do tronco e abertura dos braços para equilibrar a primeira passada. O comando continua livre.
+3. **Contato.** A prova da margem mediu a primeira entrada a 180 ms correndo e a 680 ms saltando. A comparação usa a altura física dos pés e a linha média de −0,22. Não há amostragem da crista individual ou da malha das botas durante o salto. A última ondulação usa o ponto ainda na água.
+4. **Efeitos.** O salto lança gotas com altura e alcance ligados à queda, acompanhadas por um anel de espuma mais amplo no shader. A entrada a pé faz uma onda menor. Na saída, as primeiras marcas escurecem e secam. Na comparação de areia e grama em 4457, zerar partículas suprimiu as gotas e a intensidade do anel de impacto sem mudar o instante da entrada.
+5. **Som.** O comparativo usa uma repetição dos efeitos procedurais do jogo com ganho de 3× no vídeo. Registrei vento no início, dois timbres no contato a 0,68 s, primeira braçada a 1,08 s, saída a 2,90 s e som de bota na areia a 3,32 s. Falta escuta em aparelho.
+6. **Expressão.** O impacto do salto fecha os olhos por um instante e a recuperação reforça o esforço nas sobrancelhas. O chapéu e a distância limitam a leitura desse detalhe na vista elevada.
+7. **Ambiente.** A passagem pelo ar não deve acionar a esteira nem assustar o cardume por velocidade de nado. Uma palmeira encobriu parte da prova lateral. Mantive a árvore, girei a câmera e acompanhei a trajetória na diagonal. Em retrato, revisei nove instantes ao entardecer antes e depois de ajustar a altura dos olhos.
+8. **Personalidade.** A exclamação de água fica reservada ao salto nos mundos de controle direto. Caminhar para o mar não repete a exclamação a cada entrada. A capa escura e a volta do equilíbrio prolongam a reação sem interromper a exploração.
+9. **Fluidez.** Reutilizei as três ondas e o lote de partículas. A câmera faz uma acomodação por passo de simulação ao atravessar a margem. O giro e a mira podem consultar a altura repetidamente sem alterar o resultado. Na prova sem relógio controlado do HTML final, Chromium em 390 × 260, alcance 18 e WebGL por software, a mediana dos 22 intervalos foi 4.191,5 ms, com outras verificações em execução no mesmo ambiente. O ciclo atravessou a margem e voltou sem erro WebGL, lento demais para atestar conforto ou fluidez em tempo real.
+
+## Provas e limites
+
+- Em ensaio adicional no pacote final, procurei margens em um raio de 18 células por eixo. Registrei uma entrada por salto em 15 percursos, oito direções em 4457 e sete em 917006. Não encontrei uma margem adequada para oeste perto de (−103, 240). Cada sequência teve 29 orientações distintas da perna amostrada em nado. O teste reposiciona o protagonista para isolar as ações. Não representa uma campanha percorrida a pé.
+- `verificar-camera.cjs` com mouse e toque emulado passou no HTML final. O novo caso de 180 passos repetiu a leitura da câmera em cada instante, com variação vertical máxima de 0,180 bloco em 20 ms na travessia e retorno à altura esperada. Antes da acomodação a variação chegava a 0,461 bloco. `verificar-pesca.cjs` passou antes desse último ajuste de câmera, incluindo mochila cheia, captura, nado e recarga.
+- `CHROMIUM=/usr/bin/chromium AMOSTRA_RAPIDA=1 node verificar.cjs caminho-do-html` aprovou a jornada no HTML final. A bateria incluiu a margem, 300 minas, as 3.072 colunas na divisa, 12 locais de água e pouso, a forja, a guilda e os dez ensaios com armazenamento preservado.
+- Sintaxe e integridade do ZIP e do IPA de teste arm64 sem assinatura conferidas. O HTML embarcado coincide com o testado. Faltam escuta, movimento em aparelho físico e calibração do conforto em hardware acelerado. Rever saltos de grandes alturas, transições com paredes junto à água, cardumes, equipamento nas mãos e oclusão parcial de copas. O salto ainda usa as velocidades de deslocamento anteriores ao cruzar uma coluna de água. Esta revisão não altera a geração das costas nem simula mergulho livre.
+
 # Maré de Cacau · Passadas
 
 Base `782d4ef`. Revisão da caminhada, corrida, capa e interação com o piso. A atualização é visual e sonora. Mantive a velocidade, a escala de colisão, os seis membros, o gerador, a história, a guilda e o formato de gravação.

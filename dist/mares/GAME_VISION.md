@@ -573,3 +573,9 @@ Manter base e manopla quadradas, setas legíveis, zona central de repouso e indi
 - Conferir a base da bota renderizada, com e sem grevas, no plano, nas diagonais e ao cruzar degraus baixos. Acompanhar o avanço do corpo com as pernas rígidas, preservando os seis membros principais e a física de locomoção. Verificar a coleta sem interromper a corrida.
 - Usar o apoio de cada pé como referência comum para a pegada, a poeira, o som do piso e a reação discreta da capa. A vegetação próxima deve ceder na direção da passada e voltar ao vento junto com a própria sombra. Evitar buscas por todas as plantas ou reconstrução do setor.
 - Rever as passadas em câmera elevada e a leitura do chão em primeira pessoa. Testar a parada e a passagem para ações com poses próprias. Registrar separadamente o que foi medido nas instâncias, o que foi visto em movimento e o que ainda requer teste em aparelho.
+
+### Travessia da margem e contato com a água
+
+- Separar a passagem por cima do rio do contato com a superfície. O corpo mantém a pose aérea enquanto os pés estão acima da água. Conferir que a esteira, o susto do cardume, as braçadas, o respingo e o som de entrada respeitam o instante da queda. Diferenciar a travessia a pé do salto.
+- Na volta, deixar a última onda no líquido. Transferir o peso para a terra com recuperação breve, água no tecido da capa e marcas temporárias em solo compatível. A saída não deve exigir comando especial, interromper o controle ou criar itens.
+- Conferir as duas câmeras na mesma margem. Em primeira pessoa, acomodar a altura com o tempo da simulação, preservar a direção da mira e manter os olhos acima das ondas. Repetir com efeitos reduzidos e conferir que a física e o trajeto permanecem iguais. Preservar o embarque e o reencontro com o veleiro.

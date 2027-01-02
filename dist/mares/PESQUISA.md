@@ -199,3 +199,11 @@ Aproveitei as três posições livres na última linha do atlas para trabalhar a
 Reaproveitei as observações de caminhada e corrida do vídeo já analisado (00:22,9 a 00:23,9). A referência para o ajuste foi o próprio jogo filmado de perfil em 4457. Não houve novo vídeo externo nesta rodada. Comparei a entrada do pé dianteiro na areia, a inversão das pernas, o atraso da bainha e o repouso em duas execuções sincronizadas.
 
 A vista de perfil deixava ver a bota sumindo no piso. Extraí as matrizes das instâncias para separar a penetração real da oclusão pelo degrau em primeiro plano. Na caminhada, a pegada podia ficar a mais de meio bloco do pé. A primeira correção perdia o apoio ao receber um item. Depois, o ensaio equipado mostrou que considerar só a chapa deixava a sola entrar na areia em certas inclinações. Passei a considerar as duas superfícies. Para a relva, usei uma flexão curta seguida de um retorno menor no sentido contrário. A haste continua recebendo vento durante a recuperação.
+
+### Banho de Mar · da areia à primeira braçada
+
+Retomei as notas do vídeo em 00:22–00:28 e as observações de Braçadas e cardumes sobre a leitura das gotas perto dos olhos. Usei as capturas do próprio Maré como referência de atuação e contato. Não vi material externo novo.
+
+Na geração 10 de 4457, o salto sobre a água perto de (−647, 578) já tinha uma onda aos 180 ms, ainda na subida. Na passagem de (−660, 563), a copa de uma palmeira encobria boa parte da ação na vista lateral. Girei para a diagonal elevada preservando a árvore. Comparei a mesma entrada antes e depois em passos de 20 ms. A linha de contato adotada é a altura média da água. Não se faz leitura de profundidade da GPU para acompanhar cada crista. O chapéu ajuda a distinguir a queda vertical da pose inclinada do nado.
+
+A câmera na altura dos olhos em 390 × 640 mostrou o outro problema da margem. Ao sair, os pés recuperavam a altura do piso e o tronco terminava o nado quase ao mesmo tempo. O maior deslocamento vertical entre amostras de 20 ms chegou a 0,461 bloco na travessia. Depois da acomodação no eixo vertical, o máximo medido foi 0,180. Repeti a passagem ao entardecer, olhando para a praia durante o recuo. Os ensaios com tempo controlado não atestam a sensação de conforto em aparelho.
