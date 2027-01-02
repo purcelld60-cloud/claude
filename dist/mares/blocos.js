@@ -441,14 +441,14 @@ const pulsosAtivos={value:0};
 function atualizarEsteiras(alvo,sub){
  pulsosAtivos.value=0;
  if(!sub&&direto())for(const o of gestos.ondas){
-  const idade=(s.tempo-o.t)/.69;
+  const idade=(s.tempo-o.t)/(.69+.23*o.queda);
   if(idade>=0&&idade<1&&dist(o,alvo)<7)
-   pulsosAgua[pulsosAtivos.value++].set(o.x,o.z,idade,o.forca*s.ajustes.particulas)
+   pulsosAgua[pulsosAtivos.value++].set(o.x,o.z,idade,o.forca*s.ajustes.particulas*(o.queda?-1:1))
  }
  totalEsteiras.value=0;
  larguraProa.value=0;
  if(sub||!serrano())return;
- if(molhado()){
+ if(s.barco?molhado():tocaAgua()){
   const v=max(.07,gestos.esteira),ang=s.barco?s.ang:gestos.rumo;
   larguraProa.value=s.barco?3.95:1.85;
   esteiras[totalEsteiras.value++].set(s.x,s.z,v*sin(ang),v*cos(ang))
@@ -510,10 +510,13 @@ const oceano=new T.Mesh(new T.PlaneGeometry(100,100,112,112).rotateX(-PI/2),new 
    if(i>=pulsosAtivos)break;
    vec4 contato=pulsosAgua[i];
    float raio=length(p-contato.xy);
-   float frente=raio-(.055+.68*contato.z);
+   // O sinal distingue o impacto da queda sem ocupar outro vetor.
+   float mergulho=contato.w<0.?1.:0.;
+   float frente=raio-(.055+.68*contato.z+mergulho*.72*contato.z*(2.-contato.z));
    float crista=1.-smoothstep(.013,.046,abs(frente));
    float volta=1.-smoothstep(.01,.035,abs(frente+.16));
-   agua+=vec3(.55,.91,1.)*(crista+.36*volta)*contato.w*(1.-contato.z)*(.21+.79*dia);
+   float bolhas=mergulho*(1.-smoothstep(.03,.32,abs(frente+.19)))*smoothstep(.45,1.7,onda);
+   agua+=vec3(.55,.91,1.)*(crista+.36*volta+.48*bolhas)*abs(contato.w)*(1.-contato.z)*(.21+.79*dia);
   }
   for(int i=0;i<4;i++){
    if(i>=totalEsteiras)break;

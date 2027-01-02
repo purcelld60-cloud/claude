@@ -143,7 +143,7 @@ function horaDaCena(){
  return emEnsaio&&cenaAtiva===6?(11+relogioEnsaio*1.5)%24:hora()
 }
 function desenhar(t){
- const luzes=[],diaAtual=limita(.24+.97*sin((horaDaCena()-6)*PI/12),0,1),nado=molhado()&&!s.barco;
+ const luzes=[],diaAtual=limita(.24+.97*sin((horaDaCena()-6)*PI/12),0,1),nado=tocaAgua();
  const detalhe=emEnsaio&&cenaAtiva===7&&zoom;
  alvoCam.set(s.x,s.y,s.z);
  if(emEnsaio&&cenaAtiva===9&&zoom)alvoCam.x+=2.4;
@@ -249,7 +249,7 @@ function desenhar(t){
  folhasDoCorte();
   for(const p of partes){
    // Limitar a altura projetada das gotas ao nadar de frente para a espuma.
-   let d=p.tipo==='serragem'?.044:p.tipo==='vapor'?.082+(1-p.t)*.136:p.tipo==='poeira'?.067:.093;
+   let d=p.gota?.045+.013*min(2,abs(p.vy)):p.tipo==='serragem'?.044:p.tipo==='vapor'?.082+(1-p.t)*.136:p.tipo==='poeira'?.067:.093;
    if(primeira&&(p.tipo==='agua'||p.lasca)){
     const m=cam.matrixWorldInverse.elements;
     const profundidade=-(m[2]*p.x+m[6]*p.y+m[10]*p.z+m[14]);
@@ -291,7 +291,7 @@ function desenhar(t){
   if(item==='tocha')luz(s.x,s.y+1.62,s.z,0xff9729);
   if(imune>.01&&s.pv<maxPV())brilhar(s.x,s.y+1,s.z,2,0xff8561,.41);
   pontaAtual=null;gestos.pontaVara=null;
-  preencher(visor.heroi,()=>pessoa(s.hero,s.x,s.y+(molhado()?.064*sin(t*5):0)-g.nado*.38,s.z,g.rumo,t,passo,s.barco?0:g.vel,golpeAtual,nado&&!golpeAtual&&item!=='vara'?'':item,1,mov.acao?.tipo==='rolar'?rampa(0,1,mov.acao.t/manobras.rolar.tempo):0,protecao(),nado,ataque,g),true);
+  preencher(visor.heroi,()=>pessoa(s.hero,s.x,s.y+(s.barco?1:g.nado)*.064*sin(t*5)-g.nado*.38,s.z,g.rumo,t,passo,s.barco?0:g.vel,golpeAtual,nado&&!golpeAtual&&item!=='vara'?'':item,1,mov.acao?.tipo==='rolar'?rampa(0,1,mov.acao.t/manobras.rolar.tempo):0,protecao(),nado,ataque,g),true);
   visor.heroi.visible=!primeira;
   if(primeira)punho.preparar(t,item);else rastroDaMao(t);
   linhaDePesca(t);

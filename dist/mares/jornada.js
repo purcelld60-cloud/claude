@@ -58,7 +58,7 @@ function carregarCena(){
  soltar();ataque=null;ultimoCorte=-3;plano='';alvoToque=null;proximo=null;partes=[];riscos=[];
  recarga=golpe=magia=forja=esquiva=folego=vel=0;imune=.85;ultimaGravacao=tempoHUD=0;
  document.body.classList.toggle('direto',direto());rotular();
- resetarGestos();iniciarMovimento();iniciarBolsa();gato=null;gerar();recolherBandeja();gestos.proxima=0;gestos.submerso=molhado();moverGato(0);s.y=altura();atualizarInicio();aviso(s.sub?'Galerias  •  '+ilhas[localAtual()]:s.geracao>=6&&dist(s,centro(localAtual()))>17?natureza[cel(s.x,s.z).bioma][0]:ilhas[localAtual()],'area');
+ resetarGestos();iniciarMovimento();iniciarBolsa();gato=null;gerar();recolherBandeja();gestos.proxima=0;gestos.submerso=!!molhado()&&!s.barco;moverGato(0);s.y=altura();atualizarInicio();aviso(s.sub?'Galerias  •  '+ilhas[localAtual()]:s.geracao>=6&&dist(s,centro(localAtual()))>17?natureza[cel(s.x,s.z).bioma][0]:ilhas[localAtual()],'area');
  dimensionar();retrato();barra();aplicarPosicoes()
 }
 function viajar(i,sub=false,saida=false){
@@ -102,6 +102,11 @@ function ocupado(x,z,obra=false){
   if(s.edicoes[idCasa(i,j)]==='abrigo'&&(obra||abs(i-x)<1.28&&abs(j-z)<1.06))return true
  }
  return false
+}
+// O endereço do bloco continua regendo a colisão e a altura do leito.
+// Sobrevoar a água ainda não é nadar. A mesma linha rege pose e esteira.
+function tocaAgua(){
+ return !!molhado()&&!s.barco&&(!direto()||!mov.ar||s.y<=-.22)
 }
 function altura(){return molhado()?(s.barco?.12:-1.09):cel(s.x,s.z).y}
 function encarar(a){s.ang=atan2(a.x-s.x,a.z-s.z)}
@@ -528,7 +533,7 @@ function moverPeixe(p,dt){
     gestos.acao?.tipo==='pescar'&&gestos.acao.alvo?.id===p.id)return;
  // A passagem rápida assusta o cardume. Se o caminho secar, voltar
  // pelo próprio banco em vez de saltar de uma margem para outra.
- const corre=molhado()&&gestos.esteira>.44;
+ const corre=(s.barco||tocaAgua())&&gestos.esteira>.44;
  const susto=corre?rampa(2.65,.82,d):0;
  p.susto=mix(p.susto||0,susto,1-Math.exp(-dt*(susto?9:2.6)));
  const a=p.fase+s.tempo*.84,fuga=p.susto*1.55/max(.16,d);
@@ -765,13 +770,15 @@ function moverCapa(dt){
   g.ar*(.55-.063*mov.vy)+(ataque?.24*sin(PI*ataque.f):0);
  // No nado o tronco já está inclinado. A capa flutua atrás dos
  // ombros, com atraso crescente entre o fecho e a bainha.
- const alvo=mix(rol?.44:limita(empurrao,.16,1.58),1.01-.67*g.vel,g.nado);
+ // A bainha encharcada demora a voltar a abrir ao vento.
+ const peso=g.umida*(1-g.nado);
+ const alvo=mix(rol?.44:limita(empurrao-.26*peso,.16,1.58),1.01-.67*g.vel,g.nado);
  for(let i=0;i<g.capa.length;i++){
   const p=g.capa[i],prev=g.capa[i-1],u=i/6;
   const a=alvo+(prev?(prev.a-alvo)*.65:0)+(.022+.041*u)*onda+
    (.038+.082*g.vel)*sin(s.tempo*(3.6+3*g.vel)-u*4)+u*.025;
   const l=-g.curva*.43+u*.06*onda+(ataque?.115*sin(PI*2*ataque.f):0)+g.nado*u*.14*sin(g.bracada-3*u);
-  const rigidez=(rol?580:385-164*u)*(1-.46*g.nado);
+  const rigidez=(rol?580:385-164*u)*(1-.46*g.nado-.28*u*peso);
   p.v+=((a-p.a)*rigidez-1.61*sqrt(rigidez)*p.v)*dt;
   p.w+=((l-p.l)*184-21*p.w)*dt;
   p.a=limita(p.a+p.v*dt,.11,1.64);p.l=limita(p.l+p.w*dt,-.53,.53)

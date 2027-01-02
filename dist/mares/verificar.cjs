@@ -1203,6 +1203,45 @@ const {chromium}=require('playwright');
   check(n===528&&erro<.001,'sola e chapa das botas de ferro');
   return ['Botas em oito rumos',n,erro]
  }));
+ console.log(await run(()=>{
+  const tempos=[];
+  for(const saltar of [false,true]){
+   carregar(4457,10);s.x=-660.34;s.z=563;s.y=altura();renovarRegiao();atualizarInicio();
+   soltar();vista.azimute=0;gestos.rumo=s.ang=PI/2;s.tempo=195;
+   tecla.control=tecla.d=true;if(saltar)pedir('pular');
+   let voo=0,entrou=false,saiu=false,tempo=0;
+   const g=gestos;
+   for(let i=0;i<220;i++){
+    if(i===75){soltar();tecla.a=tecla.control=true}
+    atualizar(.02);
+    if(!entrou&&molhado()&&mov.ar&&s.y>-.22){
+     atualizarEsteiras(s,false);
+     check(!g.submerso&&!g.nado&&!g.ondas.length&&!larguraProa.value&&!g.umida,'nenhum contato no ar');
+     voo++
+    }
+    if(!entrou&&g.submerso){
+     entrou=true;tempo=i+1;
+     atualizarEsteiras(s,false);
+     check(molhado()&&g.ondas.length===1&&pulsosAtivos.value===1&&larguraProa.value===1.85,'contato único');
+     check((pulsosAgua[0].w<0)===saltar&&!!g.mergulho===saltar,'intensidade de queda');
+     check(partes.some(p=>p.gota)&&g.sons.some(p=>p.txt==='SPLASH!')===saltar,'gotas e expressão')
+    }
+    if(i===74)check(g.nado>.98&&g.umida===1&&g.bracada>4,'travessia');
+    if(!saiu&&entrou&&!molhado()){
+     saiu=true;const o=g.ondas.at(-1);
+     check(g.saida>0&&o.t===s.tempo&&cel(o.x,o.z).agua,'última onda dentro da água')
+    }
+    if(saiu&&s.x< -662.5)break
+   }
+   soltar();
+   check(entrou&&saiu&&(saltar?voo>15:!voo)&&g.pegadas.some(p=>p.umida>.5),'pegadas molhadas na areia');
+   for(let i=0;i<270;i++)atualizar(.02);
+   atualizarEsteiras(s,false);
+   check(!g.umida&&!g.saida&&!g.mergulho&&!pulsosAtivos.value&&!g.pegadas.length&&g.pes,'secagem e repouso');
+   tempos.push(tempo*20)
+  }
+  return ['Margem em ms, corrida e salto',...tempos]
+ }));
  // Compare todo o armazenamento, inclusive a semente ativa, após os dez ensaios.
  await run(()=>salvar());
  const armazenamento=()=>run(()=>JSON.stringify(Object.entries(localStorage).sort()));

@@ -9,6 +9,27 @@ const vista={
 const emPrimeira=()=>vista.olhos&&!interlocutor;
 const frenteDaVista=()=>vista.azimute-PI;
 const centroDaMira=new T.Vector2();
+function alturaDaVista(){
+ return s.y+(s.barco?1.35:mix(1.69-.29*(gestos.agachar||0),1.3,gestos.nado||0))
+}
+// Uma atualização por passo de simulação. Girar, desenhar ou consultar a
+// mira várias vezes no mesmo instante não acelera a acomodação dos olhos.
+function acompanharMargem(dt){
+ const g=gestos;
+ if(!emPrimeira()||s.barco||s.dentro||s.sub||mov.borda){
+  g.olhos=null;return
+ }
+ const y=alturaDaVista();
+ const anterior=g.olhos??y;
+ const entrando=g.submerso&&g.nado<.999;
+ if((entrando||g.saida>0)&&abs(anterior-y)<2){
+  const limite=dt*(entrando?9:7.5);
+  const dy=(y-anterior)*(1-Math.exp(-dt*19));
+  const minimo=g.submerso?.21:cel(s.x,s.z).y+.12;
+  g.olhos=max(minimo,anterior+limita(dy,-limite,limite))
+ }else g.olhos=y
+ g.horaOlhos=entrando||g.saida>0?s.tempo:null
+}
 function orientarVista(){
  const a=vista.azimute;
  if(emPrimeira()){
@@ -16,8 +37,8 @@ function orientarVista(){
   // A oscilação fica na mão. A mira não deve quicar com cada passada.
   // No nado os pés descem a −1,09 e as cristas chegam a −0,147.
   // Manter os olhos acima das ondas, inclusive ao agachar na margem.
-  const alturaOlho=s.barco?1.35:mix(1.69-.29*(gestos.agachar||0),1.3,gestos.nado||0);
-  c.position.set(s.x,s.y+alturaOlho,s.z);
+  const y=gestos.horaOlhos===s.tempo?gestos.olhos:null;
+  c.position.set(s.x,y??alturaDaVista(),s.z);
   c.rotation.set(-vista.inclinacao,a,0,'YXZ');
   c.updateMatrixWorld();
   if(!mov.borda&&!mov.acao)s.ang=frenteDaVista()
@@ -69,7 +90,7 @@ function reiniciarVista(){
 function alternarVista(){
  if(!direto()||emEnsaio)return;
  soltarAcao();cancelarClique();alvoToque=null;
- vista.olhos=!vista.olhos;vista.retomar=false;
+ gestos.olhos=null;vista.olhos=!vista.olhos;vista.retomar=false;
  ponteiro.ativo=false;ponteiro.px=ponteiro.py=0;
  document.body.classList.toggle('primeira',vista.olhos);
  cam=vista.olhos?vista.perspectiva:vista.orbita;

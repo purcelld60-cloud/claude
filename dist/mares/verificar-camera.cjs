@@ -201,6 +201,26 @@ const assert=require('node:assert/strict');
     assert.ok(await run(()=>{
      desenhar(s.tempo);return !brumaMar.value.w&&cam.isOrthographicCamera&&render.getContext().getError()===0
     }));
+    const margem=await run(()=>{
+     carregar(4457,10);s.x=-660.34;s.z=563;s.y=altura();renovarRegiao();atualizarInicio();
+     vista.azimute=-PI/2;gestos.rumo=s.ang=PI/2;alternarVista();
+     tecla.w=tecla.control=true;pedir('pular');
+     let h=cam.position.y,chegou=false,variacao=0,baixo=Infinity;
+     for(let i=0;i<180;i++){
+      if(i===75){tecla.w=false;tecla.s=true}
+      if(i===163)soltar();
+      atualizar(.02);orientarVista();
+      const y=cam.position.y;
+      orientarVista();
+      if(y!==cam.position.y||cam.position.x!==s.x||cam.position.z!==s.z)return null;
+      if(gestos.submerso)chegou=true;
+      if(chegou)variacao=max(variacao,abs(y-h));
+      baixo=min(baixo,y);h=y
+     }
+     return chegou&&!molhado()&&baixo>.18&&variacao<.19&&abs(h-s.y-1.69)<.003?variacao:null
+    });
+    assert.ok(margem);
+    console.log('Travessia em primeira pessoa, maior variação por 20 ms',margem);
     console.log('Entrada no rio, olhos acima das ondas e retorno à câmera elevada')
    }
    if(toque){

@@ -6,7 +6,7 @@ const gestos={};
 function resetarGestos(){
  Object.assign(gestos,{rumo:s.ang,vel:0,virar:0,nado:0,bracada:0,esteira:0,ondas:[],capim:[{},{}],pulsoPasso:0,pes:null,copa:null,folhas:[],escuta:new WeakMap(),cascos:new WeakMap(),rastros:[],proximoCasco:0,marca:null,ferido:0,guarda:0,defesa:0,rebater:0,carga:0,
   fase:0,bau:null,pontaVara:null,oficio:null,humor:0,olhar:0,passada:0,espada:0,emPunho:0,ofegante:0,abalo:0,
-  poeira:0,espirrar:0,sons:[],pegadas:[],minerar:0,flash:0,frio:0,submerso:molhado(),acao:null})
+  poeira:0,espirrar:0,sons:[],pegadas:[],minerar:0,flash:0,frio:0,submerso:!!molhado()&&!s.barco,umida:0,banho:0,ultimoBanho:null,olhos:null,saida:0,mergulho:0,acao:null})
 }
 function gesto(tipo,duracao,alvo=null){
  gestos.acao={tipo,duracao,t:0,alvo}
@@ -251,10 +251,58 @@ function pulsoMartelo(f){
 }
 // Fração do lançamento compartilhada entre boia, física e som.
 const contatoPesca=.42;
-function ondular(a,forca){
+function ondular(a,forca,queda=0){
  const ondas=gestos.ondas;
  if(ondas.length===3)ondas.shift();
- ondas.push({x:a.x,z:a.z,t:s.tempo,forca})
+ ondas.push({x:a.x,z:a.z,t:s.tempo,forca,queda})
+}
+// Variar a altura e o alcance com a queda. Os respingos mais altos caem de
+// volta ao nível da água. Os passos rasos só levantam gotas pequenas.
+function respingar(a,forca){
+ const n=partes.length;
+ salpico(a,'agua',round(4+12*forca),.03);
+ for(let i=n;i<partes.length;i++){
+  const p=partes[i],raio=.08+.11*forca;
+  p.x+=raio*p.vx;p.z+=raio*p.vz;
+  p.vx*=.67+.45*forca;p.vz*=.67+.45*forca;
+  p.vy=(.72+.29*((i-n)%4))*(.65+1.64*forca);
+  p.t=p.vy/3;p.gota=true
+ }
+}
+function passagemDaAgua(dt,agua,andou){
+ const g=gestos;
+ g.mergulho=max(0,g.mergulho-dt);
+ g.saida=mov.ar||mov.acao||s.barco||ataque?0:max(0,g.saida-dt);
+ if(agua!==g.submerso){
+  g.submerso=agua;
+  if(agua){
+   g.guarda=g.carga=g.saida=0;
+   const queda=direto()&&mov.ar&&mov.vy<0;
+   if(queda){
+    g.mergulho=.36;
+    const forca=limita(-mov.vy/9,.45,1);
+    ondular(s,1+.36*forca,forca);respingar(s,forca);
+    somCurto('agua',.86);somCurto('banho',.74*forca);
+    balao(s,'SPLASH!','#7cfcff',.65)
+   }else if(direto()){
+    ondular(s,.78);respingar(s,.31);somCurto('agua',.43)
+   }else{ondular(s,1);impacto(s,'agua','SPLASH!',.08)}
+  }else if(direto()&&!s.barco&&!s.sub&&!s.dentro&&g.banho>.18&&andou<.4&&dist(g.ultimoBanho,s)<.4){
+   g.saida=.42;
+   const r=g.ultimoBanho;
+   if(cel(r.x,r.z).agua){
+    ondular(r,.72);respingar(r,.28);somCurto('bracada',.72)
+   }
+  }
+ }
+ if(agua&&direto()){
+  const r=g.ultimoBanho??={};
+  r.x=s.x;r.z=s.z;
+  g.banho=min(1,g.banho+dt);g.umida=min(1,g.umida+dt*3.5)
+ }else{
+  g.banho=0;
+  g.umida=max(0,g.umida-dt*.29)
+ }
 }
 function atualizarGestos(dt,andou){
  const g=gestos;
@@ -298,13 +346,11 @@ function atualizarGestos(dt,andou){
  g.virar=limita(atan2(sin(direcao-g.rumo),cos(direcao-g.rumo)),-.68,.68);
  g.rumo=curvaAng(g.rumo,direcao,1-Math.exp(-dt*(mov.acao?52:ataque?36:19)));
  g.ofegante=limita(g.ofegante+(v>.9?.09:-.14)*dt,0,1);
- const agua=molhado()&&!s.barco;
- if(agua!==g.submerso){
-  g.submerso=agua;
-  if(agua){ondular(s,1);g.guarda=g.carga=0;impacto(s,'agua','SPLASH!',.08)}
- }
- g.nado=mix(g.nado,agua?1:0,1-Math.exp(-dt*9));
- g.esteira=mix(g.esteira,molhado()?vel:0,1-Math.exp(-dt*8));
+ const agua=tocaAgua();
+ passagemDaAgua(dt,agua,andou);
+ g.nado=mix(g.nado,agua?1:0,1-Math.exp(-dt*(g.saida?16:9)));
+ if(direto())acompanharMargem(dt);
+ g.esteira=mix(g.esteira,agua||s.barco?vel:0,1-Math.exp(-dt*8));
  if(agua){
   // Um único ciclo para ombros, pernadas e contato alternado das mãos.
   const antes=floor(g.bracada/PI);
@@ -329,7 +375,10 @@ function atualizarGestos(dt,andou){
    const solo=cel(pe.x,pe.z);
    if(!solo.agua&&!solo.grota?.aberta&&abs(solo.y-s.y)<.41){
     const neve=materialDaMarca(solo)==='neve';
-    if(v>.88)salpico(pe,neve?'neve':solo.tipo==='grama'?'folha':'poeira',4,.04);
+    const molha=g.umida>.26&&!neve&&!s.dentro&&!s.sub;
+    if(molha&&g.pes){
+     respingar(pe,.09*g.umida);somCurto('bracada',.38*g.umida)
+    }else if(!molha&&v>.88)salpico(pe,neve?'neve':solo.tipo==='grama'?'folha':'poeira',4,.04);
     marcarSolo(pe.x,pe.z,g.rumo,1);
     if(g.pes){
      g.pulsoPasso=v;
@@ -373,7 +422,7 @@ function marcarSolo(x,z,ang,tam,tipo){
   if(viz.y!==base.y||materialDaMarca(viz)!==material)return
  }
  const lista=tipo?gestos.rastros:gestos.pegadas;
- lista.push({x,z,ang,h:base.y,material,tam,tipo,vida:tipo?4:5});
+ lista.push({x,z,ang,h:base.y,material,tam,tipo,umida:tipo?0:gestos.umida,vida:tipo?4:5});
  if(lista.length>(tipo?28:18))lista.shift()
 }
 function contatoCasco(p,solo,tam,equino,rapido){
@@ -391,7 +440,8 @@ function desenharMarcas(lista){
  for(const p of lista){
   const a=cel(p.x,p.z);
   if(a.y!==p.h||materialDaMarca(a)!==p.material)continue;
-  const tom=p.material==='neve'?0x829eb7:p.material==='areia'?0xb88447:0xa57049;
+  const umida=p.umida*rampa(1,4,p.vida);
+  const tom=p.material==='neve'?0x829eb7:p.material==='areia'?umida>.6?0x745444:umida>.28?0x976641:0xb88447:umida>.4?0x684639:0xa57049;
   const t=p.tam*rampa(0,1.3,p.vida);
   if(t<.1)continue;
   local(p.x,p.h+.008,p.z,0,p.ang,0,()=>{
@@ -438,7 +488,7 @@ addEventListener('pointerdown',iniciarSom);addEventListener('keydown',iniciarSom
 function somCurto(tipo,volume=1){
  const ctx=audioEfeito;
  if(!ctx||ctx.state!=='running'||s.mudo)return;
- const [freq,dur,ruido,misto]=({areia:[89,.117,.93,1.58],neve:[178,.151,.98,2.1],laje:[156,.083,.53,2.61],tablado:[105,.136,.38,1.64],relva:[76,.097,.83,1.32],
+ const [freq,dur,ruido,misto]=({banho:[82,.34,.72,1.66],areia:[89,.117,.93,1.58],neve:[178,.151,.98,2.1],laje:[156,.083,.53,2.61],tablado:[105,.136,.38,1.64],relva:[76,.097,.83,1.32],
   casco:[136,.093,.41,2.62],pata:[87,.078,.84,1.6],folhagem:[526,.22,.96,1.1],papel:[727,.24,.997,.65],chuva:[193,1.9,1,1],rajada:[104,1.54,.98,1],trovao:[48,1.63,.38,1.55],grilo:[2889,.22,.06,1.14],gota:[744,.16,.03,1.53],vaca:[109,.71,.08,1.54],porco:[154,.29,.47,1.21],ovelha:[317,.47,.16,1.61],
   pato:[364,.26,.34,1.97],galinha:[798,.16,.2,1.23],cavalo:[392,.56,.32,1.95],coelho:[1183,.116,.14,1.33],onda:[90,2.4,1,1],serra:[710,.19,.93,1.48],caldo:[233,.18,.32,1.75],encaixe:[833,.18,.1,2.04],abrir:[1710,.165,.79,2.1],gole:[347,.25,.11,1.33],lima:[1320,.126,.83,1.61],metal:[1100,.26,.09,2.64],pedra:[192,.12,.6,1.7],cristal:[1660,.28,.04,1.49],madeira:[117,.14,.26,2.2],
   bracada:[246,.185,.94,1.3],tensao:[132,.18,.68,1.48],corda:[384,.23,.22,2.67],agua:[530,.26,.83,1.3],vapor:[2800,.39,1,1],vento:[210,.16,.96,1],brasa:[133,.19,.67,2],golpe:[91,.17,.41,1.4]})[tipo]||[110,.14,.5,2];

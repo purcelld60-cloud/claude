@@ -274,6 +274,9 @@ function pessoa(id,x,y,z,rumo,t,passo=0,vel=0,golpe=0,item='',tam=1,rolar=0,leve
  const b=cubo,rat=id===1,pai=id===3,corpo=tintas[id],pele=rat?0xa8a0ae:id===2?0xe6ab69:id===5?0x9e5436:0xc37a50;
  const cabelo=pai?0x48342b:id===2?0xb85e2f:id===6?0xc7793b:id===7?0x482133:0x35222b;
  const corrida=rampa(.67,1,vel),agua=g?g.nado:nado?1:0;
+ const banho=g?.umida||0,saindo=g?.saida||0;
+ const piscarAgua=rampa(.12,.29,g?.mergulho||0);
+ const retomada=sin(PI*saindo/.42)*(ataque||rolar?0:1);
  const bracada=g?.bracada??t*5,remar=rampa(.06,.77,vel);
  const pressa=id===1?1.18:id===2?.9:1,cansaco=g?.ofegante||0;
  const fase=passo/PI,ritmo=rampa(0,.67,vel);
@@ -326,7 +329,7 @@ function pessoa(id,x,y,z,rumo,t,passo=0,vel=0,golpe=0,item='',tam=1,rolar=0,leve
  const pes=g===gestos&&g.pes?.t===s.tempo&&g.pes.fase===passo&&!ataque?g.pes:null;
  const altura=pes?1.184+pes.centro+.057*marcha*flexao+.118*corrida*sin(PI*voo):mix(1.205,quadril,marcha)-.17*preparar-estende*.115-guarda*.085-.132*carga-.072*espirro-.235*pouso-.105*dash;
  const transferir=sin(passo+.47*corrida)*marcha*(1-agua);
- const tronco=.44*(g?.agachar||0)+.37*oferta+.12*(g?.frente||0)+.36*preparar-.14*cair+.51*puxa+.14*agarra-.21*erro+.42*dash+.13*(g?.subida||0)+.15*(g?.acel||0)+.27*pouso+.34*encolher+vel*(.131+.115*corrida)+.08*cansaco+.025*folego*cansaco+.52*abrir-.1*beber;
+ const tronco=.24*retomada+.44*(g?.agachar||0)+.37*oferta+.12*(g?.frente||0)+.36*preparar-.14*cair+.51*puxa+.14*agarra-.21*erro+.42*dash+.13*(g?.subida||0)+.15*(g?.acel||0)+.27*pouso+.34*encolher+vel*(.131+.115*corrida)+.08*cansaco+.025*folego*cansaco+.52*abrir-.1*beber;
  local(x+sin(rumo)*avancar,y+tam*(mix(altura,1.22,agua)+-.103*encolher),z+cos(rumo)*avancar,rolar*PI*2+agua*(.31+vel*.87),rumo,0,()=>{
   for(const d of [-1,1]){
    const pe=pes&&(d<0?pes.esq:pes.dir);
@@ -352,7 +355,10 @@ function pessoa(id,x,y,z,rumo,t,passo=0,vel=0,golpe=0,item='',tam=1,rolar=0,leve
      const ondula=.74*sin(t*4.6-.65*j)+.36*vel*sin(passo*2-.72*j);
      const p=g?.capa?.[j],anterior=g?.capa?.[j-1];
      local(p?0:.009*ondula,-(j?.145:0),0,p?p.a-(anterior?.a||0):j?.052*ondula+.035:.26+vel*.82+.095*ondula+.21*estende,p?0:virar*(j?.035:.41)+.025*sin(j+t*3),p?p.l-(anterior?.l||0):.029*ondula,()=>{
-      b(0,-.07,0,.6+j*.025,.158,.044,corpo,8);
+      // A parte inferior do pano mantém água por mais tempo.
+      const k=1-banho*(.09+j*.027);
+      const tecido=k===1?corpo:(round((corpo>>16)*k)<<16)|(round((corpo>>8&255)*k)<<8)|round((corpo&255)*k);
+      b(0,-.07,0,.6+j*.025,.158,.044,tecido,8);
       for(const d of [-1,1])b((.268+j*.012)*d,-.07,-.025,.034,.162,.02,ouro);
       if(j===(p?6:5))b(0,-.13,-.028,.726,.046,.014,ouro);
       if(j===2||j===3)b(0,-.07,-.031,.12,.13,.01,0xffda79,0,0,0,.78);
@@ -415,7 +421,7 @@ function pessoa(id,x,y,z,rumo,t,passo=0,vel=0,golpe=0,item='',tam=1,rolar=0,leve
     const braco=oferta?mix(relaxar,mao?-1.6:.31,oferta):ataque?.mao?soco+(madeira?0:.41*estende):alavanca-2*agarra+.94*puxa-.77*erro+mix((relaxar-.73*guardaAlta)*(1-dash)+dash*(.55-.48*d)+salto*.57*d,-.96,encolher);
     const impulsoMao=-.18-inspecao*.41-alimenta*.92-guarda*.35+estende*.27;
     const abrirOmbro=mix(mix(impulsoMao,-.08-.18*corrida-.21*duas-.29*espirro,soltar),-.63,encolher);
-    const lado=(mao?.29:0)*oferta+d*(.076+.55*cair+.32*salto+agua*(.46+.26*puxada)+dor*.35)+(mao?(.38*duas-.09):(-.71*duas-.31*guarda));
+    const lado=(mao?.29:0)*oferta+d*(.076+.31*retomada+.55*cair+.32*salto+agua*(.46+.26*puxada)+dor*.35)+(mao?(.38*duas-.09):(-.71*duas-.31*guarda));
     local(d*.418,.276,0,braco+(ataque?.mao?0:abrirOmbro),ataque?.mao?-torcer:mao?giro+guarda*.66+inspecao*.53:-duas*.36,ataque?.mao?d*(.14-.46*estende):lado,()=>{
      b(0,-.275,0,.277,.824,.277,corpo,8);
      b(0,.049,0,.295,.184,.327,level?aco:0x44526e,9);
@@ -451,8 +457,8 @@ function pessoa(id,x,y,z,rumo,t,passo=0,vel=0,golpe=0,item='',tam=1,rolar=0,leve
    const olhar=limita(virar*1.32+curioso*espiar(relance)-inspecao*.76,-1,1);
    const pisca=(t*pressa+.29*id)%(3.67+.074*id);
    const provar=tarefa?.panela?rampa(.86,.91,of.f)-rampa(.94,1,of.f):0;
-   const fecharOlhos=max(provar,rampa(.86,.99,beber),rampa(0,.052,pisca)-rampa(.067,.159,pisca),rampa(.26,.56,dor),rampa(.1,.32,sono),espirro);
-   const esforco=limita(.93*agarra+.7*erro+(tarefa?.apoio||0)*.48+prepara*.6+guarda*.66+corrida*.46+golpe*.38,0,1);
+   const fecharOlhos=max(piscarAgua,provar,rampa(.86,.99,beber),rampa(0,.052,pisca)-rampa(.067,.159,pisca),rampa(.26,.56,dor),rampa(.1,.32,sono),espirro);
+   const esforco=limita(.48*retomada+.93*agarra+.7*erro+(tarefa?.apoio||0)*.48+prepara*.6+guarda*.66+corrida*.46+golpe*.38,0,1);
    const alegria=rampa(0,.65,g?.humor||0);
    const abertura=(1-fecharOlhos)*(1-.26*esforco-.15*cansaco);
    local(0,.701,.022,(g?.provaY||0)*.46-.082+.21*(g?.frente||0)-.18*agarra+.31*puxa+.25*cair+sin(t*2.4)*.025-inclinar*.51-agua*(.27+.73*vel)+inspecao*.32+dor*.18
