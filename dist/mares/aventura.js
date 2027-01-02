@@ -282,8 +282,9 @@ function desenhar(t){
   if(item==='espada'&&!ataque&&!golpe&&!g.espada)item='';
   if(of?.metal)item=etapa<4?'tenaz':etapa<7?'martelo':etapa===7?'tenaz':etapa===8||of.k==='colete'?'':of.k;
   if(!ataque&&!of){
-   if(g.acao?.tipo==='comer')item='lanche';
-   if(g.acao?.tipo==='bau'||g.acao?.tipo==='beber')item='';
+   if(g.acao?.refeicao)item=g.acao.refeicao.k;
+   else if(g.acao?.tipo==='comer')item='lanche';
+   else if(g.acao?.tipo==='bau'||g.acao?.tipo==='beber')item='';
    if(g.acao?.tipo==='pescar')item='vara';
    if(g.acao?.tipo==='regar')item='agua'
   }

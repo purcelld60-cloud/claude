@@ -304,6 +304,33 @@ function passagemDaAgua(dt,agua,andou){
   g.umida=max(0,g.umida-dt*.29)
  }
 }
+// O mesmo relógio rege a palma, a boca e o instante da transferência.
+const primeiraMordida=.40;
+function poseRefeicao(a){
+ const t=a.t,k=a.refeicao.k,liquido=k==='leite',tigela=['canjica','caldo','ensopado'].includes(k);
+ const erguer=rampa(.07,.39,t)-rampa(.65,1.04,t);
+ const morder=rampa(.26,primeiraMordida,t)-rampa(primeiraMordida,.49,t);
+ const mastigar=rampa(.41,.48,t)*(1-rampa(.7,.86,t))*(.5+.5*cos(34*(t-.48)));
+ const sorver=liquido||tigela;
+ return {k,erguer,morder,liquido,tigela,sorver,mastigar:sorver?0:mastigar,
+  aproximar:erguer-(sorver?0:.24*mastigar),
+  tamanho:1-rampa(primeiraMordida,sorver?.85:.71,t)+(a.refeicao.tomou&&s.item===k?rampa(.89,1.04,t):0)}
+}
+function passoRefeicao(a){
+ const r=a.refeicao,{k,i,pilha}=r;
+ if(molhado()||ataque||mov.acao||mov.borda||gestos.oficio)return false;
+ if(r.tomou)return true;
+ if(s.slots[i]!==pilha||pilha.k!==k||!pilha.n)return false;
+ if(a.t<primeiraMordida)return true;
+ if(s.fome>=100&&s.pv>=maxPV())return false;
+ r.tomou=true;
+ nutrir(k);barra();
+ const pose=poseRefeicao(a);
+ somCurto(pose.sorver?'gole':'mordida',.82);
+ gestos.humor=.86;
+ if(pose.liquido)balao(s,'GLUP!','#91efff',2.45);
+ return true
+}
 function atualizarGestos(dt,andou){
  const g=gestos;
  if(g.espirrar>0){
@@ -322,8 +349,9 @@ function atualizarGestos(dt,andou){
  }
  if(g.acao){
   const a=g.acao,antes=a.t;a.t+=dt;
+  if(a.refeicao&&!passoRefeicao(a))g.acao=null;
   if(a.tipo==='oferta'&&antes<.32&&a.t>=.32)contatoRacao(a);
-  if(a.tipo==='beber'&&antes<.56&&a.t>=.56){
+  if(!a.refeicao&&a.tipo==='beber'&&antes<.56&&a.t>=.56){
    somCurto('gole');balao(s,'GLUP!','#91efff',2.45);g.humor=1
   }
   if(a.tipo==='pescar'&&a.alvo&&antes<a.duracao*contatoPesca&&a.t>=a.duracao*contatoPesca){
@@ -490,7 +518,7 @@ function somCurto(tipo,volume=1){
  if(!ctx||ctx.state!=='running'||s.mudo)return;
  const [freq,dur,ruido,misto]=({banho:[82,.34,.72,1.66],areia:[89,.117,.93,1.58],neve:[178,.151,.98,2.1],laje:[156,.083,.53,2.61],tablado:[105,.136,.38,1.64],relva:[76,.097,.83,1.32],
   casco:[136,.093,.41,2.62],pata:[87,.078,.84,1.6],folhagem:[526,.22,.96,1.1],papel:[727,.24,.997,.65],chuva:[193,1.9,1,1],rajada:[104,1.54,.98,1],trovao:[48,1.63,.38,1.55],grilo:[2889,.22,.06,1.14],gota:[744,.16,.03,1.53],vaca:[109,.71,.08,1.54],porco:[154,.29,.47,1.21],ovelha:[317,.47,.16,1.61],
-  pato:[364,.26,.34,1.97],galinha:[798,.16,.2,1.23],cavalo:[392,.56,.32,1.95],coelho:[1183,.116,.14,1.33],onda:[90,2.4,1,1],serra:[710,.19,.93,1.48],caldo:[233,.18,.32,1.75],encaixe:[833,.18,.1,2.04],abrir:[1710,.165,.79,2.1],gole:[347,.25,.11,1.33],lima:[1320,.126,.83,1.61],metal:[1100,.26,.09,2.64],pedra:[192,.12,.6,1.7],cristal:[1660,.28,.04,1.49],madeira:[117,.14,.26,2.2],
+  pato:[364,.26,.34,1.97],galinha:[798,.16,.2,1.23],cavalo:[392,.56,.32,1.95],coelho:[1183,.116,.14,1.33],onda:[90,2.4,1,1],serra:[710,.19,.93,1.48],caldo:[233,.18,.32,1.75],encaixe:[833,.18,.1,2.04],abrir:[1710,.165,.79,2.1],mordida:[194,.18,.89,1.41],gole:[347,.25,.11,1.33],lima:[1320,.126,.83,1.61],metal:[1100,.26,.09,2.64],pedra:[192,.12,.6,1.7],cristal:[1660,.28,.04,1.49],madeira:[117,.14,.26,2.2],
   bracada:[246,.185,.94,1.3],tensao:[132,.18,.68,1.48],corda:[384,.23,.22,2.67],agua:[530,.26,.83,1.3],vapor:[2800,.39,1,1],vento:[210,.16,.96,1],brasa:[133,.19,.67,2],golpe:[91,.17,.41,1.4]})[tipo]||[110,.14,.5,2];
  const n=floor(ctx.sampleRate*dur),buffer=ctx.createBuffer(1,n,ctx.sampleRate),canal=buffer.getChannelData(0);
  const paisagem=['bracada','folhagem','chuva','rajada','grilo','gota'].includes(tipo);
@@ -498,7 +526,8 @@ function somCurto(tipo,volume=1){
  for(let j=0;j<n;j++){
   const t=j/n,f=2*PI*freq*t*dur*(tipo==='golpe'?1-t*.38:tipo==='corda'?1-t*.31:tipo==='tensao'?.78+t*.48:tipo==='pato'?1+.09*sin(t*7)-.12*t:crias[tipo]?1+.035*sin(23*t)-.24*t:1);
   som=mix(som,Math.random()*2-1,tipo==='metal'?.95:.35);
-  canal[j]=volume*(s.ajustes?.som??1)*(paisagem?.078:.21)*min(1,t*80)*pow(1-t,3)*(ruido*som+(1-ruido)*(.72*sin(f)+.28*sin(f*misto)))
+  const mordida=tipo==='mordida'?.54+.46*cos(t*32):1;
+  canal[j]=mordida*volume*(s.ajustes?.som??1)*(paisagem?.078:.21)*min(1,t*80)*pow(1-t,3)*(ruido*som+(1-ruido)*(.72*sin(f)+.28*sin(f*misto)))
  }
  const src=ctx.createBufferSource();src.buffer=buffer;src.connect(ctx.destination);src.start()
 }

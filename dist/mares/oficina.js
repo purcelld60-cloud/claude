@@ -244,6 +244,7 @@ function empunhar(k){
  sincronizar()
 }
 function escolher(i){
+ if(i!==s.slot&&gestos.acao?.refeicao)gestos.acao=null;
  s.slot=i;plano='';sincronizar();
  gestos.troca=.18;gestos.emPunho=s.item==='espada'?Infinity:0;
  somCurto('abrir');barra()
@@ -748,8 +749,22 @@ const nutricao={bolo:42,carne:9,assado:51,cacau:7,leite:22,ovo:13,peixe:12};
 function alimentar(k){
  if(s.fome>=100&&s.pv>=maxPV())return aviso('Você está satisfeito');
  if(!s.bolsa[k])return;
+ // Nas partidas de controle direto, a unidade continua na mão até a boca.
+ // O gesto é transitório. O save registra só o estado anterior ou posterior.
+ if(direto()){
+  if(ataque||mov.acao||mov.borda||gestos.oficio||gestos.acao?.refeicao||molhado())return;
+  const i=s.item===k?s.slot:s.slots.findIndex(o=>o?.k===k);
+  if(i<0)return;
+  gesto(k==='leite'?'beber':'comer',1.04);
+  gestos.acao.refeicao={k,i,pilha:s.slots[i],tomou:false};
+  return
+ }
+ nutrir(k);
+ gesto(k==='leite'?'beber':'comer',.92);somCurto('gole')
+}
+function nutrir(k){
  consumir(k,1);s.fome=min(100,s.fome+nutricao[k]);s.pv=min(maxPV(),s.pv+(k==='bolo'?60:round(nutricao[k]*.32)));
- gesto(k==='leite'?'beber':'comer',.92);somCurto('gole');aviso(nomes[k]+' · saciedade '+round(s.fome)+'%');salvar()
+ aviso(nomes[k]+' · saciedade '+round(s.fome)+'%');salvar()
 }
 function forno(a,material='cobre',comb='madeira'){
  const k=idPosto(a),f=s.fornos[k],saida={cobre:'lingote',carne:'assado',peixe:'assado'};
@@ -904,6 +919,7 @@ function passoDaMesa(dt,t){
  }
 }
 function mesaDireta(a){
+ if(gestos.acao?.refeicao)gestos.acao=null;
  const posto=a?.local?.id||0,tam=a?3:2,id=a&&idPosto(a),bau=posto===9,fornalha=posto===1;
  const oficina=!bau&&!fornalha;
  if(bau){

@@ -49,6 +49,11 @@ function ferramenta(tipo,t,acao,pose){
  }else if(tipo==='tocha'){
   b(0,.08,0,.085,.56,.085,couro,5);b(0,.32,0,.15,.16,.15,ferro);
   chama(0,.44,0,t)
+ }else if(tipo==='bolo'||tipo==='lanche'){
+  b(0,.101,0,.368,.192,.277,0x723628,8);
+  b(0,.104,0,.374,.043,.284,0xf3a955);
+  b(0,.207,0,.401,.064,.304,0xffecb4);
+  for(const d of [-1,1])b(.096*d,.254,.043*d,.076,.049,.074,0xd9432d);
  }else if(tipo==='madeira'||tipo==='pedra'||tipo==='cristal'){
   b(0,0,.14,.41,.41,.41,tipo==='madeira'?0xac6c37:tipo==='pedra'?0x919ba2:0x33dedf,tipo==='madeira'?5:tipo==='pedra'?4:12)
  }else{
@@ -62,8 +67,6 @@ function ferramenta(tipo,t,acao,pose){
    const m=matriz.elements;
    gestos.pontaVara=[0,1,2].map(i=>m[i+12]+m[i+4]*1.48);
    b(0,.84,0,.049,1.29,.063,couro,5);b(.084,.16,0,.146,.158,.141,aco,9)
-  }else if(tipo==='lanche'||tipo==='bolo'){
-   b(0,.16,0,.28,.23,.28,0xa55326,6);b(0,.31,0,.31,.066,.31,0xffdda7,8)
   }else if(tipo==='machado'){
    b(0,.45,.09,.13,.23,.43,ferro,9);b(0,.46,.29,.16,.32,.09,aco,9);
   }else if(tipo==='martelo'){
@@ -229,6 +232,17 @@ function maosBancada(o,corpo,pele,level){
   })
  }
 }
+// Três fragmentos breves no espaço do rosto. Nenhuma entidade de chão.
+function migalhas(a,pose){
+ const t=a.t-primeiraMordida;
+ if(pose.sorver||t<0||t>.32)return;
+ const n=round(3*s.ajustes.particulas);
+ for(let i=0;i<n;i++){
+  const d=.052*(1-rampa(.14,.32,t));
+  cubo((i-1)*(.06+.51*t),(.46+.32*i)*t-4.3*t*t,.16*t,d,d*.74,d*.91,
+   i===1?0xffd789:coresItem[pose.k],8,t*14,i+t*8)
+ }
+}
 function tomarAgua(f,corpo,pele,level){
  const levantar=rampa(0,.36,f)-rampa(.69,.98,f);
  const inclinar=rampa(.23,.48,f)-rampa(.65,.82,f);
@@ -292,10 +306,11 @@ function pessoa(id,x,y,z,rumo,t,passo=0,vel=0,golpe=0,item='',tam=1,rolar=0,leve
  const virar=g?.virar||0,inspecao=g?sin(PI*g.olhar/1.75):0;
  const acao=g?.acao,arco=acao?sin(PI*acao.t/acao.duracao):0;
  const emMao=g?rampa(0,1,g.espada):1,of=g?.oficio,etapa=of?faseForja(of.f):-1;
- const alimenta=acao?.tipo==='comer'?arco:0,entrega=acao?.tipo==='receber'?arco:0;
+ const lanche=acao?.refeicao&&!ataque&&!of&&!rolar?poseRefeicao(acao):null;
+ const alimenta=!lanche&&acao?.tipo==='comer'?arco:0,entrega=acao?.tipo==='receber'?arco:0;
  const oferta=acao?.tipo==='oferta'&&!ataque&&!rolar?arco:0;
  const pesca=acao?.tipo==='pescar'?arco:0;
- const beber=acao?.tipo==='beber'&&!ataque&&!of&&!rolar?arco:0;
+ const beber=!lanche&&acao?.tipo==='beber'&&!ataque&&!of&&!rolar?arco:0;
  const abrir=acao?.tipo==='bau'&&!ataque?arco:0;
  const madeira=ataque?.recurso?.obj==='arvore';
  const tarefa=of&&!of.metal?movimentoBancada(of):null;
@@ -329,7 +344,7 @@ function pessoa(id,x,y,z,rumo,t,passo=0,vel=0,golpe=0,item='',tam=1,rolar=0,leve
  const pes=g===gestos&&g.pes?.t===s.tempo&&g.pes.fase===passo&&!ataque?g.pes:null;
  const altura=pes?1.184+pes.centro+.057*marcha*flexao+.118*corrida*sin(PI*voo):mix(1.205,quadril,marcha)-.17*preparar-estende*.115-guarda*.085-.132*carga-.072*espirro-.235*pouso-.105*dash;
  const transferir=sin(passo+.47*corrida)*marcha*(1-agua);
- const tronco=.24*retomada+.44*(g?.agachar||0)+.37*oferta+.12*(g?.frente||0)+.36*preparar-.14*cair+.51*puxa+.14*agarra-.21*erro+.42*dash+.13*(g?.subida||0)+.15*(g?.acel||0)+.27*pouso+.34*encolher+vel*(.131+.115*corrida)+.08*cansaco+.025*folego*cansaco+.52*abrir-.1*beber;
+ const tronco=(lanche?(lanche.sorver?-.075:.11)*lanche.erguer:0)+.24*retomada+.44*(g?.agachar||0)+.37*oferta+.12*(g?.frente||0)+.36*preparar-.14*cair+.51*puxa+.14*agarra-.21*erro+.42*dash+.13*(g?.subida||0)+.15*(g?.acel||0)+.27*pouso+.34*encolher+vel*(.131+.115*corrida)+.08*cansaco+.025*folego*cansaco+.52*abrir-.1*beber;
  local(x+sin(rumo)*avancar,y+tam*(mix(altura,1.22,agua)+-.103*encolher),z+cos(rumo)*avancar,rolar*PI*2+agua*(.31+vel*.87),rumo,0,()=>{
   for(const d of [-1,1]){
    const pe=pes&&(d<0?pes.esq:pes.dir);
@@ -410,7 +425,7 @@ function pessoa(id,x,y,z,rumo,t,passo=0,vel=0,golpe=0,item='',tam=1,rolar=0,leve
     const porte=ataque||golpe?0:({picareta:.29,machado:.19,martelo:.26,tocha:-.24,balde:.39,agua:.39})[item]||0;
     const segurar=porte-.53-ergue+batida-.18*bal-.42*inspecao-.37*guarda+.61*sacar-.41*alimenta+baixar
      -.45*diagonal*prepara-.28*recuo+.15*variar*prepara-.52*pesca;
-    const soltar=segura?rampa(.51,1,sacar)*(1-max(guarda,carga)):1;
+    const soltar=segura?(lanche&&!s.item?rampa(.71,1.04,acao.t):rampa(.51,1,sacar)*(1-max(guarda,carga))):1;
     const puxada=d*sin(bracada);
     const nadar=mix(-.67+.27*puxada,-1.23-1.51*d*cos(bracada),remar);
     const balanco=mix(mix(livre,segurar-.16,duas),nadar,agua);
@@ -422,7 +437,13 @@ function pessoa(id,x,y,z,rumo,t,passo=0,vel=0,golpe=0,item='',tam=1,rolar=0,leve
     const impulsoMao=-.18-inspecao*.41-alimenta*.92-guarda*.35+estende*.27;
     const abrirOmbro=mix(mix(impulsoMao,-.08-.18*corrida-.21*duas-.29*espirro,soltar),-.63,encolher);
     const lado=(mao?.29:0)*oferta+d*(.076+.31*retomada+.55*cair+.32*salto+agua*(.46+.26*puxada)+dor*.35)+(mao?(.38*duas-.09):(-.71*duas-.31*guarda));
-    local(d*.418,.276,0,braco+(ataque?.mao?0:abrirOmbro),ataque?.mao?-torcer:mao?giro+guarda*.66+inspecao*.53:-duas*.36,ataque?.mao?d*(.14-.46*estende):lado,()=>{
+    const apoioBoca=mao&&lanche?lanche.aproximar:0;
+    // A borda baixa da tigela e a barra de chocolate pedem mais
+    // elevação do ombro. O pulso continua preso à mesma manga rígida.
+    const alturaBoca=lanche?.tigela?1.86:lanche?.liquido?1.77:item==='chocolate'?1.81:item==='peixe'?1.75:1.67;
+    const elevar=mix(braco+(ataque?.mao?0:abrirOmbro),-alturaBoca,apoioBoca);
+    const fechar=mix(ataque?.mao?d*(.14-.46*estende):lado,.67,apoioBoca);
+    local(d*.418,.276,0,elevar,ataque?.mao?-torcer:mao?giro+guarda*.66+inspecao*.53:-duas*.36,fechar,()=>{
      b(0,-.275,0,.277,.824,.277,corpo,8);
      b(0,.049,0,.295,.184,.327,level?aco:0x44526e,9);
      b(0,-.037,0,.288,.046,.323,ouro,9);
@@ -441,6 +462,21 @@ function pessoa(id,x,y,z,rumo,t,passo=0,vel=0,golpe=0,item='',tam=1,rolar=0,leve
        })
       }
       if(segura&&encolher<.55){
+       if(lanche){
+        // Desfazer a rotação da manga na palma. A borda do prato
+        // permanece nivelada até o instante em que o herói sorve.
+        const {erguer,tamanho,liquido,tigela}=lanche;
+        const inclinar=liquido?-1.17:tigela?-.29:-.14;
+        const fino=['cana','milho','trigo'].includes(item);
+        const apoio=liquido?.055:tigela?-.021:fino?-.148:item==='torta'||item==='bolo'?-.064:-.10;
+        if(tamanho>0)local(0,-.327,.062*(1-erguer),0,0,-fechar,()=>{
+         local(0,0,0,-elevar,0,0,()=>{
+          local(-.008*erguer,.018*erguer,apoio*erguer,inclinar*erguer,0,0,
+           ()=>ferramenta(item,t,0),tamanho*(1-.13*erguer))
+         })
+        });
+        return
+       }
        const firme=item==='balde'||item==='agua'||item==='tocha';
        const pulso=pesca?.38+1.41*pesca-braco-abrirOmbro:-braco-abrirOmbro-(firme?tronco:0)+(martelo?(-.82+2.76*golpe):golpe*.91)+estende*(tipo===2?1.61:1.28)+prepara*.39-.42*diagonal*prepara+.33*diagonal*estende;
        const giroMao=guarda*.98+inspecao*.67+(lateral?-prepara*.65+estende*.49:0);
@@ -449,6 +485,7 @@ function pessoa(id,x,y,z,rumo,t,passo=0,vel=0,golpe=0,item='',tam=1,rolar=0,leve
      })
     })
    }
+   if(lanche&&!emPrimeira())local(-.035,.438,.425,0,0,0,()=>migalhas(acao,lanche));
    // O olhar precede a curva. Em repouso, cada morador desvia os olhos
    // em um instante diferente e só depois acompanha com a cabeça.
    const curioso=(1-max(ritmo,guarda,carga,arco,dor))*(of||ataque?0:1);
@@ -457,13 +494,14 @@ function pessoa(id,x,y,z,rumo,t,passo=0,vel=0,golpe=0,item='',tam=1,rolar=0,leve
    const olhar=limita(virar*1.32+curioso*espiar(relance)-inspecao*.76,-1,1);
    const pisca=(t*pressa+.29*id)%(3.67+.074*id);
    const provar=tarefa?.panela?rampa(.86,.91,of.f)-rampa(.94,1,of.f):0;
-   const fecharOlhos=max(piscarAgua,provar,rampa(.86,.99,beber),rampa(0,.052,pisca)-rampa(.067,.159,pisca),rampa(.26,.56,dor),rampa(.1,.32,sono),espirro);
+   const fecharOlhos=max(lanche?rampa(.34,.42,acao.t)-rampa(.48,.61,acao.t):0,piscarAgua,provar,rampa(.86,.99,beber),rampa(0,.052,pisca)-rampa(.067,.159,pisca),rampa(.26,.56,dor),rampa(.1,.32,sono),espirro);
    const esforco=limita(.48*retomada+.93*agarra+.7*erro+(tarefa?.apoio||0)*.48+prepara*.6+guarda*.66+corrida*.46+golpe*.38,0,1);
    const alegria=rampa(0,.65,g?.humor||0);
    const abertura=(1-fecharOlhos)*(1-.26*esforco-.15*cansaco);
-   local(0,.701,.022,(g?.provaY||0)*.46-.082+.21*(g?.frente||0)-.18*agarra+.31*puxa+.25*cair+sin(t*2.4)*.025-inclinar*.51-agua*(.27+.73*vel)+inspecao*.32+dor*.18
+   const saborear=lanche?lanche.erguer*(lanche.sorver?-.103:.21)+.055*lanche.mastigar:0;
+   local(0,.701,.022,saborear+(g?.provaY||0)*.46-.082+.21*(g?.frente||0)-.18*agarra+.31*puxa+.25*cair+sin(t*2.4)*.025-inclinar*.51-agua*(.27+.73*vel)+inspecao*.32+dor*.18
     -.7*tronco*(1-agua)-.23*beber-.076*provar+.19*abrir+.35*espirro-.16*inspirar+.42*encolher,
-    (g?.provaX||0)*.59+bal*.086-torcer*(tiro?.97:.73)+.19*curioso*espiar(relance-.18)+virar*.47,-.11*inspecao+.052*transferir+.09*virar,()=>{
+    (lanche?-.19*lanche.erguer:0)+(g?.provaX||0)*.59+bal*.086-torcer*(tiro?.97:.73)+.19*curioso*espiar(relance-.18)+virar*.47,-.11*inspecao+.052*transferir+.09*virar,()=>{
     b(0,0,0,.664,.664,.664,pele);
     b(0,.083,-.186,.714,.58,.37,cabelo,5);
     b(0,.249,0,.73,.238,.7,cabelo,5);
@@ -481,7 +519,7 @@ function pessoa(id,x,y,z,rumo,t,passo=0,vel=0,golpe=0,item='',tam=1,rolar=0,leve
      if(id===0||pai)b(.107*d,-.161,.338,.194,.067,.087,cabelo,0,0,0,-d*.13)
     }
     b(0,-.089,.344,id===2?.234:.105,.097,id===2?.232:.118,rat?escuro:0xb36b48);
-    const abrirBoca=.06*beber+.055*dor+.037*esforco+.064*inspirar+.044*cansaco*(.5+.5*folego)+.048*alimenta*abs(sin(t*11));
+    const abrirBoca=(lanche?.morder||0)*.072+(lanche?.mastigar||0)*.036+.06*beber+.055*dor+.037*esforco+.064*inspirar+.044*cansaco*(.5+.5*folego)+.048*alimenta*abs(sin(t*11));
     b(0,-.218,.321,.112+.085*alegria,.026+abrirBoca,.035,0x732d28);
     if(cansaco>.58||carga>.81)b(.296,.019-.18*((t*2)%1),.33,.062,.101,.052,0x7cdafa,12);
     if(elmo)capaceteDeMetal(elmo);
@@ -638,9 +676,25 @@ function pecaDeBolsa(k){
    if(k==='cabo')b(0,.12+.24*d,0,.097,.065,.098,couro,5);
    else b(.066*d,.17+d*.066,0,.113,.37,.08,c,8,0,0,-d*.52)
   }
- }else if(k==='leite'||k==='garrafa'||k==='elixir'){
+ }else if(k==='leite'){
+  b(0,.08,0,.274,.269,.274,c);
+  b(0,.231,0,.216,.041,.216,0xd4e7e5);
+  b(0,.273,0,.14,.08,.14,c);
+  b(0,.326,0,.185,.04,.185,0x83bacf,9);
+  b(0,.348,0,.119,.009,.119,0x46516c);
+  b(0,.074,0,.278,.11,.278,0x3b81b1,8);
+  for(const d of [-1,1])b(0,.08,d*.141,.09,.068,.012,0xffeba6,0,0,0,.78)
+ }else if(k==='garrafa'||k==='elixir'){
   b(0,.09,0,.32,.29,.31,c,12);b(0,.29,0,.142,.13,.142,c,12);
   b(0,.38,0,.19,.063,.19,ouro,9);b(-.09,.15,.16,.05,.107,.032,0xffffff)
+ }else if(k==='cacau'){
+  b(0,.105,0,.22,.368,.22,0xb54d21,8);
+  for(let i=0;i<6;i++){
+   const a=i*PI/3;
+   b(.117*sin(a),.11,.117*cos(a),.084,.312,.05,i%2?0xffbc36:0xea7820,8,0,a)
+  }
+  b(0,.303,0,.096,.064,.087,0x6a4524,5);
+  b(-.078,.31,0,.17,.049,.1,0x70a340,8,0,0,-.33)
  }else if(k==='peixe'){
   peixe3d(0,.09,0,PI/2,0,{cor:1,fase:0,tamanho:.96})
  }else if(['carne','assado','bovina','suina','cordeiro','frango'].includes(k)){

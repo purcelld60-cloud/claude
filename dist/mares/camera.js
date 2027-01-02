@@ -157,10 +157,14 @@ function criarPunho(){
   const preparar=rampa(0,.21,f)-rampa(.21,.47,f);
   const atingir=rampa(.22,.48,f)-rampa(.51,1,f);
   const uso=gestos.acao,erguer=uso?sin(PI*uso.t/uso.duracao):0;
-  const acao=atingir+.48*(erguer||0),tam=min(1,proporcao*.92);
+  const lanche=uso?.refeicao&&!ataque?poseRefeicao(uso):null;
+  const acao=atingir+(lanche?0:.48*(erguer||0)),tam=min(1,proporcao*.92);
   const corPele=[0xc37a50,0xa8a0ae,0xe6ab69][s.hero];
-  const x=proporcao*(porToque.matches?.435:.60)+tam*(.036*sin(passo)*balanco-.48*acao+.08*preparar);
-  const y=(porToque.matches?-.42:-.56)-.14*(gestos.troca||0)/.18+.034*balanco*cos(passo*2)+.013*intensidade*sin(t*2.75)+.21*preparar+.19*acao;
+  // No retrato estreito o grupo de botões cobre o canto da mão.
+  // Reservar o corredor entre os polegares sem recalcular o layout por quadro.
+  const retrato=porToque.matches&&(!item||nutricao[item])?1-rampa(.64,1,proporcao):0;
+  const x=proporcao*(porToque.matches?.435-.26*retrato:.60)+tam*(.036*sin(passo)*balanco-.48*acao+.08*preparar);
+  const y=(porToque.matches?-.42-.17*retrato:-.56)-.14*(gestos.troca||0)/.18+.034*balanco*cos(passo*2)+.013*intensidade*sin(t*2.75)+.21*preparar+.19*acao;
   const peitoral=protecaoVestida(36);
   const pesca=uso?.tipo==='pescar',fase=pesca?uso.t/uso.duracao:0;
   const puxar=rampa(.48,.76,fase)-rampa(.78,1,fase);
@@ -189,9 +193,13 @@ function criarPunho(){
    const passagem=ativo?estender:0;
    const baseX=extracao?x+tam*(.48*acao-.08*preparar):x;
    const baseY=extracao?y-.21*preparar-.19*acao:y;
-   const px=lado*mix(baseX+subir*(corte?.86:.26)+(ativo?recuo:0),proporcao*abertura,agua);
+   const pxBase=lado*mix(baseX+subir*(corte?.86:.26)+(ativo?recuo:0),proporcao*abertura,agua);
    const esquerda=1-rampa(0,.26,f)+rampa(.74,1,f);
-   const py=mix(baseY+subir,nadarY,agua)-(direita?0:1.1*(1-agua)*(ativo?esquerda:1));
+   const pyBase=mix(baseY+subir,nadarY,agua)-(direita?0:1.1*(1-agua)*(ativo?esquerda:1));
+   const comer=lanche&&direita?lanche.aproximar:0;
+   // Levar a comida à borda inferior, sem cobrir a cruz ou mover a vista.
+   const px=mix(pxBase,.132*tam,comer);
+   const py=mix(pyBase,-.77-.07*(lanche?.morder||0),comer);
    const guinada=lado*mix(.45+.34*passagem,.61+.15*mergulho*forca,agua);
    const giro=lado*mix(extracao?-.15+.19*armar-.16*passagem:-.15-.43*acao,-.32+.18*frente*forca,agua);
    const bloco=catalogo[item]?.bloco;
@@ -223,13 +231,16 @@ function criarPunho(){
     cubo(0,-.121,.149,.304,.314,.099,peitoral?.cor??ouro,9,.70);
     cubo(0,.017,-.015,.283,.29,.34,corPele,0,.70);
     if(direita&&item&&agua<.97){
-     local(-.074,bloco?.24:.14,-.155,inclinar,eixoY,eixoZ,
-      ()=>ferramenta(item,t,atingir,gestoArco(f)),escala)
+     const tamanho=lanche?lanche.tamanho*(1+.6*comer):1;
+     const pulso=lanche?.sorver?(lanche.liquido?1.16:.42):.64;
+     if(tamanho>0)local(-.074,bloco?.24:.14,-.155,mix(inclinar,pulso,comer),mix(eixoY,-.36,comer),eixoZ,
+      ()=>ferramenta(item,t,atingir,gestoArco(f)),escala*tamanho)
     }
    },tam)
   }
   preencher(mao,()=>{
    braco(1);
+   if(lanche)local(0,-.62,.4,0,0,0,()=>migalhas(uso,lanche),tam);
    if(agua>.08||ladoAtivo===-1)braco(-1)
   },true);
   // Projetar a ponteira para o mesmo raio na cena. A linha fica

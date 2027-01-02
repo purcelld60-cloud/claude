@@ -1292,6 +1292,75 @@ const {chromium}=require('playwright');
   check(origem.filter(k=>s.pescados[k]>s.tempo).join()===alvo.id,'intervalo individual');
   return ['Cardume, divisa, fuga e captura',grupo.length,menor,pico]
  }));
+ // Merenda. O pagamento e o efeito acontecem uma única vez, no contato.
+ console.log(await run(()=>{
+  carregar(4457,10);s.x=343;s.z=211;s.y=altura();renovarRegiao();atualizarInicio();
+  s.tempo=195;soltar();s.fome=20;
+  const original=somCurto,sons=[];
+  somCurto=tipo=>{if(['mordida','gole'].includes(tipo))sons.push(tipo)};
+  try{
+   receber('fruta',2);empunhar('fruta');
+   usar();avanca(.25);escolher((s.slot+1)%9);avanca(.25);
+   check(s.bolsa.fruta===2&&s.fome<21&&!sons.length,'troca antes da mordida');
+   empunhar('fruta');usar();avanca(.15);atacar(null,true);avanca(.8);
+   check(s.bolsa.fruta===2&&!sons.length,'golpe cancela a refeição');
+   usar();avanca(.15);mochila();fechar();avanca(.5);
+   check(s.bolsa.fruta===2&&!sons.length,'abrir grade interrompe a refeição');
+   usar();avanca(.375);salvar();carregar(4457,10);
+   check(s.bolsa.fruta===2&&!gestos.acao&&s.fome<21,'reabrir antes do contato');
+   usar();avanca(.2);usar();avanca(.175);
+   check(s.bolsa.fruta===2&&!sons.length,'aguardar aproximação');
+   avanca(.025);
+   check(s.bolsa.fruta===1&&s.fome>34&&sons.join()==='mordida','contato aos 400 ms');
+   usar();avanca(.5);salvar();carregar(4457,10);
+   check(s.bolsa.fruta===1&&s.fome<36&&sons.length===1,'repetição e recarga após a mordida');
+   const icones=Object.keys(pratosIlustrados).map(k=>iconeItem(k));
+   check(new Set(icones).size===icones.length,'gravuras da cozinha');
+   for(const k of ['leite','canjica','chocolate','bolo']){
+    s.fome=20;receber(k,1);empunhar(k);usar();const poses=new Set();
+    for(let i=0;i<52;i++){
+     if(gestos.acao?.refeicao)poses.add(poseRefeicao(gestos.acao).aproximar);
+     atualizar(.02)
+    }
+    check(poses.size>=15&&!s.bolsa[k]&&!s.item&&abs(s.fome-20-nutricao[k])<.3,'última porção de '+k)
+   }
+   check(sons.join()==='mordida,gole,gole,mordida,mordida','um som por porção');
+   empunhar('fruta');usar();avanca(.1);rolar();avanca(.5);
+   check(!gestos.acao?.refeicao&&s.bolsa.fruta===1&&sons.length===5,'rolamento cancela antes do contato');
+   return ['Merenda, interrupções, recarga e ícones',sons,icones.length]
+  }finally{somCurto=original}
+ }));
+ // Medir a distância do centro da boca às faces do alimento usando
+ // as matrizes reais da pose, inclusive quando o tronco corre inclinado.
+ console.log(await run(()=>{
+  carregar(4457,10);s.x=343;s.z=211;s.y=altura();renovarRegiao();atualizarInicio();
+  const caixa=cubo,modelo=ferramenta,heroi=visor.heroi,v=new T.Vector3();
+  let boca,naMao=false,pecas=[],maior=0,amostras=0;
+  try{
+   ferramenta=(...args)=>{naMao=true;modelo(...args);naMao=false};
+   cubo=(...args)=>{
+    caixa(...args);
+    if(!naMao&&args[6]!==0x732d28)return;
+    const m=new T.Matrix4();heroi.getMatrixAt(heroi.count-1,m);
+    if(naMao)pecas.push(m);else boca=new T.Vector3().setFromMatrixPosition(m)
+   };
+   for(const k of Object.keys(nutricao)){
+    gestos.acao={tipo:k==='leite'?'beber':'comer',t:primeiraMordida,duracao:1.04,refeicao:{k}};
+    for(let i=0;i<8;i++)for(const corrida of [0,1]){
+     boca=null;pecas.length=0;
+     preencher(heroi,()=>pessoa(0,s.x,s.y,s.z,i*PI/4,195,i*.8,corrida,0,k,1,0,0,false,null,gestos),true);
+     check(boca&&pecas.length,'boca e alimento visíveis '+k);
+     const folga=min(...pecas.map(m=>{
+      v.copy(boca).applyMatrix4(m.clone().invert()).clampScalar(-.5,.5).applyMatrix4(m);
+      return v.distanceTo(boca)
+     }));
+     check(folga<.075,'distância à boca '+k+' '+folga);
+     maior=max(maior,folga);amostras++
+    }
+   }
+   return ['Contato da refeição em oito rumos',amostras,maior]
+  }finally{gestos.acao=null;cubo=caixa;ferramenta=modelo}
+ }));
  // Compare todo o armazenamento, inclusive a semente ativa, após os dez ensaios.
  await run(()=>salvar());
  const armazenamento=()=>run(()=>JSON.stringify(Object.entries(localStorage).sort()));

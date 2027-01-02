@@ -190,6 +190,28 @@ function cristaisNaParede(u,v,y,dx,dz,k){
 // Matrizes próprias. Recortar um contorno de um pixel depois de pintar a luz
 // de cima à esquerda. O cache de iconeItem guarda o resultado final.
 // Pequenos achados da mata. Mesma escala e contorno das peças da bancada.
+// Gravuras da cozinha. A cor do caldo muda com a receita.
+const tigelaIlustrada=[
+ '....h..h....','...h....h...','....h..h....','..aaaaaaaa..','.ahhccchcca.',
+ 'ahhlchhhccca','saaaaaaaaaas','.saaahhaaas.','.assaaaaasa.','..aassssaa..','...ssssss...'
+];
+const pratosIlustrados={
+ canjica:[0xffe89f,0xfff5d0,0x512938,0xb86c37,tigelaIlustrada],
+ caldo:[0xee5c1a,0xffb536,0x512938,0xb86c37,tigelaIlustrada],
+ ensopado:[0x96371e,0xeab353,0x512938,0xb86c37,tigelaIlustrada],
+ chocolate:[0x964427,0xe18342,0x4a2429,0x642d23,[
+  '....hhhhhhhs','...hcchaaccs','..hccchaaccs','.haaaassssss',
+  '.hhhhhhhaaas','hccchccchaas','cccscccscccs','ssassassasss','..ssssssss..']],
+ pao:[0xe68a32,0xffdc80,0x763333,0xb74b24,[
+  '......hhhh..','....hhcchhh.','..hhcchcchhc','.hchhccchhcc','hccchhcchcca',
+  'hcchchccccaa','hcccccaaass.','acccaasss...','.sssss......']],
+ torta:[0xffb553,0xffecaa,0x6e312a,0xb3581f,[
+  '..cccccccc..','.chhcchhcac.','ccahhhcahccc','cchcaahhcaac','cacchhccchac',
+  'chhhcahhhhac','acccccccccca','saaaaaaaaaas','.ssaaaaaass.','...ssssss...']],
+ leite:[0xe1eef0,0xfffbde,0x46658b,0x3a92bf,[
+  '....ssss....','....haas....','....hhcs....','...hhcccs...','..hlhccccs..',
+  '..hhcccccs..','..aaahaaas..','..aahhhaas..','..aaahaaas..','..hhcccccs..','..cccccccs..','...ssssss...']]
+};
 const achadosIlustrados={
  seixo:[0xa9aec1,0xf3edf2,0x60627a,0x838aa2,[
   '....hhhhc...','..hhlllccc..','.hllhcccccs.','hhcccccccaas','hccccccaasss','ccccaassssss','.aassssssss.','...ssssss...']],
@@ -250,7 +272,7 @@ const gravuras={
 function gravuraDoItem(k){
  const p=catalogo[k],nome=p?.parte||(metalBruto[k]?'bruto':k==='diamante'?'gema':ligasDaSerra[k]?'barra':null);
  if(p?.uso&&p.uso!=='tesoura')return gravuraFerramenta(p);
- const achado=achadosIlustrados[k];
+ const achado=achadosIlustrados[k]||pratosIlustrados[k];
  if(!nome&&!achado)return;
  const m=achado?{cor:achado[0],luz:achado[1],sombra:achado[2],detalhe:achado[3]}:pigmento(p?.material||k);
  const desenho=achado?.[4]||gravuras[nome];
